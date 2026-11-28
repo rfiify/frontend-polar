@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   View,
@@ -14,10 +13,7 @@ import {
 // ASSETS
 // ============================================================
 
-// Icon notifikasi
 const iconBell = require('../assets/iconBell.png');
-
-// Icon profile
 const iconProfile = require('../assets/iconProfile.png');
 
 // ============================================================
@@ -40,24 +36,51 @@ const PerusahaanHeader = ({
   return (
     <View style={styles.header}>
 
-      {/* BAGIAN KIRI */}
+      {/* ======================================================
+          BAGIAN KIRI
+          ====================================================== */}
 
-      <View style={styles.titleContainer}>
-        <Text style={styles.title}>
-          {title}
-        </Text>
+      <View style={styles.leftContainer}>
 
-        <Text style={styles.subtitle}>
-          POLAR Perusahaan
-        </Text>
+        {/* LOGO POLAR */}
+        <View style={styles.logoBox}>
+          <Text style={styles.logoText}>P</Text>
+        </View>
+
+        {/* NAMA + TITLE */}
+        <View style={styles.brandContainer}>
+
+          {/* BARIS POLAR + MITRA */}
+          <View style={styles.brandRow}>
+
+            <Text style={styles.brandText}>
+              POLAR
+            </Text>
+
+            <View style={styles.mitraBadge}>
+              <Text style={styles.mitraText}>
+                Mitra
+              </Text>
+            </View>
+
+          </View>
+
+          {/* TITLE HALAMAN */}
+          <Text style={styles.title}>
+            {title}
+          </Text>
+
+        </View>
+
       </View>
 
-      {/* BAGIAN KANAN */}
+      {/* ======================================================
+          BAGIAN KANAN
+          ====================================================== */}
 
       <View style={styles.rightContainer}>
 
         {/* NOTIFIKASI */}
-
         <TouchableOpacity
           activeOpacity={0.7}
           style={styles.notificationButton}
@@ -71,6 +94,7 @@ const PerusahaanHeader = ({
             resizeMode="contain"
           />
 
+          {/* BADGE */}
           <View style={styles.notificationBadge}>
             <Text style={styles.notificationBadgeText}>
               4
@@ -79,7 +103,6 @@ const PerusahaanHeader = ({
         </TouchableOpacity>
 
         {/* PROFILE */}
-
         <TouchableOpacity
           activeOpacity={0.7}
           style={styles.profileButton}
@@ -87,14 +110,17 @@ const PerusahaanHeader = ({
             navigation.navigate('ProfilPerusahaan')
           }
         >
-          <Image
-            source={iconProfile}
-            style={styles.profileIcon}
-            resizeMode="contain"
-          />
+          <View style={styles.profileCircle}>
+            <Image
+              source={iconProfile}
+              style={styles.profileIcon}
+              resizeMode="contain"
+            />
+          </View>
         </TouchableOpacity>
 
       </View>
+
     </View>
   );
 };
@@ -105,10 +131,13 @@ const PerusahaanHeader = ({
 
 const styles = StyleSheet.create({
 
+  // ==========================================================
   // HEADER
+  // ==========================================================
 
   header: {
-    height: 82 + topInset,
+    height: 78 + topInset,
+
     paddingTop: topInset,
     paddingHorizontal: 20,
 
@@ -119,41 +148,123 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
 
-  // TITLE
+  // ==========================================================
+  // LEFT
+  // ==========================================================
 
-  titleContainer: {
+  leftContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+
+  // ==========================================================
+  // LOGO POLAR
+  // ==========================================================
+
+  logoBox: {
+    width: 38,
+    height: 38,
+
+    borderRadius: 10,
+
+    backgroundColor: '#173B57',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    marginRight: 10,
+  },
+
+  logoText: {
+    color: '#FFFFFF',
+
+    fontSize: 22,
+    fontWeight: '800',
+  },
+
+  // ==========================================================
+  // BRAND
+  // ==========================================================
+
+  brandContainer: {
     justifyContent: 'center',
   },
 
-  title: {
-    color: '#142F42',
-    fontSize: 18,
-    fontWeight: '800',
-    lineHeight: 21,
-  },
-
-  subtitle: {
-    color: '#31769A',
-    fontSize: 9,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-
-  // RIGHT
-
-  rightContainer: {
+  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
 
+  brandText: {
+    color: '#142F42',
+
+    fontSize: 17,
+    fontWeight: '800',
+
+    lineHeight: 20,
+  },
+
+  // ==========================================================
+  // MITRA BADGE
+  // ==========================================================
+
+  mitraBadge: {
+    marginLeft: 6,
+
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+
+    borderRadius: 5,
+
+    backgroundColor: '#B9DDED',
+  },
+
+  mitraText: {
+    color: '#31769A',
+
+    fontSize: 8,
+    fontWeight: '700',
+  },
+
+  // ==========================================================
+  // PAGE TITLE
+  // ==========================================================
+
+  title: {
+    color: '#142F42',
+
+    fontSize: 11,
+    fontWeight: '600',
+
+    marginTop: 2,
+
+    lineHeight: 14,
+  },
+
+  // ==========================================================
+  // RIGHT
+  // ==========================================================
+
+  rightContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+
+    marginLeft: 10,
+  },
+
+  // ==========================================================
   // NOTIFICATION
+  // ==========================================================
 
   notificationButton: {
     width: 38,
     height: 38,
+
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+
+    marginRight: 4,
   },
 
   notificationIcon: {
@@ -163,14 +274,17 @@ const styles = StyleSheet.create({
 
   notificationBadge: {
     position: 'absolute',
-    top: 2,
+
+    top: 3,
     right: 1,
 
     minWidth: 14,
     height: 14,
+
     paddingHorizontal: 3,
 
     borderRadius: 7,
+
     backgroundColor: '#D82F3D',
 
     borderWidth: 1.5,
@@ -182,22 +296,42 @@ const styles = StyleSheet.create({
 
   notificationBadgeText: {
     color: '#FFFFFF',
+
     fontSize: 7,
     fontWeight: '800',
   },
 
+  // ==========================================================
   // PROFILE
+  // ==========================================================
 
   profileButton: {
     width: 38,
     height: 38,
+
     alignItems: 'center',
     justifyContent: 'center',
   },
 
+  // BULATAN PROFILE - DIKECILKAN
+  profileCircle: {
+    width: 30,
+    height: 30,
+
+    borderRadius: 15,
+
+    backgroundColor: '#173B57',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // ICON ORANG - DIKECILKAN
   profileIcon: {
-    width: 27,
-    height: 27,
+    width: 15,
+    height: 15,
+
+    tintColor: '#FFFFFF',
   },
 
 });

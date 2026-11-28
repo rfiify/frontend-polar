@@ -186,29 +186,18 @@ const Talenta = ({navigation}: any) => {
     return matchSearch && matchSkills;
   });
 
-  const showProfile = (nama: string) => {
-    Alert.alert(
-      'Profil Kandidat',
-      `Profil ${nama} akan ditampilkan setelah route detail profil kandidat tersedia.`,
-    );
+  // =====================================================
+  // BUKA DETAIL PROFILE KANDIDAT
+  // =====================================================
+
+  const showProfile = (item: any) => {
+    navigation.navigate('DetailProfileKandidatTalenta', {
+      kandidat: item,
+    });
   };
 
   const offerCandidate = (nama: string) => {
-    Alert.alert(
-      'Tawarkan Kandidat',
-      `Apakah lo ingin menawarkan posisi kepada ${nama}?`,
-      [
-        {text: 'Batal', style: 'cancel'},
-        {
-          text: 'Ya, Tawarkan',
-          onPress: () =>
-            Alert.alert(
-              'Berhasil',
-              `Tawaran untuk ${nama} siap diproses.`,
-            ),
-        },
-      ],
-    );
+    navigation.navigate('TawarkanLowonganTalenta');
   };
 
   // =====================================================
@@ -345,7 +334,7 @@ const Talenta = ({navigation}: any) => {
         <TouchableOpacity
           activeOpacity={0.8}
           style={styles.profileButton}
-          onPress={() => showProfile(item.nama)}>
+          onPress={() => showProfile(item)}>
           <Text style={styles.profileButtonText}>
             Lihat Profil
           </Text>
@@ -718,9 +707,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
 
-  // HEADER DITURUNKAN
+  // HEADER DITURUNKAN AGAR TIDAK MENABRAK STATUS BAR / JAM
   headerWrapper: {
-    marginTop: 35,
+    marginTop: 25,
   },
 
   scrollContent: {

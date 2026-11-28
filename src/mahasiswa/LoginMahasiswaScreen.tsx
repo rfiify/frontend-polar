@@ -43,26 +43,53 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
 
     try {
       setLoading(true);
+
       const response = await fetch('http://10.0.2.2:5000/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email.trim() + '@polinela.ac.id',
+          email: email.trim(),
           password: password,
         }),
       });
 
       const data = await response.json();
+
       if (!response.ok) {
-        Alert.alert('Login Gagal', data.message || 'Email atau kata sandi salah.');
+        Alert.alert(
+          'Login Gagal',
+          data.message || 'Email atau kata sandi salah.',
+        );
         return;
       }
 
-      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!');
+      // Pastikan akun benar-benar mahasiswa
+      if (data.data?.user?.role !== 'student') {
+        Alert.alert(
+          'Login Gagal',
+          'Akun ini bukan akun mahasiswa.',
+        );
+        return;
+      }
+
+      Alert.alert(
+        'Login Berhasil',
+        'Selamat datang kembali di POLAR!',
+      );
+
+      // Nanti setelah halaman dashboard mahasiswa siap,
+      // kita bisa arahkan ke sana di sini.
+      // navigation.navigate('DashboardMahasiswa');
+
     } catch (error) {
-      Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
+      console.error('Login error:', error);
+
+      Alert.alert(
+        'Koneksi Gagal',
+        'Tidak dapat terhubung ke server.',
+      );
     } finally {
       setLoading(false);
     }

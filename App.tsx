@@ -43,6 +43,13 @@ import ChatDetailScreen from './src/perusahaan/ChatDetailScreen';
 import DetailPelamarScreen from './src/perusahaan/DetailPelamarScreen';
 import DetailPelamarDiterimaScreen from './src/perusahaan/DetailPelamarDiterimaScreen';
 import Talenta from './src/perusahaan/Talenta';
+import DetailProfileKandidatTalenta from './src/perusahaan/DetailProfileKandidatTalenta';
+import TawarkanLowonganTalenta from './src/perusahaan/TawarkanLowonganTalenta';
+
+// ===============================
+// TAMBAHAN - PENAWARAN BERHASIL TALENTA
+// ===============================
+import PenawaranBerhasilTalenta from './src/perusahaan/PenawaranBerhasilTalenta';
 
 // ===============================
 // KLIEN
@@ -238,6 +245,30 @@ export default function App() {
           name="Talenta"
           component={Talenta}
           options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="DetailProfileKandidatTalenta"
+          component={DetailProfileKandidatTalenta}
+        />
+
+        <Stack.Screen
+          name="TawarkanLowonganTalenta"
+          component={TawarkanLowonganTalenta}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* =====================================================
+            TAMBAHAN - PENAWARAN BERHASIL TALENTA
+        ===================================================== */}
+        <Stack.Screen
+          name="PenawaranBerhasilTalenta"
+          component={PenawaranBerhasilTalenta}
+          options={{
+            headerShown: false,
+          }}
         />
 
         {/* =========================

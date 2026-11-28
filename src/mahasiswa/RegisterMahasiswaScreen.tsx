@@ -203,7 +203,7 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
                   source={
                     showPassword
                       ? require('../assets/Mahasiswa/eye-open.png')
-                      : require('../assets/Mahasiswa/eye-off.png')
+                      : require('../assets/Mahasiswa/eye-close.png')
                   }
                   style={styles.eyeAssetIcon}
                   resizeMode="contain"
@@ -217,7 +217,13 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
               activeOpacity={0.7}
               onPress={() => setAgree(!agree)}>
               <View style={[styles.checkbox, agree && styles.checkboxChecked]}>
-                {agree && <Text style={styles.checkmark}>✓</Text>}
+                {agree && (
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.checkboxAssetIcon}
+                    resizeMode="contain"
+                  />
+                )}
               </View>
               <Text style={styles.checkboxText}>
                 Saya menyetujui{' '}
@@ -236,7 +242,13 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
                 <Text style={styles.submitButtonText}>
                   {loading ? 'Memproses...' : 'Daftar Sekarang'}
                 </Text>
-                {!loading && <Text style={styles.arrowIcon}>→</Text>}
+                {!loading && (
+                  <Image
+                    source={require('../assets/Mahasiswa/arrow-right.png')}
+                    style={styles.buttonArrowAsset}
+                    resizeMode="contain"
+                  />
+                )}
               </View>
             </TouchableOpacity>
 
@@ -415,10 +427,10 @@ const styles = StyleSheet.create({
   checkboxChecked: {
     borderColor: COLORS.navy,
   },
-  checkmark: {
-    fontFamily: 'Inter-Bold',
-    color: COLORS.navy,
-    fontSize: 14,
+  checkboxAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.navy,
   },
   checkboxText: {
     fontFamily: 'Inter-Regular',
@@ -447,11 +459,11 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 16,
   },
-  arrowIcon: {
-    fontFamily: 'Inter-Bold',
-    color: COLORS.white,
-    fontSize: 24,
+  buttonArrowAsset: {
+    width: 20,
+    height: 20,
     marginLeft: 10,
+    tintColor: COLORS.white,
   },
   footer: {
     marginTop: 48,

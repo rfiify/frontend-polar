@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,10 +9,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   Modal,
-  Pressable,
   Alert,
   StatusBar,
   SafeAreaView,
+  Image,
 } from 'react-native';
 
 const COLORS = {
@@ -30,18 +30,7 @@ type Props = {
   navigation: any;
 };
 
-// Simple Arrow Component
-const BoldArrow = ({ direction = 'right', color = '#FFFFFF', size = 20 }) => {
-  return (
-    <View style={[styles.arrowContainer, { width: size, height: size }]}>
-      <View style={[styles.arrowLine, { backgroundColor: color, width: size * 0.8 }]} />
-      <View style={[styles.arrowHeadTop, { borderColor: color, width: size * 0.35, height: size * 0.35, top: size * 0.28, left: size * 0.08 }]} />
-      <View style={[styles.arrowHeadBottom, { borderColor: color, width: size * 0.35, height: size * 0.35, bottom: size * 0.28, left: size * 0.1 }]} />
-    </View>
-  );
-};
-
-export default function RegisterMahasiswaScreen({navigation}: Props) {
+export default function RegisterMahasiswaScreen({ navigation }: Props) {
   const [nama, setNama] = useState('');
   const [nim, setNim] = useState('');
   const [email, setEmail] = useState('');
@@ -59,17 +48,15 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
     }
 
     if (!agree) {
-      Alert.alert('Persetujuan diperlukan', 'Silakan menyetujui Ketentuan Layanan & Kebijakan Privasi.');
+      Alert.alert(
+        'Persetujuan diperlukan',
+        'Silakan menyetujui Ketentuan Layanan & Kebijakan Privasi.',
+      );
       return;
     }
 
     try {
       setLoading(true);
-
-      // Simulate registration success or call actual API
-      // If you want to bypass backend check for UI testing:
-      // setSuccessModal(true);
-      // return;
 
       const response = await fetch('http://10.0.2.2:5000/auth/register', {
         method: 'POST',
@@ -93,11 +80,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
       }
 
       setSuccessModal(true);
-  
     } catch (error) {
-      // In case of connection error, you can still show the modal for UI review
-      // setSuccessModal(true);
-      Alert.alert('Tidak dapat terhubung', 'Periksa koneksi internet atau server.');
+      Alert.alert(
+        'Tidak dapat terhubung',
+        'Periksa koneksi internet atau server.',
+      );
     } finally {
       setLoading(false);
     }
@@ -112,9 +99,8 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
         {/* HEADER */}
         <View style={styles.header}>
           <TouchableOpacity
@@ -125,14 +111,13 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>Daftar Akun</Text>
-          <View style={{width: 32}} />
+          <View style={{ width: 32 }} />
         </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}>
-
           <View style={styles.content}>
             <Text style={styles.title}>Daftar Mahasiswa</Text>
             <Text style={styles.subtitle}>
@@ -144,10 +129,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
             {/* NAMA LENGKAP */}
             <Text style={styles.label}>Nama Lengkap</Text>
             <View style={styles.inputWrapper}>
-              <View style={styles.iconContainer}>
-                <View style={styles.personHead} />
-                <View style={styles.personBody} />
-              </View>
+              <Image
+                source={require('../assets/Mahasiswa/user.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Nama sesuai KTM"
@@ -160,12 +146,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
             {/* NIM */}
             <Text style={styles.label}>Nomor Induk Mahasiswa (NIM)</Text>
             <View style={styles.inputWrapper}>
-              <View style={styles.iconContainer}>
-                <View style={styles.nimCard}>
-                  <View style={styles.nimPhoto} />
-                  <View style={styles.nimLines} />
-                </View>
-              </View>
+              <Image
+                source={require('../assets/Mahasiswa/id-card.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Contoh: 21753045"
@@ -179,7 +164,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
             {/* EMAIL */}
             <Text style={styles.label}>Email Kampus Polinela</Text>
             <View style={styles.inputWrapper}>
-              <Text style={styles.inputIconText}>✉</Text>
+              <Image
+                source={require('../assets/Mahasiswa/mail.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="nama@polinela.ac.id"
@@ -194,10 +183,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
             {/* KATA SANDI */}
             <Text style={styles.label}>Kata Sandi</Text>
             <View style={styles.inputWrapper}>
-              <View style={styles.lockIconContainer}>
-                <View style={styles.lockShackle} />
-                <View style={styles.lockBase} />
-              </View>
+              <Image
+                source={require('../assets/Mahasiswa/lock.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Minimal 8 karakter"
@@ -206,13 +196,18 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
               />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                <View style={styles.eyeIconContainer}>
-                   <View style={styles.eyeOuter}>
-                      <View style={styles.eyeInner} />
-                   </View>
-                   {!showPassword && <View style={styles.eyeSlash} />}
-                </View>
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeBtn}>
+                <Image
+                  source={
+                    showPassword
+                      ? require('../assets/Mahasiswa/eye-open.png')
+                      : require('../assets/Mahasiswa/eye-off.png')
+                  }
+                  style={styles.eyeAssetIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
             </View>
 
@@ -225,13 +220,15 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
                 {agree && <Text style={styles.checkmark}>✓</Text>}
               </View>
               <Text style={styles.checkboxText}>
-                Saya menyetujui <Text style={styles.boldText}>Ketentuan Layanan</Text> & <Text style={styles.boldText}>Kebijakan Privasi</Text> POLAR
+                Saya menyetujui{' '}
+                <Text style={styles.boldText}>Ketentuan Layanan</Text> &{' '}
+                <Text style={styles.boldText}>Kebijakan Privasi</Text> POLAR
               </Text>
             </TouchableOpacity>
 
             {/* SUBMIT BUTTON */}
             <TouchableOpacity
-              style={[styles.submitButton, loading && {opacity: 0.7}]}
+              style={[styles.submitButton, loading && { opacity: 0.7 }]}
               activeOpacity={0.8}
               onPress={handleRegister}
               disabled={loading}>
@@ -245,10 +242,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
 
             {/* FOOTER */}
             <View style={styles.footer}>
-              <View style={styles.lockIconMini}>
-                <View style={styles.miniShackle} />
-                <View style={styles.miniBase} />
-              </View>
+              <Image
+                source={require('../assets/Mahasiswa/lock.png')}
+                style={styles.footerAssetIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.footerText}>
                 Data terenkripsi & terhubung aman SSO Polinela
               </Text>
@@ -267,14 +265,19 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
           <View style={styles.successCard}>
             <View style={styles.successIconOuter}>
               <View style={styles.successIconCircle}>
-                <Text style={styles.successCheck}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.successCheckAsset}
+                  resizeMode="contain"
+                />
               </View>
             </View>
 
             <Text style={styles.successTitle}>Akun anda berhasil dibuat</Text>
 
             <Text style={styles.successDescription}>
-              Akun mahasiswa POLAR Anda telah aktif. Silakan masuk untuk mulai mengeksplorasi lowongan dan proyek kampus.
+              Akun mahasiswa POLAR Anda telah aktif. Silakan masuk untuk mulai
+              mengeksplorasi lowongan dan proyek kampus.
             </Text>
 
             <TouchableOpacity
@@ -283,9 +286,11 @@ export default function RegisterMahasiswaScreen({navigation}: Props) {
               onPress={handleMasukSekarang}>
               <View style={styles.loginNowContent}>
                 <Text style={styles.loginNowText}>Masuk Sekarang</Text>
-                <View style={{ marginLeft: 10 }}>
-                   <BoldArrow direction="right" color="#FFFFFF" size={18} />
-                </View>
+                <Image
+                  source={require('../assets/Mahasiswa/arrow-right.png')}
+                  style={styles.loginNowArrowAsset}
+                  resizeMode="contain"
+                />
               </View>
             </TouchableOpacity>
           </View>
@@ -305,9 +310,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    height: Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
+    height:
+      Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
     paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 40,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -321,13 +327,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
+    fontFamily: 'Inter-Bold',
     fontSize: 28,
     color: '#062D47',
-    fontWeight: 'bold',
   },
   headerTitle: {
+    fontFamily: 'Inter-Bold',
     fontSize: 18,
-    fontWeight: 'bold',
     color: '#062D47',
   },
   content: {
@@ -335,12 +341,13 @@ const styles = StyleSheet.create({
     paddingTop: 32,
   },
   title: {
+    fontFamily: 'Inter-Bold',
     fontSize: 32,
-    fontWeight: 'bold',
     color: '#062D47',
     marginBottom: 12,
   },
   subtitle: {
+    fontFamily: 'Inter-Regular',
     fontSize: 15,
     lineHeight: 22,
     color: '#596771',
@@ -352,8 +359,8 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   label: {
+    fontFamily: 'Inter-Bold',
     fontSize: 14,
-    fontWeight: 'bold',
     color: '#062D47',
     marginBottom: 8,
   },
@@ -368,109 +375,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 16,
   },
-  iconContainer: {
-    width: 24,
-    marginRight: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  personHead: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: '#8A9BAA',
-  },
-  personBody: {
-    width: 14,
-    height: 7,
-    borderTopLeftRadius: 7,
-    borderTopRightRadius: 7,
-    borderWidth: 1.5,
-    borderColor: '#8A9BAA',
-    marginTop: 1,
-  },
-  nimCard: {
-    width: 16,
-    height: 14,
-    borderWidth: 1.5,
-    borderColor: '#8A9BAA',
-    borderRadius: 2,
-    padding: 2,
-  },
-  nimPhoto: {
-    width: 4,
-    height: 4,
-    backgroundColor: '#8A9BAA',
-  },
-  nimLines: {
-    width: 6,
-    height: 1,
-    backgroundColor: '#8A9BAA',
-    position: 'absolute',
-    right: 2,
-    top: 4,
-  },
-  inputIconText: {
-    fontSize: 20,
-    color: '#8A9BAA',
-    marginRight: 12,
-  },
-  lockIconContainer: {
+  inputAssetIcon: {
     width: 20,
     height: 20,
     marginRight: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockShackle: {
-    width: 10,
-    height: 8,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    marginBottom: -1,
-  },
-  lockBase: {
-    width: 16,
-    height: 11,
-    backgroundColor: '#8A9BAA',
-    borderRadius: 2,
+    tintColor: '#8A9BAA',
   },
   input: {
+    fontFamily: 'Inter-Regular',
     flex: 1,
     color: '#062D47',
     fontSize: 15,
   },
-  eyeIconContainer: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
+  eyeBtn: {
+    padding: 5,
   },
-  eyeOuter: {
-    width: 20,
-    height: 12,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#8A9BAA',
-  },
-  eyeSlash: {
-    position: 'absolute',
-    width: 2,
-    height: 20,
-    backgroundColor: '#8A9BAA',
-    transform: [{rotate: '45deg'}],
+  eyeAssetIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#8A9BAA',
   },
   checkboxRow: {
     flexDirection: 'row',
@@ -493,18 +416,19 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   checkmark: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 14,
-    fontWeight: 'bold',
   },
   checkboxText: {
+    fontFamily: 'Inter-Regular',
     flex: 1,
     fontSize: 14,
     color: '#596771',
     lineHeight: 20,
   },
   boldText: {
-    fontWeight: 'bold',
+    fontFamily: 'Inter-Bold',
     color: '#062D47',
   },
   submitButton: {
@@ -519,15 +443,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   submitButtonText: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 16,
-    fontWeight: 'bold',
   },
   arrowIcon: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 24,
     marginLeft: 10,
-    fontWeight: 'bold',
   },
   footer: {
     marginTop: 48,
@@ -536,30 +460,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  lockIconMini: {
+  footerAssetIcon: {
+    width: 14,
+    height: 14,
     marginRight: 8,
-    alignItems: 'center',
-  },
-  miniShackle: {
-    width: 8,
-    height: 6,
-    borderWidth: 1.5,
-    borderColor: '#94A3B8',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-    marginBottom: -1,
-  },
-  miniBase: {
-    width: 12,
-    height: 8,
-    backgroundColor: '#94A3B8',
-    borderRadius: 1,
+    tintColor: '#94A3B8',
   },
   footerText: {
+    fontFamily: 'Inter-Medium',
     fontSize: 12,
     color: '#94A3B8',
-    fontWeight: '500',
   },
   modalOverlay: {
     flex: 1,
@@ -596,19 +506,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  successCheck: {
-    color: COLORS.white,
-    fontSize: 24,
-    fontWeight: 'bold',
+  successCheckAsset: {
+    width: 24,
+    height: 24,
+    tintColor: COLORS.white,
   },
   successTitle: {
+    fontFamily: 'Inter-Bold',
     fontSize: 22,
-    fontWeight: 'bold',
     color: COLORS.navy,
     textAlign: 'center',
     marginBottom: 12,
   },
   successDescription: {
+    fontFamily: 'Inter-Regular',
     fontSize: 14,
     color: COLORS.textSecondary,
     textAlign: 'center',
@@ -628,31 +539,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loginNowText: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 16,
-    fontWeight: 'bold',
   },
-  // Arrow styles
-  arrowContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  arrowLine: {
-    height: 3,
-    borderRadius: 1.5,
-  },
-  arrowHeadTop: {
-    borderTopWidth: 3,
-    borderLeftWidth: 3,
-    position: 'absolute',
-    transform: [{ rotate: '-45deg' }],
-    borderTopLeftRadius: 2,
-  },
-  arrowHeadBottom: {
-    borderBottomWidth: 3,
-    borderLeftWidth: 3,
-    position: 'absolute',
-    transform: [{ rotate: '45deg' }],
-    borderBottomLeftRadius: 2,
+  loginNowArrowAsset: {
+    width: 18,
+    height: 18,
+    marginLeft: 10,
+    tintColor: COLORS.white,
   },
 });

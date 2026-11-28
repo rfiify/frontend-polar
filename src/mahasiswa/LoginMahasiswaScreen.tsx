@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert,
   StatusBar,
+  Image,
 } from 'react-native';
 
 const COLORS = {
@@ -28,7 +29,7 @@ type Props = {
   navigation: any;
 };
 
-export default function LoginMahasiswaScreen({navigation}: Props) {
+export default function LoginMahasiswaScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,7 +57,10 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
 
       const data = await response.json();
       if (!response.ok) {
-        Alert.alert('Login Gagal', data.message || 'Email atau kata sandi salah.');
+        Alert.alert(
+          'Login Gagal',
+          data.message || 'Email atau kata sandi salah.',
+        );
         return;
       }
 
@@ -73,9 +77,8 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
         {/* HEADER */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -94,11 +97,13 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
             </View>
           </View>
 
+          {/* Elemen Profil Header dari Asset */}
           <TouchableOpacity style={styles.profileCircle} activeOpacity={0.8}>
-            <View style={styles.profileIconInner}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
-            </View>
+            <Image
+              source={require('../assets/kandidat/profile-rayhan.png')}
+              style={styles.profileAssetImage}
+              resizeMode="cover"
+            />
           </TouchableOpacity>
         </View>
 
@@ -106,16 +111,21 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-
           {/* TITLE SECTION */}
           <View style={styles.titleContainer}>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>🎓 Mahasiswa Polinela</Text>
+              <Image
+                source={require('../assets/Mahasiswa/grad-cap.png')}
+                style={styles.badgeAssetIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.badgeText}>Mahasiswa Polinela</Text>
             </View>
 
             <Text style={styles.title}>Login Mahasiswa</Text>
             <Text style={styles.subtitle}>
-              Selamat datang kembali! Masuk untuk melanjutkan perjalananmu bersama POLAR.
+              Selamat datang kembali! Masuk untuk melanjutkan perjalananmu
+              bersama POLAR.
             </Text>
           </View>
 
@@ -128,7 +138,12 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
             </View>
 
             <View style={styles.inputWrapper}>
-              <Text style={styles.inputIconText}>✉</Text>
+              {/* Elemen Ikon Email dari Asset */}
+              <Image
+                source={require('../assets/Mahasiswa/mail.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Masukkan email kampus"
@@ -150,13 +165,14 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
             </View>
 
             {/* PASSWORD */}
-            <Text style={[styles.label, {marginTop: 15}]}>Kata Sandi</Text>
+            <Text style={[styles.label, { marginTop: 15 }]}>Kata Sandi</Text>
             <View style={styles.inputWrapper}>
-              {/* Monochrome Lock Icon */}
-              <View style={styles.lockIconContainer}>
-                <View style={styles.lockShackle} />
-                <View style={styles.lockBase} />
-              </View>
+              {/* Elemen Ikon Gembok dari Asset */}
+              <Image
+                source={require('../assets/Mahasiswa/lock.png')}
+                style={styles.inputAssetIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Masukkan kata sandi"
@@ -165,13 +181,19 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
               />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
-                <View style={styles.eyeIconContainer}>
-                   <View style={styles.eyeOuter}>
-                      <View style={styles.eyeInner} />
-                   </View>
-                   {!showPassword && <View style={styles.eyeSlash} />}
-                </View>
+              {/* Elemen Ikon Mata Password dari Asset */}
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeBtn}>
+                <Image
+                  source={
+                    showPassword
+                      ? require('../assets/Mahasiswa/eye-close.png')
+                      : require('../assets/Mahasiswa/eye-open.png')
+                  }
+                  style={styles.eyeAssetIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
             </View>
 
@@ -180,9 +202,12 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
               <TouchableOpacity
                 style={styles.rememberContainer}
                 onPress={() => setRememberMe(!rememberMe)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
+                activeOpacity={0.7}>
+                <View
+                  style={[
+                    styles.checkbox,
+                    rememberMe && styles.checkboxChecked,
+                  ]}>
                   {rememberMe && <Text style={styles.checkMark}>✓</Text>}
                 </View>
                 <Text style={styles.rememberText}>Ingat saya</Text>
@@ -197,7 +222,10 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
 
             {/* LOGIN BUTTON */}
             <TouchableOpacity
-              style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+              style={[
+                styles.loginButton,
+                loading && styles.loginButtonDisabled,
+              ]}
               activeOpacity={0.8}
               onPress={handleLogin}
               disabled={loading}>
@@ -220,7 +248,6 @@ export default function LoginMahasiswaScreen({navigation}: Props) {
               <Text style={styles.registerLink}>Daftar sekarang</Text>
             </TouchableOpacity>
           </View>
-
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -238,9 +265,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    height: Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
+    height:
+      Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
     paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 40,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -259,9 +287,9 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   backText: {
+    fontFamily: 'Inter-Bold',
     fontSize: 36,
     color: '#062D47',
-    fontWeight: 'bold',
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
@@ -279,14 +307,14 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   logoP: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 20,
-    fontWeight: 'bold',
   },
   logoText: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 22,
-    fontWeight: 'bold',
     letterSpacing: 1,
   },
   profileCircle: {
@@ -298,22 +326,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  profileIconInner: {
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  profileHead: {
-    width: 11,
-    height: 11,
-    borderRadius: 5.5,
-    backgroundColor: '#FFF',
-  },
-  profileBody: {
-    width: 22,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
-    marginTop: 1,
+  profileAssetImage: {
+    width: '100%',
+    height: '100%',
   },
   titleContainer: {
     paddingHorizontal: 24,
@@ -322,24 +337,32 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#EBF4FA',
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
     marginBottom: 12,
+    gap: 6,
+  },
+  badgeAssetIcon: {
+    width: 14,
+    height: 14,
   },
   badgeText: {
+    fontFamily: 'Inter-Bold',
     color: '#286184',
     fontSize: 12,
-    fontWeight: 'bold',
   },
   title: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 32,
-    fontWeight: 'bold',
     marginBottom: 8,
   },
   subtitle: {
+    fontFamily: 'Inter-Regular',
     color: COLORS.textSecondary,
     fontSize: 15,
     lineHeight: 22,
@@ -362,14 +385,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   label: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 14,
-    fontWeight: 'bold',
   },
   domainText: {
+    fontFamily: 'Inter-Bold',
     color: '#286184',
     fontSize: 12,
-    fontWeight: 'bold',
   },
   inputWrapper: {
     height: 56,
@@ -379,35 +402,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
   },
-  inputIconText: {
-    fontSize: 20,
-    color: '#8A9BAA',
-    marginRight: 12,
-  },
-  lockIconContainer: {
+  inputAssetIcon: {
     width: 20,
     height: 20,
     marginRight: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockShackle: {
-    width: 10,
-    height: 8,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    marginBottom: -1,
-  },
-  lockBase: {
-    width: 16,
-    height: 11,
-    backgroundColor: '#8A9BAA',
-    borderRadius: 2,
+    tintColor: '#8A9BAA',
   },
   input: {
+    fontFamily: 'Inter-Regular',
     flex: 1,
     color: COLORS.navy,
     fontSize: 15,
@@ -415,33 +417,10 @@ const styles = StyleSheet.create({
   eyeBtn: {
     padding: 5,
   },
-  eyeIconContainer: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeOuter: {
-    width: 20,
-    height: 12,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#8A9BAA',
-  },
-  eyeSlash: {
-    position: 'absolute',
-    width: 2,
-    height: 20,
-    backgroundColor: '#8A9BAA',
-    transform: [{rotate: '45deg'}],
+  eyeAssetIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#8A9BAA',
   },
   infoRow: {
     flexDirection: 'row',
@@ -459,11 +438,12 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   infoI: {
+    fontFamily: 'Inter-Bold',
     fontSize: 10,
     color: '#8A9BAA',
-    fontWeight: 'bold',
   },
   helperText: {
+    fontFamily: 'Inter-Regular',
     color: '#8A9BAA',
     fontSize: 12,
     flex: 1,
@@ -494,18 +474,19 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   checkMark: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 14,
-    fontWeight: 'bold',
   },
   rememberText: {
+    fontFamily: 'Inter-Regular',
     color: COLORS.textSecondary,
     fontSize: 14,
   },
   forgotText: {
+    fontFamily: 'Inter-Bold',
     color: '#286184',
     fontSize: 14,
-    fontWeight: 'bold',
   },
   loginButton: {
     height: 56,
@@ -523,17 +504,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loginButtonText: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 16,
-    fontWeight: 'bold',
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
   loginArrow: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.white,
     fontSize: 26,
     marginLeft: 10,
-    fontWeight: 'bold',
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
@@ -544,13 +525,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   registerText: {
+    fontFamily: 'Inter-Regular',
     color: COLORS.textSecondary,
     fontSize: 15,
   },
   registerLink: {
+    fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 15,
-    fontWeight: 'bold',
     marginLeft: 5,
     textDecorationLine: 'underline',
   },

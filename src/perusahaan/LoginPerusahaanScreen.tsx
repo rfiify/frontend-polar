@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Props = {
   navigation: any;
@@ -82,6 +83,24 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
         return;
       }
 
+      // ========================================================
+      // SIMPAN ACCESS TOKEN
+      // ========================================================
+
+      await AsyncStorage.setItem(
+        'accessToken',
+        result.data.accessToken,
+      );
+
+      // ========================================================
+      // SIMPAN DATA USER
+      // ========================================================
+
+      await AsyncStorage.setItem(
+        'user',
+        JSON.stringify(result.data.user),
+      );
+
       // Login berhasil
       navigation.navigate('DashboardPerusahaan');
     } catch (error) {
@@ -149,7 +168,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               </Text>
             </TouchableOpacity>
 
-
             {/* LOGO POLAR */}
 
             <View style={styles.logoRow}>
@@ -165,7 +183,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               </Text>
 
             </View>
-
 
             {/* HEADER RIGHT */}
 
@@ -191,7 +208,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
           </View>
 
-
           {/* ==================================================
               CONTENT
           ================================================== */}
@@ -212,13 +228,11 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
             </View>
 
-
             {/* TITLE */}
 
             <Text style={styles.title}>
               Login Perusahaan
             </Text>
-
 
             {/* SUBTITLE */}
 
@@ -228,7 +242,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               kerja, dan kolaborasi talenta vokasi
               POLAR.
             </Text>
-
 
             {/* ==================================================
                 LOGIN CARD
@@ -261,7 +274,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               </View>
 
-
               {/* EMAIL INFO */}
 
               <View style={styles.helperRow}>
@@ -276,7 +288,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 </Text>
 
               </View>
-
 
               {/* PASSWORD */}
 
@@ -302,7 +313,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
                 </View>
 
-
                 <TextInput
                   style={styles.input}
                   value={password}
@@ -311,7 +321,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                   placeholderTextColor="#8A9BAA"
                   secureTextEntry={!showPassword}
                 />
-
 
                 {/* EYE */}
 
@@ -339,7 +348,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 </TouchableOpacity>
 
               </View>
-
 
               {/* ==================================================
                   OPTIONS
@@ -377,7 +385,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
                 </TouchableOpacity>
 
-
                 {/* LUPA PASSWORD */}
 
                 <TouchableOpacity
@@ -391,7 +398,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 </TouchableOpacity>
 
               </View>
-
 
               {/* ==================================================
                   LOGIN BUTTON
@@ -423,7 +429,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
             </View>
 
-
             {/* ==================================================
                 REGISTER
             ================================================== */}
@@ -445,7 +450,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               </TouchableOpacity>
 
             </View>
-
 
             {/* ==================================================
                 FOOTER
@@ -488,9 +492,8 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
   );
 };
 
-
 /* ================================================================
-  STYLES
+   STYLES
 ================================================================ */
 
 const styles = StyleSheet.create({
@@ -508,7 +511,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 25,
   },
-
 
   /* ==============================================================
      HEADER
@@ -655,7 +657,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
 
-
   /* ==============================================================
      CONTENT
   ============================================================== */
@@ -716,7 +717,6 @@ const styles = StyleSheet.create({
 
     marginBottom: 17,
   },
-
 
   /* ==============================================================
      LOGIN CARD
@@ -782,7 +782,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-
   /* ==============================================================
      HELPER
   ============================================================== */
@@ -812,7 +811,6 @@ const styles = StyleSheet.create({
 
     lineHeight: 15,
   },
-
 
   /* ==============================================================
      LOCK
@@ -852,7 +850,6 @@ const styles = StyleSheet.create({
 
     borderRadius: 2,
   },
-
 
   /* ==============================================================
      EYE
@@ -909,7 +906,6 @@ const styles = StyleSheet.create({
       },
     ],
   },
-
 
   /* ==============================================================
      OPTIONS
@@ -978,7 +974,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-
   /* ==============================================================
      LOGIN BUTTON
   ============================================================== */
@@ -1019,7 +1014,6 @@ const styles = StyleSheet.create({
     marginLeft: 9,
   },
 
-
   /* ==============================================================
      REGISTER
   ============================================================== */
@@ -1049,7 +1043,6 @@ const styles = StyleSheet.create({
 
     fontWeight: '900',
   },
-
 
   /* ==============================================================
      FOOTER

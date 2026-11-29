@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -10,13 +10,21 @@ import {
   Image,
 } from 'react-native';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import PerusahaanNavbar from './PerusahaanNavbar';
 
 /* ============================================================
-   ASSETS
+  BACKEND
 ============================================================ */
 
-const iconCompany = require('../assets/perusahaan/iconCompany.png');
+const API_URL = 'http://10.0.2.2:5000';
+
+/* ============================================================
+  ASSETS
+============================================================ */
+
+const iconCompany = require('../assets/perusahaan//lowongan/iconCompany.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 
 const iconApplicant = require('../assets/perusahaan/iconApplicant.png');
@@ -30,10 +38,60 @@ const iconBriefcase = require('../assets/perusahaan/iconBriefcase.png');
 
 
 /* ============================================================
-   COMPONENT
+  COMPONENT
 ============================================================ */
 
 const LowonganPerusahaanScreen = ({navigation}: any) => {
+
+  /* ==========================================================
+    BACKEND
+    TIDAK MENGUBAH TAMPILAN UI
+  ========================================================== */
+
+  useEffect(() => {
+    const loadLowongan = async () => {
+      try {
+        const token = await AsyncStorage.getItem('accessToken');
+
+        if (!token) {
+          console.log('accessToken tidak ditemukan');
+          return;
+        }
+
+        const response = await fetch(
+          `${API_URL}/jobs/company`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          },
+        );
+
+        const result = await response.json();
+
+        console.log('LOWONGAN BACKEND:', result);
+
+        if (!response.ok) {
+          console.log(
+            'Gagal mengambil lowongan:',
+            result,
+          );
+          return;
+        }
+
+      } catch (error) {
+        console.log(
+          'ERROR GET LOWONGAN:',
+          error,
+        );
+      }
+    };
+
+    loadLowongan();
+  }, []);
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
@@ -341,7 +399,7 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
 
 
 /* ============================================================
-   JOB CARD COMPONENT
+  JOB CARD COMPONENT
 ============================================================ */
 
 type JobCardProps = {
@@ -584,7 +642,7 @@ const JobCard = ({
 
 
 /* ============================================================
-   STYLES
+  STYLES
 ============================================================ */
 
 const styles = StyleSheet.create({

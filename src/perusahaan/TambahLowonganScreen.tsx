@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -12,13 +12,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /* =================================================
    ASSETS PERUSAHAAN
-   Semua icon/logo dari file PNG
-   Folder:
-   src/assets/perusahaan/
    ================================================= */
 
 const iconCompany = require('../assets/perusahaan/iconCompany.png');
@@ -48,6 +49,27 @@ const iconArrow = require('../assets/perusahaan/iconArrow.png');
 
 
 const TambahLowonganScreen = ({navigation}: any) => {
+  /* =================================================
+     COMPANY DATA
+     ================================================= */
+
+  const [companyName, setCompanyName] = useState(
+    'Memuat nama perusahaan...',
+  );
+
+  const [companyId, setCompanyId] = useState(
+    'IND',
+  );
+
+  const [loadingCompany, setLoadingCompany] = useState(
+    true,
+  );
+
+
+  /* =================================================
+     FORM STATE
+     ================================================= */
+
   const [jobTitle, setJobTitle] = useState(
     'Frontend Web Developer (React / Tailwind)',
   );
@@ -57,9 +79,16 @@ const TambahLowonganScreen = ({navigation}: any) => {
   );
 
   const [workSystem, setWorkSystem] = useState('Offline');
-  const [workLocation, setWorkLocation] = useState('Kantor Perusahaan');
+
+  const [workLocation, setWorkLocation] = useState(
+    'Kantor Perusahaan',
+  );
 
   const [salaryFormat, setSalaryFormat] = useState('min');
+
+  const [salaryMin, setSalaryMin] = useState('2500000');
+
+  const [salaryMax, setSalaryMax] = useState('3800000');
 
   const [location, setLocation] = useState(
     'Bandar Lampung / Jakarta Selatan (Kantor Cabang)',
@@ -67,6 +96,10 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
   const [tagInput, setTagInput] = useState('');
 
+  /*
+   * TAGS MASIH LOCAL.
+   * BELUM DIKIRIM KE BACKEND.
+   */
   const [tags, setTags] = useState([
     'JavaScript',
     'React.js',
@@ -84,9 +117,126 @@ const TambahLowonganScreen = ({navigation}: any) => {
     '• Mahasiswa aktif D3 / D4 Teknik Informatika atau Manajemen Informatika Polinela minimal semester 5 atau fresh graduate.\n• Memiliki portofolio mandiri atau tugas kuliah berbasis web application.',
   );
 
-  const [deadline, setDeadline] = useState('30 November 2024');
+  const [deadline, setDeadline] = useState(
+    '30 November 2024',
+  );
 
   const [publishDirectly, setPublishDirectly] = useState(true);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+
+  /* =================================================
+     GET DATA PERUSAHAAN
+     ================================================= */
+
+  useEffect(() => {
+    loadCompanyData();
+  }, []);
+
+
+  const loadCompanyData = async () => {
+    try {
+      setLoadingCompany(true);
+
+      const token = await AsyncStorage.getItem(
+        'accessToken',
+      );
+
+      if (!token) {
+        setCompanyName('Perusahaan');
+
+        return;
+      }
+
+      const response = await fetch(
+        'http://10.0.2.2:5000/me/profile',
+        {
+          method: 'GET',
+
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      const result = await response.json();
+
+      console.log(
+        'GET /me/profile response:',
+        result,
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          result?.message ||
+            'Gagal mengambil data perusahaan.',
+        );
+      }
+
+      /*
+       * Backend bisa mengembalikan:
+       *
+       * {
+       *   success: true,
+       *   data: {...}
+       * }
+       *
+       * atau langsung:
+       *
+       * {
+       *   company_name: '...'
+       * }
+       */
+
+      const profile =
+        result?.data || result;
+
+      /*
+       * Nama perusahaan
+       */
+      const name =
+        profile?.company_name ||
+        profile?.companyName ||
+        profile?.name;
+
+      if (name) {
+        setCompanyName(name);
+      }
+
+      /*
+       * ID perusahaan
+       */
+      const id =
+        profile?.company_id ||
+        profile?.companyId ||
+        profile?.id;
+
+      if (id) {
+        setCompanyId(String(id));
+      }
+    } catch (error: any) {
+      console.error(
+        'Error load company data:',
+        error,
+      );
+
+      /*
+       * Kalau gagal mengambil data,
+       * jangan bikin screen crash.
+       */
+      setCompanyName('Perusahaan');
+      setCompanyId('IND');
+    } finally {
+      setLoadingCompany(false);
+    }
+  };
+
+
+  /* =================================================
+     CATEGORY
+     ================================================= */
 
   const categories = [
     {
@@ -111,6 +261,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
     },
   ];
 
+
+  /* =================================================
+     TAG
+     ================================================= */
+
   const addTag = () => {
     const newTag = tagInput.trim();
 
@@ -129,28 +284,304 @@ const TambahLowonganScreen = ({navigation}: any) => {
     setTags(tags.filter(item => item !== tag));
   };
 
+
+  /* =================================================
+     HELPER
+     ================================================= */
+
+  const parseMoney = (value: string) => {
+    const digits = value.replace(/[^\d]/g, '');
+
+    if (!digits) {
+      return null;
+    }
+
+    return Number(digits);
+  };
+
+
+  const parseDeadline = (value: string) => {
+    const trimmed = value.trim();
+
+    /*
+     * Kalau user langsung memasukkan:
+     * 2026-11-30
+     */
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+
+    const months: Record<string, string> = {
+      Januari: '01',
+      Februari: '02',
+      Maret: '03',
+      April: '04',
+      Mei: '05',
+      Juni: '06',
+      Juli: '07',
+      Agustus: '08',
+      September: '09',
+      Oktober: '10',
+      November: '11',
+      Desember: '12',
+    };
+
+    const parts = trimmed.split(/\s+/);
+
+    if (parts.length === 3) {
+      const day = parts[0].padStart(2, '0');
+      const month = months[parts[1]];
+      const year = parts[2];
+
+      if (
+        month &&
+        /^\d{4}$/.test(year) &&
+        /^\d{1,2}$/.test(parts[0])
+      ) {
+        return `${year}-${month}-${day}`;
+      }
+    }
+
+    return null;
+  };
+
+
+  /* =================================================
+     SUBMIT LOWONGAN
+     ================================================= */
+
+  const handlePublishJob = async () => {
+    if (isSubmitting) {
+      return;
+    }
+
+    const cleanTitle = jobTitle.trim();
+    const cleanDescription = description.trim();
+    const cleanRequirements = requirements.trim();
+    const cleanLocation = location.trim();
+
+    if (!cleanTitle) {
+      Alert.alert(
+        'Data belum lengkap',
+        'Judul posisi wajib diisi.',
+      );
+      return;
+    }
+
+    if (!cleanDescription) {
+      Alert.alert(
+        'Data belum lengkap',
+        'Deskripsi pekerjaan wajib diisi.',
+      );
+      return;
+    }
+
+    if (!cleanRequirements) {
+      Alert.alert(
+        'Data belum lengkap',
+        'Persyaratan mahasiswa wajib diisi.',
+      );
+      return;
+    }
+
+    if (!cleanLocation) {
+      Alert.alert(
+        'Data belum lengkap',
+        'Kota / alamat penempatan wajib diisi.',
+      );
+      return;
+    }
+
+    const deadlineValue = parseDeadline(deadline);
+
+    if (!deadlineValue) {
+      Alert.alert(
+        'Format tanggal salah',
+        'Gunakan format DD MMMM YYYY.\nContoh: 30 November 2026',
+      );
+      return;
+    }
+
+    const salaryMinValue = parseMoney(salaryMin);
+    const salaryMaxValue = parseMoney(salaryMax);
+
+    if (
+      salaryMinValue === null ||
+      salaryMaxValue === null
+    ) {
+      Alert.alert(
+        'Gaji belum lengkap',
+        'Masukkan nominal gaji minimum dan maksimum.',
+      );
+      return;
+    }
+
+    if (salaryMinValue > salaryMaxValue) {
+      Alert.alert(
+        'Rentang gaji salah',
+        'Gaji minimum tidak boleh lebih besar dari gaji maksimum.',
+      );
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const token = await AsyncStorage.getItem(
+        'accessToken',
+      );
+
+      if (!token) {
+        Alert.alert(
+          'Sesi habis',
+          'Token login tidak ditemukan. Silakan login kembali.',
+        );
+        return;
+      }
+
+      /*
+       * TAGS SENGAJA BELUM DIKIRIM.
+       *
+       * Nanti setelah teman lo menambahkan kolom
+       * tags di Supabase, tinggal kita tambahkan:
+       *
+       * tags: tags,
+       */
+
+      const response = await fetch(
+        'http://10.0.2.2:5000/jobs',
+        {
+          method: 'POST',
+
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+
+          body: JSON.stringify({
+            title: cleanTitle,
+
+            description: cleanDescription,
+
+            requirements: cleanRequirements,
+
+            /*
+             * Backend menerima job_type.
+             * Contoh:
+             * Offline
+             * Online
+             */
+            job_type: workSystem,
+
+            salary_min: salaryMinValue,
+
+            salary_max: salaryMaxValue,
+
+            location: cleanLocation,
+
+            deadline: deadlineValue,
+
+            category: selectedCategory,
+
+            /*
+             * Untuk sementara default MEDIUM.
+             * Nanti kalau UI difficulty sudah dibuat,
+             * tinggal dibuat dynamic.
+             */
+            difficulty: 'MEDIUM',
+
+            /*
+             * Switch publish:
+             * ON  -> published
+             * OFF -> draft
+             */
+            status: publishDirectly
+              ? 'published'
+              : 'draft',
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      console.log(
+        'POST /jobs response:',
+        result,
+      );
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message ||
+            'Gagal membuat lowongan.',
+        );
+      }
+
+      Alert.alert(
+        'Berhasil',
+        publishDirectly
+          ? 'Lowongan berhasil dipublikasikan.'
+          : 'Lowongan berhasil disimpan sebagai draft.',
+        [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.navigate(
+                'LowonganBerhasil',
+              );
+            },
+          },
+        ],
+      );
+    } catch (error: any) {
+      console.error(
+        'Error publish job:',
+        error,
+      );
+
+      Alert.alert(
+        'Gagal',
+        error?.message ||
+          'Tidak dapat terhubung ke server.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+
   return (
     <SafeAreaView style={styles.safeArea}>
+
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F8FAFD"
         translucent={false}
       />
 
+
       <KeyboardAvoidingView
         style={styles.keyboard}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={
+          Platform.OS === 'ios'
+            ? 'padding'
+            : undefined
+        }>
 
         <View style={styles.container}>
 
-          {/* HEADER */}
+
+          {/* =================================================
+             HEADER
+             ================================================= */}
 
           <View style={styles.header}>
 
             <TouchableOpacity
               style={styles.closeButton}
               activeOpacity={0.7}
-              onPress={() => navigation.goBack()}>
+              onPress={() =>
+                navigation.goBack()
+              }>
 
               <Image
                 source={iconClose}
@@ -160,9 +591,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
             </TouchableOpacity>
 
+
             <Text style={styles.headerTitle}>
               Tambah Lowongan
             </Text>
+
 
             <View style={styles.headerSpace} />
 
@@ -171,12 +604,16 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
           <ScrollView
             style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={
+              styles.scrollContent
+            }
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled">
 
 
-            {/* COMPANY CARD */}
+            {/* =================================================
+               COMPANY CARD
+               ================================================= */}
 
             <View style={styles.companyCard}>
 
@@ -195,12 +632,27 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
                 <View style={styles.companyNameRow}>
 
-                  <Text style={styles.companyName}>
-                    PT Nusantara Digital Raya
+                  {loadingCompany ? (
+                    <ActivityIndicator
+                      size="small"
+                      color="#164C6A"
+                      style={{
+                        marginRight: 7,
+                      }}
+                    />
+                  ) : null}
+
+                  <Text
+                    style={styles.companyName}
+                    numberOfLines={1}>
+
+                    {companyName}
+
                   </Text>
 
 
-                  <View style={styles.verifiedBadge}>
+                  <View
+                    style={styles.verifiedBadge}>
 
                     <Image
                       source={iconVerified}
@@ -213,17 +665,25 @@ const TambahLowonganScreen = ({navigation}: any) => {
                 </View>
 
 
-                <Text style={styles.companyDetail}>
-                  Mitra Industri Resmi Polinela • ID: IND
+                <Text
+                  style={styles.companyDetail}>
+
+                  Mitra Industri Resmi Polinela •
+                  ID: {companyId}
+
                 </Text>
 
               </View>
 
 
-              <View style={styles.companyRoleBadge}>
+              <View
+                style={styles.companyRoleBadge}>
 
-                <Text style={styles.companyRoleText}>
+                <Text
+                  style={styles.companyRoleText}>
+
                   Perusahaan
+
                 </Text>
 
               </View>
@@ -232,12 +692,16 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
 
             <Text style={styles.introduction}>
-              Isi formulir berikut untuk mempublikasikan lowongan kerja
-              atau magang baru ke talenta mahasiswa vokasi Polinela.
+              Isi formulir berikut untuk
+              mempublikasikan lowongan kerja
+              atau magang baru ke talenta
+              mahasiswa vokasi Polinela.
             </Text>
 
 
-            {/* SECTION A */}
+            {/* =================================================
+               SECTION A
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -247,8 +711,12 @@ const TambahLowonganScreen = ({navigation}: any) => {
               />
 
 
-              <Text style={styles.sectionDescription}>
-                Identifikasi posisi peran dan kategori vokasi Polinela.
+              <Text
+                style={styles.sectionDescription}>
+
+                Identifikasi posisi peran dan
+                kategori vokasi Polinela.
+
               </Text>
 
 
@@ -267,8 +735,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
 
               <Text style={styles.helperText}>
-                Gunakan nama posisi yang spesifik dan mudah dipahami
-                mahasiswa.
+                Gunakan nama posisi yang spesifik
+                dan mudah dipahami mahasiswa.
               </Text>
 
 
@@ -277,53 +745,59 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </FieldLabel>
 
 
-              <View style={styles.categoryContainer}>
+              <View
+                style={styles.categoryContainer}>
 
-                {categories.map((category, index) => {
+                {categories.map(
+                  (category, index) => {
 
-                  const selected =
-                    selectedCategory === category.name;
+                    const selected =
+                      selectedCategory ===
+                      category.name;
 
-                  return (
-                    <TouchableOpacity
-                      key={category.name}
-                      activeOpacity={0.8}
-                      onPress={() =>
-                        setSelectedCategory(category.name)
-                      }
-                      style={[
-                        styles.categoryChip,
-                        selected &&
-                          styles.categoryChipActive,
-                        index === 0 &&
-                          styles.categoryFull,
-                      ]}>
-
-                      <Image
-                        source={category.icon}
+                    return (
+                      <TouchableOpacity
+                        key={category.name}
+                        activeOpacity={0.8}
+                        onPress={() =>
+                          setSelectedCategory(
+                            category.name,
+                          )
+                        }
                         style={[
-                          styles.categoryImage,
+                          styles.categoryChip,
                           selected &&
-                            styles.categoryImageActive,
-                        ]}
-                        resizeMode="contain"
-                      />
-
-
-                      <Text
-                        style={[
-                          styles.categoryText,
-                          selected &&
-                            styles.categoryTextActive,
+                            styles.categoryChipActive,
+                          index === 0 &&
+                            styles.categoryFull,
                         ]}>
 
-                        {category.name}
+                        <Image
+                          source={category.icon}
+                          style={[
+                            styles.categoryImage,
+                            selected &&
+                              styles.categoryImageActive,
+                          ]}
+                          resizeMode="contain"
+                        />
 
-                      </Text>
 
-                    </TouchableOpacity>
-                  );
-                })}
+                        <Text
+                          style={[
+                            styles.categoryText,
+                            selected &&
+                              styles.categoryTextActive,
+                          ]}>
+
+                          {category.name}
+
+                        </Text>
+
+                      </TouchableOpacity>
+                    );
+                  },
+                )}
 
               </View>
 
@@ -338,7 +812,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
                 <OptionButton
                   image={iconOffline}
                   title="Offline"
-                  selected={workSystem === 'Offline'}
+                  selected={
+                    workSystem === 'Offline'
+                  }
                   onPress={() =>
                     setWorkSystem('Offline')
                   }
@@ -348,7 +824,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
                 <OptionButton
                   image={iconOnline}
                   title="Online"
-                  selected={workSystem === 'Online'}
+                  selected={
+                    workSystem === 'Online'
+                  }
                   onPress={() =>
                     setWorkSystem('Online')
                   }
@@ -359,7 +837,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
             </View>
 
 
-            {/* SECTION B */}
+            {/* =================================================
+               SECTION B
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -384,7 +864,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               />
 
 
-              <View style={styles.optionSingle}>
+              <View
+                style={styles.optionSingle}>
 
                 <OptionButton
                   image={iconOnline}
@@ -408,7 +889,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </FieldLabel>
 
 
-              <View style={styles.inputWithIcon}>
+              <View
+                style={styles.inputWithIcon}>
 
                 <Image
                   source={iconLocation}
@@ -431,7 +913,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
             </View>
 
 
-            {/* SECTION C */}
+            {/* =================================================
+               SECTION C
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -446,7 +930,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </FieldLabel>
 
 
-              <View style={styles.salaryFormatRow}>
+              <View
+                style={styles.salaryFormatRow}>
 
                 <TouchableOpacity
                   activeOpacity={0.8}
@@ -471,8 +956,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
                   </Text>
 
 
-                  <Text style={styles.salaryFormatText}>
+                  <Text
+                    style={styles.salaryFormatText}>
+
                     Rentang Gaji (Min)
+
                   </Text>
 
                 </TouchableOpacity>
@@ -501,8 +989,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
                   </Text>
 
 
-                  <Text style={styles.salaryFormatText}>
+                  <Text
+                    style={styles.salaryFormatText}>
+
                     Rentang Gaji (Max)
+
                   </Text>
 
                 </TouchableOpacity>
@@ -515,7 +1006,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </FieldLabel>
 
 
-              <View style={styles.inputWithIcon}>
+              <View
+                style={styles.inputWithIcon}>
 
                 <Image
                   source={iconSalary}
@@ -524,16 +1016,64 @@ const TambahLowonganScreen = ({navigation}: any) => {
                 />
 
 
-                <Text style={styles.salaryValue}>
-                  Rp 2.500.000 - Rp 3.800.000 / bulan
-                </Text>
+                <View
+                  style={styles.salaryInputContainer}>
+
+                  <Text style={styles.salaryPrefix}>
+                    Rp
+                  </Text>
+
+
+                  <TextInput
+                    value={salaryMin}
+                    onChangeText={setSalaryMin}
+                    style={styles.salaryInput}
+                    placeholder="2.500.000"
+                    placeholderTextColor="#8995A3"
+                    keyboardType="numeric"
+                  />
+
+
+                  <Text
+                    style={styles.salarySeparator}>
+
+                    -
+
+                  </Text>
+
+
+                  <Text
+                    style={styles.salaryPrefix}>
+
+                    Rp
+
+                  </Text>
+
+
+                  <TextInput
+                    value={salaryMax}
+                    onChangeText={setSalaryMax}
+                    style={styles.salaryInput}
+                    placeholder="3.800.000"
+                    placeholderTextColor="#8995A3"
+                    keyboardType="numeric"
+                  />
+
+
+                  <Text style={styles.salaryMonth}>
+                    / bulan
+                  </Text>
+
+                </View>
 
               </View>
 
             </View>
 
 
-            {/* SECTION D */}
+            {/* =================================================
+               SECTION D
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -573,8 +1113,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
                   />
 
 
-                  <Text style={styles.addTagText}>
+                  <Text
+                    style={styles.addTagText}>
+
                     Tambah
+
                   </Text>
 
                 </TouchableOpacity>
@@ -582,12 +1125,16 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </View>
 
 
-              <Text style={styles.selectedTagTitle}>
+              <Text
+                style={styles.selectedTagTitle}>
+
                 Tag Terpilih ({tags.length})
+
               </Text>
 
 
-              <View style={styles.tagsContainer}>
+              <View
+                style={styles.tagsContainer}>
 
                 {tags.map(tag => (
 
@@ -595,8 +1142,11 @@ const TambahLowonganScreen = ({navigation}: any) => {
                     key={tag}
                     style={styles.tagChip}>
 
-                    <Text style={styles.tagText}>
+                    <Text
+                      style={styles.tagText}>
+
                       {tag}
+
                     </Text>
 
 
@@ -623,7 +1173,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
             </View>
 
 
-            {/* SECTION E */}
+            {/* =================================================
+               SECTION E
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -673,7 +1225,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
             </View>
 
 
-            {/* SECTION F */}
+            {/* =================================================
+               SECTION F
+               ================================================= */}
 
             <View style={styles.sectionCard}>
 
@@ -688,7 +1242,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </FieldLabel>
 
 
-              <View style={styles.inputWithIcon}>
+              <View
+                style={styles.inputWithIcon}>
 
                 <Image
                   source={iconCalendar}
@@ -708,18 +1263,26 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </View>
 
 
-              <View style={styles.publishSetting}>
+              <View
+                style={styles.publishSetting}>
 
-                <View style={styles.publishSettingText}>
+                <View
+                  style={styles.publishSettingText}>
 
-                  <Text style={styles.publishTitle}>
+                  <Text
+                    style={styles.publishTitle}>
+
                     Langsung Publikasikan ke Portal
                     Mahasiswa
+
                   </Text>
 
 
-                  <Text style={styles.publishSubtitle}>
+                  <Text
+                    style={styles.publishSubtitle}>
+
                     Lowongan akan segera tayang
+
                   </Text>
 
                 </View>
@@ -727,7 +1290,9 @@ const TambahLowonganScreen = ({navigation}: any) => {
 
                 <Switch
                   value={publishDirectly}
-                  onValueChange={setPublishDirectly}
+                  onValueChange={
+                    setPublishDirectly
+                  }
                   trackColor={{
                     false: '#C7D4E1',
                     true: '#063C59',
@@ -739,7 +1304,8 @@ const TambahLowonganScreen = ({navigation}: any) => {
               </View>
 
 
-              <View style={styles.priorityInfo}>
+              <View
+                style={styles.priorityInfo}>
 
                 <Image
                   source={iconPriority}
@@ -748,9 +1314,13 @@ const TambahLowonganScreen = ({navigation}: any) => {
                 />
 
 
-                <Text style={styles.priorityText}>
-                  Lowongan dari Mitra Terverifikasi akan otomatis
-                  mendapat lencana prioritas kurikulum POLAR
+                <Text
+                  style={styles.priorityText}>
+
+                  Lowongan dari Mitra Terverifikasi
+                  akan otomatis mendapat lencana
+                  prioritas kurikulum POLAR
+
                 </Text>
 
               </View>
@@ -761,32 +1331,68 @@ const TambahLowonganScreen = ({navigation}: any) => {
             <View style={styles.bottomSpace} />
 
 
-            {/* BOTTOM ACTION */}
+            {/* =================================================
+               BOTTOM ACTION
+               ================================================= */}
 
             <TouchableOpacity
               activeOpacity={0.85}
-              style={styles.publishButton}
-              onPress={() =>
-                navigation.navigate(
-                  'LowonganBerhasil',
-                )
-              }>
+              style={[
+                styles.publishButton,
+                isSubmitting &&
+                  styles.publishButtonDisabled,
+              ]}
+              onPress={handlePublishJob}
+              disabled={isSubmitting}>
 
-              <Text style={styles.publishButtonText}>
-                Publikasikan{'\n'}Lowongan
-              </Text>
+              {isSubmitting ? (
+
+                <View
+                  style={styles.loadingButtonContent}>
+
+                  <ActivityIndicator
+                    size="small"
+                    color="#FFFFFF"
+                  />
+
+                  <Text
+                    style={[
+                      styles.publishButtonText,
+                      styles.loadingButtonText,
+                    ]}>
+
+                    Menyimpan...
+
+                  </Text>
+
+                </View>
+
+              ) : (
+
+                <>
+                  <Text
+                    style={styles.publishButtonText}>
+
+                    Publikasikan{'\n'}Lowongan
+
+                  </Text>
 
 
-              <Image
-                source={iconArrow}
-                style={styles.publishArrowImage}
-                resizeMode="contain"
-              />
+                  <Image
+                    source={iconArrow}
+                    style={styles.publishArrowImage}
+                    resizeMode="contain"
+                  />
+                </>
+
+              )}
 
             </TouchableOpacity>
 
 
-            <View style={styles.afterPublishSpace} />
+            <View
+              style={styles.afterPublishSpace}
+            />
 
           </ScrollView>
 
@@ -815,8 +1421,11 @@ const SectionHeader = ({
 
       <View style={styles.sectionLetter}>
 
-        <Text style={styles.sectionLetterText}>
+        <Text
+          style={styles.sectionLetterText}>
+
           {letter}
+
         </Text>
 
       </View>
@@ -1332,9 +1941,39 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
 
-  salaryValue: {
+  salaryInputContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  salaryPrefix: {
     color: '#183247',
-    fontSize: 17,
+    fontSize: 15,
+    fontWeight: '700',
+    marginRight: 4,
+  },
+
+  salaryInput: {
+    flex: 1,
+    color: '#183247',
+    fontSize: 15,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    minWidth: 45,
+  },
+
+  salarySeparator: {
+    color: '#183247',
+    fontSize: 16,
+    fontWeight: '700',
+    marginHorizontal: 5,
+  },
+
+  salaryMonth: {
+    color: '#183247',
+    fontSize: 12,
+    marginLeft: 5,
   },
 
 
@@ -1509,6 +2148,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+  },
+
+  publishButtonDisabled: {
+    opacity: 0.7,
+  },
+
+  loadingButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  loadingButtonText: {
+    marginLeft: 9,
   },
 
   publishButtonText: {

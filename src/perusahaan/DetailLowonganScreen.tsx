@@ -30,59 +30,46 @@ const iconEdit = require('../assets/perusahaan/iconEdit.png');
 const iconPause = require('../assets/perusahaan/iconPause.png');
 const iconDelete = require('../assets/perusahaan/iconDelete.png');
 
-
 /* ============================================================
    COMPONENT
 ============================================================ */
 
 const DetailLowonganScreen = ({navigation}: any) => {
-
   const [showManage, setShowManage] = useState(false);
 
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F8FAFD"
         translucent={false}
       />
 
-      <View style={styles.container}>
+      {/* ======================================================
+          CONTAINER UTAMA
+      ====================================================== */}
 
+      <View style={styles.container}>
         {/* ====================================================
             HEADER
         ==================================================== */}
 
         <View style={styles.header}>
-
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.backButton}
             onPress={() => navigation.goBack()}>
-
-            <Text style={styles.backIcon}>
-              ‹
-            </Text>
-
+            <Text style={styles.backIcon}>‹</Text>
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
-            Detail Lowongan
-          </Text>
+          <Text style={styles.headerTitle}>Detail Lowongan</Text>
 
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.moreButton}>
-
-            <Text style={styles.headerMore}>
-              ⋮
-            </Text>
-
+            <Text style={styles.headerMore}>⋮</Text>
           </TouchableOpacity>
-
         </View>
-
 
         {/* ====================================================
             CONTENT
@@ -92,44 +79,30 @@ const DetailLowonganScreen = ({navigation}: any) => {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
-
           {/* ==================================================
               INFORMASI LOWONGAN
           ================================================== */}
 
           <View style={styles.jobInfoCard}>
-
             {/* STATUS + SISA WAKTU */}
 
             <View style={styles.statusRow}>
-
               <View style={styles.statusBadge}>
-
                 <View style={styles.statusDot} />
 
-                <Text style={styles.statusText}>
-                  AKTIF TAYANG
-                </Text>
-
+                <Text style={styles.statusText}>AKTIF TAYANG</Text>
               </View>
 
-
               <View style={styles.remainingContainer}>
-
                 <Image
                   source={iconClock}
                   style={styles.remainingIcon}
                   resizeMode="contain"
                 />
 
-                <Text style={styles.remainingText}>
-                  Sisa 12 hari lagi
-                </Text>
-
+                <Text style={styles.remainingText}>Sisa 12 hari lagi</Text>
               </View>
-
             </View>
-
 
             {/* JUDUL */}
 
@@ -137,11 +110,9 @@ const DetailLowonganScreen = ({navigation}: any) => {
               Frontend Web Developer (React /Tailwind)
             </Text>
 
-
             {/* PROGRAM */}
 
             <View style={styles.programRow}>
-
               <Image
                 source={iconVerified}
                 style={styles.programIcon}
@@ -151,39 +122,26 @@ const DetailLowonganScreen = ({navigation}: any) => {
               <Text style={styles.programText}>
                 Magang MBKM Terpadu Polinela
               </Text>
-
             </View>
-
 
             {/* BATAS LAMARAN */}
 
             <View style={styles.deadlineBox}>
+              <Text style={styles.deadlineLabel}>Batas Lamaran</Text>
 
-              <Text style={styles.deadlineLabel}>
-                Batas Lamaran
-              </Text>
-
-              <Text style={styles.deadlineDate}>
-                30 Nov 2024
-              </Text>
-
+              <Text style={styles.deadlineDate}>30 Nov 2024</Text>
             </View>
-
           </View>
-
 
           {/* ==================================================
               PENDAFTAR MASUK
           ================================================== */}
 
           <View style={styles.applicantCard}>
-
             {/* HEADER */}
 
             <View style={styles.applicantHeader}>
-
               <View style={styles.applicantHeaderLeft}>
-
                 <Image
                   source={iconProfile}
                   style={styles.applicantHeaderIcon}
@@ -193,79 +151,52 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 <Text style={styles.applicantHeaderText}>
                   PENDAFTAR MASUK
                 </Text>
-
               </View>
 
-
               <View style={styles.reviewBadge}>
-
-                <Text style={styles.reviewBadgeIcon}>
-                  !
-                </Text>
+                <Text style={styles.reviewBadgeIcon}>!</Text>
 
                 <Text style={styles.reviewBadgeText}>
                   4 Butuh Review
                 </Text>
-
               </View>
-
             </View>
-
 
             {/* JUMLAH */}
 
             <View style={styles.applicantNumberRow}>
-
-              <Text style={styles.applicantNumber}>
-                14
-              </Text>
+              <Text style={styles.applicantNumber}>14</Text>
 
               <Text style={styles.candidateLabel}>
                 Kandidat Mahasiswa
               </Text>
-
             </View>
-
 
             {/* AVATAR + LAST REGISTER */}
 
             <View style={styles.applicantBottomRow}>
-
               <View style={styles.avatarGroup}>
-
                 <View style={[styles.avatar, styles.avatar1]}>
-                  <Text style={styles.avatarText}>
-                    RP
-                  </Text>
+                  <Text style={styles.avatarText}>RP</Text>
                 </View>
 
                 <View style={[styles.avatar, styles.avatar2]}>
-                  <Text style={styles.avatarText}>
-                    AZ
-                  </Text>
+                  <Text style={styles.avatarText}>AZ</Text>
                 </View>
 
                 <View style={[styles.avatar, styles.avatar3]}>
-                  <Text style={styles.avatarTextDark}>
-                    MA
-                  </Text>
+                  <Text style={styles.avatarTextDark}>MA</Text>
                 </View>
 
                 <View style={[styles.avatar, styles.avatar4]}>
-                  <Text style={styles.avatarTextDark}>
-                    +11
-                  </Text>
+                  <Text style={styles.avatarTextDark}>+11</Text>
                 </View>
-
               </View>
-
 
               <Text style={styles.lastRegistered}>
                 Terakhir mendaftar 42m lalu
               </Text>
-
             </View>
-
 
             {/* LIHAT SEMUA */}
 
@@ -275,19 +206,13 @@ const DetailLowonganScreen = ({navigation}: any) => {
               onPress={() => {
                 navigation.navigate('ReviewPelamar');
               }}>
-
               <Text style={styles.allApplicantText}>
                 Lihat Semua Pelamar (14)
               </Text>
 
-              <Text style={styles.allApplicantArrow}>
-                →
-              </Text>
-
+              <Text style={styles.allApplicantArrow}>→</Text>
             </TouchableOpacity>
-
           </View>
-
 
           {/* ==================================================
               RINGKASAN & SPESIFIKASI
@@ -297,66 +222,48 @@ const DetailLowonganScreen = ({navigation}: any) => {
             Ringkasan & Spesifikasi Posisi
           </Text>
 
-
           <View style={styles.summaryCard}>
-
             {/* GAJI */}
 
             <View style={styles.summaryRow}>
-
               <View style={styles.summaryIconBox}>
-
                 <Image
                   source={iconSalary}
                   style={styles.summaryIcon}
                   resizeMode="contain"
                 />
-
               </View>
 
-
               <View style={styles.summaryContent}>
-
                 <Text style={styles.summaryLabel}>
                   Uang Saku / Allowance
                 </Text>
 
                 <View style={styles.salaryRow}>
-
                   <Text style={styles.summaryValue}>
                     Rp 2.500.000 - Rp 3.800.000
                   </Text>
 
-                  <Text style={styles.salaryPerMonth}>
-                    /bln
-                  </Text>
-
+                  <Text style={styles.salaryPerMonth}>/bln</Text>
                 </View>
 
                 <Text style={styles.summaryDescription}>
                   Termasuk insentif kehadiran & kuota internet
                 </Text>
-
               </View>
-
             </View>
 
-
             <View style={styles.divider} />
-
           </View>
-
 
           {/* ==================================================
               DESKRIPSI
           ================================================== */}
 
           <View style={styles.descriptionSection}>
-
             <Text style={styles.sectionTitleLarge}>
               Deskripsi & Tanggung Jawab
             </Text>
-
 
             <Text style={styles.descriptionText}>
               Sebagai peserta magang Frontend Developer,
@@ -366,11 +273,9 @@ const DetailLowonganScreen = ({navigation}: any) => {
               Informasi Akademik Generasi Baru.
             </Text>
 
-
             <Text style={styles.responsibilityTitle}>
               Tanggung Jawab Harian:
             </Text>
-
 
             {/* POINT 1 */}
 
@@ -379,14 +284,12 @@ const DetailLowonganScreen = ({navigation}: any) => {
               menggunakan Tailwind CSS dan React.
             </ResponsibilityItem>
 
-
             {/* POINT 2 */}
 
             <ResponsibilityItem>
               Menghubungkan antarmuka frontend dengan
               service RESTful backend secara efisien.
             </ResponsibilityItem>
-
 
             {/* POINT 3 */}
 
@@ -395,7 +298,6 @@ const DetailLowonganScreen = ({navigation}: any) => {
               Senior Software Engineer pendamping.
             </ResponsibilityItem>
 
-
             {/* POINT 4 */}
 
             <ResponsibilityItem>
@@ -403,24 +305,16 @@ const DetailLowonganScreen = ({navigation}: any) => {
               berkala dari perwakilan dosen pembimbing.
             </ResponsibilityItem>
 
-
             {/* ==================================================
                 MENTOR
             ================================================== */}
 
             <View style={styles.mentorCard}>
-
               <View style={styles.mentorIconCircle}>
-
-                <Text style={styles.mentorIcon}>
-                  ?
-                </Text>
-
+                <Text style={styles.mentorIcon}>?</Text>
               </View>
 
-
               <View style={styles.mentorContent}>
-
                 <Text style={styles.mentorTitle}>
                   Mentor Pendamping Industri
                 </Text>
@@ -428,248 +322,194 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 <Text style={styles.mentorName}>
                   Dimas Setiadi, S.Kom (Lead Web Platform)
                 </Text>
-
               </View>
-
             </View>
-
-          </View>
-
-
-          <View style={styles.bottomContentSpace} />
-
-        </ScrollView>
-
-
-        {/* ====================================================
-            BOTTOM ACTION
-        ==================================================== */}
-
-        <View style={styles.bottomAction}>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={styles.manageButton}
-            onPress={() => setShowManage(true)}>
-
-            <Text style={styles.manageIcon}>
-              ⋮
-            </Text>
-
-            <Text style={styles.manageText}>
-              Kelola
-            </Text>
-
-          </TouchableOpacity>
-
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={styles.manageApplicantButton}
-            onPress={() =>
-              navigation.navigate('PelamarLowongan')
-            }>
-
-            <Image
-              source={iconProfile}
-              style={styles.manageApplicantIcon}
-              resizeMode="contain"
-            />
-
-            <Text style={styles.manageApplicantText}>
-              Kelola 14 Pelamar
-            </Text>
-
-          </TouchableOpacity>
-
-        </View>
-
-
-        {/* ====================================================
-            MODAL KELOLA LOWONGAN
-        ==================================================== */}
-
-        <Modal
-          visible={showManage}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowManage(false)}>
-
-          <View style={styles.manageModalContainer}>
-
-            {/* AREA GELAP / BACKGROUND */}
-
-            <TouchableOpacity
-              activeOpacity={1}
-              style={styles.manageOverlay}
-              onPress={() => setShowManage(false)}
-            />
 
             {/* ==================================================
-                BOTTOM SHEET
+                BOTTOM ACTION
+                ADA DI PALING BAWAH HALAMAN
             ================================================== */}
 
-            <View style={styles.manageSheet}>
-
-              {/* HEADER SHEET */}
-
-              <View style={styles.manageSheetHeader}>
-
-                <View style={styles.manageSheetTitleContainer}>
-
-                  <Text style={styles.manageSheetTitle}>
-                    Kelola Lowongan
-                  </Text>
-
-                  <Text style={styles.manageSheetSubtitle}>
-                    Frontend Web Developer (React / Tailwind)
-                  </Text>
-
-                </View>
-
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={styles.manageCloseButton}
-                  onPress={() => setShowManage(false)}>
-
-                  <Text style={styles.manageCloseIcon}>
-                    ×
-                  </Text>
-
-                </TouchableOpacity>
-
-              </View>
-
-
-              {/* ==================================================
-                  EDIT LOWONGAN
-              ================================================== */}
-
+            <View style={styles.bottomAction}>
               <TouchableOpacity
-                activeOpacity={0.8}
-                style={styles.manageMenuCard}>
+                activeOpacity={0.85}
+                style={styles.manageButton}
+                onPress={() => setShowManage(true)}>
+                <Text style={styles.manageIcon}>⋮</Text>
 
-                <View style={styles.manageMenuIconBox}>
-
-                  <Image
-                    source={iconEdit}
-                    style={styles.manageMenuIcon}
-                    resizeMode="contain"
-                  />
-
-                </View>
-
-
-                <View style={styles.manageMenuContent}>
-
-                  <Text style={styles.manageMenuTitle}>
-                    Edit Lowongan
-                  </Text>
-
-                  <Text style={styles.manageMenuDescription}>
-                    Ubah informasi, kriteria, & persyaratan
-                  </Text>
-
-                </View>
-
-
-                <Text style={styles.manageChevron}>
-                  ›
-                </Text>
-
+                <Text style={styles.manageText}>Kelola</Text>
               </TouchableOpacity>
 
-
-              {/* ==================================================
-                  NONAKTIFKAN
-              ================================================== */}
-
               <TouchableOpacity
-                activeOpacity={0.8}
-                style={styles.manageMenuCard}>
+                activeOpacity={0.85}
+                style={styles.manageApplicantButton}
+                onPress={() => navigation.navigate('ReviewPelamar')}>
+                <Image
+                  source={iconProfile}
+                  style={styles.manageApplicantIcon}
+                  resizeMode="contain"
+                />
 
-                <View style={styles.manageMenuIconBox}>
-
-                  <Image
-                    source={iconPause}
-                    style={styles.manageMenuIcon}
-                    resizeMode="contain"
-                  />
-
-                </View>
-
-
-                <View style={styles.manageMenuContent}>
-
-                  <Text style={styles.manageMenuTitle}>
-                    Nonaktifkan Sementara
-                  </Text>
-
-                  <Text style={styles.manageMenuDescription}>
-                    Tutup pendaftaran tanpa menghapus data
-                  </Text>
-
-                </View>
-
-
-                <Text style={styles.manageChevron}>
-                  ›
+                <Text style={styles.manageApplicantText}>
+                  Kelola 14 Pelamar
                 </Text>
-
               </TouchableOpacity>
-
-
-              {/* ==================================================
-                  HAPUS LOWONGAN
-              ================================================== */}
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={styles.manageDeleteCard}>
-
-                <View style={styles.manageDeleteIconBox}>
-
-                  <Image
-                    source={iconDelete}
-                    style={styles.manageDeleteIcon}
-                    resizeMode="contain"
-                  />
-
-                </View>
-
-
-                <View style={styles.manageMenuContent}>
-
-                  <Text style={styles.manageDeleteTitle}>
-                    Hapus Lowongan
-                  </Text>
-
-                  <Text style={styles.manageDeleteDescription}>
-                    Hapus posisi ini secara permanen
-                  </Text>
-
-                </View>
-
-
-                <Text style={styles.manageDeleteChevron}>
-                  ›
-                </Text>
-
-              </TouchableOpacity>
-
             </View>
-
           </View>
 
-        </Modal>
+          {/* ==================================================
+              RUANG BAWAH
+          ================================================== */}
 
+          <View style={styles.bottomContentSpace} />
+        </ScrollView>
       </View>
 
+      {/* ====================================================
+          MODAL KELOLA LOWONGAN
+      ==================================================== */}
+
+      <Modal
+        visible={showManage}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowManage(false)}>
+        <View style={styles.manageModalContainer}>
+          {/* AREA GELAP / BACKGROUND */}
+
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.manageOverlay}
+            onPress={() => setShowManage(false)}
+          />
+
+          {/* ==================================================
+              BOTTOM SHEET
+          ================================================== */}
+
+          <View style={styles.manageSheet}>
+            {/* HEADER SHEET */}
+
+            <View style={styles.manageSheetHeader}>
+              <View style={styles.manageSheetTitleContainer}>
+                <Text style={styles.manageSheetTitle}>
+                  Kelola Lowongan
+                </Text>
+
+                <Text style={styles.manageSheetSubtitle}>
+                  Frontend Web Developer (React / Tailwind)
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={styles.manageCloseButton}
+                onPress={() => setShowManage(false)}>
+                <Text style={styles.manageCloseIcon}>×</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* ==================================================
+                EDIT LOWONGAN
+            ================================================== */}
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.manageMenuCard}
+              onPress={() => {
+                setShowManage(false);
+                navigation.navigate('StatusLowongan');
+              }}>
+              <View style={styles.manageMenuIconBox}>
+                <Image
+                  source={iconEdit}
+                  style={styles.manageMenuIcon}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <View style={styles.manageMenuContent}>
+                <Text style={styles.manageMenuTitle}>
+                  Edit Lowongan
+                </Text>
+
+                <Text style={styles.manageMenuDescription}>
+                  Ubah informasi, kriteria, & persyaratan
+                </Text>
+              </View>
+
+              <Text style={styles.manageChevron}>›</Text>
+            </TouchableOpacity>
+
+            {/* ==================================================
+                NONAKTIFKAN
+            ================================================== */}
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.manageMenuCard}
+              onPress={() => {
+                setShowManage(false);
+                navigation.navigate('KelolaStatusLowongan');
+              }}>
+              <View style={styles.manageMenuIconBox}>
+                <Image
+                  source={iconPause}
+                  style={styles.manageMenuIcon}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <View style={styles.manageMenuContent}>
+                <Text style={styles.manageMenuTitle}>
+                  Nonaktifkan Sementara
+                </Text>
+
+                <Text style={styles.manageMenuDescription}>
+                  Tutup pendaftaran tanpa menghapus data
+                </Text>
+              </View>
+
+              <Text style={styles.manageChevron}>›</Text>
+            </TouchableOpacity>
+
+            {/* ==================================================
+                HAPUS LOWONGAN
+            ================================================== */}
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.manageDeleteCard}
+              onPress={() => {
+                setShowManage(false);
+                navigation.navigate('KelolaStatusLowongan');
+              }}>
+              <View style={styles.manageDeleteIconBox}>
+                <Image
+                  source={iconDelete}
+                  style={styles.manageDeleteIcon}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <View style={styles.manageMenuContent}>
+                <Text style={styles.manageDeleteTitle}>
+                  Hapus Lowongan
+                </Text>
+
+                <Text style={styles.manageDeleteDescription}>
+                  Hapus posisi ini secara permanen
+                </Text>
+              </View>
+
+              <Text style={styles.manageDeleteChevron}>›</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
-
 
 /* ============================================================
    RESPONSIBILITY ITEM
@@ -680,33 +520,22 @@ const ResponsibilityItem = ({
 }: {
   children: React.ReactNode;
 }) => {
-
   return (
     <View style={styles.responsibilityRow}>
-
       <View style={styles.checkCircle}>
-
-        <Text style={styles.checkIcon}>
-          ✓
-        </Text>
-
+        <Text style={styles.checkIcon}>✓</Text>
       </View>
 
-      <Text style={styles.responsibilityText}>
-        {children}
-      </Text>
-
+      <Text style={styles.responsibilityText}>{children}</Text>
     </View>
   );
 };
-
 
 /* ============================================================
    STYLES
 ============================================================ */
 
 const styles = StyleSheet.create({
-
   /* ==========================================================
      BASE
   ========================================================== */
@@ -714,13 +543,13 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#F8FAFD',
+    position: 'relative',
   },
 
   container: {
     flex: 1,
     backgroundColor: '#F8FAFD',
   },
-
 
   /* ==========================================================
      HEADER
@@ -793,7 +622,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-
   /* ==========================================================
      SCROLL
   ========================================================== */
@@ -805,9 +633,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 18,
     paddingTop: 10,
-    paddingBottom: 10,
+    paddingBottom: 20,
   },
-
 
   /* ==========================================================
      JOB INFO
@@ -882,7 +709,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-
   /* ==========================================================
      JOB TITLE
   ========================================================== */
@@ -920,7 +746,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-
   /* ==========================================================
      DEADLINE
   ========================================================== */
@@ -955,7 +780,6 @@ const styles = StyleSheet.create({
 
     marginTop: 1,
   },
-
 
   /* ==========================================================
      APPLICANT CARD
@@ -1053,7 +877,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-
   /* ==========================================================
      APPLICANT NUMBER
   ========================================================== */
@@ -1082,7 +905,6 @@ const styles = StyleSheet.create({
 
     marginLeft: 8,
   },
-
 
   /* ==========================================================
      AVATAR
@@ -1157,7 +979,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
 
-
   /* ==========================================================
      ALL APPLICANT
   ========================================================== */
@@ -1198,7 +1019,6 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
 
-
   /* ==========================================================
      SECTION
   ========================================================== */
@@ -1216,7 +1036,6 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 4,
   },
-
 
   /* ==========================================================
      SUMMARY
@@ -1307,7 +1126,6 @@ const styles = StyleSheet.create({
     marginTop: 11,
   },
 
-
   /* ==========================================================
      DESCRIPTION
   ========================================================== */
@@ -1361,7 +1179,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
-
   /* ==========================================================
      RESPONSIBILITY
   ========================================================== */
@@ -1410,7 +1227,6 @@ const styles = StyleSheet.create({
 
     lineHeight: 25,
   },
-
 
   /* ==========================================================
      MENTOR
@@ -1475,18 +1291,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-
   /* ==========================================================
      BOTTOM
   ========================================================== */
 
   bottomContentSpace: {
-    height: 75,
+    height: 10,
   },
 
   bottomAction: {
-    height: 70,
-
     backgroundColor: '#FFFFFF',
 
     borderTopWidth: 1,
@@ -1497,8 +1310,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
 
     paddingHorizontal: 14,
+    paddingVertical: 12,
 
     gap: 9,
+
+    marginTop: 14,
   },
 
   manageButton: {
@@ -1562,7 +1378,6 @@ const styles = StyleSheet.create({
 
     fontWeight: '700',
   },
-
 
   /* ==========================================================
      MODAL KELOLA LOWONGAN
@@ -1658,7 +1473,6 @@ const styles = StyleSheet.create({
     fontWeight: '300',
   },
 
-
   /* ==========================================================
      MANAGE MENU
   ========================================================== */
@@ -1730,7 +1544,6 @@ const styles = StyleSheet.create({
     marginRight: 2,
   },
 
-
   /* ==========================================================
      DELETE MENU
   ========================================================== */
@@ -1795,7 +1608,6 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     marginRight: 2,
   },
-
 });
 
 export default DetailLowonganScreen;

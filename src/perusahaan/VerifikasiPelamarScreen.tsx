@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 
 /* ============================================================
-   ASSETS
-   ============================================================ */
+  ASSETS
+  ============================================================ */
 
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 const iconCV = require('../assets/perusahaan/iconCV.png');
@@ -28,8 +28,8 @@ const portfolioAkademik = require('../assets/perusahaan/portfolioAkademik.png');
 const portfolioEcommerce = require('../assets/perusahaan/portfolioEcommerce.png');
 
 /* ============================================================
-   COMPONENT
-   ============================================================ */
+  COMPONENT
+  ============================================================ */
 
 const VerifikasiPelamarScreen = ({navigation}: any) => {
   return (
@@ -78,10 +78,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           showsVerticalScrollIndicator={false}
         >
 
-          {/* ==================================================
-              PROFILE CARD
-              ================================================== */}
-
+          {/* PROFILE CARD */}
           <View style={styles.profileCard}>
 
             <View style={styles.profileTop}>
@@ -109,15 +106,15 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 </View>
 
                 <Text style={styles.nim}>
-                  NIM: 21753042
+                  NIM 221051012
                 </Text>
 
                 <Text style={styles.major}>
-                  D4 Rekayasa Perangkat Lunak
+                  Teknik Informatika
                 </Text>
 
                 <Text style={styles.detailText}>
-                  Jurusan Ilmu Komputer • Semester 7
+                  Semester 6 • IPK 3.72
                 </Text>
 
               </View>
@@ -125,27 +122,12 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             </View>
 
 
-            {/* STATUS */}
-
             <View style={styles.statusBox}>
 
               <View style={styles.statusRow}>
 
                 <Text style={styles.statusLabel}>
-                  Posisi Dilamar
-                </Text>
-
-                <Text style={styles.statusValue}>
-                  Frontend Web Developer
-                </Text>
-
-              </View>
-
-
-              <View style={styles.statusRow}>
-
-                <Text style={styles.statusLabel}>
-                  Status Review
+                  Status Lamaran
                 </Text>
 
                 <View style={styles.waitingBadge}>
@@ -153,10 +135,23 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                   <View style={styles.waitingDot} />
 
                   <Text style={styles.waitingText}>
-                    Menunggu Persetujuan Mitra
+                    Menunggu Review
                   </Text>
 
                 </View>
+
+              </View>
+
+
+              <View style={styles.statusRow}>
+
+                <Text style={styles.statusLabel}>
+                  Posisi
+                </Text>
+
+                <Text style={styles.statusValue}>
+                  Frontend Developer
+                </Text>
 
               </View>
 
@@ -165,10 +160,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           </View>
 
 
-          {/* ==================================================
-              CV PELAMAR
-              ================================================== */}
-
+          {/* CV PELAMAR */}
           <View style={styles.section}>
 
             <View style={styles.sectionTitleRow}>
@@ -197,10 +189,11 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 />
 
                 <Text style={styles.cvName}>
-                  CV_BagusPratama.pdf
+                  CV_Bagus_Pratama.pdf
                 </Text>
 
               </View>
+
 
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -208,7 +201,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               >
 
                 <Text style={styles.downloadText}>
-                  Unduh
+                  Lihat CV
                 </Text>
 
                 <Text style={styles.externalIcon}>
@@ -222,10 +215,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           </View>
 
 
-          {/* ==================================================
-              SURAT REKOMENDASI
-              ================================================== */}
-
+          {/* SURAT REKOMENDASI */}
           <View style={styles.recommendationCard}>
 
             <View style={styles.recommendationTop}>
@@ -240,18 +230,19 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
               </View>
 
+
               <View style={styles.recommendationInfo}>
 
                 <Text style={styles.recommendationTitle}>
-                  Surat Rekomendasi Dosen
+                  Surat Rekomendasi
                 </Text>
 
                 <Text style={styles.recommendationName}>
-                  Dr. Hendro, S.Kom., M.T.
+                  Dr. Budi Santoso
                 </Text>
 
                 <Text style={styles.recommendationRole}>
-                  Koordinator Program Studi D4 RPL
+                  Dosen Pembimbing
                 </Text>
 
               </View>
@@ -276,9 +267,10 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             <View style={styles.quoteBox}>
 
               <Text style={styles.quoteText}>
-                “Mahasiswa memiliki etika kerja tinggi, kemandirian
-                memecahkan masalah frontend, dan telah memenuhi
-                standar kompetensi magang industri semester genap.”
+                "Bagus merupakan mahasiswa yang memiliki kemampuan
+                teknis yang sangat baik dan memiliki semangat belajar
+                yang tinggi. Saya merekomendasikan Bagus untuk posisi
+                ini."
               </Text>
 
             </View>
@@ -286,10 +278,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           </View>
 
 
-          {/* ==================================================
-              PORTFOLIO HEADER
-              ================================================== */}
-
+          {/* PORTFOLIO HEADER */}
           <View style={styles.portfolioHeader}>
 
             <View style={styles.portfolioTitleRow}>
@@ -301,22 +290,19 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               />
 
               <Text style={styles.portfolioTitle}>
-                Portofolio Terverifikasi
+                Portfolio
               </Text>
 
             </View>
 
             <Text style={styles.portfolioCount}>
-              2 Proyek Aktif
+              2 Project
             </Text>
 
           </View>
 
 
-          {/* ==================================================
-              PORTFOLIO 1
-              ================================================== */}
-
+          {/* PORTFOLIO 1 */}
           <View style={styles.portfolioCard}>
 
             <Image
@@ -329,39 +315,39 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
               <View style={styles.portfolioNameRow}>
 
-                <Text
-                  style={styles.portfolioName}
-                  numberOfLines={1}
-                >
-                  Portal Akademik Polinela
+                <Text style={styles.portfolioName}>
+                  Sistem Informasi Akademik
                 </Text>
 
                 <View style={styles.techBadge}>
 
                   <Text style={styles.techText}>
-                    React + Vite
+                    React
                   </Text>
 
                 </View>
 
               </View>
 
-              <Text
-                style={styles.portfolioDescription}
-                numberOfLines={2}
-              >
-                Redesain dan pengisian KRS mahasiswa dengan optimalisasi
-                rendering state via React.
+
+              <Text style={styles.portfolioDescription}>
+                Sistem informasi akademik untuk mengelola data
+                mahasiswa dan nilai.
               </Text>
+
 
               <View style={styles.portfolioMeta}>
 
                 <Text style={styles.metaText}>
-                  ◉ 142 commits
+                  2024
                 </Text>
 
                 <Text style={styles.metaText}>
-                  ✦ Nilai Tugas Akhir: A
+                  •
+                </Text>
+
+                <Text style={styles.metaText}>
+                  Web Application
                 </Text>
 
               </View>
@@ -371,10 +357,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           </View>
 
 
-          {/* ==================================================
-              PORTFOLIO 2
-              ================================================== */}
-
+          {/* PORTFOLIO 2 */}
           <View style={styles.portfolioCard}>
 
             <Image
@@ -387,39 +370,39 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
               <View style={styles.portfolioNameRow}>
 
-                <Text
-                  style={styles.portfolioName}
-                  numberOfLines={1}
-                >
-                  E-Commerce UMKM
+                <Text style={styles.portfolioName}>
+                  E-Commerce Platform
                 </Text>
 
                 <View style={styles.techBadge}>
 
                   <Text style={styles.techText}>
-                    Next.js + PWA
+                    Next.js
                   </Text>
 
                 </View>
 
               </View>
 
-              <Text
-                style={styles.portfolioDescription}
-                numberOfLines={2}
-              >
-                Platform katalog digital kerajinan UMKM Lampung dengan
-                integrasi payment.
+
+              <Text style={styles.portfolioDescription}>
+                Platform e-commerce dengan fitur pembayaran dan
+                manajemen produk.
               </Text>
+
 
               <View style={styles.portfolioMeta}>
 
                 <Text style={styles.metaText}>
-                  ◉ PWA Ready
+                  2024
                 </Text>
 
                 <Text style={styles.metaText}>
-                  ◉ Production Deployed
+                  •
+                </Text>
+
+                <Text style={styles.metaText}>
+                  Web Application
                 </Text>
 
               </View>
@@ -428,72 +411,74 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
           </View>
 
-        </ScrollView>
 
+          {/* ====================================================
+              BOTTOM ACTION
+              ==================================================== */}
 
-        {/* ====================================================
-            BOTTOM ACTION
-            ==================================================== */}
-
-        <View style={styles.bottomContainer}>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={styles.acceptButton}
-            onPress={() => navigation.navigate('VerifikasiAkademik')}
-          >
-
-            <Image
-              source={iconAccept}
-              style={styles.acceptIcon}
-              resizeMode="contain"
-            />
-
-            <Text style={styles.acceptText}>
-              Terima & Loloskan ke Wawancara
-            </Text>
-
-          </TouchableOpacity>
-
-
-          <View style={styles.bottomRow}>
+          <View style={styles.bottomContainer}>
 
             <TouchableOpacity
               activeOpacity={0.85}
-              style={styles.contactButton}
+              style={styles.acceptButton}
+              onPress={() => navigation.navigate('VerifikasiAkademik')}
             >
 
               <Image
-                source={iconChat}
-                style={styles.bottomIcon}
+                source={iconAccept}
+                style={styles.acceptIcon}
                 resizeMode="contain"
               />
 
-              <Text style={styles.contactText}>
-                Hubungi
+              <Text style={styles.acceptText}>
+                Terima & Loloskan ke Wawancara
               </Text>
 
             </TouchableOpacity>
 
 
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={styles.rejectButton}
-            >
+            <View style={styles.bottomRow}>
 
-              <Text style={styles.rejectX}>
-                ×
-              </Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.contactButton}
+                onPress={() => navigation.navigate('ChatDetail')}
+              >
 
-              <Text style={styles.rejectText}>
-                Tolak Lamaran
-              </Text>
+                <Image
+                  source={iconChat}
+                  style={styles.bottomIcon}
+                  resizeMode="contain"
+                />
 
-            </TouchableOpacity>
+                <Text style={styles.contactText}>
+                  Hubungi
+                </Text>
+
+              </TouchableOpacity>
+
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.rejectButton}
+                onPress={() => navigation.navigate('ReviewPelamar')}
+              >
+
+                <Text style={styles.rejectX}>
+                  ×
+                </Text>
+
+                <Text style={styles.rejectText}>
+                  Tolak Lamaran
+                </Text>
+
+              </TouchableOpacity>
+
+            </View>
 
           </View>
 
-        </View>
+        </ScrollView>
 
       </View>
 
@@ -501,10 +486,9 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
   );
 };
 
-
 /* ============================================================
-   STYLES
-   ============================================================ */
+  STYLES
+  ============================================================ */
 
 const styles = StyleSheet.create({
 
@@ -517,11 +501,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F7FAFD',
   },
-
-
-  /* ==========================================================
-     HEADER
-     ========================================================== */
 
   header: {
     height: 94,
@@ -562,11 +541,6 @@ const styles = StyleSheet.create({
     height: 44,
   },
 
-
-  /* ==========================================================
-     SCROLL
-     ========================================================== */
-
   scroll: {
     flex: 1,
   },
@@ -576,11 +550,6 @@ const styles = StyleSheet.create({
     paddingTop: 13,
     paddingBottom: 20,
   },
-
-
-  /* ==========================================================
-     PROFILE CARD
-     ========================================================== */
 
   profileCard: {
     backgroundColor: '#FFFFFF',
@@ -644,11 +613,6 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
-
-  /* ==========================================================
-     STATUS CARD
-     ========================================================== */
-
   statusBox: {
     marginTop: 11,
     paddingVertical: 10,
@@ -701,11 +665,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-
-  /* ==========================================================
-     SECTION
-     ========================================================== */
-
   section: {
     marginBottom: 11,
   },
@@ -728,11 +687,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     fontWeight: '800',
   },
-
-
-  /* ==========================================================
-     CV CARD
-     ========================================================== */
 
   cvCard: {
     minHeight: 54,
@@ -778,11 +732,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     marginLeft: 2,
   },
-
-
-  /* ==========================================================
-     RECOMMENDATION CARD
-     ========================================================== */
 
   recommendationCard: {
     backgroundColor: '#FFFFFF',
@@ -864,11 +813,6 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 
-
-  /* ==========================================================
-     PORTFOLIO
-     ========================================================== */
-
   portfolioHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -898,7 +842,6 @@ const styles = StyleSheet.create({
     color: '#68747B',
     fontSize: 12,
   },
-
 
   portfolioCard: {
     backgroundColor: '#FFFFFF',
@@ -966,11 +909,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginRight: 9,
   },
-
-
-  /* ==========================================================
-     BOTTOM
-     ========================================================== */
 
   bottomContainer: {
     backgroundColor: '#FFFFFF',

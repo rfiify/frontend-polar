@@ -40,6 +40,9 @@ const iconSendMessage =
   require('../assets/perusahaan/iconSendMessage.png');
 
 // AKSI CEPAT HRD
+const iconQuickAction =
+  require('../assets/perusahaan/iconQuickAction.png');
+
 const iconContract =
   require('../assets/perusahaan/iconContract.png');
 
@@ -50,6 +53,7 @@ const iconSchedule =
 const ChatDetailScreen = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
+
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F7F9FC"
@@ -57,7 +61,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
 
         {/* =================================================
             HEADER
@@ -68,7 +73,8 @@ const ChatDetailScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.backButton}
-            onPress={() => navigation.goBack()}>
+            onPress={() => navigation.goBack()}
+          >
 
             <Text style={styles.backIcon}>
               ‹
@@ -98,7 +104,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.moreButton}>
+            style={styles.moreButton}
+          >
 
             <Text style={styles.moreIcon}>
               ⋮
@@ -116,7 +123,8 @@ const ChatDetailScreen = ({navigation}: any) => {
         <ScrollView
           style={styles.chatScroll}
           contentContainerStyle={styles.chatContent}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
 
           {/* =================================================
               KEMITRAAN RESMI KAMPUS
@@ -217,7 +225,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.7}
-              style={styles.detailButton}>
+              style={styles.detailButton}
+            >
 
               <Text style={styles.detailButtonText}>
                 Detail
@@ -385,9 +394,19 @@ const ChatDetailScreen = ({navigation}: any) => {
 
             <View style={styles.quickHeader}>
 
-              <Text style={styles.quickTitle}>
-                ⚡ Aksi Cepat HRD
-              </Text>
+              <View style={styles.quickTitleRow}>
+
+                <Image
+                  source={iconQuickAction}
+                  style={styles.quickTitleIcon}
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.quickTitle}>
+                  Aksi Cepat HRD
+                </Text>
+
+              </View>
 
 
               <TouchableOpacity activeOpacity={0.7}>
@@ -407,7 +426,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.7}
-                style={styles.quickAction}>
+                style={styles.quickAction}
+              >
 
                 <Image
                   source={iconContract}
@@ -426,7 +446,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.7}
-                style={styles.quickAction}>
+                style={styles.quickAction}
+              >
 
                 <Image
                   source={iconSchedule}
@@ -455,7 +476,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.attachmentButton}>
+            style={styles.attachmentButton}
+          >
 
             <Image
               source={iconAttachment}
@@ -476,7 +498,8 @@ const ChatDetailScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.sendButton}>
+            style={styles.sendButton}
+          >
 
             <Image
               source={iconSendMessage}
@@ -489,6 +512,7 @@ const ChatDetailScreen = ({navigation}: any) => {
         </View>
 
       </KeyboardAvoidingView>
+
     </SafeAreaView>
   );
 };
@@ -523,24 +547,24 @@ const styles = StyleSheet.create({
   },
 
   backButton: {
-    width: 32,
-    height: 42,
+    width: 38,
+    height: 46,
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
 
   backIcon: {
-    fontSize: 34,
-    lineHeight: 38,
+    fontSize: 40,
+    lineHeight: 43,
     color: '#102E43',
     fontWeight: '300',
   },
 
   headerAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    marginRight: 9,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    marginRight: 10,
   },
 
   headerInfo: {
@@ -550,19 +574,19 @@ const styles = StyleSheet.create({
 
   headerName: {
     color: '#102E43',
-    fontSize: 15.5,
+    fontSize: 18,
     fontWeight: '800',
   },
 
   headerSubtitle: {
     color: '#657079',
-    fontSize: 10.5,
-    marginTop: 2,
+    fontSize: 13,
+    marginTop: 3,
   },
 
   moreButton: {
-    width: 42,
-    height: 50,
+    width: 40,
+    height: 46,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 'auto',
@@ -570,9 +594,9 @@ const styles = StyleSheet.create({
 
   moreIcon: {
     color: '#15506E',
-    fontSize: 30,
-    lineHeight: 34,
-    fontWeight: '900',
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '800',
   },
 
 
@@ -584,8 +608,8 @@ const styles = StyleSheet.create({
 
   chatContent: {
     paddingHorizontal: 18,
-    paddingTop: 4,
-    paddingBottom: 18,
+    paddingTop: 7,
+    paddingBottom: 22,
   },
 
 
@@ -593,28 +617,28 @@ const styles = StyleSheet.create({
 
   verifiedCard: {
     width: '100%',
-    minHeight: 72,
+    minHeight: 84,
     backgroundColor: '#D5EBFF',
-    borderRadius: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 10,
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
     flexDirection: 'row',
-    marginBottom: 10,
+    marginBottom: 12,
   },
 
   verifiedIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 9,
     backgroundColor: '#005F66',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 9,
+    marginRight: 10,
   },
 
   verifiedIcon: {
-    width: 19,
-    height: 19,
+    width: 22,
+    height: 22,
   },
 
   verifiedContent: {
@@ -624,34 +648,34 @@ const styles = StyleSheet.create({
   verifiedTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
   },
 
   verifiedTitle: {
-    flex: 1,
     color: '#123247',
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '800',
-    marginRight: 6,
+    marginRight: 7,
   },
 
   verifiedBadge: {
     backgroundColor: '#004C4E',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 10,
   },
 
   verifiedBadgeText: {
     color: '#FFFFFF',
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: '800',
   },
 
   verifiedDescription: {
     color: '#465761',
-    fontSize: 9.5,
-    lineHeight: 13,
-    marginTop: 4,
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginTop: 5,
   },
 
 
@@ -659,31 +683,31 @@ const styles = StyleSheet.create({
 
   jobCard: {
     width: '100%',
-    minHeight: 65,
+    minHeight: 76,
     backgroundColor: '#FFFFFF',
-    borderRadius: 11,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E9EEF2',
-    paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 13,
   },
 
   jobIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 9,
     backgroundColor: '#CDEBFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 9,
+    marginRight: 10,
   },
 
   jobIcon: {
-    width: 19,
-    height: 19,
+    width: 22,
+    height: 22,
   },
 
   jobInfo: {
@@ -692,9 +716,9 @@ const styles = StyleSheet.create({
 
   jobTitle: {
     color: '#173247',
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '800',
-    marginBottom: 4,
+    marginBottom: 5,
   },
 
   jobBottomRow: {
@@ -705,51 +729,52 @@ const styles = StyleSheet.create({
   jobCampus: {
     flex: 1,
     color: '#58636B',
-    fontSize: 9.5,
+    fontSize: 11,
   },
 
   jobDivider: {
     width: 1,
-    height: 22,
+    height: 25,
     backgroundColor: '#D9E0E5',
-    marginHorizontal: 8,
+    marginHorizontal: 9,
   },
 
   ipkBox: {
-    width: 35,
+    width: 40,
   },
 
   ipkLabel: {
     color: '#43515A',
-    fontSize: 9,
+    fontSize: 10,
   },
 
   ipkValue: {
     color: '#00636D',
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '700',
+    marginTop: 1,
   },
 
   detailButton: {
-    height: 27,
-    paddingHorizontal: 9,
-    borderRadius: 15,
+    height: 31,
+    paddingHorizontal: 10,
+    borderRadius: 16,
     backgroundColor: '#DCEFFF',
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 5,
+    marginLeft: 6,
   },
 
   detailButtonText: {
     color: '#246184',
-    fontSize: 9,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 
   detailArrow: {
     color: '#246184',
-    fontSize: 15,
-    marginLeft: 2,
+    fontSize: 17,
+    marginLeft: 3,
   },
 
 
@@ -757,26 +782,26 @@ const styles = StyleSheet.create({
 
   datePill: {
     alignSelf: 'center',
-    maxWidth: '92%',
-    minHeight: 22,
-    paddingHorizontal: 9,
-    borderRadius: 12,
+    maxWidth: '94%',
+    minHeight: 28,
+    paddingHorizontal: 11,
+    borderRadius: 15,
     backgroundColor: '#D9EDFC',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 15,
   },
 
   dateIcon: {
     color: '#316A89',
-    fontSize: 9,
-    marginRight: 4,
+    fontSize: 11,
+    marginRight: 5,
   },
 
   dateText: {
     color: '#34576B',
-    fontSize: 8.5,
+    fontSize: 10.5,
     fontWeight: '600',
   },
 
@@ -787,41 +812,41 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'flex-end',
-    marginBottom: 13,
-    paddingRight: 24,
+    marginBottom: 15,
+    paddingRight: 20,
   },
 
   messageAvatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    marginRight: 7,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    marginRight: 8,
   },
 
   incomingMessage: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopRightRadius: 14,
-    borderBottomRightRadius: 14,
-    borderBottomLeftRadius: 14,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: 16,
     borderWidth: 1,
     borderColor: '#EDF0F2',
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingHorizontal: 15,
+    paddingVertical: 13,
   },
 
   messageText: {
     color: '#243B4A',
-    fontSize: 12.5,
-    lineHeight: 21,
+    fontSize: 14.5,
+    lineHeight: 23,
   },
 
   messageTime: {
     alignSelf: 'flex-end',
     color: '#8A9399',
-    fontSize: 8.5,
+    fontSize: 10,
     fontWeight: '600',
-    marginTop: 6,
+    marginTop: 7,
   },
 
 
@@ -830,40 +855,40 @@ const styles = StyleSheet.create({
   outgoingRow: {
     width: '100%',
     alignItems: 'flex-end',
-    marginBottom: 13,
+    marginBottom: 15,
   },
 
   outgoingMessage: {
     width: '83%',
     backgroundColor: '#173F5A',
-    borderRadius: 15,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    borderRadius: 17,
+    paddingHorizontal: 15,
+    paddingVertical: 13,
   },
 
   outgoingText: {
     color: '#FFFFFF',
-    fontSize: 12.5,
-    lineHeight: 21,
+    fontSize: 14.5,
+    lineHeight: 23,
   },
 
   outgoingMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    marginTop: 5,
+    marginTop: 6,
   },
 
   outgoingTime: {
     color: '#BBD0DD',
-    fontSize: 8.5,
+    fontSize: 10,
     fontWeight: '600',
   },
 
   checkIcon: {
     color: '#BBD0DD',
-    fontSize: 9,
-    marginLeft: 3,
+    fontSize: 10,
+    marginLeft: 4,
     fontWeight: '700',
   },
 
@@ -874,27 +899,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 7,
+    marginTop: 8,
   },
 
   scheduleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#DDF2FC',
-    borderRadius: 10,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
+    borderRadius: 11,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
 
   scheduleIcon: {
-    width: 10,
-    height: 10,
-    marginRight: 3,
+    width: 12,
+    height: 12,
+    marginRight: 4,
   },
 
   scheduleText: {
     color: '#22627C',
-    fontSize: 7.5,
+    fontSize: 9,
     fontWeight: '700',
   },
 
@@ -905,21 +930,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
-    marginBottom: 20,
+    marginTop: 5,
+    marginBottom: 23,
   },
 
   activeDot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
     backgroundColor: '#008B82',
-    marginRight: 5,
+    marginRight: 6,
   },
 
   activeStatusText: {
     color: '#5E686F',
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -928,26 +953,37 @@ const styles = StyleSheet.create({
 
   quickActionSection: {
     marginTop: 0,
-    marginBottom: 8,
+    marginBottom: 9,
   },
 
   quickHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 16,
     paddingHorizontal: 1,
+  },
+
+  quickTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  quickTitleIcon: {
+    width: 18,
+    height: 18,
+    marginRight: 5,
   },
 
   quickTitle: {
     color: '#52606A',
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '800',
   },
 
   templateText: {
     color: '#2C6B8D',
-    fontSize: 9.5,
+    fontSize: 11,
     fontWeight: '700',
   },
 
@@ -959,21 +995,21 @@ const styles = StyleSheet.create({
 
   quickAction: {
     width: '49%',
-    minHeight: 28,
+    minHeight: 34,
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   quickActionIcon: {
-    width: 18,
-    height: 18,
-    marginRight: 6,
+    width: 21,
+    height: 21,
+    marginRight: 7,
   },
 
   quickActionText: {
     flex: 1,
     color: '#2A526B',
-    fontSize: 10,
+    fontSize: 11.5,
     fontWeight: '600',
   },
 
@@ -981,44 +1017,44 @@ const styles = StyleSheet.create({
   /* ================= INPUT ================= */
 
   inputArea: {
-    height: 68,
+    height: 74,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#EEF1F4',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingVertical: 10,
   },
 
   attachmentButton: {
-    width: 42,
-    height: 48,
+    width: 44,
+    height: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   attachmentIcon: {
-    width: 23,
-    height: 23,
+    width: 25,
+    height: 25,
   },
 
   messageInput: {
     flex: 1,
-    height: 46,
+    height: 50,
     backgroundColor: '#EDF4FA',
-    borderRadius: 14,
-    paddingHorizontal: 14,
+    borderRadius: 15,
+    paddingHorizontal: 15,
     paddingVertical: 0,
     color: '#203A4C',
-    fontSize: 13,
+    fontSize: 14,
     marginHorizontal: 5,
   },
 
   sendButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 50,
+    height: 50,
+    borderRadius: 15,
     backgroundColor: '#073852',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1026,8 +1062,8 @@ const styles = StyleSheet.create({
   },
 
   sendIcon: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
   },
 
 });

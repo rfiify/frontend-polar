@@ -24,25 +24,47 @@ const API_URL = 'http://10.0.2.2:5000';
   ASSETS
 ============================================================ */
 
-const iconCompany = require('../assets/perusahaan//lowongan/iconCompany.png');
-const iconVerified = require('../assets/perusahaan/iconVerified.png');
+const iconCompany = require('../assets/perusahaan/lowongan/iconCompany.png');
+const iconVerified = require('../assets/perusahaan/lowongan/iconVerified.png');
 
-const iconApplicant = require('../assets/perusahaan/iconApplicant.png');
-const iconVerification = require('../assets/perusahaan/iconVerification.png');
-const iconClock = require('../assets/perusahaan/iconClock.png');
+const iconApplicant = require('../assets/perusahaan/lowongan/iconApplicant.png');
+const iconVerification = require('../assets/perusahaan/lowongan/iconVerification.png');
+const iconClock = require('../assets/perusahaan/lowongan/iconClock.png');
 const iconCheck = require('../assets/perusahaan/iconCheck.png');
 const iconSalary = require('../assets/perusahaan/iconSalary.png');
 const iconLocation = require('../assets/perusahaan/iconLocation.png');
 const iconPriority = require('../assets/perusahaan/iconPriority.png');
 const iconBriefcase = require('../assets/perusahaan/iconBriefcase.png');
 
+/* ============================================================
+  ICON ASSETS
+============================================================ */
+
+const iconBack = require('../assets/perusahaan/lowongan/iconBack.png');
+const iconSearch = require('../assets/perusahaan/iconSearch.png');
+const iconMore = require('../assets/perusahaan/iconMore.png');
+
+/*
+  LOGO KHUSUS VERIFIKASI LOWONGAN 3
+  Ganti nama file/path kalau nama asset lo berbeda.
+*/
+const iconVerification3 = require(
+  '../assets/perusahaan/lowongan/iconVerification3.png',
+);
+
+/*
+  LOGO KHUSUS TOMBOL CEK VALIDASI
+  Ganti nama file/path kalau nama asset lo berbeda.
+*/
+const iconCekValidasi = require(
+  '../assets/perusahaan/lowongan/iconCekValidasi.png',
+);
 
 /* ============================================================
   COMPONENT
 ============================================================ */
 
 const LowonganPerusahaanScreen = ({navigation}: any) => {
-
   /* ==========================================================
     BACKEND
     TIDAK MENGUBAH TAMPILAN UI
@@ -58,34 +80,24 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
           return;
         }
 
-        const response = await fetch(
-          `${API_URL}/jobs/company`,
-          {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
+        const response = await fetch(`${API_URL}/jobs/company`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
           },
-        );
+        });
 
         const result = await response.json();
 
         console.log('LOWONGAN BACKEND:', result);
 
         if (!response.ok) {
-          console.log(
-            'Gagal mengambil lowongan:',
-            result,
-          );
+          console.log('Gagal mengambil lowongan:', result);
           return;
         }
-
       } catch (error) {
-        console.log(
-          'ERROR GET LOWONGAN:',
-          error,
-        );
+        console.log('ERROR GET LOWONGAN:', error);
       }
     };
 
@@ -94,7 +106,6 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F8FAFD"
@@ -102,39 +113,34 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
       />
 
       <View style={styles.container}>
-
         {/* ====================================================
             HEADER
         ==================================================== */}
 
         <View style={styles.header}>
-
           <TouchableOpacity
             style={styles.backButton}
             activeOpacity={0.7}
             onPress={() => navigation.goBack()}>
-
-            <Text style={styles.backIcon}>
-              ‹
-            </Text>
-
+            <Image
+              source={iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
-            Lowongan
-          </Text>
+          <Text style={styles.headerTitle}>Lowongan</Text>
 
           <TouchableOpacity
             style={styles.searchButton}
             activeOpacity={0.7}>
-
-            <View style={styles.searchCircle} />
-            <View style={styles.searchHandle} />
-
+            <Image
+              source={iconSearch}
+              style={styles.searchIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
-
         </View>
-
 
         {/* ====================================================
             CONTENT
@@ -161,48 +167,35 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
                 styles.filterTab,
                 styles.filterTabActive,
               ]}>
-
               <Text style={styles.filterTextActive}>
                 Semua (6)
               </Text>
-
             </TouchableOpacity>
-
 
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.filterTab}>
-
               <Text style={styles.filterText}>
                 Aktif (5)
               </Text>
-
             </TouchableOpacity>
-
 
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.filterTab}>
-
               <Text style={styles.filterText}>
                 Review Kampus (1)
               </Text>
-
             </TouchableOpacity>
-
 
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.filterTab}>
-
               <Text style={styles.filterText}>
                 Ditutup
               </Text>
-
             </TouchableOpacity>
-
           </ScrollView>
-
 
           {/* ==================================================
               LOWONGAN 1
@@ -227,7 +220,6 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
             }}
           />
 
-
           {/* ==================================================
               LOWONGAN 2
           ================================================== */}
@@ -245,7 +237,6 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
             navigation={navigation}
           />
 
-
           {/* ==================================================
               LOWONGAN 3
           ================================================== */}
@@ -259,44 +250,34 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
             salary="Rp 4.500.000 - Rp 6.000.000 / bln"
             applicants="5 Pelamar"
             verification="1 Verifikasi"
+            verificationType="third"
             navigation={navigation}
           />
-
 
           {/* ==================================================
               LOWONGAN 4 - REVIEW KAMPUS
           ================================================== */}
 
           <View style={styles.reviewCard}>
-
             <View style={styles.reviewTopRow}>
-
               <View style={styles.reviewStatusBadge}>
-
-                <Text style={styles.reviewStatusIcon}>
-                  ↻
-                </Text>
-
                 <Text style={styles.reviewStatusText}>
                   Meninjau Kurikulum Jurusan
                 </Text>
-
               </View>
 
-              <Text style={styles.moreIcon}>
-                ⋮
-              </Text>
-
+              <Image
+                source={iconMore}
+                style={styles.moreIcon}
+                resizeMode="contain"
+              />
             </View>
-
 
             <Text style={styles.reviewTitle}>
               IoT Engineer & Smart Agriculture
             </Text>
 
-
             <View style={styles.reviewSubtitleRow}>
-
               <Image
                 source={iconLocation}
                 style={styles.smallLocationIcon}
@@ -306,12 +287,9 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
               <Text style={styles.reviewSubtitle}>
                 Riset Vokasi • Teaching Factory Lab Pertanian Polinela
               </Text>
-
             </View>
 
-
             <View style={styles.salaryBadge}>
-
               <Image
                 source={iconSalary}
                 style={styles.salaryIcon}
@@ -321,12 +299,9 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
               <Text style={styles.salaryText}>
                 Rp 3.500.000 / proyek riset
               </Text>
-
             </View>
 
-
             <View style={styles.validationBox}>
-
               <Image
                 source={iconPriority}
                 style={styles.validationIcon}
@@ -334,7 +309,6 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
               />
 
               <View style={styles.validationTextContainer}>
-
                 <Text style={styles.validationTitle}>
                   Sedang divalidasi oleh Unit Kerja Sama Polinela
                 </Text>
@@ -344,14 +318,10 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
                   jurusan Teknologi Pertanian & Rekayasa Perangkat
                   Lunak.
                 </Text>
-
               </View>
-
             </View>
 
-
             <View style={styles.reviewBottom}>
-
               <Text style={styles.noApplicant}>
                 0 Pelamar (Belum dibuka publik)
               </Text>
@@ -360,8 +330,9 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
                 activeOpacity={0.8}
                 style={styles.validationButton}>
 
+                {/* LOGO KHUSUS CEK VALIDASI */}
                 <Image
-                  source={iconVerification}
+                  source={iconCekValidasi}
                   style={styles.validationButtonIcon}
                   resizeMode="contain"
                 />
@@ -369,34 +340,25 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
                 <Text style={styles.validationButtonText}>
                   Cek Validasi
                 </Text>
-
               </TouchableOpacity>
-
             </View>
-
           </View>
 
           <View style={styles.bottomSpace} />
-
         </ScrollView>
-
 
         {/* ====================================================
             BOTTOM NAVIGATION
-            SEKARANG MENGGUNAKAN PERUSAHAAN NAVBAR
         ==================================================== */}
 
         <PerusahaanNavbar
           navigation={navigation}
           activeScreen="LowonganPerusahaan"
         />
-
       </View>
-
     </SafeAreaView>
   );
 };
-
 
 /* ============================================================
   JOB CARD COMPONENT
@@ -412,13 +374,13 @@ type JobCardProps = {
   applicants: string;
   candidate?: string;
   verification?: string;
+  verificationType?: 'normal' | 'third';
   deadline?: string;
   remaining?: string;
   manageCount?: string;
   navigation?: any;
   onPress?: () => void;
 };
-
 
 const JobCard = ({
   status,
@@ -430,38 +392,31 @@ const JobCard = ({
   applicants,
   candidate,
   verification,
+  verificationType = 'normal',
   deadline,
   remaining,
   manageCount,
+  navigation,
   onPress,
 }: JobCardProps) => {
-
   return (
-
     <TouchableOpacity
       activeOpacity={0.95}
       style={styles.jobCard}
       onPress={onPress}
-      disabled={!onPress}
-    >
+      disabled={!onPress}>
 
       <View style={styles.jobTopRow}>
-
         <View style={styles.badgeGroup}>
-
           <View style={styles.activeBadge}>
-
             <View style={styles.activeDot} />
 
             <Text style={styles.activeBadgeText}>
               {status}
             </Text>
-
           </View>
 
-
           <View style={styles.partnerBadge}>
-
             {partner === 'Mitra Polinela' && (
               <Image
                 source={iconVerified}
@@ -473,27 +428,23 @@ const JobCard = ({
             <Text style={styles.partnerText}>
               {partner}
             </Text>
-
           </View>
-
         </View>
 
-
-        <Text style={styles.moreIcon}>
-          ⋮
-        </Text>
-
+        {/* MORE ICON DIPERKECIL */}
+        <Image
+          source={iconMore}
+          style={styles.moreIcon}
+          resizeMode="contain"
+        />
       </View>
-
 
       <Text style={styles.jobTitle}>
         {title}
       </Text>
 
-
       {subtitle && (
         <View style={styles.subtitleRow}>
-
           <Image
             source={iconBriefcase}
             style={styles.subtitleIcon}
@@ -503,13 +454,10 @@ const JobCard = ({
           <Text style={styles.subtitleText}>
             {subtitle}
           </Text>
-
         </View>
       )}
 
-
       <View style={styles.salaryBadge}>
-
         <Image
           source={iconSalary}
           style={styles.salaryIcon}
@@ -519,27 +467,19 @@ const JobCard = ({
         <Text style={styles.salaryText}>
           {salary}
         </Text>
-
       </View>
 
-
       <View style={styles.applicantBox}>
-
         <View style={styles.applicantLeft}>
-
           <View style={styles.applicantIconBox}>
-
             <Image
               source={iconApplicant}
               style={styles.applicantIcon}
               resizeMode="contain"
             />
-
           </View>
 
-
           <View style={styles.applicantInformation}>
-
             <Text style={styles.applicantTitle}>
               {applicants}
             </Text>
@@ -549,48 +489,65 @@ const JobCard = ({
                 {candidate}
               </Text>
             )}
-
           </View>
-
         </View>
-
 
         {verification && (
           <View
             style={[
               styles.verificationBadge,
-              verification.includes('4')
-                ? styles.verificationDanger
-                : styles.verificationNormal,
+
+              /*
+                LOWONGAN 1 + LOWONGAN 2
+                = MERAH
+
+                LOWONGAN 3
+                = BIRU AGAK GELAP
+              */
+
+              verificationType === 'third'
+                ? styles.verificationThird
+                : verification.includes('4') ||
+                    verification.includes('3')
+                  ? styles.verificationDanger
+                  : styles.verificationNormal,
             ]}>
 
-            <Image
-              source={iconVerification}
-              style={styles.verificationIcon}
-              resizeMode="contain"
-            />
+            {/* LOGO LOWONGAN 3 PUNYA IMPORT SENDIRI */}
+            {verificationType === 'third' ? (
+              <Image
+                source={iconVerification3}
+                style={styles.verificationIcon}
+                resizeMode="contain"
+              />
+            ) : (
+              <Image
+                source={iconVerification}
+                style={styles.verificationIcon}
+                resizeMode="contain"
+              />
+            )}
 
             <Text
               style={[
                 styles.verificationText,
-                verification.includes('4')
-                  ? styles.verificationTextDanger
-                  : styles.verificationTextNormal,
+
+                verificationType === 'third'
+                  ? styles.verificationTextThird
+                  : verification.includes('4') ||
+                      verification.includes('3')
+                    ? styles.verificationTextDanger
+                    : styles.verificationTextNormal,
               ]}>
               {verification}
             </Text>
-
           </View>
         )}
-
       </View>
-
 
       {deadline && (
         <View style={styles.jobBottomRow}>
-
           <View style={styles.deadlineContainer}>
-
             <Image
               source={iconClock}
               style={styles.clockIcon}
@@ -606,47 +563,42 @@ const JobCard = ({
                 {' '}{remaining}
               </Text>
             )}
-
           </View>
-
 
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.manageButton}
-            onPress={(event) => {
+            onPress={event => {
               event.stopPropagation();
+
+              navigation?.navigate('ReviewPelamar');
             }}>
 
             <Text style={styles.manageText}>
-              Kelola{'\n'}Pelamar
+              Kelola
+              {'\n'}
+              Pelamar
             </Text>
 
             {manageCount && (
               <View style={styles.manageCountCircle}>
-
                 <Text style={styles.manageCountText}>
                   {manageCount}
                 </Text>
-
               </View>
             )}
-
           </TouchableOpacity>
-
         </View>
       )}
-
     </TouchableOpacity>
   );
 };
-
 
 /* ============================================================
   STYLES
 ============================================================ */
 
 const styles = StyleSheet.create({
-
   safeArea: {
     flex: 1,
     backgroundColor: '#F8FAFD',
@@ -656,7 +608,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFD',
   },
-
 
   /* ==========================================================
      HEADER
@@ -682,11 +633,8 @@ const styles = StyleSheet.create({
   },
 
   backIcon: {
-    fontSize: 34,
-    lineHeight: 34,
-    color: '#062D47',
-    fontWeight: '300',
-    marginTop: -3,
+    width: 22,
+    height: 22,
   },
 
   headerTitle: {
@@ -702,35 +650,12 @@ const styles = StyleSheet.create({
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
   },
 
-  searchCircle: {
-    width: 15,
-    height: 15,
-    borderWidth: 2.5,
-    borderColor: '#062D47',
-    borderRadius: 20,
-    position: 'absolute',
-    top: 5,
-    left: 6,
+  searchIcon: {
+    width: 22,
+    height: 22,
   },
-
-  searchHandle: {
-    width: 8,
-    height: 2.5,
-    backgroundColor: '#062D47',
-    transform: [
-      {
-        rotate: '45deg',
-      },
-    ],
-    position: 'absolute',
-    right: 4,
-    bottom: 7,
-    borderRadius: 2,
-  },
-
 
   /* ==========================================================
      SCROLL
@@ -745,7 +670,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 16,
   },
-
 
   /* ==========================================================
      FILTER
@@ -769,6 +693,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#EEF2F5',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 
   filterTabActive: {
@@ -787,7 +713,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
   },
-
 
   /* ==========================================================
      JOB CARD
@@ -835,9 +760,9 @@ const styles = StyleSheet.create({
   },
 
   activeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 5,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
     backgroundColor: '#34749A',
     marginRight: 5,
   },
@@ -869,13 +794,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
+  /*
+    MORE / TITIK TIGA DIPERKECIL
+  */
   moreIcon: {
-    fontSize: 21,
-    color: '#747C82',
-    lineHeight: 21,
-    marginLeft: 8,
+    width: 13,
+    height: 18,
+    marginLeft: 6,
   },
-
 
   /* ==========================================================
      JOB TITLE
@@ -888,7 +814,6 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     fontWeight: '800',
   },
-
 
   /* ==========================================================
      SUBTITLE
@@ -912,7 +837,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flex: 1,
   },
-
 
   /* ==========================================================
      SALARY
@@ -940,7 +864,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-
 
   /* ==========================================================
      APPLICANT
@@ -994,7 +917,6 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
 
-
   /* ==========================================================
      VERIFICATION
   ========================================================== */
@@ -1008,12 +930,27 @@ const styles = StyleSheet.create({
     maxWidth: 155,
   },
 
+  /*
+    LOWONGAN 1 DAN LOWONGAN 2
+    MERAH
+  */
   verificationDanger: {
     backgroundColor: '#FFD6D5',
   },
 
+  /*
+    DEFAULT / NORMAL
+  */
   verificationNormal: {
     backgroundColor: '#DCEFFC',
+  },
+
+  /*
+    LOWONGAN 3
+    BIRU AGAK LEBIH GELAP
+  */
+  verificationThird: {
+    backgroundColor: '#C6E2F5',
   },
 
   verificationIcon: {
@@ -1035,6 +972,12 @@ const styles = StyleSheet.create({
     color: '#397295',
   },
 
+  /*
+    TEXT LOWONGAN 3
+  */
+  verificationTextThird: {
+    color: '#245E7D',
+  },
 
   /* ==========================================================
      BOTTOM JOB
@@ -1075,7 +1018,6 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
 
-
   /* ==========================================================
      KELOLA PELAMAR
   ========================================================== */
@@ -1115,7 +1057,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-
   /* ==========================================================
      REVIEW CARD
   ========================================================== */
@@ -1144,13 +1085,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#A9DDFC',
     flexDirection: 'row',
     alignItems: 'center',
-  },
-
-  reviewStatusIcon: {
-    color: '#31729A',
-    fontSize: 14,
-    marginRight: 4,
-    fontWeight: '700',
   },
 
   reviewStatusText: {
@@ -1244,6 +1178,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
+  /*
+    LOGO CEK VALIDASI SEKARANG PUNYA IMPORT SENDIRI
+  */
   validationButtonIcon: {
     width: 17,
     height: 17,
@@ -1256,7 +1193,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-
   /* ==========================================================
      BOTTOM SPACE
   ========================================================== */
@@ -1264,7 +1200,6 @@ const styles = StyleSheet.create({
   bottomSpace: {
     height: 8,
   },
-
 });
 
 export default LowonganPerusahaanScreen;

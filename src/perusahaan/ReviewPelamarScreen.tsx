@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 /* ============================================================
-   ASSETS
+  ASSETS
 ============================================================ */
 
 const iconApplicant = require('../assets/perusahaan/iconApplicant.png');
@@ -25,9 +25,8 @@ const fotoSiti = require('../assets/kandidat/sitiRahmawati.png');
 const fotoDimas = require('../assets/kandidat/dimasAryaSaputra.png');
 const fotoNanda = require('../assets/kandidat/nandaPutriLestari.png');
 
-
 /* ============================================================
-   DATA KANDIDAT
+  DATA KANDIDAT
 ============================================================ */
 
 const candidates = [
@@ -57,15 +56,13 @@ const candidates = [
   },
 ];
 
-
 /* ============================================================
-   COMPONENT
+  COMPONENT
 ============================================================ */
 
 const ReviewPelamarScreen = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F8FAFD"
@@ -73,33 +70,22 @@ const ReviewPelamarScreen = ({navigation}: any) => {
       />
 
       <View style={styles.container}>
-
         {/* ====================================================
             HEADER
         ==================================================== */}
 
         <View style={styles.header}>
-
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-
-            <Text style={styles.backIcon}>
-              ‹
-            </Text>
-
+            onPress={() => navigation.goBack()}>
+            <Text style={styles.backIcon}>‹</Text>
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
-            Review Pelamar
-          </Text>
+          <Text style={styles.headerTitle}>Review Pelamar</Text>
 
           <View style={styles.headerRight} />
-
         </View>
-
 
         {/* ====================================================
             CONTENT
@@ -108,23 +94,19 @@ const ReviewPelamarScreen = ({navigation}: any) => {
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+          showsVerticalScrollIndicator={false}>
 
           {/* ==================================================
               LOWONGAN AKTIF
           ================================================== */}
 
           <View style={styles.jobCard}>
-
             <View style={styles.activeBadge}>
-
               <View style={styles.activeDot} />
 
               <Text style={styles.activeText}>
                 Lowongan Aktif
               </Text>
-
             </View>
 
             <Text style={styles.jobTitle}>
@@ -132,7 +114,6 @@ const ReviewPelamarScreen = ({navigation}: any) => {
             </Text>
 
             <View style={styles.totalApplicantBox}>
-
               <Image
                 source={iconApplicant}
                 style={styles.totalApplicantIcon}
@@ -140,7 +121,6 @@ const ReviewPelamarScreen = ({navigation}: any) => {
               />
 
               <View>
-
                 <Text style={styles.totalLabel}>
                   Total Masuk
                 </Text>
@@ -148,76 +128,56 @@ const ReviewPelamarScreen = ({navigation}: any) => {
                 <Text style={styles.totalNumber}>
                   14 Pelamar
                 </Text>
-
               </View>
-
             </View>
 
             <View style={styles.decorCircle} />
-
           </View>
-
 
           {/* ==================================================
               FILTER
           ================================================== */}
 
           <View style={styles.filterRow}>
-
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterActive}
-            >
-
+              style={styles.filterActive}>
               <Text style={styles.filterActiveText}>
                 Semua
               </Text>
 
               <View style={styles.filterNumber}>
-
                 <Text style={styles.filterNumberText}>
                   14
                 </Text>
-
               </View>
-
             </TouchableOpacity>
-
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterInactive}
-            >
-
+              style={styles.filterInactive}>
               <Text style={styles.filterInactiveText}>
                 Perlu Verifikasi
               </Text>
 
               <View style={styles.verificationNumber}>
-
                 <Text style={styles.verificationNumberText}>
                   4
                 </Text>
-
               </View>
-
             </TouchableOpacity>
-
           </View>
-
 
           {/* ==================================================
               HEADER DAFTAR KANDIDAT
           ================================================== */}
 
           <View style={styles.listHeader}>
-
             <Text style={styles.listTitle}>
               Daftar Kandidat Polinela
             </Text>
 
             <View style={styles.verifiedPolorow}>
-
               <Image
                 source={iconVerified}
                 style={styles.verifiedSmallIcon}
@@ -227,27 +187,21 @@ const ReviewPelamarScreen = ({navigation}: any) => {
               <Text style={styles.verifiedText}>
                 Terverifikasi POLAR
               </Text>
-
             </View>
-
           </View>
-
 
           {/* ==================================================
               LIST KANDIDAT
           ================================================== */}
 
-          {candidates.map((candidate) => (
-
+          {candidates.map(candidate => (
             <View
               key={candidate.name}
-              style={styles.candidateCard}
-            >
+              style={styles.candidateCard}>
 
               {/* INFO KANDIDAT */}
 
               <View style={styles.candidateInfo}>
-
                 <Image
                   source={candidate.photo}
                   style={styles.candidatePhoto}
@@ -255,7 +209,6 @@ const ReviewPelamarScreen = ({navigation}: any) => {
                 />
 
                 <View style={styles.candidateTextContainer}>
-
                   <Text style={styles.candidateName}>
                     {candidate.name}
                   </Text>
@@ -267,29 +220,22 @@ const ReviewPelamarScreen = ({navigation}: any) => {
                   <Text style={styles.candidateSemester}>
                     {candidate.semester}
                   </Text>
-
                 </View>
-
               </View>
-
 
               {/* BUTTON AREA */}
 
               <View style={styles.candidateActionRow}>
+                {/* ==================================================
+                    BUTTON VERIFIKASI
+                ================================================== */}
 
                 <TouchableOpacity
                   activeOpacity={0.85}
                   style={styles.verifyButton}
-
-                  /* ==================================================
-                     TAMBAHAN:
-                     Klik Verifikasi Pelamar ->
-                     VerifikasiPelamarScreen
-                  ================================================== */
-
-                  onPress={() => navigation.navigate('VerifikasiPelamar')}
-                >
-
+                  onPress={() =>
+                    navigation.navigate('VerifikasiPelamar')
+                  }>
                   <Image
                     source={iconVerificationn}
                     style={styles.verifyIcon}
@@ -299,44 +245,38 @@ const ReviewPelamarScreen = ({navigation}: any) => {
                   <Text style={styles.verifyButtonText}>
                     Verifikasi Pelamar
                   </Text>
-
                 </TouchableOpacity>
 
+                {/* ==================================================
+                    BUTTON CHAT
+                ================================================== */}
 
                 <TouchableOpacity
                   activeOpacity={0.85}
                   style={styles.chatButton}
-                >
-
+                  onPress={() =>
+                    navigation.navigate('Chat')
+                  }>
                   <Image
                     source={iconChat}
                     style={styles.chatIcon}
                     resizeMode="contain"
                   />
-
                 </TouchableOpacity>
-
               </View>
-
             </View>
-
           ))}
-
         </ScrollView>
-
       </View>
-
     </SafeAreaView>
   );
 };
 
-
 /* ============================================================
-   STYLES
+  STYLES
 ============================================================ */
 
 const styles = StyleSheet.create({
-
   /* ==========================================================
      BASE
   ========================================================== */
@@ -351,59 +291,67 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFD',
   },
 
-
   /* ==========================================================
      HEADER
-     DITURUNKAN AGAR TIDAK NABRAK JAM
   ========================================================== */
 
   header: {
-    height: 96,
+    height: 102,
+
     backgroundColor: '#F8FAFD',
 
     flexDirection: 'row',
+
     alignItems: 'flex-end',
 
     paddingHorizontal: 18,
-    paddingBottom: 12,
+
+    paddingBottom: 13,
 
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F6',
   },
 
   backButton: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
 
     justifyContent: 'center',
     alignItems: 'flex-start',
+
+    marginBottom: 0,
   },
 
   backIcon: {
     color: '#082F47',
 
-    fontSize: 40,
-    lineHeight: 40,
+    fontSize: 38,
+
+    lineHeight: 38,
+
     fontWeight: '300',
+
+    marginTop: -2,
   },
 
   headerTitle: {
     flex: 1,
 
-    marginLeft: 6,
-    marginBottom: 7,
+    marginLeft: 8,
 
     color: '#082F47',
 
     fontSize: 21,
+
     fontWeight: '700',
+
+    marginBottom: 6,
   },
 
   headerRight: {
-    width: 30,
-    height: 42,
+    width: 32,
+    height: 40,
   },
-
 
   /* ==========================================================
      SCROLL
@@ -415,52 +363,55 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 20,
-  },
 
+    paddingTop: 20,
+
+    paddingBottom: 24,
+  },
 
   /* ==========================================================
      JOB CARD
   ========================================================== */
 
   jobCard: {
-    height: 116,
+    height: 125,
 
     backgroundColor: '#FFFFFF',
 
-    borderRadius: 13,
+    borderRadius: 12,
 
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingTop: 12,
 
     borderWidth: 1,
-    borderColor: '#E9EEF2',
+    borderColor: '#EEF1F4',
 
     overflow: 'hidden',
+
     position: 'relative',
   },
 
   activeBadge: {
     alignSelf: 'flex-start',
 
-    height: 27,
+    height: 25,
 
     paddingHorizontal: 10,
 
-    borderRadius: 14,
+    borderRadius: 13,
 
     backgroundColor: '#DDF3F8',
 
     flexDirection: 'row',
+
     alignItems: 'center',
   },
 
   activeDot: {
-    width: 7,
-    height: 7,
+    width: 6,
+    height: 6,
 
-    borderRadius: 4,
+    borderRadius: 3,
 
     backgroundColor: '#14758B',
 
@@ -470,31 +421,34 @@ const styles = StyleSheet.create({
   activeText: {
     color: '#17465A',
 
-    fontSize: 11,
+    fontSize: 12,
+
     fontWeight: '700',
   },
 
   jobTitle: {
     color: '#102C3E',
 
-    fontSize: 18,
+    fontSize: 19,
+
     fontWeight: '800',
 
     marginTop: 7,
   },
 
   totalApplicantBox: {
-    width: 138,
+    width: 136,
     height: 48,
 
-    borderRadius: 8,
+    borderRadius: 7,
 
     backgroundColor: '#F0F7FC',
 
     flexDirection: 'row',
+
     alignItems: 'center',
 
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
 
     marginTop: 6,
   },
@@ -503,20 +457,22 @@ const styles = StyleSheet.create({
     width: 23,
     height: 23,
 
-    marginRight: 8,
+    marginRight: 7,
   },
 
   totalLabel: {
     color: '#58646C',
 
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: 11,
+
+    lineHeight: 13,
   },
 
   totalNumber: {
     color: '#102C3E',
 
     fontSize: 14,
+
     fontWeight: '800',
 
     marginTop: 1,
@@ -525,10 +481,10 @@ const styles = StyleSheet.create({
   decorCircle: {
     position: 'absolute',
 
-    width: 90,
-    height: 90,
+    width: 83,
+    height: 83,
 
-    borderRadius: 45,
+    borderRadius: 42,
 
     backgroundColor: '#F0F1F2',
 
@@ -536,17 +492,18 @@ const styles = StyleSheet.create({
     bottom: -18,
   },
 
-
   /* ==========================================================
      FILTER
   ========================================================== */
 
   filterRow: {
     flexDirection: 'row',
+
     alignItems: 'center',
 
-    marginTop: 11,
-    marginBottom: 12,
+    marginTop: 14,
+
+    marginBottom: 15,
   },
 
   filterActive: {
@@ -554,24 +511,27 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 13,
 
-    borderRadius: 18,
+    borderRadius: 17,
 
     backgroundColor: '#06374F',
 
     flexDirection: 'row',
+
     alignItems: 'center',
+
     justifyContent: 'center',
   },
 
   filterActiveText: {
     color: '#FFFFFF',
 
-    fontSize: 11,
+    fontSize: 12,
+
     fontWeight: '600',
   },
 
   filterNumber: {
-    minWidth: 23,
+    minWidth: 22,
     height: 21,
 
     borderRadius: 11,
@@ -587,7 +547,8 @@ const styles = StyleSheet.create({
   filterNumberText: {
     color: '#143C53',
 
-    fontSize: 10,
+    fontSize: 11,
+
     fontWeight: '800',
   },
 
@@ -597,6 +558,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
 
     flexDirection: 'row',
+
     alignItems: 'center',
 
     marginLeft: 7,
@@ -605,8 +567,7 @@ const styles = StyleSheet.create({
   filterInactiveText: {
     color: '#4E555B',
 
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 12,
   },
 
   verificationNumber: {
@@ -620,16 +581,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    marginLeft: 6,
+    marginLeft: 5,
   },
 
   verificationNumberText: {
     color: '#FFFFFF',
 
-    fontSize: 10,
+    fontSize: 11,
+
     fontWeight: '800',
   },
-
 
   /* ==========================================================
      LIST HEADER
@@ -637,21 +598,25 @@ const styles = StyleSheet.create({
 
   listHeader: {
     flexDirection: 'row',
+
     alignItems: 'center',
+
     justifyContent: 'space-between',
 
-    marginBottom: 9,
+    marginBottom: 10,
   },
 
   listTitle: {
     color: '#152D3D',
 
     fontSize: 15,
+
     fontWeight: '800',
   },
 
   verifiedPolorow: {
     flexDirection: 'row',
+
     alignItems: 'center',
   },
 
@@ -665,10 +630,8 @@ const styles = StyleSheet.create({
   verifiedText: {
     color: '#4E555B',
 
-    fontSize: 10,
-    fontWeight: '500',
+    fontSize: 11,
   },
-
 
   /* ==========================================================
      CANDIDATE CARD
@@ -677,28 +640,30 @@ const styles = StyleSheet.create({
   candidateCard: {
     backgroundColor: '#FFFFFF',
 
-    borderRadius: 11,
+    borderRadius: 9,
 
     borderWidth: 1,
-    borderColor: '#E9EEF2',
+    borderColor: '#EEF1F3',
 
-    paddingHorizontal: 12,
-    paddingTop: 11,
-    paddingBottom: 11,
+    paddingHorizontal: 10,
 
-    marginBottom: 9,
+    paddingTop: 10,
+    paddingBottom: 10,
+
+    marginBottom: 8,
   },
 
   candidateInfo: {
     flexDirection: 'row',
+
     alignItems: 'center',
   },
 
   candidatePhoto: {
-    width: 47,
-    height: 47,
+    width: 43,
+    height: 43,
 
-    borderRadius: 24,
+    borderRadius: 22,
 
     backgroundColor: '#E5E8EA',
   },
@@ -713,34 +678,35 @@ const styles = StyleSheet.create({
     color: '#102C3E',
 
     fontSize: 15,
+
     fontWeight: '800',
 
-    marginBottom: 2,
+    marginBottom: 1,
   },
 
   candidateMajor: {
     color: '#394E5B',
 
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
 
-    marginBottom: 1,
+    lineHeight: 14,
   },
 
   candidateSemester: {
     color: '#394E5B',
 
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
+
+    lineHeight: 14,
   },
 
-
   /* ==========================================================
-     BUTTON
+     CANDIDATE BUTTON
   ========================================================== */
 
   candidateActionRow: {
     flexDirection: 'row',
+
     alignItems: 'center',
 
     marginTop: 10,
@@ -749,14 +715,16 @@ const styles = StyleSheet.create({
   verifyButton: {
     flex: 1,
 
-    height: 39,
+    height: 38,
 
-    borderRadius: 7,
+    borderRadius: 6,
 
     backgroundColor: '#06374F',
 
     flexDirection: 'row',
+
     alignItems: 'center',
+
     justifyContent: 'center',
   },
 
@@ -764,35 +732,35 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
 
-    marginRight: 6,
+    marginRight: 5,
   },
 
   verifyButtonText: {
     color: '#FFFFFF',
 
-    fontSize: 11,
+    fontSize: 12,
+
     fontWeight: '700',
   },
 
   chatButton: {
-    width: 39,
-    height: 39,
+    width: 38,
+    height: 38,
 
-    borderRadius: 7,
+    borderRadius: 6,
 
     backgroundColor: '#DCEEFF',
 
     alignItems: 'center',
     justifyContent: 'center',
 
-    marginLeft: 7,
+    marginLeft: 6,
   },
 
   chatIcon: {
     width: 19,
     height: 19,
   },
-
 });
 
 export default ReviewPelamarScreen;

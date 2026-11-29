@@ -50,7 +50,7 @@ const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
   // ==========================================================
 
   const handleOpenChat = () => {
-    navigation.navigate('ChatKandidatTalenta', {
+    navigation.navigate('ChatDetail', {
       kandidat:
         typeof kandidat === 'object'
           ? kandidat

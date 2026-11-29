@@ -7,7 +7,6 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Alert,
   StatusBar,
 } from 'react-native';
 
@@ -23,6 +22,7 @@ const iconSearch = require('../assets/perusahaan/iconSearch.png');
 const iconFilter = require('../assets/perusahaan/iconFilter.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 const iconTopTalenta = require('../assets/perusahaan/iconTopTalenta.png');
+const iconUiUxBadge = require('../assets/perusahaan/iconUiUxBadge.png');
 const iconPorto = require('../assets/perusahaan/iconPorto.png');
 const iconRating = require('../assets/perusahaan/iconRating.png');
 const iconLoc = require('../assets/perusahaan/iconLoc.png');
@@ -186,10 +186,6 @@ const Talenta = ({navigation}: any) => {
     return matchSearch && matchSkills;
   });
 
-  // =====================================================
-  // BUKA DETAIL PROFILE KANDIDAT
-  // =====================================================
-
   const showProfile = (item: any) => {
     navigation.navigate('DetailProfileKandidatTalenta', {
       kandidat: item,
@@ -200,14 +196,8 @@ const Talenta = ({navigation}: any) => {
     navigation.navigate('TawarkanLowonganTalenta');
   };
 
-  // =====================================================
-  // RENDER KARTU KANDIDAT
-  // =====================================================
-
   const renderCandidate = (item: any) => (
     <View key={item.id} style={styles.candidateCard}>
-      {/* FOTO DAN NAMA */}
-
       <View style={styles.candidateHeader}>
         <View style={styles.avatarContainer}>
           <Image
@@ -215,7 +205,6 @@ const Talenta = ({navigation}: any) => {
             style={styles.avatar}
             resizeMode="cover"
           />
-
           <View style={styles.onlineDot} />
         </View>
 
@@ -224,7 +213,6 @@ const Talenta = ({navigation}: any) => {
             <Text style={styles.candidateName}>
               {item.nama}
             </Text>
-
             <Image
               source={iconVerified}
               style={styles.verifiedIcon}
@@ -238,8 +226,6 @@ const Talenta = ({navigation}: any) => {
         </View>
       </View>
 
-      {/* BADGE */}
-
       <View style={styles.badgeRow}>
         <View style={styles.candidateBadge}>
           <Image
@@ -247,7 +233,6 @@ const Talenta = ({navigation}: any) => {
             style={styles.smallBadgeIcon}
             resizeMode="contain"
           />
-
           <Text style={styles.candidateBadgeText}>
             {item.badge}
           </Text>
@@ -256,15 +241,12 @@ const Talenta = ({navigation}: any) => {
         {item.id === '1' && (
           <View style={styles.candidateBadge}>
             <View style={styles.blueDot} />
-
             <Text style={styles.candidateBadgeText}>
               {item.status}
             </Text>
           </View>
         )}
       </View>
-
-      {/* SKILLS */}
 
       <View style={styles.skillsRow}>
         {item.skills.map((skill: string, index: number) => (
@@ -276,14 +258,22 @@ const Talenta = ({navigation}: any) => {
         ))}
       </View>
 
-      {/* PORTFOLIO */}
-
       <View style={styles.portfolioBox}>
-        <Image
-          source={iconPorto}
-          style={styles.portfolioIcon}
-          resizeMode="contain"
-        />
+        {item.id === '1' ? (
+          <View style={styles.portfolioBadgeIconBox}>
+            <Image
+              source={iconPorto}
+              style={styles.portfolioBadgeIcon}
+              resizeMode="contain"
+            />
+          </View>
+        ) : (
+          <Image
+            source={iconUiUxBadge}
+            style={styles.portfolioIconSmall}
+            resizeMode="contain"
+          />
+        )}
 
         <View style={styles.portfolioContent}>
           {item.id === '1' && (
@@ -303,8 +293,6 @@ const Talenta = ({navigation}: any) => {
           </Text>
         )}
       </View>
-
-      {/* RATING DAN LOKASI */}
 
       <View style={styles.ratingRow}>
         <Image
@@ -327,8 +315,6 @@ const Talenta = ({navigation}: any) => {
           {item.lokasi}
         </Text>
       </View>
-
-      {/* ACTION BUTTON */}
 
       <View style={styles.actionRow}>
         <TouchableOpacity
@@ -358,10 +344,6 @@ const Talenta = ({navigation}: any) => {
     </View>
   );
 
-  // =====================================================
-  // MAIN RETURN
-  // =====================================================
-
   return (
     <View style={styles.container}>
       <StatusBar
@@ -370,8 +352,6 @@ const Talenta = ({navigation}: any) => {
         barStyle="dark-content"
       />
 
-      {/* HEADER TETAP DI ATAS */}
-
       <View style={styles.headerWrapper}>
         <PerusahaanHeader
           navigation={navigation}
@@ -379,14 +359,10 @@ const Talenta = ({navigation}: any) => {
         />
       </View>
 
-      {/* KONTEN YANG BISA DI-SCROLL */}
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}>
-
-        {/* SEARCH DAN FILTER */}
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
@@ -409,6 +385,7 @@ const Talenta = ({navigation}: any) => {
             activeOpacity={0.8}
             style={styles.filterButton}
             onPress={() => setFilterOpen(!filterOpen)}>
+
             <Image
               source={iconFilter}
               style={styles.filterIcon}
@@ -429,14 +406,15 @@ const Talenta = ({navigation}: any) => {
           </TouchableOpacity>
         </View>
 
-        {/* FILTER AKTIF */}
-
         <View style={styles.activeFilterRow}>
-          <Text style={styles.activeLabel}>▽ Aktif:</Text>
+          <Text style={styles.activeLabel}>
+            ▽ Aktif:
+          </Text>
 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}>
+
             <View style={styles.activeChip}>
               <Text style={styles.activeChipText}>
                 React.js / UI Design
@@ -452,7 +430,10 @@ const Talenta = ({navigation}: any) => {
                     ),
                   )
                 }>
-                <Text style={styles.closeChip}>×</Text>
+
+                <Text style={styles.closeChip}>
+                  ×
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -463,7 +444,10 @@ const Talenta = ({navigation}: any) => {
 
               <TouchableOpacity
                 onPress={() => setSelectedSemesters([])}>
-                <Text style={styles.closeChip}>×</Text>
+
+                <Text style={styles.closeChip}>
+                  ×
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -475,11 +459,11 @@ const Talenta = ({navigation}: any) => {
           </ScrollView>
 
           <TouchableOpacity onPress={resetFilter}>
-            <Text style={styles.resetText}>Reset</Text>
+            <Text style={styles.resetText}>
+              Reset
+            </Text>
           </TouchableOpacity>
         </View>
-
-        {/* PROGRAM STUDI */}
 
         <View style={styles.programSection}>
           <View style={styles.sectionHeading}>
@@ -495,6 +479,7 @@ const Talenta = ({navigation}: any) => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}>
+
             <View style={styles.programRow}>
               {[
                 'Semua Jurusan',
@@ -512,13 +497,12 @@ const Talenta = ({navigation}: any) => {
           </ScrollView>
         </View>
 
-        {/* FILTER LANJUTAN */}
-
         <View style={styles.advancedFilter}>
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.advancedHeader}
             onPress={() => setFilterOpen(!filterOpen)}>
+
             <Image
               source={iconFilter}
               style={styles.advancedIcon}
@@ -536,8 +520,6 @@ const Talenta = ({navigation}: any) => {
 
           {filterOpen && (
             <View>
-              {/* KEAHLIAN */}
-
               <Text style={styles.filterLabel}>
                 Keahlian Populer
               </Text>
@@ -567,8 +549,6 @@ const Talenta = ({navigation}: any) => {
                 ))}
               </View>
 
-              {/* SEMESTER */}
-
               <Text style={styles.filterLabel}>
                 Semester Mahasiswa
               </Text>
@@ -582,7 +562,10 @@ const Talenta = ({navigation}: any) => {
                   'Alumni Baru',
                   'Semua',
                 ].map(item => (
-                  <View key={item} style={styles.semesterItem}>
+                  <View
+                    key={item}
+                    style={styles.semesterItem}>
+
                     <Chip
                       title={item}
                       selected={
@@ -605,8 +588,6 @@ const Talenta = ({navigation}: any) => {
                   </View>
                 ))}
               </View>
-
-              {/* LOKASI */}
 
               <Text style={styles.filterLabel}>
                 Lokasi & Sistem Kerja
@@ -633,13 +614,12 @@ const Talenta = ({navigation}: any) => {
                 ))}
               </View>
 
-              {/* BUTTON FILTER */}
-
               <View style={styles.filterActionRow}>
                 <TouchableOpacity
                   activeOpacity={0.8}
                   style={styles.clearButton}
                   onPress={resetFilter}>
+
                   <Text style={styles.clearButtonText}>
                     Hapus Pilihan
                   </Text>
@@ -649,6 +629,7 @@ const Talenta = ({navigation}: any) => {
                   activeOpacity={0.8}
                   style={styles.applyButton}
                   onPress={() => setApplied(true)}>
+
                   <Text style={styles.applyButtonText}>
                     Terapkan (48 Hasil)
                   </Text>
@@ -657,8 +638,6 @@ const Talenta = ({navigation}: any) => {
             </View>
           )}
         </View>
-
-        {/* DAFTAR KANDIDAT */}
 
         <View style={styles.candidateSection}>
           <View style={styles.candidateSectionHeading}>
@@ -674,7 +653,9 @@ const Talenta = ({navigation}: any) => {
           </View>
 
           {filteredCandidates.length > 0 ? (
-            filteredCandidates.map(item => renderCandidate(item))
+            filteredCandidates.map(item =>
+              renderCandidate(item),
+            )
           ) : (
             <View style={styles.emptyResult}>
               <Text style={styles.emptyText}>
@@ -684,8 +665,6 @@ const Talenta = ({navigation}: any) => {
           )}
         </View>
       </ScrollView>
-
-      {/* NAVBAR TETAP DI BAWAH */}
 
       <PerusahaanNavbar
         navigation={navigation}
@@ -697,26 +676,19 @@ const Talenta = ({navigation}: any) => {
 
 export default Talenta;
 
-// =====================================================
-// STYLESHEET
-// =====================================================
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
 
-  // HEADER DITURUNKAN AGAR TIDAK MENABRAK STATUS BAR / JAM
   headerWrapper: {
-    marginTop: 25,
+    marginTop: 5,
   },
 
   scrollContent: {
-    paddingBottom: 15,
+    paddingBottom: 18,
   },
-
-  // SEARCH
 
   searchRow: {
     flexDirection: 'row',
@@ -727,53 +699,53 @@ const styles = StyleSheet.create({
 
   searchBox: {
     flex: 1,
-    height: 52,
+    height: 55,
     backgroundColor: '#EAF4FE',
-    borderRadius: 14,
+    borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 13,
+    paddingHorizontal: 14,
   },
 
   searchIcon: {
-    width: 19,
-    height: 19,
+    width: 21,
+    height: 21,
     marginRight: 11,
   },
 
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: '#18374D',
     paddingVertical: 0,
   },
 
   filterButton: {
-    width: 111,
-    height: 52,
-    borderRadius: 14,
+    width: 114,
+    height: 55,
+    borderRadius: 15,
     backgroundColor: '#173D59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 7,
   },
 
   filterIcon: {
-    width: 19,
-    height: 19,
+    width: 20,
+    height: 20,
     tintColor: '#FFFFFF',
   },
 
   filterButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 
   filterCount: {
-    width: 21,
-    height: 21,
+    width: 22,
+    height: 22,
     borderRadius: 11,
     backgroundColor: '#A9DFFF',
     alignItems: 'center',
@@ -782,31 +754,29 @@ const styles = StyleSheet.create({
 
   filterCountText: {
     color: '#205477',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
   },
-
-  // ACTIVE FILTER
 
   activeFilterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 19,
-    marginTop: 8,
+    marginTop: 9,
     gap: 6,
   },
 
   activeLabel: {
     color: '#49545D',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
   activeChip: {
     backgroundColor: '#E2F1FF',
-    borderRadius: 15,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    borderRadius: 16,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 6,
@@ -814,27 +784,25 @@ const styles = StyleSheet.create({
 
   activeChipText: {
     color: '#183D57',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
   closeChip: {
     color: '#607D91',
-    fontSize: 15,
+    fontSize: 16,
     marginLeft: 5,
-    lineHeight: 15,
+    lineHeight: 16,
   },
 
   resetText: {
     color: '#34749A',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
-  // PROGRAM
-
   programSection: {
-    marginTop: 16,
+    marginTop: 17,
     marginHorizontal: 20,
   },
 
@@ -842,18 +810,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 11,
   },
 
   sectionTitle: {
     color: '#142E40',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '800',
   },
 
   swipeHint: {
     color: '#626970',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -863,12 +831,10 @@ const styles = StyleSheet.create({
     paddingRight: 20,
   },
 
-  // CHIP
-
   chip: {
-    borderRadius: 16,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
+    borderRadius: 17,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -886,7 +852,7 @@ const styles = StyleSheet.create({
   },
 
   chipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
 
@@ -898,43 +864,41 @@ const styles = StyleSheet.create({
     color: '#17354A',
   },
 
-  // ADVANCED FILTER
-
   advancedFilter: {
     marginTop: 27,
     marginHorizontal: 19,
-    paddingBottom: 17,
+    paddingBottom: 18,
   },
 
   advancedHeader: {
-    height: 40,
+    height: 42,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 13,
   },
 
   advancedIcon: {
-    width: 19,
-    height: 19,
+    width: 20,
+    height: 20,
     marginRight: 10,
   },
 
   advancedTitle: {
     color: '#142F43',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '800',
     flex: 1,
   },
 
   collapseIcon: {
     color: '#58616A',
-    fontSize: 22,
+    fontSize: 23,
     fontWeight: '600',
   },
 
   filterLabel: {
     color: '#454E56',
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 9,
     marginTop: 7,
   },
@@ -943,14 +907,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 11,
+    marginBottom: 12,
   },
 
   semesterItem: {
     width: '31.5%',
   },
-
-  // FILTER ACTION
 
   filterActionRow: {
     flexDirection: 'row',
@@ -960,35 +922,33 @@ const styles = StyleSheet.create({
 
   clearButton: {
     flex: 1,
-    height: 47,
+    height: 49,
     backgroundColor: '#E0EFFF',
-    borderRadius: 9,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   clearButtonText: {
     color: '#17354A',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 
   applyButton: {
     flex: 1,
-    height: 47,
+    height: 49,
     backgroundColor: '#002F49',
-    borderRadius: 9,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   applyButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
-
-  // CANDIDATE SECTION
 
   candidateSection: {
     marginHorizontal: 19,
@@ -998,14 +958,14 @@ const styles = StyleSheet.create({
   candidateSectionHeading: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 15,
     gap: 7,
   },
 
   resultCount: {
-    width: 25,
-    height: 25,
-    borderRadius: 13,
+    width: 27,
+    height: 27,
+    borderRadius: 14,
     backgroundColor: '#DCEEFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1013,17 +973,15 @@ const styles = StyleSheet.create({
 
   resultCountText: {
     color: '#225D82',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
   },
 
-  // CANDIDATE CARD
-
   candidateCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 15,
-    padding: 12,
-    marginBottom: 13,
+    borderRadius: 16,
+    padding: 13,
+    marginBottom: 14,
     borderWidth: 1,
     borderColor: '#F0F2F4',
   },
@@ -1031,26 +989,26 @@ const styles = StyleSheet.create({
   candidateHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
 
   avatarContainer: {
-    width: 51,
-    height: 51,
+    width: 54,
+    height: 54,
     marginRight: 12,
     position: 'relative',
   },
 
   avatar: {
-    width: 51,
-    height: 51,
-    borderRadius: 12,
+    width: 54,
+    height: 54,
+    borderRadius: 13,
   },
 
   onlineDot: {
     position: 'absolute',
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     borderRadius: 9,
     backgroundColor: '#61D3D2',
     borderWidth: 2,
@@ -1071,95 +1029,104 @@ const styles = StyleSheet.create({
 
   candidateName: {
     color: '#102D42',
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
   },
 
   verifiedIcon: {
-    width: 17,
-    height: 17,
+    width: 18,
+    height: 18,
   },
 
   candidateMajor: {
     color: '#525C65',
-    fontSize: 12,
+    fontSize: 13,
     marginTop: 2,
   },
-
-  // BADGES
 
   badgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 9,
+    marginBottom: 10,
   },
 
   candidateBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#DCEEFF',
-    borderRadius: 14,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    borderRadius: 15,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     gap: 4,
   },
 
   smallBadgeIcon: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
   },
 
   candidateBadgeText: {
     color: '#235574',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
 
   blueDot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
     backgroundColor: '#326B89',
   },
-
-  // SKILLS
 
   skillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 11,
+    marginBottom: 12,
   },
 
   skillTag: {
     backgroundColor: '#EAF4FE',
-    borderRadius: 7,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
   },
 
   skillText: {
     color: '#17364C',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
   },
 
-  // PORTFOLIO
-
   portfolioBox: {
-    minHeight: 54,
+    minHeight: 57,
     backgroundColor: '#EAF4FE',
-    borderRadius: 10,
-    padding: 10,
+    borderRadius: 11,
+    padding: 11,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 15,
   },
 
-  portfolioIcon: {
-    width: 30,
-    height: 30,
+  portfolioBadgeIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#002F49',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+
+  portfolioBadgeIcon: {
+    width: 17,
+    height: 17,
+  },
+
+  portfolioIconSmall: {
+    width: 24,
+    height: 24,
     marginRight: 10,
   },
 
@@ -1169,46 +1136,44 @@ const styles = StyleSheet.create({
 
   portfolioLabel: {
     color: '#5C6670',
-    fontSize: 10,
+    fontSize: 10.5,
     marginBottom: 2,
   },
 
   portfolioTitle: {
     color: '#19364B',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
   },
 
   portfolioExtra: {
     color: '#28678C',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     marginLeft: 5,
   },
 
-  // RATING
-
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 17,
+    marginBottom: 18,
   },
 
   ratingIcon: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     marginRight: 4,
   },
 
   ratingNumber: {
     color: '#17364A',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '800',
   },
 
   projectText: {
     color: '#4F5B64',
-    fontSize: 11,
+    fontSize: 12,
     marginLeft: 4,
   },
 
@@ -1222,11 +1187,9 @@ const styles = StyleSheet.create({
 
   locationText: {
     color: '#34749A',
-    fontSize: 11,
+    fontSize: 12,
     flex: 1,
   },
-
-  // BUTTONS
 
   actionRow: {
     flexDirection: 'row',
@@ -1235,8 +1198,8 @@ const styles = StyleSheet.create({
 
   profileButton: {
     flex: 1,
-    height: 47,
-    borderRadius: 9,
+    height: 49,
+    borderRadius: 10,
     backgroundColor: '#E0EFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1244,14 +1207,14 @@ const styles = StyleSheet.create({
 
   profileButtonText: {
     color: '#15364C',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
   offerButton: {
     flex: 1,
-    height: 47,
-    borderRadius: 9,
+    height: 49,
+    borderRadius: 10,
     backgroundColor: '#002F49',
     flexDirection: 'row',
     alignItems: 'center',
@@ -1260,24 +1223,24 @@ const styles = StyleSheet.create({
   },
 
   offerIcon: {
-    width: 18,
-    height: 18,
+    width: 19,
+    height: 19,
     tintColor: '#FFFFFF',
   },
 
   offerButtonText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
 
   emptyResult: {
-    padding: 30,
+    padding: 32,
     alignItems: 'center',
   },
 
   emptyText: {
     color: '#65727C',
-    fontSize: 13,
+    fontSize: 14,
   },
 });

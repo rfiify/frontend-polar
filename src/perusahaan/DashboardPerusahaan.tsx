@@ -703,9 +703,9 @@ const DashboardPerusahaan = ({navigation}: any) => {
             )
           }>
 
-          <Text style={styles.addJobIcon}>
-            ⊕
-          </Text>
+          <View style={styles.addJobIcon}>
+            <Text style={styles.addJobPlus}>+</Text>
+          </View>
 
           <Text style={styles.addJobText}>
             Tambah Lowongan Baru
@@ -716,7 +716,12 @@ const DashboardPerusahaan = ({navigation}: any) => {
         {/* LIHAT SEMUA */}
         <TouchableOpacity
           activeOpacity={0.85}
-          style={styles.allJobsCard}>
+          style={styles.allJobsCard}
+          onPress={() =>
+            navigation.navigate(
+              'LowonganPerusahaan',
+            )
+          }>
 
           <View style={styles.allJobsIcon}>
 
@@ -1495,12 +1500,21 @@ const styles = StyleSheet.create({
   },
 
   addJobIcon: {
-    color: '#FFFFFF',
-
-    fontSize: 28,
-    fontWeight: '300',
-
+    width: 20,
+    height: 20,
+    borderRadius: 9,
+    borderWidth: 1.8,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 8,
+  },
+
+  addJobPlus: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '400',
+    lineHeight: 14,
   },
 
   addJobText: {

@@ -45,6 +45,11 @@ import DetailPelamarDiterimaScreen from './src/perusahaan/DetailPelamarDiterimaS
 import Talenta from './src/perusahaan/Talenta';
 import DetailProfileKandidatTalenta from './src/perusahaan/DetailProfileKandidatTalenta';
 import TawarkanLowonganTalenta from './src/perusahaan/TawarkanLowonganTalenta';
+import EditLowonganScreen from './src/perusahaan/EditLowonganScreen';
+import StatusLowonganScreen from './src/perusahaan/StatusLowonganScreen';
+import KelolaStatusLowonganScreen from './src/perusahaan/KelolaStatusLowonganScreen';
+import NonaktifkanSementaraScreen from './src/perusahaan/NonaktifkanSementaraScreen';
+
 
 // ===============================
 // TAMBAHAN - PENAWARAN BERHASIL TALENTA
@@ -270,6 +275,31 @@ export default function App() {
             headerShown: false,
           }}
         />
+
+        <Stack.Screen
+          name="EditLowongan"
+          component={EditLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="StatusLowongan"
+          component={StatusLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="KelolaStatusLowongan"
+          component={KelolaStatusLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="NonaktifkanSementara"
+          component={NonaktifkanSementaraScreen}
+          options={{headerShown: false}}
+        />
+
 
         {/* =========================
             KLIEN

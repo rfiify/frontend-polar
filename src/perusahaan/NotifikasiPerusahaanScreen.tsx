@@ -533,16 +533,16 @@ const styles = StyleSheet.create({
 
   headerTitle: {
     color: '#142F42',
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: '800',
-    lineHeight: 22,
+    lineHeight: 25,
   },
 
   headerSubtitle: {
     color: '#31769A',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '600',
-    marginTop: 2,
+    marginTop: 3,
   },
 
 
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
 
   unreadText: {
     color: '#414D54',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '500',
   },
 
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
 
   markAllText: {
     color: '#194A66',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
 
   filterActiveText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
   },
 
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
 
   activeBadgeText: {
     color: '#174A66',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
 
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
 
   filterText: {
     color: '#25455A',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
 
   filterBadgeText: {
     color: '#32627A',
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: '800',
   },
 
@@ -726,25 +726,25 @@ const styles = StyleSheet.create({
 
   historyIcon: {
     color: '#50595F',
-    fontSize: 16,
+    fontSize: 18,
     marginRight: 6,
   },
 
   sectionTitle: {
     color: '#244D66',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
 
   sectionTitleYesterday: {
     color: '#4C555B',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
 
   sectionCount: {
     color: '#5B6368',
-    fontSize: 9.5,
+    fontSize: 11,
     fontWeight: '500',
   },
 
@@ -843,7 +843,7 @@ const styles = StyleSheet.create({
 
   tagText: {
     color: '#255876',
-    fontSize: 8.5,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 
@@ -857,24 +857,24 @@ const styles = StyleSheet.create({
 
   timeText: {
     color: '#687278',
-    fontSize: 9.5,
-    lineHeight: 13,
+    fontSize: 11.5,
+    lineHeight: 15,
     marginTop: 3,
   },
 
   notificationTitle: {
     color: '#183247',
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '800',
-    lineHeight: 20,
+    lineHeight: 23,
     marginTop: 7,
   },
 
   description: {
     color: '#5C656B',
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '400',
-    lineHeight: 17,
+    lineHeight: 19,
     marginTop: 5,
   },
 
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
 
   statisticText: {
     color: '#26739A',
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '600',
   },
 

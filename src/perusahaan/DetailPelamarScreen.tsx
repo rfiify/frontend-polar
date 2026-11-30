@@ -901,7 +901,10 @@ const DetailPelamarScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.rejectButton}>
+            style={styles.rejectButton}
+            onPress={() =>
+              navigation.navigate('NotifikasiPerusahaan')
+            }>
 
             <Image
               source={iconReject}
@@ -978,9 +981,9 @@ const styles = StyleSheet.create({
   /* ================= HEADER ================= */
 
   header: {
-    height: 78,
+    height: 96,
     paddingHorizontal: 18,
-    paddingTop: 25,
+    paddingTop: 38,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F7F9FC',
@@ -1001,13 +1004,13 @@ const styles = StyleSheet.create({
 
   headerTitle: {
     color: '#132E42',
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
   },
 
   headerSubtitle: {
     color: '#31627F',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     marginTop: 1,
   },
@@ -1043,7 +1046,7 @@ const styles = StyleSheet.create({
 
   profileName: {
     color: '#112B3D',
-    fontSize: 17,
+    fontSize: 21,
     fontWeight: '800',
     marginRight: 6,
   },
@@ -1057,19 +1060,19 @@ const styles = StyleSheet.create({
 
   nimText: {
     color: '#2B6284',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
   },
 
   profileStudy: {
     color: '#626B71',
-    fontSize: 11.5,
+    fontSize: 13.5,
     marginTop: 3,
   },
 
   profileCampus: {
     color: '#28658A',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     marginTop: 1,
   },
@@ -1090,7 +1093,7 @@ const styles = StyleSheet.create({
 
   profileBadgeText: {
     color: '#24536D',
-    fontSize: 8.5,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 
@@ -1129,13 +1132,13 @@ const styles = StyleSheet.create({
 
   positionLabel: {
     color: '#3A6D8B',
-    fontSize: 9.5,
+    fontSize: 11.5,
     fontWeight: '600',
   },
 
   positionTitle: {
     color: '#15354B',
-    fontSize: 14.5,
+    fontSize: 17,
     fontWeight: '800',
     marginTop: 1,
   },
@@ -1157,14 +1160,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#DFF5FA',
     color: '#146879',
     textAlign: 'center',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '900',
     marginRight: 3,
   },
 
   validText: {
     color: '#35667E',
-    fontSize: 8.5,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 
@@ -1207,13 +1210,13 @@ const styles = StyleSheet.create({
 
   tabText: {
     color: '#4B5358',
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '500',
   },
 
   tabActiveText: {
     color: '#FFFFFF',
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '700',
   },
 
@@ -1254,13 +1257,13 @@ const styles = StyleSheet.create({
 
   cvFileName: {
     color: '#182F40',
-    fontSize: 13.5,
+    fontSize: 16,
     fontWeight: '800',
   },
 
   cvFileMeta: {
     color: '#347092',
-    fontSize: 9.5,
+    fontSize: 11.5,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -1305,7 +1308,7 @@ const styles = StyleSheet.create({
 
   downloadText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -1332,13 +1335,13 @@ const styles = StyleSheet.create({
 
   cvName: {
     color: '#102E43',
-    fontSize: 19,
+    fontSize: 23,
     fontWeight: '800',
   },
 
   cvPosition: {
     color: '#28678C',
-    fontSize: 12.5,
+    fontSize: 14.5,
     marginTop: 1,
   },
 
@@ -1350,8 +1353,8 @@ const styles = StyleSheet.create({
 
   cvContact: {
     color: '#59636A',
-    fontSize: 10.5,
-    lineHeight: 16,
+    fontSize: 12.5,
+    lineHeight: 17,
   },
 
   contactDivider: {
@@ -1373,7 +1376,7 @@ const styles = StyleSheet.create({
 
   cvInitial: {
     color: '#123F5A',
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '800',
   },
 
@@ -1386,7 +1389,7 @@ const styles = StyleSheet.create({
 
   cvSectionTitle: {
     color: '#3A708E',
-    fontSize: 10,
+    fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 0.4,
     marginBottom: 7,
@@ -1407,7 +1410,7 @@ const styles = StyleSheet.create({
 
   skillText: {
     color: '#173B53',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
   },
 
@@ -1429,14 +1432,14 @@ const styles = StyleSheet.create({
   projectTitle: {
     flex: 1,
     color: '#142F42',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '800',
-    lineHeight: 18,
+    lineHeight: 19,
   },
 
   projectYear: {
     color: '#2A6487',
-    fontSize: 9.5,
+    fontSize: 11.5,
     fontWeight: '700',
     textAlign: 'right',
     marginLeft: 7,
@@ -1444,8 +1447,8 @@ const styles = StyleSheet.create({
 
   projectDescription: {
     color: '#59636B',
-    fontSize: 10.5,
-    lineHeight: 15,
+    fontSize: 12.5,
+    lineHeight: 17,
     marginTop: 6,
   },
 
@@ -1466,7 +1469,7 @@ const styles = StyleSheet.create({
 
   trophyIcon: {
     color: '#12627C',
-    fontSize: 20,
+    fontSize: 23,
     marginRight: 7,
   },
 
@@ -1476,15 +1479,15 @@ const styles = StyleSheet.create({
 
   achievementTitle: {
     color: '#193449',
-    fontSize: 12.5,
+    fontSize: 14.5,
     fontWeight: '800',
-    lineHeight: 17,
+    lineHeight: 19,
   },
 
   achievementDescription: {
     color: '#626B71',
-    fontSize: 10.5,
-    lineHeight: 15,
+    fontSize: 12.5,
+    lineHeight: 17,
     marginTop: 2,
   },
 
@@ -1501,7 +1504,7 @@ const styles = StyleSheet.create({
 
   pageText: {
     color: '#5B6268',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     marginRight: 4,
   },
@@ -1521,12 +1524,12 @@ const styles = StyleSheet.create({
 
   pageArrow: {
     color: '#7E9AAF',
-    fontSize: 18,
+    fontSize: 21,
   },
 
   pageArrowActive: {
     color: '#176083',
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: '700',
   },
 
@@ -1546,16 +1549,16 @@ const styles = StyleSheet.create({
 
   documentTitle: {
     color: '#142C3D',
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '800',
-    lineHeight: 22,
+    lineHeight: 26,
   },
 
   documentVerified: {
     color: '#397391',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
-    lineHeight: 14,
+    lineHeight: 15,
     textAlign: 'right',
   },
 
@@ -1593,14 +1596,14 @@ const styles = StyleSheet.create({
 
   documentName: {
     color: '#193247',
-    fontSize: 13.5,
+    fontSize: 16,
     fontWeight: '800',
   },
 
   documentDescription: {
     color: '#5F686E',
-    fontSize: 10.5,
-    lineHeight: 15,
+    fontSize: 12.5,
+    lineHeight: 17,
     marginTop: 2,
   },
 
@@ -1621,7 +1624,7 @@ const styles = StyleSheet.create({
 
   openIcon: {
     color: '#124E6A',
-    fontSize: 22,
+    fontSize: 25,
     fontWeight: '700',
   },
 
@@ -1652,16 +1655,16 @@ const styles = StyleSheet.create({
 
   noteTitle: {
     color: '#193247',
-    fontSize: 14,
+    fontSize: 16.5,
     fontWeight: '800',
-    lineHeight: 18,
+    lineHeight: 20,
   },
 
   savedText: {
     color: '#2E6B8C',
-    fontSize: 9.5,
+    fontSize: 11.5,
     fontWeight: '700',
-    lineHeight: 13,
+    lineHeight: 15,
     textAlign: 'right',
   },
 
@@ -1673,8 +1676,8 @@ const styles = StyleSheet.create({
 
   noteText: {
     color: '#25404F',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
   },
 
   noteFooter: {
@@ -1693,7 +1696,7 @@ const styles = StyleSheet.create({
 
   noteTagText: {
     color: '#194D6A',
-    fontSize: 8.5,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 
@@ -1711,7 +1714,7 @@ const styles = StyleSheet.create({
 
   draftLabel: {
     color: '#28658A',
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
   },
 
@@ -1745,7 +1748,7 @@ const styles = StyleSheet.create({
 
   messageIcon: {
     color: '#18506D',
-    fontSize: 25,
+    fontSize: 28,
     fontWeight: '700',
   },
 
@@ -1761,7 +1764,7 @@ const styles = StyleSheet.create({
 
   rejectText: {
     color: '#B72727',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     marginLeft: 3,
   },
@@ -1784,7 +1787,7 @@ const styles = StyleSheet.create({
 
   acceptText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
   },
 

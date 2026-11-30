@@ -8,58 +8,42 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Dimensions,
 } from 'react-native';
 
+import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
 
-const {width} = Dimensions.get('window');
-
 // ============================================================
-// ASSETS - PROFIL PERUSAHAAN
+// ASSETS
 // ============================================================
 
-// Logo / foto perusahaan
+// PROFIL PERUSAHAAN
 const iconProfilePerusahaan = require('../assets/perusahaan/iconProfilePerusahaan.png');
-
-// Badge terverifikasi pada logo perusahaan
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
-
-// Tombol Edit Profil
 const iconEditProfile = require('../assets/perusahaan/iconEditProfile.png');
 
-// Status kemitraan
-const iconStatusKemitraan = require('../assets/perusahaan/iconStatusKemitraan.png');
+// LOGO INDUSTRI
+const iconIndustry = require('../assets/perusahaan/iconIndustry.png');
 
-// Status terverifikasi
+// STATUS
+const iconStatusKemitraan = require('../assets/perusahaan/iconStatusKemitraan.png');
 const iconTerverifikasi = require('../assets/perusahaan/iconTerverifikasi.png');
 
-// Data perusahaan
+// INFORMASI PERUSAHAAN
 const iconDataPerusahaan = require('../assets/perusahaan/iconDataPerusahaan.png');
-
-// Profil singkat & usaha
 const iconProfilUsaha = require('../assets/perusahaan/iconProfilUsaha.png');
-
-// Lokasi & alamat
 const iconLokasi = require('../assets/perusahaan/iconLokasi.png');
-
-// Kontak & portal resmi
 const iconGlobe = require('../assets/perusahaan/iconGlobe.png');
 
-// Keamanan
+// KEAMANAN
 const iconLock = require('../assets/perusahaan/iconLock.png');
-
-// Ubah kata sandi
 const iconPassword = require('../assets/perusahaan/iconPassword.png');
-
-// Autentikasi dua langkah
 const icon2FA = require('../assets/perusahaan/icon2FA.png');
 
-// Keluar
+// LOGOUT
 const iconLogout = require('../assets/perusahaan/iconLogout.png');
 
-
-const ProfilPerusahaanScreen = ({navigation}: any) => {
+const ProfilePerusahaan = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -73,71 +57,10 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
             HEADER
             ===================================================== */}
 
-        <View style={styles.header}>
-
-          {/* LOGO POLAR */}
-          <View style={styles.headerBrand}>
-
-            <View style={styles.polarLogoBox}>
-              <Text style={styles.polarBuilding}>▦</Text>
-            </View>
-
-            <View style={styles.brandTextContainer}>
-              <Text style={styles.polarTitle}>
-                POLAR
-              </Text>
-
-              <Text style={styles.polarSubtitle}>
-                AKUN
-              </Text>
-            </View>
-
-          </View>
-
-
-          {/* HEADER RIGHT */}
-          <View style={styles.headerActions}>
-
-            {/* SUPPORT / HEADSET */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.headerIconButton}
-            >
-              <Text style={styles.headsetIcon}>
-                ◉
-              </Text>
-            </TouchableOpacity>
-
-
-            {/* NOTIFICATION */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.headerIconButton}
-              onPress={() =>
-                navigation.navigate('NotifikasiPerusahaan')
-              }
-            >
-              <Text style={styles.bellIcon}>
-                ♧
-              </Text>
-
-              <View style={styles.notificationDot} />
-            </TouchableOpacity>
-
-
-            {/* PROFILE */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.profileCircle}
-            >
-              <Text style={styles.profilePerson}>
-                ♙
-              </Text>
-            </TouchableOpacity>
-
-          </View>
-
-        </View>
+        <PerusahaanHeader
+          navigation={navigation}
+          title="Profile"
+        />
 
 
         {/* =====================================================
@@ -169,52 +92,18 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
                 resizeMode="cover"
               />
 
-              <Image
-                source={iconTerverifikasi}
-                style={styles.verifiedBadge}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            {/* COMPANY INFORMATION */}
-            <View style={styles.companyInfo}>
-
-              <View style={styles.officialBadge}>
-
-                <Text style={styles.officialShield}>
-                  ✓
-                </Text>
-
-                <Text style={styles.officialText}>
-                  Mitra Industri Resmi POLAR
-                </Text>
-
-              </View>
-
-
-              <Text style={styles.companyName}>
-                PT Nusantara Digital Raya
-              </Text>
-
-
-              <View style={styles.industryRow}>
-
-                <Text style={styles.industryIcon}>
-                  ▣
-                </Text>
-
-                <Text style={styles.industryText}>
-                  Teknologi & Rekayasa Perangkat Lunak
-                </Text>
-
+              <View style={styles.logoVerifiedBadge}>
+                <Image
+                  source={iconVerified}
+                  style={styles.logoVerifiedIcon}
+                  resizeMode="contain"
+                />
               </View>
 
             </View>
 
 
-            {/* EDIT PROFIL */}
+            {/* EDIT PROFILE */}
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.editProfileButton}
@@ -234,9 +123,52 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
 
 
             {/* COMPANY ID */}
-            <Text style={styles.companyId}>
-              ID: POL-MITRA-092
-            </Text>
+            <View style={styles.companyIdBox}>
+              <Text style={styles.companyId}>
+                ID: POL-MITRA-092
+              </Text>
+            </View>
+
+
+            {/* COMPANY INFORMATION */}
+            <View style={styles.companyInfo}>
+
+              <View style={styles.officialBadge}>
+
+                <Image
+                  source={iconVerified}
+                  style={styles.officialIcon}
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.officialText}>
+                  Mitra Industri Resmi POLAR
+                </Text>
+
+              </View>
+
+
+              <Text style={styles.companyName}>
+                PT Nusantara Digital Raya
+              </Text>
+
+
+              <View style={styles.industryRow}>
+
+                {/* LOGO INDUSTRI */}
+                <Image
+                  source={iconIndustry}
+                  style={styles.industryIcon}
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.industryText}>
+                  Teknologi & Rekayasa Perangkat Lunak
+                </Text>
+
+              </View>
+
+            </View>
 
 
             {/* STATUS */}
@@ -244,11 +176,11 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
 
               <View style={styles.statusLeft}>
 
-                <View style={styles.statusCircle}>
-                  <Text style={styles.statusCircleText}>
-                    ●
-                  </Text>
-                </View>
+                <Image
+                  source={iconStatusKemitraan}
+                  style={styles.statusIcon}
+                  resizeMode="contain"
+                />
 
                 <View>
                   <Text style={styles.statusLabel}>
@@ -269,7 +201,7 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.verifiedStatus}>
 
                 <Image
-                  source={iconVerified}
+                  source={iconTerverifikasi}
                   style={styles.verifiedIcon}
                   resizeMode="contain"
                 />
@@ -419,7 +351,7 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
 
           <View style={styles.securityTitleRow}>
 
-            <Text style={styles.sectionTitle}>
+            <Text style={styles.securitySectionTitle}>
               KEAMANAN & AKSES KAMPUS
             </Text>
 
@@ -549,7 +481,7 @@ const ProfilPerusahaanScreen = ({navigation}: any) => {
 
 
           {/* ===================================================
-              APP VERSION
+              FOOTER
               =================================================== */}
 
           <View style={styles.footerInfo}>
@@ -612,142 +544,25 @@ const styles = StyleSheet.create({
 
 
   // ==========================================================
-  // HEADER
-  // ==========================================================
-
-  header: {
-    height: 91,
-
-    paddingHorizontal: 33,
-
-    backgroundColor: '#F7F9FC',
-
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  headerBrand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  polarLogoBox: {
-    width: 51,
-    height: 51,
-
-    borderRadius: 12,
-
-    backgroundColor: '#00334E',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  polarBuilding: {
-    color: '#FFFFFF',
-    fontSize: 29,
-    fontWeight: '800',
-  },
-
-  brandTextContainer: {
-    marginLeft: 10,
-  },
-
-  polarTitle: {
-    color: '#102D40',
-
-    fontSize: 23,
-    fontWeight: '800',
-
-    lineHeight: 25,
-  },
-
-  polarSubtitle: {
-    color: '#2C698C',
-
-    fontSize: 15,
-    fontWeight: '700',
-
-    letterSpacing: 0.4,
-
-    marginTop: 1,
-  },
-
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  headerIconButton: {
-    width: 39,
-    height: 39,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    marginRight: 8,
-
-    position: 'relative',
-  },
-
-  headsetIcon: {
-    color: '#424B51',
-    fontSize: 25,
-  },
-
-  bellIcon: {
-    color: '#424B51',
-    fontSize: 26,
-  },
-
-  notificationDot: {
-    position: 'absolute',
-
-    width: 11,
-    height: 11,
-
-    borderRadius: 6,
-
-    backgroundColor: '#C51D2C',
-
-    right: 5,
-    top: 3,
-  },
-
-  profileCircle: {
-    width: 46,
-    height: 46,
-
-    borderRadius: 23,
-
-    backgroundColor: '#00334E',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  profilePerson: {
-    color: '#FFFFFF',
-    fontSize: 28,
-  },
-
-
-  // ==========================================================
   // PROFILE HERO
   // ==========================================================
 
   profileHero: {
-    minHeight: 364,
+    minHeight: 302,
 
     backgroundColor: '#FFFFFF',
 
-    paddingHorizontal: 33,
+    paddingHorizontal: 29,
     paddingTop: 20,
 
     position: 'relative',
 
     overflow: 'hidden',
+
+    borderBottomLeftRadius: 17,
+    borderBottomRightRadius: 17,
+
+    elevation: 1,
   },
 
   heroCircle: {
@@ -760,22 +575,22 @@ const styles = StyleSheet.create({
 
     backgroundColor: '#DCEFFF',
 
-    right: -43,
+    right: -42,
     top: -37,
   },
 
   companyLogoWrapper: {
-    width: 92,
-    height: 92,
+    width: 82,
+    height: 82,
 
     position: 'relative',
   },
 
   companyLogo: {
-    width: 88,
-    height: 88,
+    width: 78,
+    height: 78,
 
-    borderRadius: 17,
+    borderRadius: 15,
 
     borderWidth: 3,
     borderColor: '#0A3853',
@@ -783,28 +598,96 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
 
-  verifiedBadge: {
+  logoVerifiedBadge: {
     position: 'absolute',
 
-    width: 29,
-    height: 29,
+    width: 27,
+    height: 27,
 
     right: -5,
-    bottom: -4,
+    bottom: -3,
+
+    borderRadius: 14,
+
+    backgroundColor: '#FFFFFF',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  logoVerifiedIcon: {
+    width: 25,
+    height: 25,
+  },
+
+  editProfileButton: {
+    position: 'absolute',
+
+    top: 20,
+    right: 28,
+
+    height: 53,
+
+    paddingHorizontal: 17,
+
+    borderRadius: 11,
+
+    backgroundColor: '#DDEFFF',
+
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    elevation: 1,
+  },
+
+  editIcon: {
+    width: 20,
+    height: 20,
+
+    marginRight: 7,
+  },
+
+  editProfileText: {
+    color: '#0E344D',
+
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  companyIdBox: {
+    position: 'absolute',
+
+    top: 78,
+    right: 29,
+
+    backgroundColor: '#EDF7FF',
+
+    borderRadius: 8,
+
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+  },
+
+  companyId: {
+    color: '#397394',
+
+    fontSize: 13,
+    fontWeight: '800',
   },
 
   companyInfo: {
-    marginTop: 13,
+    marginTop: 10,
   },
 
   officialBadge: {
     alignSelf: 'flex-start',
 
-    height: 31,
+    height: 29,
 
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
 
-    borderRadius: 16,
+    borderRadius: 15,
 
     backgroundColor: '#E3EAEA',
 
@@ -812,11 +695,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  officialShield: {
-    color: '#51B8B7',
-
-    fontSize: 15,
-    fontWeight: '800',
+  officialIcon: {
+    width: 17,
+    height: 17,
 
     marginRight: 5,
   },
@@ -832,24 +713,23 @@ const styles = StyleSheet.create({
   companyName: {
     color: '#102D40',
 
-    fontSize: 23,
+    fontSize: 22,
 
     fontWeight: '800',
 
-    marginTop: 12,
+    marginTop: 9,
   },
 
   industryRow: {
     flexDirection: 'row',
     alignItems: 'center',
 
-    marginTop: 5,
+    marginTop: 4,
   },
 
   industryIcon: {
-    color: '#2E6F91',
-
-    fontSize: 18,
+    width: 17,
+    height: 17,
 
     marginRight: 7,
   },
@@ -857,75 +737,32 @@ const styles = StyleSheet.create({
   industryText: {
     color: '#5A6167',
 
-    fontSize: 17,
+    fontSize: 16,
 
     fontWeight: '500',
 
     flexShrink: 1,
   },
 
-  editProfileButton: {
-    position: 'absolute',
 
-    top: 21,
-    right: 26,
-
-    height: 62,
-
-    paddingHorizontal: 17,
-
-    borderRadius: 12,
-
-    backgroundColor: '#DDEFFF',
-
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    elevation: 1,
-  },
-
-  editIcon: {
-    width: 22,
-    height: 22,
-
-    marginRight: 8,
-  },
-
-  editProfileText: {
-    color: '#0E344D',
-
-    fontSize: 18,
-
-    fontWeight: '800',
-  },
-
-  companyId: {
-    position: 'absolute',
-
-    top: 87,
-    right: 32,
-
-    color: '#397394',
-
-    fontSize: 14,
-
-    fontWeight: '800',
-  },
+  // ==========================================================
+  // STATUS
+  // ==========================================================
 
   statusCard: {
-    height: 71,
+    height: 60,
 
     backgroundColor: '#E7F2FF',
 
-    borderRadius: 12,
+    borderRadius: 11,
 
-    marginTop: 22,
+    marginTop: 17,
+    marginBottom: 18,
 
     flexDirection: 'row',
     alignItems: 'center',
 
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
 
   statusLeft: {
@@ -935,20 +772,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  statusCircle: {
-    width: 18,
-    height: 18,
+  statusIcon: {
+    width: 19,
+    height: 19,
 
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    marginRight: 9,
-  },
-
-  statusCircleText: {
-    color: '#48B5B4',
-
-    fontSize: 18,
+    marginRight: 8,
   },
 
   statusLabel: {
@@ -962,7 +790,7 @@ const styles = StyleSheet.create({
   statusValue: {
     color: '#173248',
 
-    fontSize: 15,
+    fontSize: 14,
 
     fontWeight: '800',
 
@@ -971,31 +799,31 @@ const styles = StyleSheet.create({
 
   statusDivider: {
     width: 1,
-    height: 38,
+    height: 35,
 
     backgroundColor: '#D1DFEC',
 
-    marginHorizontal: 12,
+    marginHorizontal: 10,
   },
 
   verifiedStatus: {
     flexDirection: 'row',
     alignItems: 'center',
 
-    paddingRight: 5,
+    paddingRight: 3,
   },
 
   verifiedIcon: {
-    width: 19,
-    height: 19,
+    width: 18,
+    height: 18,
 
-    marginRight: 6,
+    marginRight: 5,
   },
 
   verifiedText: {
     color: '#194A66',
 
-    fontSize: 15,
+    fontSize: 14,
 
     fontWeight: '800',
   },
@@ -1008,11 +836,14 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: '#356E8E',
 
-    fontSize: 15,
+    fontSize: 14,
 
     fontWeight: '800',
 
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
+
+    marginHorizontal: 28,
+    marginTop: 21,
   },
 
 
@@ -1023,30 +854,30 @@ const styles = StyleSheet.create({
   informationCard: {
     backgroundColor: '#FFFFFF',
 
-    borderRadius: 17,
+    borderRadius: 16,
 
-    marginHorizontal: 10,
-    marginTop: 11,
+    marginHorizontal: 8,
+    marginTop: 10,
 
-    paddingHorizontal: 22,
-    paddingTop: 16,
-    paddingBottom: 20,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 19,
 
     elevation: 1,
   },
 
   dataCompanyRow: {
-    minHeight: 64,
+    minHeight: 67,
 
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   squareIcon: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
 
-    borderRadius: 12,
+    borderRadius: 11,
 
     backgroundColor: '#DCEEFF',
 
@@ -1055,20 +886,20 @@ const styles = StyleSheet.create({
   },
 
   dataIcon: {
-    width: 27,
-    height: 27,
+    width: 25,
+    height: 25,
   },
 
   dataTextContainer: {
     flex: 1,
 
-    marginLeft: 14,
+    marginLeft: 12,
   },
 
   dataTitle: {
     color: '#132F43',
 
-    fontSize: 18,
+    fontSize: 17,
 
     fontWeight: '800',
   },
@@ -1076,9 +907,9 @@ const styles = StyleSheet.create({
   dataSubtitle: {
     color: '#60676C',
 
-    fontSize: 13.5,
+    fontSize: 13,
 
-    fontWeight: '500',
+    fontWeight: '600',
 
     marginTop: 1,
   },
@@ -1086,48 +917,48 @@ const styles = StyleSheet.create({
   arrow: {
     color: '#39708E',
 
-    fontSize: 35,
+    fontSize: 34,
 
     fontWeight: '300',
 
-    marginLeft: 7,
+    marginLeft: 6,
   },
 
   infoBlueBox: {
-    minHeight: 76,
+    minHeight: 66,
 
-    borderRadius: 12,
+    borderRadius: 11,
 
     backgroundColor: '#F0F7FF',
 
     marginTop: 10,
 
-    paddingHorizontal: 13,
+    paddingHorizontal: 12,
 
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   infoBlueBoxLarge: {
-    minHeight: 98,
+    minHeight: 88,
 
-    borderRadius: 12,
+    borderRadius: 11,
 
     backgroundColor: '#F0F7FF',
 
     marginTop: 10,
 
-    paddingHorizontal: 13,
+    paddingHorizontal: 12,
 
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   infoIcon: {
-    width: 25,
-    height: 25,
+    width: 23,
+    height: 23,
 
-    marginRight: 13,
+    marginRight: 12,
   },
 
   infoTextContainer: {
@@ -1137,7 +968,7 @@ const styles = StyleSheet.create({
   infoLabel: {
     color: '#596168',
 
-    fontSize: 14,
+    fontSize: 13,
 
     fontWeight: '600',
 
@@ -1147,11 +978,11 @@ const styles = StyleSheet.create({
   infoValue: {
     color: '#173248',
 
-    fontSize: 17,
+    fontSize: 16,
 
     fontWeight: '500',
 
-    lineHeight: 23,
+    lineHeight: 22,
   },
 
 
@@ -1160,53 +991,63 @@ const styles = StyleSheet.create({
   // ==========================================================
 
   securityTitleRow: {
-    marginTop: 44,
-    marginHorizontal: 33,
+    marginTop: 32,
+    marginHorizontal: 28,
 
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
 
+  securitySectionTitle: {
+    color: '#356E8E',
+
+    fontSize: 14,
+
+    fontWeight: '800',
+
+    letterSpacing: 0.4,
+  },
+
   lockIcon: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
   },
 
   securityCard: {
     backgroundColor: '#FFFFFF',
 
-    borderRadius: 17,
+    borderRadius: 16,
 
-    marginHorizontal: 10,
-    marginTop: 11,
+    marginHorizontal: 8,
+    marginTop: 10,
 
-    paddingHorizontal: 22,
-    paddingTop: 15,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 2,
 
     elevation: 1,
   },
 
   securityRow: {
-    minHeight: 75,
+    minHeight: 66,
 
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   securityRow2: {
-    minHeight: 91,
+    minHeight: 78,
 
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   securityIconBox: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
 
-    borderRadius: 12,
+    borderRadius: 11,
 
     backgroundColor: '#DCEEFF',
 
@@ -1215,10 +1056,10 @@ const styles = StyleSheet.create({
   },
 
   securityIconBoxShield: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
 
-    borderRadius: 12,
+    borderRadius: 11,
 
     backgroundColor: '#E4F1EF',
 
@@ -1227,34 +1068,34 @@ const styles = StyleSheet.create({
   },
 
   securityIcon: {
-    width: 27,
-    height: 27,
+    width: 24,
+    height: 24,
   },
 
   securityTextContainer: {
     flex: 1,
 
-    marginLeft: 14,
+    marginLeft: 12,
   },
 
   securityTitle: {
     color: '#132F43',
 
-    fontSize: 17,
+    fontSize: 15.5,
 
     fontWeight: '800',
 
-    lineHeight: 21,
+    lineHeight: 20,
   },
 
   securitySubtitle: {
     color: '#62696E',
 
-    fontSize: 13,
+    fontSize: 12,
 
     fontWeight: '500',
 
-    lineHeight: 18,
+    lineHeight: 16,
 
     marginTop: 1,
   },
@@ -1262,7 +1103,7 @@ const styles = StyleSheet.create({
   phoneText: {
     color: '#62696E',
 
-    fontSize: 13,
+    fontSize: 12,
 
     fontWeight: '500',
 
@@ -1272,11 +1113,11 @@ const styles = StyleSheet.create({
   securityArrow: {
     color: '#4E5C64',
 
-    fontSize: 33,
+    fontSize: 31,
 
     fontWeight: '300',
 
-    marginLeft: 7,
+    marginLeft: 6,
   },
 
   horizontalDivider: {
@@ -1284,7 +1125,7 @@ const styles = StyleSheet.create({
 
     backgroundColor: '#DDE8F0',
 
-    marginLeft: 64,
+    marginLeft: 56,
   },
 
   horizontalDividerBottom: {
@@ -1292,17 +1133,17 @@ const styles = StyleSheet.create({
 
     backgroundColor: '#DDE8F0',
 
-    marginLeft: 64,
+    marginLeft: 56,
 
     marginBottom: 1,
   },
 
   activeBadge: {
-    height: 29,
+    height: 26,
 
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
 
-    borderRadius: 16,
+    borderRadius: 14,
 
     backgroundColor: '#E3EFEF',
 
@@ -1310,13 +1151,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    marginLeft: 5,
+    marginLeft: 4,
   },
 
   activeCheck: {
     color: '#51B8B7',
 
-    fontSize: 15,
+    fontSize: 14,
 
     fontWeight: '800',
 
@@ -1326,7 +1167,7 @@ const styles = StyleSheet.create({
   activeText: {
     color: '#50B2B1',
 
-    fontSize: 12,
+    fontSize: 11,
 
     fontWeight: '800',
   },
@@ -1337,14 +1178,14 @@ const styles = StyleSheet.create({
   // ==========================================================
 
   logoutCard: {
-    height: 69,
+    height: 66,
 
     backgroundColor: '#FFFFFF',
 
     borderRadius: 15,
 
-    marginHorizontal: 10,
-    marginTop: 38,
+    marginHorizontal: 8,
+    marginTop: 31,
 
     alignItems: 'center',
     justifyContent: 'center',
@@ -1355,16 +1196,16 @@ const styles = StyleSheet.create({
   },
 
   logoutIcon: {
-    width: 22,
-    height: 22,
+    width: 21,
+    height: 21,
 
-    marginRight: 8,
+    marginRight: 7,
   },
 
   logoutText: {
     color: '#C8232C',
 
-    fontSize: 18,
+    fontSize: 16,
 
     fontWeight: '800',
   },
@@ -1377,38 +1218,38 @@ const styles = StyleSheet.create({
   footerInfo: {
     alignItems: 'center',
 
-    paddingTop: 16,
-    paddingBottom: 20,
+    paddingTop: 14,
+    paddingBottom: 18,
   },
 
   footerPolar: {
     color: '#163B52',
 
-    fontSize: 16,
+    fontSize: 15,
 
     fontWeight: '800',
 
-    marginBottom: 4,
+    marginBottom: 3,
   },
 
   footerVersion: {
     color: '#70767B',
 
-    fontSize: 14,
+    fontSize: 12,
 
     fontWeight: '600',
 
-    marginBottom: 4,
+    marginBottom: 3,
   },
 
   footerDescription: {
     color: '#70767B',
 
-    fontSize: 14,
+    fontSize: 12,
 
     fontWeight: '600',
   },
 
 });
 
-export default ProfilPerusahaanScreen;
+export default ProfilePerusahaan;

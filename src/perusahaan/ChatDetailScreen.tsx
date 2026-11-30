@@ -26,7 +26,7 @@ const iconVerifiedCampus =
 
 // LOWONGAN
 const iconLowonganCode =
-  require('../assets/perusahaan/iconLowonganCode.png');
+  require('../assets/perusahaan/chatDetail/iconLowonganCode.png');
 
 // JADWAL
 const iconCalendar =

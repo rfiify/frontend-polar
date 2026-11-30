@@ -49,6 +49,7 @@ import EditLowonganScreen from './src/perusahaan/EditLowonganScreen';
 import StatusLowonganScreen from './src/perusahaan/StatusLowonganScreen';
 import KelolaStatusLowonganScreen from './src/perusahaan/KelolaStatusLowonganScreen';
 import NonaktifkanSementaraScreen from './src/perusahaan/NonaktifkanSementaraScreen';
+import HapusLowonganBerhasilScreen from './src/perusahaan/HapusLowonganBerhasilScreen';
 
 
 // ===============================
@@ -297,6 +298,12 @@ export default function App() {
         <Stack.Screen
           name="NonaktifkanSementara"
           component={NonaktifkanSementaraScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="HapusLowonganBerhasil"
+          component={HapusLowonganBerhasilScreen}
           options={{headerShown: false}}
         />
 

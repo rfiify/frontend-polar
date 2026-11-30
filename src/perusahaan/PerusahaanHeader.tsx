@@ -234,12 +234,12 @@ const styles = StyleSheet.create({
   title: {
     color: '#142F42',
 
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
 
-    marginTop: 2,
+    marginTop: 1,
 
-    lineHeight: 14,
+    lineHeight: 16,
   },
 
   // ==========================================================

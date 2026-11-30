@@ -47,26 +47,7 @@ const KelolaStatusLowonganScreen = ({navigation}: any) => {
       return;
     }
 
-    Alert.alert(
-      'Hapus Lowongan',
-      'Lowongan akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.',
-      [
-        {
-          text: 'Batal',
-          style: 'cancel',
-        },
-        {
-          text: 'Hapus Permanen',
-          style: 'destructive',
-          onPress: () => {
-            Alert.alert(
-              'Berhasil',
-              'Lowongan berhasil dihapus.',
-            );
-          },
-        },
-      ],
-    );
+    navigation.navigate('HapusLowonganBerhasil');
   };
 
   return (
@@ -860,7 +841,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 51,
     borderRadius: 9,
-    backgroundColor: '#DFA0A0',
+    backgroundColor: '#D12222',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

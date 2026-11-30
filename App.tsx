@@ -19,20 +19,6 @@ import ResetPasswordMahasiswa from './src/mahasiswa/ResetPasswordMahasiswa';
 import BerandaMahasiswaScreen from './src/mahasiswa/BerandaMahasiswaScreen';
 import PesananTransaksiMahasiswaScreen from './src/mahasiswa/PesananTransaksiMahasiswaScreen';
 import RiwayatTransaksiMahasiswaScreen from './src/mahasiswa/RiwayatTransaksiMahasiswaScreen';
-
-// ===============================
-// PERUSAHAAN
-// ===============================
-import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
-import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
-import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
-import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
-import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
-import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
-import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
-import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
-import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
-import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
 import LowonganMahasiswaScreen from './src/mahasiswa/LowonganMahasiswaScreen';
 import ProyekMahasiswaScreen from './src/mahasiswa/ProyekMahasiswaScreen';
 import PesanMahasiswaScreen from './src/mahasiswa/PesanMahasiswaScreen';
@@ -47,6 +33,22 @@ import DetailChatMahasiswaScreen from './src/mahasiswa/DetailChatMahasiswaScreen
 import MulaiChatMahasiswaScreen from './src/mahasiswa/MulaiChatMahasiswaScreen';
 import StatusLamaranMahasiswaScreen from './src/mahasiswa/StatusLamaranMahasiswaScreen';
 import DetailLamaranMahasiswaScreen from './src/mahasiswa/DetailLamaranMahasiswaScreen';
+import StatusEscrowMahasiswaScreen from './src/screens/StatusEscrowMahasiswaScreen';
+
+// ===============================
+// PERUSAHAAN
+// ===============================
+import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
+import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
+import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
+import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
+import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
+import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
+import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
+import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
+import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
+import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
+
 
 // Di dalam <Stack.Navigator>:
 
@@ -211,6 +213,13 @@ export default function App() {
         <Stack.Screen
           name="DetailLamaranMahasiswa"
           component={DetailLamaranMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
+        <Stack.Screen
+          name="StatusEscrowMahasiswa"
+          component={StatusEscrowMahasiswaScreen}
           options={{ headerShown: false }}
         />
 

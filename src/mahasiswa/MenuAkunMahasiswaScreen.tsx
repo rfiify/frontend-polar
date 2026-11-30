@@ -215,7 +215,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             onPress={() => navigation?.navigate('PortofolioKarya')}>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/senkanan.png')}
+                source={require('../assets/Mahasiswa/desain.png')}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />

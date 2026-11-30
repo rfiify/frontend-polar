@@ -131,7 +131,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* Top App Bar */}
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.backButton}
@@ -149,7 +148,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Filter Bulan & Jumlah Transaksi */}
         <View style={styles.filterTopRow}>
           <TouchableOpacity
             style={styles.monthFilterPill}
@@ -171,7 +169,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {/* Chip Status Aktif */}
         <View style={styles.statusChipRow}>
           <View style={styles.activeStatusChip}>
             <Text style={styles.activeStatusChipText}>Semua Status</Text>
@@ -181,10 +178,8 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {/* Judul Daftar Mutasi */}
         <Text style={styles.sectionHeading}>Riwayat Mutasi Dana</Text>
 
-        {/* List Kartu Mutasi Dana */}
         {TRANSACTIONS.map(item => (
           <View
             key={item.id}
@@ -192,7 +187,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
               styles.trxCard,
               { borderLeftWidth: 3.5, borderLeftColor: item.accentColor },
             ]}>
-            {/* Baris Atas: Ikon + Judul + Nominal & Status */}
             <View style={styles.trxTopRow}>
               <View
                 style={[styles.trxIconBox, { backgroundColor: item.iconBg }]}>
@@ -250,7 +244,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
               </View>
             </View>
 
-            {/* Inner Box Rincian Bruto / Catatan Escrow */}
             <View style={styles.trxDetailBox}>
               {item.boxNote ? (
                 <Text style={styles.trxBoxNote}>{item.boxNote}</Text>
@@ -267,7 +260,6 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
               </View>
             </View>
 
-            {/* Footer Kartu */}
             <View style={styles.trxFooterRow}>
               <View style={styles.trxFooterLeft}>
                 <Image
@@ -299,10 +291,11 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() =>
-                    Alert.alert(
-                      'Status Escrow',
-                      'Dana sedang ditahan POLAR Escrow menunggu persetujuan klien.',
-                    )
+                    navigation?.navigate('StatusEscrowMahasiswa', {
+                      projectTitle: 'IoT Integrasi Sensor & API Backend',
+                      clientName: 'PT Agro Digital Solusindo',
+                      amount: item.amount,
+                    })
                   }>
                   <Text style={styles.escrowLinkText}>
                     Cek Status Escrow →
@@ -323,7 +316,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
 
-  // TOP BAR
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -361,7 +353,6 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
 
-  // FILTER ROW
   filterTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -410,7 +401,6 @@ const styles = StyleSheet.create({
     color: '#475569',
   },
 
-  // STATUS CHIP
   statusChipRow: {
     flexDirection: 'row',
     marginBottom: 18,
@@ -450,7 +440,6 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
-  // TRANSACTION CARD
   trxCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -563,7 +552,6 @@ const styles = StyleSheet.create({
     lineHeight: 15.5,
   },
 
-  // DETAIL BOX
   trxDetailBox: {
     backgroundColor: '#F4F8FC',
     borderRadius: 12,
@@ -612,7 +600,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
 
-  // FOOTER ROW
   trxFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',

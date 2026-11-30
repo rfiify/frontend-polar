@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
@@ -127,7 +128,11 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
         <View style={[styles.projectCard, styles.topBorderNavy]}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.projectIconBox}>
-              <Text style={styles.projectIconEmoji}>🏛</Text>
+              <Image
+                source={require('../assets/Mahasiswa/office.png')}
+                style={styles.projectAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.projectHeaderInfo}>
               <View style={styles.pillRunning}>
@@ -144,9 +149,16 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.deadlineBox}>
             <Text style={styles.deadlineLabel}>Tenggat Waktu</Text>
-            <Text style={styles.deadlineValueNormal}>
-              🕒 28 Okt (Sisa 3 hari)
-            </Text>
+            <View style={styles.inlineIconRow}>
+              <Image
+                source={require('../assets/Mahasiswa/clock.png')}
+                style={styles.deadlineNormalIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.deadlineValueNormal}>
+                28 Okt (Sisa 3 hari)
+              </Text>
+            </View>
           </View>
 
           <View style={styles.actionRow}>
@@ -154,7 +166,12 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               style={styles.outlineBtnHalf}
               activeOpacity={0.8}
               onPress={() => navigation?.navigate('DetailProyekMahasiswa')}>
-              <Text style={styles.outlineBtnText}>ⓘ Detail Proyek</Text>
+              <Image
+                source={require('../assets/Mahasiswa/info.png')}
+                style={styles.outlineAssetIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.outlineBtnText}>Detail Proyek</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -165,7 +182,12 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                   isRevision: false,
                 })
               }>
-              <Text style={styles.primaryBtnText}>☁ Kirim Hasil{'\n'}Kerja</Text>
+              <Image
+                source={require('../assets/Mahasiswa/upload.png')}
+                style={styles.primaryAssetIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.primaryBtnText}>Kirim Hasil{'\n'}Kerja</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -174,11 +196,20 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
         <View style={[styles.projectCard, styles.topBorderAmber]}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.projectIconBox}>
-              <Text style={styles.projectIconEmoji}>💻</Text>
+              <Image
+                source={require('../assets/Mahasiswa/laptop.png')}
+                style={styles.projectAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.projectHeaderInfo}>
               <View style={styles.pillRevision}>
-                <Text style={styles.pillRevisionText}>ⓘ Perlu Revisi</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/inforevisi.png')}
+                  style={styles.pillRevisionIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.pillRevisionText}>Perlu Revisi</Text>
               </View>
               <Text style={styles.projectTitle}>
                 Pembuatan Modul REST API Sistem Presensi Mahasiswa
@@ -189,14 +220,28 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.deadlineBox}>
             <Text style={styles.deadlineLabel}>Tenggat Revisi</Text>
-            <Text style={styles.deadlineValueDanger}>
-              ⚠ 31 Okt (6 hari lagi)
-            </Text>
+            <View style={styles.inlineIconRow}>
+              <Image
+                source={require('../assets/Mahasiswa/warning.png')}
+                style={styles.deadlineDangerIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.deadlineValueDanger}>
+                31 Okt (6 hari lagi)
+              </Text>
+            </View>
           </View>
 
           {/* Catatan Klien */}
           <View style={styles.clientNoteBox}>
-            <Text style={styles.clientNoteTitle}>💬 Catatan Klien:</Text>
+            <View style={styles.clientNoteHeader}>
+              <Image
+                source={require('../assets/Mahasiswa/ic-pesandanger.png')}
+                style={styles.clientNoteIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.clientNoteTitle}>Catatan Klien:</Text>
+            </View>
             <Text style={styles.clientNoteBody}>
               "Perlu penyesuaian endpoint otentikasi JWT dan format respons QR
               Code agar kompatibel dengan scanner kampus."
@@ -213,7 +258,11 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                   clientOrg: 'Klien Industri • Bandar Lampung',
                 })
               }>
-              <Text style={styles.chatSquareIcon}>💬</Text>
+              <Image
+                source={require('../assets/Mahasiswa/ic-pesan.png')}
+                style={styles.chatSquareAssetIcon}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -224,7 +273,12 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                   isRevision: true,
                 })
               }>
-              <Text style={styles.primaryBtnText}>↻ Revisi</Text>
+              <Image
+                source={require('../assets/Mahasiswa/upload.png')}
+                style={styles.primaryAssetIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.primaryBtnText}>Revisi</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -241,12 +295,21 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
         <View style={[styles.projectCard, styles.topBorderTeal]}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.projectIconBox}>
-              <Text style={styles.projectIconEmoji}>⊞</Text>
+              <Image
+                source={require('../assets/Mahasiswa/ic-proyek.png')}
+                style={styles.projectAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.projectHeaderInfo}>
               <View style={styles.completedMetaRow}>
                 <View style={styles.pillCompleted}>
-                  <Text style={styles.pillCompletedText}>✓ Selesai</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.pillCompletedIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.pillCompletedText}>Selesai</Text>
                 </View>
                 <Text style={styles.completedDate}>15 Okt 2024</Text>
               </View>
@@ -261,16 +324,34 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.disbursedRow}>
             <View style={styles.pillDisbursed}>
-              <Text style={styles.pillDisbursedText}>✓ Dana Dicairkan ✓</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.pillDisbursedIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.pillDisbursedIcon}
+                resizeMode="contain"
+              />
             </View>
           </View>
 
           {/* Ulasan Klien */}
           <View style={styles.reviewBox}>
             <View style={styles.reviewHeaderRow}>
-              <Text style={styles.starsText}>
-                ★★★★★ <Text style={styles.ratingScore}>5.0</Text>
-              </Text>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map(star => (
+                  <Image
+                    key={star}
+                    source={require('../assets/Mahasiswa/star.png')}
+                    style={styles.starAssetIcon}
+                    resizeMode="contain"
+                  />
+                ))}
+                <Text style={styles.ratingScore}>5.0</Text>
+              </View>
               <Text style={styles.reviewLabel}>Ulasan Klien</Text>
             </View>
             <Text style={styles.reviewQuote}>
@@ -290,7 +371,12 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                 },
               })
             }>
-            <Text style={styles.outlineBtnText}>ⓘ Detail Proyek</Text>
+            <Image
+              source={require('../assets/Mahasiswa/info.png')}
+              style={styles.outlineAssetIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.outlineBtnText}>Detail Proyek</Text>
           </TouchableOpacity>
         </View>
 
@@ -298,12 +384,21 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
         <View style={[styles.projectCard, styles.topBorderTeal]}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.projectIconBox}>
-              <Text style={styles.projectIconEmoji}>🎨</Text>
+              <Image
+                source={require('../assets/Mahasiswa/desain.png')}
+                style={styles.projectAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.projectHeaderInfo}>
               <View style={styles.completedMetaRow}>
                 <View style={styles.pillCompleted}>
-                  <Text style={styles.pillCompletedText}>✓ Selesai</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.pillCompletedIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.pillCompletedText}>Selesai</Text>
                 </View>
                 <Text style={styles.completedDate}>28 Sep 2024</Text>
               </View>
@@ -316,16 +411,34 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.disbursedRow}>
             <View style={styles.pillDisbursed}>
-              <Text style={styles.pillDisbursedText}>✓ Dana Dicairkan ✓</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.pillDisbursedIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.pillDisbursedIcon}
+                resizeMode="contain"
+              />
             </View>
           </View>
 
           {/* Ulasan Klien */}
           <View style={styles.reviewBox}>
             <View style={styles.reviewHeaderRow}>
-              <Text style={styles.starsText}>
-                ★★★★★ <Text style={styles.ratingScore}>4.8</Text>
-              </Text>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map(star => (
+                  <Image
+                    key={star}
+                    source={require('../assets/Mahasiswa/star.png')}
+                    style={styles.starAssetIcon}
+                    resizeMode="contain"
+                  />
+                ))}
+                <Text style={styles.ratingScore}>4.8</Text>
+              </View>
               <Text style={styles.reviewLabel}>Ulasan Klien</Text>
             </View>
             <Text style={styles.reviewQuote}>
@@ -345,14 +458,23 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                 },
               })
             }>
-            <Text style={styles.outlineBtnText}>ⓘ Detail Proyek</Text>
+            <Image
+              source={require('../assets/Mahasiswa/info.png')}
+              style={styles.outlineAssetIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.outlineBtnText}>Detail Proyek</Text>
           </TouchableOpacity>
         </View>
 
         {/* ==================== CTA PROYEK BARU ==================== */}
         <View style={styles.ctaSection}>
           <View style={styles.compassCircle}>
-            <Text style={styles.compassIcon}>🧭</Text>
+            <Image
+              source={require('../assets/Mahasiswa/compass.png')}
+              style={styles.compassAssetIcon}
+              resizeMode="contain"
+            />
           </View>
           <Text style={styles.ctaTitle}>Siap Mengambil Proyek Baru?</Text>
           <Text style={styles.ctaDesc}>
@@ -363,9 +485,12 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
             style={styles.ctaButton}
             activeOpacity={0.85}
             onPress={() => navigation?.navigate('LowonganMahasiswa')}>
-            <Text style={styles.ctaButtonText}>
-              💼 Jelajahi Lowongan Proyek
-            </Text>
+            <Image
+              source={require('../assets/Mahasiswa/ic-lowongan.png')}
+              style={styles.ctaAssetIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.ctaButtonText}>Jelajahi Lowongan Proyek</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -538,8 +663,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  projectIconEmoji: {
-    fontSize: 18,
+  projectAssetIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#15344E',
   },
   projectHeaderInfo: {
     flex: 1,
@@ -559,11 +686,19 @@ const styles = StyleSheet.create({
   },
   pillRevision: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#FEF3C7',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     marginBottom: 4,
+  },
+  pillRevisionIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#B45309',
   },
   pillRevisionText: {
     fontFamily: 'Inter-SemiBold',
@@ -597,17 +732,31 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#64748B',
   },
+  inlineIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  deadlineNormalIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#0F2942',
+  },
+  deadlineDangerIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#DC2626',
+  },
   deadlineValueNormal: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 12,
     color: '#0F2942',
-    marginTop: 2,
   },
   deadlineValueDanger: {
     fontFamily: 'Inter-Bold',
     fontSize: 12,
     color: '#DC2626',
-    marginTop: 2,
   },
 
   // CLIENT NOTE
@@ -619,11 +768,21 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
     marginBottom: 12,
   },
+  clientNoteHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 4,
+  },
+  clientNoteIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#B91C1C',
+  },
   clientNoteTitle: {
     fontFamily: 'Inter-Bold',
     fontSize: 11,
     color: '#B91C1C',
-    marginBottom: 4,
   },
   clientNoteBody: {
     fontFamily: 'Inter-Regular',
@@ -640,6 +799,8 @@ const styles = StyleSheet.create({
   },
   outlineBtnHalf: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#CBD5E1',
@@ -649,6 +810,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   outlineBtnFull: {
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#CBD5E1',
@@ -657,6 +820,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  outlineAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
+  },
   outlineBtnText: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 12,
@@ -664,6 +832,8 @@ const styles = StyleSheet.create({
   },
   primaryBtnHalf: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: '#15344E',
     borderRadius: 10,
     paddingVertical: 8,
@@ -672,11 +842,18 @@ const styles = StyleSheet.create({
   },
   primaryBtnFlex: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: '#15344E',
     borderRadius: 10,
     paddingVertical: 11,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  primaryAssetIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#FFFFFF',
   },
   primaryBtnText: {
     fontFamily: 'Inter-SemiBold',
@@ -694,8 +871,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chatSquareIcon: {
-    fontSize: 16,
+  chatSquareAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#15344E',
   },
 
   // RIWAYAT SECTION
@@ -716,10 +895,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   pillCompleted: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#CCFBF1',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
+  },
+  pillCompletedIcon: {
+    width: 10,
+    height: 10,
+    tintColor: '#0F766E',
   },
   pillCompletedText: {
     fontFamily: 'Inter-SemiBold',
@@ -740,10 +927,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   pillDisbursed: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#CCFBF1',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
+  },
+  pillDisbursedIcon: {
+    width: 10,
+    height: 10,
+    tintColor: '#0F766E',
   },
   pillDisbursedText: {
     fontFamily: 'Inter-SemiBold',
@@ -762,14 +957,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 4,
   },
-  starsText: {
-    fontSize: 12,
-    color: '#F59E0B',
+  starsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  starAssetIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#F59E0B',
   },
   ratingScore: {
     fontFamily: 'Inter-Bold',
     fontSize: 11,
     color: '#0F172A',
+    marginLeft: 4,
   },
   reviewLabel: {
     fontFamily: 'Inter-Regular',
@@ -800,8 +1002,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 10,
   },
-  compassIcon: {
-    fontSize: 20,
+  compassAssetIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#15344E',
   },
   ctaTitle: {
     fontFamily: 'Inter-Bold',
@@ -818,10 +1022,18 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   ctaButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     backgroundColor: '#15344E',
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 10,
+  },
+  ctaAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#FFFFFF',
   },
   ctaButtonText: {
     fontFamily: 'Inter-SemiBold',

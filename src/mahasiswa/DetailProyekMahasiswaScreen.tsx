@@ -56,15 +56,15 @@ export default function DetailProyekMahasiswaScreen({
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       {/* Top App Bar */}
-     <View style={styles.topBar}>
-             <TouchableOpacity
-               style={styles.backButton}
-               activeOpacity={0.75}
-               onPress={() => navigation?.navigate('ProyekMahasiswa')}>
-               <Text style={styles.backIcon}>←</Text>
-             </TouchableOpacity>
-             <Text style={styles.topBarTitle}>Detail Proyek</Text>
-           </View>
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.backButton}
+          activeOpacity={0.75}
+          onPress={() => navigation?.navigate('ProyekMahasiswa')}>
+          <Text style={styles.backIcon}>←</Text>
+        </TouchableOpacity>
+        <Text style={styles.topBarTitle}>Detail Proyek</Text>
+      </View>
 
       <ScrollView
         style={{ flex: 1 }}
@@ -93,7 +93,11 @@ export default function DetailProyekMahasiswaScreen({
               <View style={styles.clientNameRow}>
                 <Text style={styles.clientName}>{project.clientName}</Text>
                 <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedCheck}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.verifiedAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
               <Text style={styles.clientOrg}>{project.clientOrg}</Text>
@@ -103,14 +107,25 @@ export default function DetailProyekMahasiswaScreen({
               style={styles.clientChatCircle}
               activeOpacity={0.8}
               onPress={handleOpenChat}>
-              <Text style={styles.clientChatIcon}>💬</Text>
+              <Image
+                source={require('../assets/Mahasiswa/chat.png')}
+                style={styles.clientChatAssetIcon}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* ==================== KARTU TENGGAT WAKTU ==================== */}
         <View style={styles.deadlineCard}>
-          <Text style={styles.deadlineHeader}>⏱ TENGGAT WAKTU</Text>
+          <View style={styles.deadlineHeaderRow}>
+            <Image
+              source={require('../assets/Mahasiswa/clock.png')}
+              style={styles.deadlineClockAsset}
+              resizeMode="contain"
+            />
+            <Text style={styles.deadlineHeader}>TENGGAT WAKTU</Text>
+          </View>
           <Text style={styles.deadlineDate}>{project.deadline}</Text>
           <Text style={styles.deadlineRemaining}>{project.remainingText}</Text>
         </View>
@@ -124,7 +139,11 @@ export default function DetailProyekMahasiswaScreen({
           <View style={styles.milestoneRow}>
             <View style={styles.timelineCol}>
               <View style={styles.stepCircleDone}>
-                <Text style={styles.stepCheckText}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.stepCheckAsset}
+                  resizeMode="contain"
+                />
               </View>
               <View style={styles.timelineLineDone} />
             </View>
@@ -134,7 +153,14 @@ export default function DetailProyekMahasiswaScreen({
                 <Text style={styles.stepTitle}>1. Dikerjakan</Text>
                 <Text style={styles.stepDate}>12 Okt</Text>
               </View>
-              <Text style={styles.stepApproved}>✓ Disetujui Klien</Text>
+              <View style={styles.stepApprovedRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.stepApprovedAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.stepApproved}>Disetujui Klien</Text>
+              </View>
             </View>
           </View>
 
@@ -142,7 +168,11 @@ export default function DetailProyekMahasiswaScreen({
           <View style={styles.milestoneRow}>
             <View style={styles.timelineCol}>
               <View style={styles.stepCircleDone}>
-                <Text style={styles.stepCheckText}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.stepCheckAsset}
+                  resizeMode="contain"
+                />
               </View>
               <View style={styles.timelineLinePending} />
             </View>
@@ -152,7 +182,14 @@ export default function DetailProyekMahasiswaScreen({
                 <Text style={styles.stepTitle}>2. Revisi</Text>
                 <Text style={styles.stepDate}>19 Okt</Text>
               </View>
-              <Text style={styles.stepApproved}>✓ Disetujui Klien</Text>
+              <View style={styles.stepApprovedRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.stepApprovedAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.stepApproved}>Disetujui Klien</Text>
+              </View>
             </View>
           </View>
 
@@ -166,9 +203,16 @@ export default function DetailProyekMahasiswaScreen({
 
             <View style={styles.activeStepBox}>
               <Text style={styles.activeStepTitle}>3. Selesai</Text>
-              <Text style={styles.activeStepDeadline}>
-                ⏱ Batas submit: 28 Okt, 23:59 WIB
-              </Text>
+              <View style={styles.activeDeadlineRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/clock.png')}
+                  style={styles.activeDeadlineClockAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.activeStepDeadline}>
+                  Batas submit: 28 Okt, 23:59 WIB
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -187,7 +231,11 @@ export default function DetailProyekMahasiswaScreen({
               Alert.alert('Unduh Berkas', 'Mengunduh Brief_Wisata_Pahawang_v2.pdf')
             }>
             <View style={styles.fileIconPdf}>
-              <Text style={styles.fileEmojiPdf}>📄</Text>
+              <Image
+                source={require('../assets/Mahasiswa/pdf.png')}
+                style={styles.fileAssetPdf}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.fileMeta}>
               <Text style={styles.fileName} numberOfLines={1}>
@@ -197,7 +245,11 @@ export default function DetailProyekMahasiswaScreen({
                 1.8 MB • Dispar Pesawaran
               </Text>
             </View>
-            <Text style={styles.downloadIcon}>⬇</Text>
+            <Image
+              source={require('../assets/Mahasiswa/download.png')}
+              style={styles.downloadAssetIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -210,7 +262,11 @@ export default function DetailProyekMahasiswaScreen({
               )
             }>
             <View style={styles.fileIconZip}>
-              <Text style={styles.fileEmojiZip}>🗂</Text>
+              <Image
+                source={require('../assets/Mahasiswa/folder.png')}
+                style={styles.fileAssetZip}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.fileMeta}>
               <Text style={styles.fileName} numberOfLines={1}>
@@ -218,7 +274,11 @@ export default function DetailProyekMahasiswaScreen({
               </Text>
               <Text style={styles.fileDetail}>24.0 MB • High-res Photos</Text>
             </View>
-            <Text style={styles.downloadIcon}>⬇</Text>
+            <Image
+              source={require('../assets/Mahasiswa/download.png')}
+              style={styles.downloadAssetIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -231,7 +291,11 @@ export default function DetailProyekMahasiswaScreen({
               )
             }>
             <View style={styles.fileIconPdf}>
-              <Text style={styles.fileEmojiPdf}>📄</Text>
+              <Image
+                source={require('../assets/Mahasiswa/pdf.png')}
+                style={styles.fileAssetPdf}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.fileMeta}>
               <Text style={styles.fileName} numberOfLines={1}>
@@ -241,7 +305,11 @@ export default function DetailProyekMahasiswaScreen({
                 3.2 MB • Logo & Warna Resmi
               </Text>
             </View>
-            <Text style={styles.downloadIcon}>⬇</Text>
+            <Image
+              source={require('../assets/Mahasiswa/download.png')}
+              style={styles.downloadAssetIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -271,7 +339,11 @@ export default function DetailProyekMahasiswaScreen({
             style={styles.chatRoomButton}
             activeOpacity={0.8}
             onPress={handleOpenChat}>
-            <Text style={styles.chatRoomIcon}>💬</Text>
+            <Image
+              source={require('../assets/Mahasiswa/chat.png')}
+              style={styles.chatRoomAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.chatRoomText}>Buka Ruang Obrolan Proyek</Text>
           </TouchableOpacity>
         </View>
@@ -283,14 +355,22 @@ export default function DetailProyekMahasiswaScreen({
           style={styles.bottomChatButton}
           activeOpacity={0.8}
           onPress={handleOpenChat}>
-          <Text style={styles.bottomChatIcon}>💬</Text>
+          <Image
+            source={require('../assets/Mahasiswa/chat.png')}
+            style={styles.bottomChatAssetIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.uploadButton}
           activeOpacity={0.85}
           onPress={handleUpload}>
-          <Text style={styles.uploadIcon}>☁</Text>
+          <Image
+            source={require('../assets/Mahasiswa/upload.png')}
+            style={styles.uploadAssetIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.uploadText}>
             {hasSubmittedWork ? 'Upload Revisi' : 'Upload'}
           </Text>
@@ -420,10 +500,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 8,
-    color: '#15344E',
+  verifiedAssetIcon: {
+    width: 8,
+    height: 8,
+    tintColor: '#15344E',
   },
   clientOrg: {
     fontFamily: 'Inter-Regular',
@@ -439,8 +519,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  clientChatIcon: {
-    fontSize: 15,
+  clientChatAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#15344E',
   },
   deadlineCard: {
     alignSelf: 'flex-start',
@@ -453,12 +535,22 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     minWidth: '52%',
   },
+  deadlineHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 4,
+  },
+  deadlineClockAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#DC2626',
+  },
   deadlineHeader: {
     fontFamily: 'Inter-Bold',
     fontSize: 10,
     color: '#DC2626',
     letterSpacing: 0.4,
-    marginBottom: 4,
   },
   deadlineDate: {
     fontFamily: 'Inter-Bold',
@@ -501,10 +593,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepCheckText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: '#FFFFFF',
+  stepCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#FFFFFF',
   },
   timelineLineDone: {
     width: 2,
@@ -552,11 +644,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#64748B',
   },
+  stepApprovedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 3,
+  },
+  stepApprovedAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#286184',
+  },
   stepApproved: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 11,
     color: '#286184',
-    marginTop: 3,
   },
   activeStepBox: {
     flex: 1,
@@ -571,11 +673,21 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     color: '#0F172A',
   },
+  activeDeadlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
+  activeDeadlineClockAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#DC2626',
+  },
   activeStepDeadline: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 11,
     color: '#DC2626',
-    marginTop: 4,
   },
   docHeaderRow: {
     flexDirection: 'row',
@@ -605,8 +717,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fileEmojiPdf: {
-    fontSize: 16,
+  fileAssetPdf: {
+    width: 18,
+    height: 18,
+    tintColor: '#DC2626',
   },
   fileIconZip: {
     width: 38,
@@ -616,8 +730,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fileEmojiZip: {
-    fontSize: 16,
+  fileAssetZip: {
+    width: 18,
+    height: 18,
+    tintColor: '#1D4ED8',
   },
   fileMeta: {
     flex: 1,
@@ -633,10 +749,10 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
-  downloadIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    color: '#286184',
+  downloadAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#286184',
   },
   noteHeaderRow: {
     flexDirection: 'row',
@@ -695,8 +811,10 @@ const styles = StyleSheet.create({
     borderColor: '#DCE9F5',
     gap: 8,
   },
-  chatRoomIcon: {
-    fontSize: 14,
+  chatRoomAssetIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#0F2942',
   },
   chatRoomText: {
     fontFamily: 'Inter-Bold',
@@ -721,8 +839,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bottomChatIcon: {
-    fontSize: 18,
+  bottomChatAssetIcon: {
+    width: 19,
+    height: 19,
+    tintColor: '#0F2942',
   },
   uploadButton: {
     flex: 1,
@@ -734,10 +854,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 8,
   },
-  uploadIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
-    color: '#FFFFFF',
+  uploadAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#FFFFFF',
   },
   uploadText: {
     fontFamily: 'Inter-SemiBold',

@@ -25,6 +25,7 @@ type ContactItem = {
   isOnline?: boolean;
   verifiedType?: 'badge' | 'grad' | null;
   avatarImage?: ImageSourcePropType;
+  avatarIcon?: ImageSourcePropType;
   avatarText?: string;
   avatarBg?: string;
   avatarTextColor?: string;
@@ -122,7 +123,7 @@ const MITRA_INDUSTRI: ContactItem[] = [
     subLine2: 'Rekruter Industri Magang MBKM',
     verifiedType: 'badge',
     isOnline: true,
-    avatarText: '🏢',
+    avatarIcon: require('../assets/Mahasiswa/office.png'),
     avatarBg: '#0F2942',
     avatarTextColor: '#FFFFFF',
   },
@@ -172,6 +173,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         ? `${item.subLine1} • ${item.subLine2.replace('\n', ' ')}`
         : item.subLine1,
       avatarImage: item.avatarImage,
+      avatarIcon: item.avatarIcon,
       avatarText: item.avatarText,
       avatarBg: item.avatarBg || '#05263B',
       avatarTextColor: item.avatarTextColor || '#FFFFFF',
@@ -196,7 +198,10 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
   const renderContactRow = (item: ContactItem, isLast: boolean) => (
     <TouchableOpacity
       key={item.id}
-      style={[styles.contactRow, isLast && { borderBottomWidth: 0, paddingBottom: 4 }]}
+      style={[
+        styles.contactRow,
+        isLast && { borderBottomWidth: 0, paddingBottom: 4 },
+      ]}
       activeOpacity={0.8}
       onPress={() => openChatWithContact(item)}>
       {/* Avatar */}
@@ -212,6 +217,15 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
               style={styles.rowAvatarImage}
               resizeMode="cover"
             />
+          ) : item.avatarIcon ? (
+            <Image
+              source={item.avatarIcon}
+              style={[
+                styles.rowAvatarAssetIcon,
+                { tintColor: item.avatarTextColor || '#FFFFFF' },
+              ]}
+              resizeMode="contain"
+            />
           ) : (
             <Text
               style={[
@@ -225,7 +239,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
 
         {item.verifiedType === 'grad' && (
           <View style={styles.gradMiniBadge}>
-            <Text style={styles.gradMiniIcon}>🎓</Text>
+            <Image
+              source={require('../assets/Mahasiswa/chevron-right.png')}
+              style={styles.gradMiniAssetIcon}
+              resizeMode="contain"
+            />
           </View>
         )}
       </View>
@@ -243,7 +261,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
           )}
           {item.verifiedType === 'badge' && (
             <View style={styles.blueVerifiedBadge}>
-              <Text style={styles.blueVerifiedCheck}>✓</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.blueVerifiedAssetCheck}
+                resizeMode="contain"
+              />
             </View>
           )}
         </View>
@@ -268,7 +290,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         style={styles.chatSquareBtn}
         activeOpacity={0.8}
         onPress={() => openChatWithContact(item)}>
-        <Text style={styles.chatSquareIcon}>💬</Text>
+        <Image
+          source={require('../assets/Mahasiswa/chat.png')}
+          style={styles.chatSquareAssetIcon}
+          resizeMode="contain"
+        />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -291,7 +317,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
       {/* Search Bar */}
       <View style={styles.searchWrapper}>
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Image
+            source={require('../assets/Mahasiswa/search.png')}
+            style={styles.searchAssetIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Cari nama mahasiswa, NIM, mitra in"
@@ -316,13 +346,17 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
               name: 'POLAR Care',
               subLine1: 'Bantuan resmi Customer Service',
               verifiedType: 'badge',
-              avatarText: '🎧',
-              avatarBg: '#E0F2FE',
-              avatarTextColor: '#0284C7',
+              avatarIcon: require('../assets/Mahasiswa/support.png'),
+              avatarBg: '#DCEBF7',
+              avatarTextColor: '#0F2942',
             })
           }>
           <View style={styles.polarCareIconBox}>
-            <Text style={styles.polarCareEmoji}>🎧</Text>
+            <Image
+              source={require('../assets/Mahasiswa/support.png')}
+              style={styles.polarCareAssetIcon}
+              resizeMode="contain"
+            />
           </View>
           <Text style={styles.polarCareTitle}>POLAR Care</Text>
           <Text style={styles.polarCareSub}>
@@ -377,7 +411,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         {/* ==================== REKAN MAHASISWA & TIM ==================== */}
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
-            <Text style={styles.groupIcon}>👥</Text>
+            <Image
+              source={require('../assets/Mahasiswa/user.png')}
+              style={styles.groupAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.capsSectionLabel}>REKAN MAHASISWA & TIM</Text>
           </View>
           <Text style={styles.groupRightCount}>4 Rekan</Text>
@@ -392,7 +430,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         {/* ==================== MITRA INDUSTRI & KLIEN MBKM ==================== */}
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
-            <Text style={styles.groupIcon}>🏢</Text>
+            <Image
+              source={require('../assets/Mahasiswa/briefcase.png')}
+              style={styles.groupAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.capsSectionLabel}>
               MITRA INDUSTRI & KLIEN MBKM
             </Text>
@@ -411,7 +453,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         {/* ==================== DOSEN & PEMBIMBING KAMPUS ==================== */}
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
-            <Text style={styles.groupIcon}>🎓</Text>
+            <Image
+              source={require('../assets/Mahasiswa/chevron-right.png')}
+              style={styles.groupAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.capsSectionLabel}>
               DOSEN & PEMBIMBING KAMPUS
             </Text>
@@ -479,9 +525,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 44,
   },
-  searchIcon: {
-    fontSize: 15,
-    color: '#64748B',
+  searchAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#64748B',
     marginRight: 10,
   },
   searchInput: {
@@ -517,8 +564,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 10,
   },
-  polarCareEmoji: {
-    fontSize: 17,
+  polarCareAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#0F2942',
   },
   polarCareTitle: {
     fontFamily: 'Inter-Bold',
@@ -604,8 +653,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  groupIcon: {
-    fontSize: 13,
+  groupAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
   },
   groupRightCount: {
     fontFamily: 'Inter-Regular',
@@ -657,6 +708,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  rowAvatarAssetIcon: {
+    width: 20,
+    height: 20,
+  },
   rowAvatarInitials: {
     fontFamily: 'Inter-Bold',
     fontSize: 14,
@@ -674,8 +729,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  gradMiniIcon: {
-    fontSize: 10,
+  gradMiniAssetIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#0F2942',
   },
   rowMeta: {
     flex: 1,
@@ -711,10 +768,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  blueVerifiedCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 8.5,
-    color: '#FFFFFF',
+  blueVerifiedAssetCheck: {
+    width: 8,
+    height: 8,
+    tintColor: '#FFFFFF',
   },
   rowSubLine1: {
     fontFamily: 'Inter-Regular',
@@ -740,8 +797,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chatSquareIcon: {
-    fontSize: 14,
-    color: '#0F2942',
+  chatSquareAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#0F2942',
   },
 });

@@ -108,7 +108,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
               <View style={styles.middleRing}>
                 <View style={styles.innerNavyCircle}>
                   <View style={styles.mintCheckRing}>
-                    <Text style={styles.mintCheckText}>✓</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/checkboxaura.png')}
+                      style={styles.mintCheckAsset}
+                      resizeMode="contain"
+                    />
                   </View>
                 </View>
               </View>
@@ -146,7 +150,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
                   CV Agro Lampung Mandi
                 </Text>
                 <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedBadgeText}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.verifiedBadgeAsset}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
               <Text style={styles.mitraSub}>
@@ -163,7 +171,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
             {/* Header Bar Ringkasan */}
             <View style={styles.summaryHeaderBar}>
               <View style={styles.summaryHeaderLeft}>
-                <Text style={styles.summaryHeaderIcon}>📋</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/document.png')}
+                  style={styles.summaryHeaderAssetIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.summaryHeaderTitle}>
                   Ringkasan Pengiriman
                 </Text>
@@ -183,9 +195,16 @@ export default function KirimHasilKerjaMahasiswaScreen({
             <View style={styles.summaryRowTop}>
               <Text style={styles.summaryLabel}>Waktu Kirim</Text>
               <View style={styles.timeRightCol}>
-                <Text style={styles.summaryValueBold}>
-                  🕒 Hari ini, 28 Okt 2024 •
-                </Text>
+                <View style={styles.timeInlineRow}>
+                  <Image
+                    source={require('../assets/Mahasiswa/clock.png')}
+                    style={styles.timeClockAsset}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.summaryValueBold}>
+                    Hari ini, 28 Okt 2024 •
+                  </Text>
+                </View>
                 <Text style={styles.summaryValueBold}>20:15 WIB</Text>
               </View>
             </View>
@@ -200,13 +219,21 @@ export default function KirimHasilKerjaMahasiswaScreen({
             </View>
 
             <View style={styles.fileBadgePill}>
-              <Text style={styles.fileBadgeIcon}>📄</Text>
+              <Image
+                source={require('../assets/Mahasiswa/pdf.png')}
+                style={styles.fileBadgeAssetIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.fileBadgeName}>Laporan_Milestone_3.pd</Text>
               <Text style={styles.fileBadgeSize}> (3.2 MB)</Text>
             </View>
 
             <View style={[styles.fileBadgePill, { marginBottom: 0 }]}>
-              <Text style={styles.fileBadgeIcon}>📁</Text>
+              <Image
+                source={require('../assets/Mahasiswa/folder.png')}
+                style={styles.fileBadgeAssetIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.fileBadgeName}>Preview_Responsif.zip</Text>
               <Text style={styles.fileBadgeSize}> (14.8 MB)</Text>
             </View>
@@ -215,7 +242,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
           {/* Card Batas Waktu Peninjauan Klien */}
           <View style={styles.reviewWindowCard}>
             <View style={styles.hourglassCircle}>
-              <Text style={styles.hourglassIcon}>⏳</Text>
+              <Image
+                source={require('../assets/Mahasiswa/clock.png')}
+                style={styles.hourglassAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.reviewWindowContent}>
               <View style={styles.reviewWindowTitleRow}>
@@ -252,7 +283,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
             style={styles.secondaryChatBtn}
             activeOpacity={0.85}
             onPress={() => navigation?.navigate('ChatProyekMahasiswa')}>
-            <Text style={styles.secondaryChatIcon}>💬</Text>
+            <Image
+              source={require('../assets/Mahasiswa/chat.png')}
+              style={styles.secondaryChatAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.secondaryChatText}>
               Buka Ruang Obrolan Klien
             </Text>
@@ -286,7 +321,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
         {/* ==================== CARD 1: UNGGAH BERKAS & DOKUMEN ==================== */}
         <View style={styles.cardSection}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardHeaderIcon}>📄</Text>
+            <Image
+              source={require('../assets/Mahasiswa/file-upload.png')}
+              style={styles.cardHeaderAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.cardHeaderTitle}>Unggah Berkas & Dokumen</Text>
           </View>
 
@@ -296,7 +335,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
             activeOpacity={0.85}
             onPress={handleBrowseFile}>
             <View style={styles.cloudCircle}>
-              <Text style={styles.cloudIcon}>☁</Text>
+              <Image
+                source={require('../assets/Mahasiswa/upload.png')}
+                style={styles.cloudAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <Text style={styles.dropzoneTitle}>
               Ketuk untuk Mengunggah Berkas
@@ -326,9 +369,19 @@ export default function KirimHasilKerjaMahasiswaScreen({
                 style={
                   file.type === 'pdf' ? styles.fileIconPdf : styles.fileIconZip
                 }>
-                <Text style={styles.fileEmoji}>
-                  {file.type === 'pdf' ? '📕' : '📁'}
-                </Text>
+                <Image
+                  source={
+                    file.type === 'pdf'
+                      ? require('../assets/Mahasiswa/pdf.png')
+                      : require('../assets/Mahasiswa/folder.png')
+                  }
+                  style={
+                    file.type === 'pdf'
+                      ? styles.fileAssetPdf
+                      : styles.fileAssetZip
+                  }
+                  resizeMode="contain"
+                />
               </View>
 
               <View style={styles.fileMeta}>
@@ -354,7 +407,11 @@ export default function KirimHasilKerjaMahasiswaScreen({
         {/* ==================== CARD 2: CATATAN UNTUK KLIEN ==================== */}
         <View style={styles.cardSection}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardHeaderIcon}>📝</Text>
+            <Image
+              source={require('../assets/Mahasiswa/document.png')}
+              style={styles.cardHeaderAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.cardHeaderTitle}>Catatan untuk Klien</Text>
           </View>
 
@@ -378,13 +435,24 @@ export default function KirimHasilKerjaMahasiswaScreen({
           style={styles.submitButton}
           activeOpacity={0.85}
           onPress={handleSubmitReview}>
-          <Text style={styles.submitButtonIcon}>▷</Text>
+          <Image
+            source={require('../assets/Mahasiswa/send.png')}
+            style={styles.submitButtonAssetIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.submitButtonText}>Kirim untuk Ditinjau</Text>
         </TouchableOpacity>
 
-        <Text style={styles.bottomHelperText}>
-          🔔 Klien akan menerima notifikasi instan via POLAR Chat & Email
-        </Text>
+        <View style={styles.bottomHelperRow}>
+          <Image
+            source={require('../assets/Mahasiswa/notification.png')}
+            style={styles.bottomHelperBellAsset}
+            resizeMode="contain"
+          />
+          <Text style={styles.bottomHelperText}>
+            Klien akan menerima notifikasi instan via POLAR Chat & Email
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -443,9 +511,10 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 14,
   },
-  cardHeaderIcon: {
-    fontSize: 15,
-    color: '#1D4E6E',
+  cardHeaderAssetIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#1D4E6E',
   },
   cardHeaderTitle: {
     fontFamily: 'Inter-Bold',
@@ -472,9 +541,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 10,
   },
-  cloudIcon: {
-    fontSize: 20,
-    color: '#0F2942',
+  cloudAssetIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#0F2942',
   },
   dropzoneTitle: {
     fontFamily: 'Inter-Bold',
@@ -527,6 +597,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  fileAssetPdf: {
+    width: 18,
+    height: 18,
+    tintColor: '#DC2626',
+  },
   fileIconZip: {
     width: 38,
     height: 38,
@@ -535,8 +610,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fileEmoji: {
-    fontSize: 16,
+  fileAssetZip: {
+    width: 18,
+    height: 18,
+    tintColor: '#1D4ED8',
   },
   fileMeta: {
     flex: 1,
@@ -598,22 +675,33 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 8,
   },
-  submitButtonIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
+  submitButtonAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#FFFFFF',
   },
   submitButtonText: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 14,
     color: '#FFFFFF',
   },
+  bottomHelperRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    marginTop: 8,
+  },
+  bottomHelperBellAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#286184',
+  },
   bottomHelperText: {
     fontFamily: 'Inter-Regular',
     fontSize: 10.5,
     color: '#475569',
     textAlign: 'center',
-    marginTop: 8,
   },
 
   // ==================== SUBMISSION SUCCESS STYLES ====================
@@ -692,10 +780,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mintCheckText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#99F6E4',
+  mintCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#99F6E4',
   },
   floatingMintDot: {
     position: 'absolute',
@@ -796,10 +884,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedBadgeText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    color: '#FFFFFF',
+  verifiedBadgeAsset: {
+    width: 9,
+    height: 9,
+    tintColor: '#FFFFFF',
   },
   mitraSub: {
     fontFamily: 'Inter-Regular',
@@ -845,8 +933,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  summaryHeaderIcon: {
-    fontSize: 13,
+  summaryHeaderAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
   },
   summaryHeaderTitle: {
     fontFamily: 'Inter-Bold',
@@ -884,6 +974,16 @@ const styles = StyleSheet.create({
   timeRightCol: {
     alignItems: 'flex-end',
   },
+  timeInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  timeClockAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#0F2942',
+  },
   summaryDivider: {
     height: 1,
     backgroundColor: '#F1F5F9',
@@ -910,8 +1010,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
   },
-  fileBadgeIcon: {
-    fontSize: 12,
+  fileBadgeAssetIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#286184',
     marginRight: 6,
   },
   fileBadgeName: {
@@ -947,8 +1049,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-  hourglassIcon: {
-    fontSize: 15,
+  hourglassAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#286184',
   },
   reviewWindowContent: {
     flex: 1,
@@ -1015,8 +1119,10 @@ const styles = StyleSheet.create({
     borderColor: '#D6E6F4',
     gap: 8,
   },
-  secondaryChatIcon: {
-    fontSize: 15,
+  secondaryChatAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#0F2942',
   },
   secondaryChatText: {
     fontFamily: 'Inter-Bold',

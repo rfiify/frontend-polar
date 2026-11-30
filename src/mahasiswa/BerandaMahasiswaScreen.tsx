@@ -6,6 +6,7 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
@@ -25,7 +26,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
       <HeaderMahasiswa navigation={navigation} />
 
       <ScrollView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         {/* Hero Title */}
@@ -35,7 +36,9 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
         </Text>
 
         {/* Status Lamaran Saya */}
-        <TouchableOpacity style={styles.statusBanner}>
+        <TouchableOpacity
+          style={styles.statusBanner}
+          onPress={() => navigation?.navigate('StatusLamaranMahasiswa')}>
           <View style={styles.statusIconBox}>
             <Text style={styles.statusIconText}>✓</Text>
           </View>
@@ -67,14 +70,25 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={[styles.chip, activeFilter === 'Semua' && styles.chipActive]}
             onPress={() => setActiveFilter('Semua')}>
-            <Text style={[styles.chipText, activeFilter === 'Semua' && styles.chipTextActive]}>
+            <Text
+              style={[
+                styles.chipText,
+                activeFilter === 'Semua' && styles.chipTextActive,
+              ]}>
               Semua (25)
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.chip, activeFilter === 'Lampung' && styles.chipActive]}
+            style={[
+              styles.chip,
+              activeFilter === 'Lampung' && styles.chipActive,
+            ]}
             onPress={() => setActiveFilter('Lampung')}>
-            <Text style={[styles.chipText, activeFilter === 'Lampung' && styles.chipTextActive]}>
+            <Text
+              style={[
+                styles.chipText,
+                activeFilter === 'Lampung' && styles.chipTextActive,
+              ]}>
               Bandar Lampung ×
             </Text>
           </TouchableOpacity>
@@ -103,15 +117,23 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
             </View>
           </View>
 
-          <Text style={styles.locationText}>📍 Bandar Lampung (Hybrid)</Text>
-          <Text style={styles.salaryText}>Rp 2.000.000 - Rp 3.500.000 / bln</Text>
+          <View style={styles.locationRow}>
+            <Image
+              source={require('../assets/Mahasiswa/location.png')}
+              style={styles.locationIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.locationText}>Bandar Lampung (Hybrid)</Text>
+          </View>
 
           <View style={styles.skillsRow}>
-            {['Desain UI', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'].map((skill) => (
-              <View key={skill} style={styles.skillPill}>
-                <Text style={styles.skillPillText}>{skill}</Text>
-              </View>
-            ))}
+            {['Desain UI', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'].map(
+              skill => (
+                <View key={skill} style={styles.skillPill}>
+                  <Text style={styles.skillPillText}>{skill}</Text>
+                </View>
+              ),
+            )}
           </View>
 
           <View style={styles.cardFooter}>
@@ -128,13 +150,12 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
       {/* Navbar Bawah */}
       <NavbarMahasiswa
         activeTab={activeTab}
-        onSelectTab={(tab) => {
+        onSelectTab={tab => {
           setActiveTab(tab);
           if (tab === 'Lowongan') navigation?.navigate('LowonganMahasiswa');
-           if (tab === 'Proyek') navigation?.navigate('ProyekMahasiswa');
-           if (tab === 'Pesan') navigation?.navigate('PesanMahasiswa');
-           if (tab === 'Menu/akun') navigation?.navigate('MenuAkunMahasiswa');
-
+          if (tab === 'Proyek') navigation?.navigate('ProyekMahasiswa');
+          if (tab === 'Pesan') navigation?.navigate('PesanMahasiswa');
+          if (tab === 'Menu/Akun') navigation?.navigate('MenuAkunMahasiswa');
         }}
       />
     </View>
@@ -323,18 +344,22 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+    marginBottom: 10,
+  },
+  locationIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#64748B',
+  },
   locationText: {
     fontFamily: 'Inter-Regular',
     fontSize: 12,
     color: '#475569',
-    marginTop: 4,
-  },
-  salaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#059669',
-    marginTop: 4,
-    marginBottom: 10,
   },
   skillsRow: {
     flexDirection: 'row',

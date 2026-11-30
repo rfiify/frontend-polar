@@ -27,7 +27,6 @@ export default function LamarLowonganMahasiswaScreen({
     title: 'Frontend Web Developer Intern',
     shortCompany: 'PT Telkom',
     company: 'PT Telkom Indonesia (Persero) Tbk - Witel Lam',
-    salary: 'Rp 3.500.000 - Rp 4.500.000 /bln',
   };
 
   const handleKirimLamaran = () => {
@@ -64,16 +63,24 @@ export default function LamarLowonganMahasiswaScreen({
             {/* Banner Navy: Lamaran Terkirim */}
             <View style={styles.submittedTopBanner}>
               <View style={styles.submittedMintCircle}>
-                <Text style={styles.submittedMintCheck}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.submittedMintCheckAsset}
+                  resizeMode="contain"
+                />
               </View>
               <Text style={styles.submittedBannerText}>Lamaran Terkirim</Text>
             </View>
 
             {/* Kartu Ringkasan Lowongan */}
             <View style={styles.jobSummaryCard}>
-              <View style={styles.jobSummaryTop}>
+              <View style={[styles.jobSummaryTop, { marginBottom: 0 }]}>
                 <View style={styles.buildingIconBox}>
-                  <Text style={styles.buildingIcon}>🏢</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/office.png')}
+                    style={styles.buildingAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.jobSummaryMeta}>
                   <Text style={styles.jobTitle} numberOfLines={1}>
@@ -84,19 +91,17 @@ export default function LamarLowonganMahasiswaScreen({
                   </Text>
                 </View>
               </View>
-
-              <View style={styles.salaryPill}>
-                <Text style={styles.salaryPillText}>
-                  💵 {job.salary || 'Rp 3.500.000 - Rp 4.500.000 /bln'}
-                </Text>
-              </View>
             </View>
 
             {/* Kartu Konfirmasi: Lamaran Berhasil Terkirim! */}
             <View style={styles.successConfirmCard}>
               <View style={styles.successBigCircle}>
                 <View style={styles.successInnerRing}>
-                  <Text style={styles.successBigCheck}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.successBigCheckAsset}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
 
@@ -116,7 +121,11 @@ export default function LamarLowonganMahasiswaScreen({
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
                 <View style={styles.sectionTitleLeft}>
-                  <Text style={styles.sectionHeaderIcon}>🗃</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/folder.png')}
+                    style={styles.sectionHeaderAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.sectionHeaderTitle}>
                     Berkas yang Diserahkan
                   </Text>
@@ -127,7 +136,11 @@ export default function LamarLowonganMahasiswaScreen({
               {/* Item 1: CV */}
               <TouchableOpacity style={styles.docItemBox} activeOpacity={0.8}>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>📄</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/document.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -138,14 +151,22 @@ export default function LamarLowonganMahasiswaScreen({
                   </Text>
                 </View>
                 <View style={styles.roundActionCircle}>
-                  <Text style={styles.docActionIcon}>👁</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/eye-open.png')}
+                    style={styles.docActionAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </TouchableOpacity>
 
               {/* Item 2: 3 Proyek Terverifikasi POLAR */}
               <View style={styles.docItemBox}>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>✳</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/verified.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -156,7 +177,11 @@ export default function LamarLowonganMahasiswaScreen({
                   </Text>
                 </View>
                 <View style={styles.darkCheckCircle}>
-                  <Text style={styles.darkCheckText}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.darkCheckAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
 
@@ -166,7 +191,11 @@ export default function LamarLowonganMahasiswaScreen({
                 activeOpacity={0.8}
                 onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>⌘</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/laptop.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -177,7 +206,11 @@ export default function LamarLowonganMahasiswaScreen({
                   </Text>
                 </View>
                 <View style={styles.roundActionCircle}>
-                  <Text style={styles.docActionIcon}>↗</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/external-link.png')}
+                    style={styles.docActionAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </TouchableOpacity>
             </View>
@@ -189,7 +222,11 @@ export default function LamarLowonganMahasiswaScreen({
               style={styles.submitButton}
               activeOpacity={0.85}
               onPress={() => navigation?.navigate('ProyekMahasiswa')}>
-              <Text style={styles.submitButtonIcon}>📁</Text>
+              <Image
+                source={require('../assets/Mahasiswa/folder.png')}
+                style={styles.submitButtonAssetIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.submitButtonText}>
                 LIHAT STATUS DI MENU PROYEK SAYA
               </Text>
@@ -205,9 +242,13 @@ export default function LamarLowonganMahasiswaScreen({
             showsVerticalScrollIndicator={false}>
             {/* Kartu Ringkasan Lowongan */}
             <View style={styles.jobSummaryCard}>
-              <View style={styles.jobSummaryTop}>
+              <View style={[styles.jobSummaryTop, { marginBottom: 0 }]}>
                 <View style={styles.buildingIconBox}>
-                  <Text style={styles.buildingIcon}>🏢</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/office.png')}
+                    style={styles.buildingAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.jobSummaryMeta}>
                   <Text style={styles.jobTitle} numberOfLines={1}>
@@ -218,18 +259,16 @@ export default function LamarLowonganMahasiswaScreen({
                   </Text>
                 </View>
               </View>
-
-              <View style={styles.salaryPill}>
-                <Text style={styles.salaryPillText}>
-                  💵 {job.salary || 'Rp 3.500.000 - Rp 4.500.000 /bln'}
-                </Text>
-              </View>
             </View>
 
             {/* Banner Info Sinkronisasi Otomatis */}
             <View style={styles.syncBanner}>
               <View style={styles.syncIconCircle}>
-                <Text style={styles.syncIcon}>📋</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/laptopceklis.png')}
+                  style={styles.syncAssetIcon}
+                  resizeMode="contain"
+                />
               </View>
               <View style={styles.syncTextCol}>
                 <Text style={styles.syncBodyText}>
@@ -251,13 +290,22 @@ export default function LamarLowonganMahasiswaScreen({
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
                 <View style={styles.sectionTitleLeft}>
-                  <Text style={styles.sectionHeaderIcon}>🪪</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/id-card.png')}
+                    style={styles.sectionHeaderAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.sectionHeaderTitle}>
                     Data Pribadi & Akademik
                   </Text>
                 </View>
                 <View style={styles.autoFilledBadge}>
-                  <Text style={styles.autoFilledText}>✓ Otomatis Terisi</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.autoFilledCheckAsset}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.autoFilledText}>Otomatis Terisi</Text>
                 </View>
               </View>
 
@@ -269,7 +317,11 @@ export default function LamarLowonganMahasiswaScreen({
                     resizeMode="cover"
                   />
                   <View style={styles.verifiedCheckBadge}>
-                    <Text style={styles.verifiedCheckText}>✓</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/checkbox.png')}
+                      style={styles.verifiedCheckAsset}
+                      resizeMode="contain"
+                    />
                   </View>
                 </View>
 
@@ -310,7 +362,11 @@ export default function LamarLowonganMahasiswaScreen({
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
                 <View style={styles.sectionTitleLeft}>
-                  <Text style={styles.sectionHeaderIcon}>📁</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/folder.png')}
+                    style={styles.sectionHeaderAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.sectionHeaderTitle}>
                     Dokumen & Portofolio Utama
                   </Text>
@@ -320,7 +376,11 @@ export default function LamarLowonganMahasiswaScreen({
 
               <TouchableOpacity style={styles.docItemBox} activeOpacity={0.8}>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>📄</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/document.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -330,7 +390,11 @@ export default function LamarLowonganMahasiswaScreen({
                     2.4 MB • Terverifikasi Akademik{'\n'}Kampus
                   </Text>
                 </View>
-                <Text style={styles.docActionIcon}>👁</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/eye-open.png')}
+                  style={styles.docActionAssetIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -338,7 +402,11 @@ export default function LamarLowonganMahasiswaScreen({
                 activeOpacity={0.8}
                 onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>🌐</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/globe.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -348,7 +416,11 @@ export default function LamarLowonganMahasiswaScreen({
                     Web Portfolio Interaktif (Next.js 14)
                   </Text>
                 </View>
-                <Text style={styles.docActionIcon}>↗</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/external-link.png')}
+                  style={styles.docActionAssetIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -358,7 +430,11 @@ export default function LamarLowonganMahasiswaScreen({
                   Linking.openURL('https://github.com/rayhan-pratama')
                 }>
                 <View style={styles.docIconBox}>
-                  <Text style={styles.docIcon}>⌘</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/laptop.png')}
+                    style={styles.docAssetIcon}
+                    resizeMode="contain"
+                  />
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
@@ -368,7 +444,11 @@ export default function LamarLowonganMahasiswaScreen({
                     18 Repositori Publik • Kontributor Aktif
                   </Text>
                 </View>
-                <Text style={styles.docActionIcon}>↗</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/external-link.png')}
+                  style={styles.docActionAssetIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -380,7 +460,11 @@ export default function LamarLowonganMahasiswaScreen({
                     'Pilih file PDF/dokumen pendukung.',
                   )
                 }>
-                <Text style={styles.addDocIcon}>⊕</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/plus-circle.png')}
+                  style={styles.addDocAssetIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.addDocText}>Tambah Dokumen Tambahan</Text>
               </TouchableOpacity>
             </View>
@@ -389,21 +473,37 @@ export default function LamarLowonganMahasiswaScreen({
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
                 <View style={styles.sectionTitleLeft}>
-                  <Text style={styles.sectionHeaderIcon}>💬</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/chat-review.png')}
+                    style={styles.sectionHeaderAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.sectionHeaderTitle}>
                     Ulasan & Testimoni Klien
                   </Text>
                 </View>
                 <View style={styles.starScorePill}>
-                  <Text style={styles.starScorePillText}>★ 5.0</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/star.png')}
+                    style={styles.starPillAssetIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.starScorePillText}>5.0</Text>
                 </View>
               </View>
 
               <View style={styles.reviewsInnerContainer}>
                 <View style={styles.subReviewHeader}>
-                  <Text style={styles.subReviewTitle}>
-                    ☆ Rating & Ulasan Klien
-                  </Text>
+                  <View style={styles.subReviewTitleRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/star.png')}
+                      style={styles.subReviewStarAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.subReviewTitle}>
+                      Rating & Ulasan Klien
+                    </Text>
+                  </View>
                   <TouchableOpacity activeOpacity={0.75}>
                     <Text style={styles.seeAllReviewsText}>
                       Lihat Semua (28)
@@ -414,7 +514,16 @@ export default function LamarLowonganMahasiswaScreen({
                 <View style={styles.ratingSummaryBox}>
                   <View style={styles.ratingLeftCol}>
                     <Text style={styles.bigScoreText}>4.9</Text>
-                    <Text style={styles.fiveStarsText}>★★★★★</Text>
+                    <View style={styles.fiveStarsRow}>
+                      {[1, 2, 3, 4, 5].map(idx => (
+                        <Image
+                          key={idx}
+                          source={require('../assets/Mahasiswa/star.png')}
+                          style={styles.fiveStarAssetIcon}
+                          resizeMode="contain"
+                        />
+                      ))}
+                    </View>
                     <Text style={styles.totalReviewsText}>28 Ulasan</Text>
                   </View>
 
@@ -432,7 +541,14 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
 
                 <View style={styles.testimonialCard}>
-                  <Text style={styles.singleStarScore}>★ 5.0</Text>
+                  <View style={styles.singleStarRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/star.png')}
+                      style={styles.singleStarAssetIcon}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.singleStarScore}>5.0</Text>
+                  </View>
 
                   <View style={styles.clientHeaderRow}>
                     <View style={styles.clientAvatarCircle}>
@@ -455,13 +571,27 @@ export default function LamarLowonganMahasiswaScreen({
                     sesuai deadline."
                   </Text>
 
-                  <Text style={styles.testimonialDate}>
-                    📅 12 hari yang lalu
-                  </Text>
+                  <View style={styles.testimonialDateRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/calendar.png')}
+                      style={styles.testimonialCalendarAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.testimonialDate}>
+                      12 hari yang lalu
+                    </Text>
+                  </View>
                 </View>
 
                 <View style={[styles.testimonialCard, { marginBottom: 0 }]}>
-                  <Text style={styles.singleStarScore}>★ 4.9</Text>
+                  <View style={styles.singleStarRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/star.png')}
+                      style={styles.singleStarAssetIcon}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.singleStarScore}>4.9</Text>
+                  </View>
 
                   <View style={styles.clientHeaderRow}>
                     <View style={styles.clientAvatarCircle}>
@@ -483,9 +613,16 @@ export default function LamarLowonganMahasiswaScreen({
                     handoff komponen token CSS sangat memuaskan."
                   </Text>
 
-                  <Text style={styles.testimonialDate}>
-                    📅 3 minggu yang lalu
-                  </Text>
+                  <View style={styles.testimonialDateRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/calendar.png')}
+                      style={styles.testimonialCalendarAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.testimonialDate}>
+                      3 minggu yang lalu
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
@@ -497,7 +634,11 @@ export default function LamarLowonganMahasiswaScreen({
               style={styles.submitButton}
               activeOpacity={0.85}
               onPress={handleKirimLamaran}>
-              <Text style={styles.submitButtonIcon}>▷</Text>
+              <Image
+                source={require('../assets/Mahasiswa/send.png')}
+                style={styles.submitButtonAssetIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.submitButtonText}>
                 KIRIM LAMARAN SEKARANG
               </Text>
@@ -575,10 +716,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  submittedMintCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#0F2942',
+  submittedMintCheckAsset: {
+    width: 10,
+    height: 10,
+    tintColor: '#0F2942',
   },
   submittedBannerText: {
     fontFamily: 'Inter-SemiBold',
@@ -615,10 +756,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  successBigCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#99F6E4',
+  successBigCheckAsset: {
+    width: 13,
+    height: 13,
+    tintColor: '#99F6E4',
   },
   successTextCol: {
     flex: 1,
@@ -657,10 +798,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  darkCheckText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#FFFFFF',
+  darkCheckAssetIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#FFFFFF',
   },
 
   // JOB SUMMARY CARD
@@ -686,8 +827,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buildingIcon: {
-    fontSize: 18,
+  buildingAssetIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#0F2942',
   },
   jobSummaryMeta: {
     flex: 1,
@@ -702,18 +845,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#64748B',
     marginTop: 2,
-  },
-  salaryPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  salaryPillText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#0F2942',
   },
 
   // SYNC BANNER
@@ -737,8 +868,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-  syncIcon: {
-    fontSize: 13,
+  syncAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
   },
   syncTextCol: {
     flex: 1,
@@ -780,8 +913,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
   },
-  sectionHeaderIcon: {
-    fontSize: 14,
+  sectionHeaderAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#0F2942',
   },
   sectionHeaderTitle: {
     fontFamily: 'Inter-Bold',
@@ -789,10 +924,18 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   autoFilledBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#EBF4FA',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
+  },
+  autoFilledCheckAsset: {
+    width: 10,
+    height: 10,
+    tintColor: '#1D4E6E',
   },
   autoFilledText: {
     fontFamily: 'Inter-SemiBold',
@@ -832,10 +975,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheckText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 8,
-    color: '#FFFFFF',
+  verifiedCheckAsset: {
+    width: 8,
+    height: 8,
+    tintColor: '#FFFFFF',
   },
   studentInfo: {
     flex: 1,
@@ -902,8 +1045,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  docIcon: {
-    fontSize: 16,
+  docAssetIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#0F2942',
   },
   docMeta: {
     flex: 1,
@@ -920,9 +1065,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
     lineHeight: 15,
   },
-  docActionIcon: {
-    fontSize: 15,
-    color: '#286184',
+  docActionAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#286184',
   },
   addDocButton: {
     flexDirection: 'row',
@@ -936,10 +1082,10 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 2,
   },
-  addDocIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#0F2942',
+  addDocAssetIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#0F2942',
   },
   addDocText: {
     fontFamily: 'Inter-SemiBold',
@@ -949,10 +1095,18 @@ const styles = StyleSheet.create({
 
   // ULASAN & TESTIMONI KLIEN
   starScorePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#FEF3C7',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
+  },
+  starPillAssetIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#D97706',
   },
   starScorePillText: {
     fontFamily: 'Inter-Bold',
@@ -971,6 +1125,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
+  },
+  subReviewTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  subReviewStarAsset: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F172A',
   },
   subReviewTitle: {
     fontFamily: 'Inter-Bold',
@@ -1001,10 +1165,16 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: '#0F172A',
   },
-  fiveStarsText: {
-    fontSize: 11,
-    color: '#F59E0B',
+  fiveStarsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     marginTop: 2,
+  },
+  fiveStarAssetIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#F59E0B',
   },
   totalReviewsText: {
     fontFamily: 'Inter-Regular',
@@ -1059,11 +1229,21 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     marginBottom: 10,
   },
+  singleStarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 8,
+  },
+  singleStarAssetIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#F59E0B',
+  },
   singleStarScore: {
     fontFamily: 'Inter-Bold',
     fontSize: 11,
     color: '#F59E0B',
-    marginBottom: 8,
   },
   clientHeaderRow: {
     flexDirection: 'row',
@@ -1105,6 +1285,16 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     marginBottom: 8,
   },
+  testimonialDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  testimonialCalendarAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#64748B',
+  },
   testimonialDate: {
     fontFamily: 'Inter-Regular',
     fontSize: 10.5,
@@ -1128,10 +1318,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 8,
   },
-  submitButtonIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#FFFFFF',
+  submitButtonAssetIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#FFFFFF',
   },
   submitButtonText: {
     fontFamily: 'Inter-Bold',

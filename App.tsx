@@ -17,6 +17,8 @@ import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';
 import VerifikasiOTPLupaPasswordMahasiswa from './src/mahasiswa/VerifikasiOTPLupaPasswordMahasiswa';
 import ResetPasswordMahasiswa from './src/mahasiswa/ResetPasswordMahasiswa';
 import BerandaMahasiswaScreen from './src/mahasiswa/BerandaMahasiswaScreen';
+import PesananTransaksiMahasiswaScreen from './src/mahasiswa/PesananTransaksiMahasiswaScreen';
+import RiwayatTransaksiMahasiswaScreen from './src/mahasiswa/RiwayatTransaksiMahasiswaScreen';
 
 // ===============================
 // PERUSAHAAN
@@ -111,6 +113,12 @@ export default function App() {
           options={{ headerShown: false }}
         />
 
+        <Stack.Screen
+          name="RiwayatTransaksiMahasiswa"
+          component={RiwayatTransaksiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
 
 
         <Stack.Screen
@@ -158,6 +166,13 @@ export default function App() {
         <Stack.Screen
           name="KirimHasilKerjaMahasiswa"
           component={KirimHasilKerjaMahasiswaScreen}
+          options={{ headerShown: false }}
+
+        />
+
+        <Stack.Screen
+          name="PesananTransaksiMahasiswa"
+          component={PesananTransaksiMahasiswaScreen}
           options={{ headerShown: false }}
         />
 

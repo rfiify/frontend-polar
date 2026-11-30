@@ -6,6 +6,8 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  Image,
+  ImageSourcePropType,
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
@@ -22,9 +24,8 @@ type JobItem = {
   avatarTextColor: string;
   title: string;
   company: string;
-  locationIcon: string;
+  locationIcon: ImageSourcePropType;
   location: string;
-  salary: string;
   skills: string[];
   footerInfo: string;
 };
@@ -38,9 +39,8 @@ const JOBS_DATA: JobItem[] = [
     avatarTextColor: '#FFFFFF',
     title: 'Frontend Web Developer Intern',
     company: 'PT Telkom Indonesia (Persero) Tbk • Witel Lam...',
-    locationIcon: '📍',
+    locationIcon: require('../assets/Mahasiswa/location.png'),
     location: 'Bandar Lampung (Hybrid)',
-    salary: 'Rp 2.500.000 - Rp 3.500.000 / bln',
     skills: ['React.js', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'],
     footerInfo: 'Dibutuhkan 2 Mahasiswa • 2 hari lalu',
   },
@@ -52,9 +52,8 @@ const JOBS_DATA: JobItem[] = [
     avatarTextColor: '#FFFFFF',
     title: 'UI/UX Designer Junior',
     company: 'CV Agro Tech Nusantara • Natar, Lampung Sel...',
-    locationIcon: '🏢',
+    locationIcon: require('../assets/Mahasiswa/office.png'),
     location: 'On-site (Workshop Natar)',
-    salary: 'Rp 1.800.000 - Rp 2.400.000 / bln',
     skills: ['Figma', 'Design System', 'Wireframing', 'User Research'],
     footerInfo: 'Batas 30 Okt 2024 • Hari ini',
   },
@@ -66,9 +65,8 @@ const JOBS_DATA: JobItem[] = [
     avatarTextColor: '#FFFFFF',
     title: 'Staff Administrasi Digital &...',
     company: 'Bank Syariah Indonesia (BSI) KC Lampung - Dev...',
-    locationIcon: '📍',
+    locationIcon: require('../assets/Mahasiswa/location.png'),
     location: 'Bandar Lampung (On-site)',
-    salary: 'Gaji Kompetitif (UMR + Tunjangan)',
     skills: ['MS Excel Lanjutan', 'Pengarsipan Digital', 'Ketelitian Data'],
     footerInfo: 'Dibutuhkan 3 Mahasiswa • 3 hari lalu',
   },
@@ -80,9 +78,8 @@ const JOBS_DATA: JobItem[] = [
     avatarTextColor: '#FFFFFF',
     title: 'IoT & Smart Farming Assistant',
     company: 'PT Sinergi Agro Digital Lampung • Branti, Lam...',
-    locationIcon: '🌱',
+    locationIcon: require('../assets/Mahasiswa/leaf.png'),
     location: 'Greenhouse Lab & Remote Monitoring',
-    salary: 'Rp 2.000.000 - Rp 3.000.000 / bln',
     skills: ['Sensor IoT', 'Arduino/ESP32', 'Python Dasar', 'Pertanian Modern'],
     footerInfo: 'Rekrutmen Kuliah • 5 hari lalu',
   },
@@ -94,9 +91,8 @@ const JOBS_DATA: JobItem[] = [
     avatarTextColor: '#0284C7',
     title: 'Junior QA Tester (Manual & Auto)',
     company: 'Nusantara Labs Techindo',
-    locationIcon: '📶',
+    locationIcon: require('../assets/Mahasiswa/wifi.png'),
     location: 'Kerja Fleksibel dari Rumah / Kampus',
-    salary: 'Rp 2.200.000 - Rp 3.200.000 / bln',
     skills: ['Test Case', 'Postman', 'Bug Reporting', 'Git'],
     footerInfo: '1 minggu lalu',
   },
@@ -157,7 +153,11 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
           activeOpacity={0.8}
           onPress={() => navigation?.navigate('StatusLamaranMahasiswa')}>
           <View style={styles.statusIconBox}>
-            <Text style={styles.statusIconText}>☑</Text>
+            <Image
+              source={require('../assets/Mahasiswa/checkboxstatus.png')}
+              style={styles.statusBannerAssetIcon}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.statusInfo}>
             <View style={styles.statusTitleRow}>
@@ -168,12 +168,20 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
             </View>
             <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
           </View>
-          <Text style={styles.chevron}>→</Text>
+          <Image
+            source={require('../assets/Mahasiswa/arrow-right.png')}
+            style={styles.chevronAssetIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         {/* Search Bar */}
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Image
+            source={require('../assets/Mahasiswa/search.png')}
+            style={styles.searchAssetIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Cari posisi atau nama perusahaan..."
@@ -184,13 +192,22 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.clearBtn}
             onPress={() => setSearch('')}>
-            <Text style={styles.clearBtnText}>⊗</Text>
+            <Image
+              source={require('../assets/Mahasiswa/close-circle.png')}
+              style={styles.clearAssetIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
         {/* Filter Chips */}
         <View style={styles.filterRow}>
           <TouchableOpacity style={styles.filterIconBtn} activeOpacity={0.75}>
+            <Image
+              source={require('../assets/Mahasiswa/filter.png')}
+              style={styles.filterAssetIcon}
+              resizeMode="contain"
+            />
             <Text style={styles.filterIconText}>Filter</Text>
             <View style={styles.filterCountBadge}>
               <Text style={styles.filterCountText}>3</Text>
@@ -225,15 +242,24 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
         <View style={styles.verifiedRow}>
           <View style={styles.verifiedLeft}>
             <View style={styles.verifiedCheckCircle}>
-              <Text style={styles.verifiedCheckText}>✓</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.verifiedCheckAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <Text style={styles.verifiedText}>
               Menampilkan <Text style={styles.verifiedBold}>16 Lowongan</Text>{' '}
               Terverifikasi
             </Text>
           </View>
-          <TouchableOpacity>
-            <Text style={styles.sortText}>Terbaru ⌄</Text>
+          <TouchableOpacity style={styles.sortBtn}>
+            <Text style={styles.sortText}>Terbaru</Text>
+            <Image
+              source={require('../assets/Mahasiswa/chevron-down.png')}
+              style={styles.sortChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -261,14 +287,16 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
 
                 <TouchableOpacity
                   onPress={() => toggleBookmark(job.id)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Text
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.bookmarkBtn}>
+                  <Image
+                    source={require('../assets/Mahasiswa/bookmark.png')}
                     style={[
-                      styles.bookmarkIcon,
-                      isBookmarked && styles.bookmarkIconActive,
-                    ]}>
-                    {isBookmarked ? '🔖' : '🏷'}
-                  </Text>
+                      styles.bookmarkAssetIcon,
+                      isBookmarked && styles.bookmarkAssetIconActive,
+                    ]}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
 
@@ -297,11 +325,15 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
                 </View>
               </View>
 
-              {/* Lokasi & Gaji */}
-              <Text style={styles.locationText}>
-                {job.locationIcon} {job.location}
-              </Text>
-              <Text style={styles.salaryText}>💵 {job.salary}</Text>
+              {/* Lokasi */}
+              <View style={[styles.metaLineRow, { marginBottom: 10 }]}>
+                <Image
+                  source={job.locationIcon}
+                  style={styles.metaAssetIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.locationText}>{job.location}</Text>
+              </View>
 
               {/* Skill Pills */}
               <View style={styles.skillsRow}>
@@ -321,7 +353,12 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
                   onPress={() =>
                     navigation?.navigate('DetailLowonganMahasiswa', { job })
                   }>
-                  <Text style={styles.detailBtnText}>Lihat Detail →</Text>
+                  <Text style={styles.detailBtnText}>Lihat Detail</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/arrow-right.png')}
+                    style={styles.detailArrowAsset}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -375,10 +412,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  statusIconText: {
-    color: '#FFFFFF',
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
+  statusBannerAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#FFFFFF',
   },
   statusInfo: {
     flex: 1,
@@ -410,10 +447,10 @@ const styles = StyleSheet.create({
     color: '#475569',
     marginTop: 2,
   },
-  chevron: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 16,
-    color: '#3B6E94',
+  chevronAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#3B6E94',
   },
   searchBox: {
     flexDirection: 'row',
@@ -425,10 +462,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginBottom: 12,
   },
-  searchIcon: {
-    fontSize: 14,
+  searchAssetIcon: {
+    width: 16,
+    height: 16,
     marginRight: 8,
-    color: '#64748B',
+    tintColor: '#64748B',
   },
   searchInput: {
     flex: 1,
@@ -440,9 +478,10 @@ const styles = StyleSheet.create({
   clearBtn: {
     padding: 4,
   },
-  clearBtnText: {
-    fontSize: 15,
-    color: '#94A3B8',
+  clearAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#94A3B8',
   },
   filterRow: {
     flexDirection: 'row',
@@ -461,6 +500,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     gap: 6,
+  },
+  filterAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
   },
   filterIconText: {
     fontFamily: 'Inter-SemiBold',
@@ -530,10 +574,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheckText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontFamily: 'Inter-Bold',
+  verifiedCheckAssetIcon: {
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
   },
   verifiedText: {
     fontFamily: 'Inter-Regular',
@@ -544,10 +588,20 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Bold',
     color: '#0F172A',
   },
+  sortBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   sortText: {
     fontFamily: 'Inter-Medium',
     fontSize: 11,
     color: '#475569',
+  },
+  sortChevronAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#475569',
   },
   card: {
     backgroundColor: '#FFFFFF',
@@ -591,12 +645,21 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#475569',
   },
-  bookmarkIcon: {
-    fontSize: 16,
-    color: '#94A3B8',
+  bookmarkBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  bookmarkIconActive: {
-    color: '#15344E',
+  bookmarkAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#94A3B8',
+  },
+  bookmarkAssetIconActive: {
+    tintColor: '#000000',
   },
   jobHeader: {
     flexDirection: 'row',
@@ -629,18 +692,21 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
+  metaLineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 3,
+  },
+  metaAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#64748B',
+  },
   locationText: {
     fontFamily: 'Inter-Regular',
     fontSize: 12,
     color: '#475569',
-    marginTop: 2,
-  },
-  salaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#0D9488',
-    marginTop: 4,
-    marginBottom: 10,
   },
   skillsRow: {
     flexDirection: 'row',
@@ -673,6 +739,9 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   detailBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: '#EBF4FA',
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -682,5 +751,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-SemiBold',
     fontSize: 12,
     color: '#15344E',
+  },
+  detailArrowAsset: {
+    width: 13,
+    height: 13,
+    tintColor: '#15344E',
   },
 });

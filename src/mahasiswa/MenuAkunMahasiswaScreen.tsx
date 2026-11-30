@@ -35,14 +35,18 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
   };
 
   const handleLogout = () => {
-    Alert.alert('Keluar dari Akun', 'Apakah kamu yakin ingin keluar dari POLAR?', [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: 'Keluar',
-        style: 'destructive',
-        onPress: () => navigation?.replace('LoginMahasiswa'),
-      },
-    ]);
+    Alert.alert(
+      'Keluar dari Akun',
+      'Apakah kamu yakin ingin keluar dari POLAR?',
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Keluar',
+          style: 'destructive',
+          onPress: () => navigation?.replace('LoginMahasiswa'),
+        },
+      ],
+    );
   };
 
   return (
@@ -58,10 +62,12 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         showsVerticalScrollIndicator={false}>
         {/* Hero Card Profil Mahasiswa */}
         <View style={styles.profileCard}>
-          {/* Watermark Perisai Kanan Bawah */}
-          <View style={styles.shieldWatermark}>
-            <Text style={styles.shieldWatermarkText}>🛡</Text>
-          </View>
+          {/* Watermark Perisai Kanan Bawah dari Asset */}
+          <Image
+            source={require('../assets/Mahasiswa/shield.png')}
+            style={styles.shieldWatermarkAsset}
+            resizeMode="contain"
+          />
 
           <View style={styles.profileTopRow}>
             {/* Foto Profil dari Asset + Centang Hijau */}
@@ -72,7 +78,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 resizeMode="cover"
               />
               <View style={styles.verifiedGreenBadge}>
-                <Text style={styles.verifiedGreenCheck}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.verifiedGreenAsset}
+                  resizeMode="contain"
+                />
               </View>
             </View>
 
@@ -80,9 +90,16 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.profileInfo}>
               <Text style={styles.userName}>Rayhan Pratama</Text>
               <Text style={styles.userNpm}>NPM: 21753024</Text>
-              <Text style={styles.userCampus} numberOfLines={1}>
-                🎓 Politeknik Negeri Lampung (Polinela)
-              </Text>
+              <View style={styles.campusRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/grad-cap.png')}
+                  style={styles.campusAssetIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.userCampus} numberOfLines={1}>
+                  Politeknik Negeri Lampung (Polinela)
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -100,7 +117,14 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <Text style={styles.statsNumber}>12</Text>
             <Text style={styles.statsUnit}>Gigs</Text>
           </View>
-          <Text style={styles.statsRating}>Rating 4.9 ★</Text>
+          <View style={styles.ratingRow}>
+            <Text style={styles.statsRating}>Rating 4.9</Text>
+            <Image
+              source={require('../assets/Mahasiswa/star.png')}
+              style={styles.statsStarAsset}
+              resizeMode="contain"
+            />
+          </View>
         </View>
 
         {/* ==================== GRUP 1: INFORMASI PRIBADI & AKADEMIK ==================== */}
@@ -111,7 +135,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             activeOpacity={0.75}
             onPress={() => navigation?.navigate('DataDiriAkademik')}>
             <View style={styles.menuIconBox}>
-              <Text style={styles.menuIconEmoji}>👤</Text>
+              <Image
+                source={require('../assets/Mahasiswa/user.png')}
+                style={styles.menuAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Data Diri & Akademik</Text>
@@ -119,7 +147,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 Rayhan Pratama • D4 TRPL • Smstr 6
               </Text>
             </View>
-            <Text style={styles.menuChevron}>›</Text>
+            <Image
+              source={require('../assets/Mahasiswa/senkanan.png')}
+              style={styles.menuChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -130,9 +162,13 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={[styles.menuRow, styles.menuRowDivider]}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('PesananTransaksi')}>
+            onPress={() => navigation?.navigate('PesananTransaksiMahasiswa')}>
             <View style={styles.menuIconBox}>
-              <Text style={styles.menuIconEmoji}>🧾</Text>
+              <Image
+                source={require('../assets/Mahasiswa/receipt.png')}
+                style={styles.menuAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Pesanan & Transaksi</Text>
@@ -140,7 +176,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 Penawaran masuk, pesanan aktif & M
               </Text>
             </View>
-            <Text style={styles.menuChevron}>›</Text>
+            <Image
+              source={require('../assets/Mahasiswa/senkanan.png')}
+              style={styles.menuChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           {/* M-Banking & E-Wallet */}
@@ -149,7 +189,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             activeOpacity={0.75}
             onPress={() => navigation?.navigate('MBankingEWallet')}>
             <View style={styles.menuIconBox}>
-              <Text style={styles.menuIconEmoji}>💳</Text>
+              <Image
+                source={require('../assets/Mahasiswa/wallet.png')}
+                style={styles.menuAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>M-Banking & E-Wallet</Text>
@@ -157,7 +201,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 Mandiri (•••• 8291) • GoPay Terverifik
               </Text>
             </View>
-            <Text style={styles.menuChevron}>›</Text>
+            <Image
+              source={require('../assets/Mahasiswa/senkanan.png')}
+              style={styles.menuChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           {/* Portofolio & Karya Saya */}
@@ -166,7 +214,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             activeOpacity={0.75}
             onPress={() => navigation?.navigate('PortofolioKarya')}>
             <View style={styles.menuIconBox}>
-              <Text style={styles.menuIconEmoji}>🎨</Text>
+              <Image
+                source={require('../assets/Mahasiswa/senkanan.png')}
+                style={styles.menuAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Portofolio & Karya Saya</Text>
@@ -174,7 +226,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 Web Alumni, IoT Smart Farming, UI Rec
               </Text>
             </View>
-            <Text style={styles.menuChevron}>›</Text>
+            <Image
+              source={require('../assets/Mahasiswa/senkanan.png')}
+              style={styles.menuChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -186,7 +242,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             activeOpacity={0.75}
             onPress={() => navigation?.navigate('PusatLaporanBantuan')}>
             <View style={styles.menuIconBox}>
-              <Text style={styles.menuIconEmoji}>🎧</Text>
+              <Image
+                source={require('../assets/Mahasiswa/support.png')}
+                style={styles.menuAssetIcon}
+                resizeMode="contain"
+              />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Pusat Laporan & Bantuan</Text>
@@ -194,7 +254,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 Aduan internal kampus & keluhan mitra
               </Text>
             </View>
-            <Text style={styles.menuChevron}>›</Text>
+            <Image
+              source={require('../assets/Mahasiswa/senkanan.png')}
+              style={styles.menuChevronAsset}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -203,16 +267,17 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           style={styles.logoutButton}
           activeOpacity={0.8}
           onPress={handleLogout}>
-          <Text style={styles.logoutIcon}>↪</Text>
+          <Image
+            source={require('../assets/Mahasiswa/logout.png')}
+            style={styles.logoutAssetIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.logoutText}>Keluar dari Akun</Text>
         </TouchableOpacity>
       </ScrollView>
 
       {/* Navbar Bawah */}
-      <NavbarMahasiswa
-        activeTab={activeTab}
-        onSelectTab={handleTabChange}
-      />
+      <NavbarMahasiswa activeTab={activeTab} onSelectTab={handleTabChange} />
     </View>
   );
 }
@@ -237,15 +302,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  shieldWatermark: {
+  shieldWatermarkAsset: {
     position: 'absolute',
-    right: -10,
+    right: -12,
     bottom: -18,
+    width: 110,
+    height: 110,
+    tintColor: '#FFFFFF',
     opacity: 0.08,
-  },
-  shieldWatermarkText: {
-    fontSize: 96,
-    color: '#FFFFFF',
   },
   profileTopRow: {
     flexDirection: 'row',
@@ -277,10 +341,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedGreenCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    color: '#FFFFFF',
+  verifiedGreenAsset: {
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
   },
   profileInfo: {
     flex: 1,
@@ -296,11 +360,22 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
     marginTop: 2,
   },
+  campusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
+  campusAssetIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#94A3B8',
+  },
   userCampus: {
+    flex: 1,
     fontFamily: 'Inter-Regular',
     fontSize: 11,
     color: '#94A3B8',
-    marginTop: 4,
   },
   roleBadgePill: {
     alignSelf: 'flex-start',
@@ -358,11 +433,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#64748B',
   },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
   statsRating: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 11,
     color: '#2563EB',
-    marginTop: 4,
+  },
+  statsStarAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#2563EB',
   },
 
   // MENU GROUPS
@@ -401,9 +486,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuIconEmoji: {
-    fontSize: 16,
-    color: '#15344E',
+  menuAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#15344E',
   },
   menuTextCol: {
     flex: 1,
@@ -419,10 +505,10 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
-  menuChevron: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 18,
-    color: '#64748B',
+  menuChevronAsset: {
+    width: 15,
+    height: 15,
+    tintColor: '#64748B',
   },
 
   // LOGOUT BUTTON
@@ -436,10 +522,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
     gap: 8,
   },
-  logoutIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    color: '#DC2626',
+  logoutAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#DC2626',
   },
   logoutText: {
     fontFamily: 'Inter-Bold',

@@ -35,7 +35,6 @@ type ChatItem = {
   isSupportIcon?: boolean;
 };
 
-// Sesuaikan nama file gambar di folder src/assets/Mahasiswa/ kamu
 const CHAT_DATA: ChatItem[] = [
   {
     id: '1',
@@ -135,9 +134,8 @@ const CHAT_DATA: ChatItem[] = [
     unread: false,
     isOnline: false,
     checkStatus: 'double',
-    avatarText: '🎧',
+    avatarImage: require('../assets/Mahasiswa/support.png'),
     avatarBg: '#E0F2FE',
-    avatarTextColor: '#0284C7',
     isSupportIcon: true,
   },
 ];
@@ -177,7 +175,11 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
         <Text style={styles.pageTitle}>Pesan</Text>
 
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Image
+            source={require('../assets/Mahasiswa/search.png')}
+            style={styles.searchAssetIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Cari pesan, mitra, mahasiswa, atau doser"
@@ -227,15 +229,18 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
                 {item.avatarImage ? (
                   <Image
                     source={item.avatarImage}
-                    style={styles.avatarImage}
-                    resizeMode="cover"
+                    style={
+                      item.isSupportIcon
+                        ? styles.supportAssetIcon
+                        : styles.avatarImage
+                    }
+                    resizeMode={item.isSupportIcon ? 'contain' : 'cover'}
                   />
                 ) : (
                   <Text
                     style={[
                       styles.avatarInitials,
                       { color: item.avatarTextColor || '#FFFFFF' },
-                      item.isSupportIcon && { fontSize: 20 },
                     ]}>
                     {item.avatarText}
                   </Text>
@@ -254,11 +259,19 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
                   </Text>
                   {item.verifiedType === 'badge' && (
                     <View style={styles.verifiedBadge}>
-                      <Text style={styles.verifiedCheck}>✓</Text>
+                      <Image
+                        source={require('../assets/Mahasiswa/checkbox.png')}
+                        style={styles.verifiedAssetIcon}
+                        resizeMode="contain"
+                      />
                     </View>
                   )}
                   {item.verifiedType === 'grad' && (
-                    <Text style={styles.gradIcon}>🎓</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/grad-cap.png')}
+                      style={styles.gradAssetIcon}
+                      resizeMode="contain"
+                    />
                   )}
                 </View>
 
@@ -278,7 +291,7 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
                 <Text style={styles.rolePillText}>{item.roleLabel}</Text>
               </View>
 
-              {/* Cuplikan Pesan + Centang */}
+              {/* Cuplikan Pesan + Centang dari Asset */}
               <View style={styles.messageRow}>
                 <Text
                   style={[
@@ -290,10 +303,18 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
                 </Text>
 
                 {item.checkStatus === 'double' && (
-                  <Text style={styles.doubleCheck}>✓✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/double-check.png')}
+                    style={styles.doubleCheckAsset}
+                    resizeMode="contain"
+                  />
                 )}
                 {item.checkStatus === 'single' && (
-                  <Text style={styles.singleCheck}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/ceklis1.png')}
+                    style={styles.singleCheckAsset}
+                    resizeMode="contain"
+                  />
                 )}
               </View>
             </View>
@@ -306,7 +327,11 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
         style={styles.fabButton}
         activeOpacity={0.85}
         onPress={() => navigation?.navigate('MulaiChatMahasiswa')}>
-        <Text style={styles.fabIcon}>📝</Text>
+        <Image
+          source={require('../assets/Mahasiswa/edit-chat.png')}
+          style={styles.fabAssetIcon}
+          resizeMode="contain"
+        />
         <Text style={styles.fabText}>Mulai Chat</Text>
       </TouchableOpacity>
 
@@ -345,9 +370,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     height: 44,
   },
-  searchIcon: {
-    fontSize: 15,
-    color: '#64748B',
+  searchAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#64748B',
     marginRight: 10,
   },
   searchInput: {
@@ -409,6 +435,11 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  supportAssetIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#0284C7',
+  },
   avatarInitials: {
     fontFamily: 'Inter-Bold',
     fontSize: 15,
@@ -454,13 +485,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheck: {
-    color: '#FFFFFF',
-    fontSize: 9,
-    fontFamily: 'Inter-Bold',
+  verifiedAssetIcon: {
+    width: 9,
+    height: 9,
+    tintColor: '#FFFFFF',
   },
-  gradIcon: {
-    fontSize: 13,
+  gradAssetIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#15344E',
   },
   timeText: {
     fontFamily: 'Inter-Regular',
@@ -501,15 +534,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     color: '#0F172A',
   },
-  doubleCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#3B6E94',
+  doubleCheckAsset: {
+    width: 14,
+    height: 14,
+    tintColor: '#3B6E94',
   },
-  singleCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#94A3B8',
+  singleCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#94A3B8',
   },
 
   // FLOATING ACTION BUTTON
@@ -530,9 +563,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 8,
   },
-  fabIcon: {
-    fontSize: 15,
-    color: '#FFFFFF',
+  fabAssetIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#FFFFFF',
   },
   fabText: {
     fontFamily: 'Inter-SemiBold',

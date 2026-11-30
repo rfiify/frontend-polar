@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -53,7 +54,7 @@ const INITIAL_MESSAGES_HARI_INI: MessageItem[] = [
   {
     id: '4',
     sender: 'client',
-    text: 'Mantap sekali mas Rayhan! Desainnya terlihat sangat segar dan informatif. Bolek sekalian dipersiapkan file finalnya untuk submit Milestone 3 sebelum tanggal 28 Okt nanti ya.',
+    text: 'Mantap sekali mas Rayhan! Desainnya terlihat sangat segar dan informatif. Boleh sekalian dipersiapkan file finalnya untuk submit Milestone 3 sebelum tanggal 28 Okt nanti ya.',
     time: '09:12',
     showAvatar: true,
   },
@@ -115,7 +116,11 @@ export default function ChatProyekMahasiswaScreen({
         {/* Avatar Bulat Navy + Dot Online */}
         <View style={styles.avatarContainer}>
           <View style={styles.avatarCircle}>
-            <Text style={styles.avatarUserIcon}>👤</Text>
+            <Image
+              source={require('../assets/Mahasiswa/user.png')}
+              style={styles.avatarUserAsset}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.onlineDot} />
         </View>
@@ -141,7 +146,14 @@ export default function ChatProyekMahasiswaScreen({
                 Sedang Berjalan • Milestone 3
               </Text>
             </View>
-            <Text style={styles.bannerDateText}>📅 28 Okt 2024</Text>
+            <View style={styles.bannerDateRow}>
+              <Image
+                source={require('../assets/Mahasiswa/calendar.png')}
+                style={styles.bannerCalendarAsset}
+                resizeMode="contain"
+              />
+              <Text style={styles.bannerDateText}>28 Okt 2024</Text>
+            </View>
           </View>
 
           <View style={styles.bannerBottomRow}>
@@ -183,7 +195,11 @@ export default function ChatProyekMahasiswaScreen({
               <View style={styles.clientSmallAvatarCol}>
                 {msg.showAvatar ? (
                   <View style={styles.clientSmallAvatar}>
-                    <Text style={styles.clientSmallAvatarIcon}>🏛</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/office.png')}
+                      style={styles.clientSmallAvatarAsset}
+                      resizeMode="contain"
+                    />
                   </View>
                 ) : (
                   <View style={styles.clientAvatarSpacer} />
@@ -204,9 +220,23 @@ export default function ChatProyekMahasiswaScreen({
                 </Text>
               </View>
               <View style={styles.myTimesCol}>
-                <Text style={styles.myTimeText}>{msg.time} ✓✓</Text>
+                <View style={styles.myTimeRow}>
+                  <Text style={styles.myTimeText}>{msg.time}</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/double-check.png')}
+                    style={styles.doubleCheckAsset}
+                    resizeMode="contain"
+                  />
+                </View>
                 {msg.extraTime ? (
-                  <Text style={styles.myTimeText}>{msg.extraTime} ✓✓</Text>
+                  <View style={styles.myTimeRow}>
+                    <Text style={styles.myTimeText}>{msg.extraTime}</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/double-check.png')}
+                      style={styles.doubleCheckAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
                 ) : null}
               </View>
             </View>
@@ -227,7 +257,11 @@ export default function ChatProyekMahasiswaScreen({
               <View style={styles.clientSmallAvatarCol}>
                 {msg.showAvatar ? (
                   <View style={styles.clientSmallAvatar}>
-                    <Text style={styles.clientSmallAvatarIcon}>🏛</Text>
+                    <Image
+                      source={require('../assets/Mahasiswa/office.png')}
+                      style={styles.clientSmallAvatarAsset}
+                      resizeMode="contain"
+                    />
                   </View>
                 ) : (
                   <View style={styles.clientAvatarSpacer} />
@@ -248,7 +282,14 @@ export default function ChatProyekMahasiswaScreen({
                 </Text>
               </View>
               <View style={styles.myTimesCol}>
-                <Text style={styles.myTimeText}>{msg.time} ✓✓</Text>
+                <View style={styles.myTimeRow}>
+                  <Text style={styles.myTimeText}>{msg.time}</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/double-check.png')}
+                    style={styles.doubleCheckAsset}
+                    resizeMode="contain"
+                  />
+                </View>
               </View>
             </View>
           ),
@@ -272,7 +313,11 @@ export default function ChatProyekMahasiswaScreen({
           style={styles.sendCircleButton}
           activeOpacity={0.85}
           onPress={handleSend}>
-          <Text style={styles.sendIcon}>▷</Text>
+          <Image
+            source={require('../assets/Mahasiswa/send.png')}
+            style={styles.sendAssetIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -317,9 +362,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarUserIcon: {
-    fontSize: 16,
-    color: '#FFFFFF',
+  avatarUserAsset: {
+    width: 18,
+    height: 18,
+    tintColor: '#FFFFFF',
   },
   onlineDot: {
     position: 'absolute',
@@ -388,6 +434,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-SemiBold',
     fontSize: 10,
     color: '#0F766E',
+  },
+  bannerDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  bannerCalendarAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#475569',
   },
   bannerDateText: {
     fontFamily: 'Inter-Medium',
@@ -467,8 +523,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  clientSmallAvatarIcon: {
-    fontSize: 11,
+  clientSmallAvatarAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#0F2942',
   },
   clientAvatarSpacer: {
     width: 24,
@@ -521,10 +579,20 @@ const styles = StyleSheet.create({
     marginTop: 4,
     gap: 2,
   },
+  myTimeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   myTimeText: {
     fontFamily: 'Inter-Regular',
     fontSize: 10,
     color: '#64748B',
+  },
+  doubleCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#0D9488',
   },
 
   // INPUT BAR BOTTOM
@@ -562,9 +630,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
+  sendAssetIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#FFFFFF',
   },
 });

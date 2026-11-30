@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Platform,
   StatusBar,
-  Alert,
   Linking,
 } from 'react-native';
 
@@ -25,22 +24,20 @@ export default function DetailLowonganMahasiswaScreen({
     'Deskripsi',
   );
 
-  // Mengambil data lowongan jika dikirim lewat route.params, default ke Telkom sesuai desain
   const job = route?.params?.job || {
     initials: 'TI',
     subInitials: 'TELKOM',
-    badges: ['🎓 Mitra Resmi Polinela', 'Magang / Full-time'],
+    badges: ['Mitra Resmi Polinela', 'Magang / Full-time'],
     title: 'Frontend Web Developer Intern',
     company: 'PT Telkom Indonesia (Persero) Tbk',
     division: 'Witel Lampung • Divisi Digital Service',
     location: 'Bandar Lampung (Hybrid)',
-    salary: 'Rp 2.500.000 - Rp 3.500.000 / bln',
     skills: ['React.js', 'Tailwind CSS', 'REST API'],
   };
 
   const handleLamar = () => {
-      navigation?.navigate('LamarLowonganMahasiswa', { job });
-    };
+    navigation?.navigate('LamarLowonganMahasiswa', { job });
+  };
 
   const handleOpenMaps = () => {
     const query = encodeURIComponent(
@@ -81,8 +78,13 @@ export default function DetailLowonganMahasiswaScreen({
             <View style={styles.heroMeta}>
               <View style={styles.badgeRow}>
                 <View style={styles.badgeBlue}>
+                  <Image
+                    source={require('../assets/Mahasiswa/grad-cap.png')}
+                    style={styles.badgeBlueAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.badgeBlueText}>
-                    🎓 Mitra Resmi Polinela
+                    Mitra Resmi Polinela
                   </Text>
                 </View>
                 <View style={styles.badgeGray}>
@@ -92,9 +94,16 @@ export default function DetailLowonganMahasiswaScreen({
 
               <Text style={styles.heroJobTitle}>{job.title}</Text>
               <Text style={styles.heroCompanyName}>{job.company}</Text>
-              <Text style={styles.heroDivision}>
-                🏢 {job.division || 'Witel Lampung • Divisi Digital Service'}
-              </Text>
+              <View style={styles.divisionRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/office.png')}
+                  style={styles.divisionAssetIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.heroDivision}>
+                  {job.division || 'Witel Lampung • Divisi Digital Service'}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -282,8 +291,13 @@ export default function DetailLowonganMahasiswaScreen({
             <View style={styles.summaryCard}>
               <View style={styles.badgeRow}>
                 <View style={styles.badgeBlue}>
+                  <Image
+                    source={require('../assets/Mahasiswa/grad-cap.png')}
+                    style={styles.badgeBlueAssetIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.badgeBlueText}>
-                    🎓 Mitra Resmi Polinela
+                    Mitra Resmi Polinela
                   </Text>
                 </View>
                 <View style={styles.badgeGray}>
@@ -307,12 +321,16 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              <Text style={styles.summaryLocation}>
-                📍 {job.location || 'Bandar Lampung (Hybrid)'}
-              </Text>
-              <Text style={styles.summarySalary}>
-                💵 {job.salary || 'Rp 2.500.000 - Rp 3.500.000 / bln'}
-              </Text>
+              <View style={[styles.metaInlineRow, { marginBottom: 10 }]}>
+                <Image
+                  source={require('../assets/Mahasiswa/location.png')}
+                  style={styles.summaryLocationAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.summaryLocation}>
+                  {job.location || 'Bandar Lampung (Hybrid)'}
+                </Text>
+              </View>
 
               <View style={styles.skillsRow}>
                 {(job.skills || ['React.js', 'Tailwind CSS', 'REST API']).map(
@@ -341,7 +359,11 @@ export default function DetailLowonganMahasiswaScreen({
                   Wilayah Telekomunikasi (Witel) Lampung
                 </Text>
                 <View style={styles.mitraVerifiedRow}>
-                  <Text style={styles.mitraCheckIcon}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.mitraCheckAsset}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.mitraVerifiedText}>
                     Mitra Kampus Resmi Polinela
                   </Text>
@@ -364,7 +386,11 @@ export default function DetailLowonganMahasiswaScreen({
             <View style={styles.companyInfoCard}>
               {/* Sektor Industri */}
               <View style={styles.infoItemRow}>
-                <Text style={styles.infoIcon}>❖</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/sector.png')}
+                  style={styles.infoAssetIcon}
+                  resizeMode="contain"
+                />
                 <View style={styles.infoTextCol}>
                   <Text style={styles.infoLabel}>Sektor Industri</Text>
                   <Text style={styles.infoValue}>
@@ -375,7 +401,11 @@ export default function DetailLowonganMahasiswaScreen({
 
               {/* Ukuran Perusahaan */}
               <View style={styles.infoItemRow}>
-                <Text style={styles.infoIcon}>🪪</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/id-card.png')}
+                  style={styles.infoAssetIcon}
+                  resizeMode="contain"
+                />
                 <View style={styles.infoTextCol}>
                   <Text style={styles.infoLabel}>Ukuran Perusahaan</Text>
                   <Text style={styles.infoValue}>
@@ -386,7 +416,11 @@ export default function DetailLowonganMahasiswaScreen({
 
               {/* Website Resmi */}
               <View style={styles.infoItemRow}>
-                <Text style={styles.infoIcon}>🌐</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/globe.png')}
+                  style={styles.infoAssetIcon}
+                  resizeMode="contain"
+                />
                 <View style={styles.infoTextCol}>
                   <Text style={styles.infoLabel}>Website Resmi</Text>
                   <TouchableOpacity
@@ -401,7 +435,11 @@ export default function DetailLowonganMahasiswaScreen({
 
               {/* Budaya Kerja */}
               <View style={styles.infoItemRow}>
-                <Text style={styles.infoIcon}>👥</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/user.png')}
+                  style={styles.infoAssetIcon}
+                  resizeMode="contain"
+                />
                 <View style={styles.infoTextCol}>
                   <Text style={styles.infoLabel}>Budaya Kerja</Text>
                   <Text style={styles.infoValue}>
@@ -413,7 +451,11 @@ export default function DetailLowonganMahasiswaScreen({
 
               {/* Alamat Kantor Wilayah */}
               <View style={[styles.infoItemRow, { marginBottom: 0 }]}>
-                <Text style={styles.infoIcon}>📍</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/location.png')}
+                  style={styles.infoAssetIcon}
+                  resizeMode="contain"
+                />
                 <View style={styles.infoTextCol}>
                   <Text style={styles.infoLabel}>Alamat Kantor Wilayah</Text>
                   <Text style={styles.infoValue}>
@@ -427,17 +469,22 @@ export default function DetailLowonganMahasiswaScreen({
             {/* Card Peta Bandar Lampung */}
             <View style={styles.mapOuterCard}>
               <View style={styles.mapPreviewBox}>
-                {/* Ganti source jika punya gambar peta statis di assets, atau gunakan tampilan peta mockup ini */}
                 <Image
                   source={require('../assets/Mahasiswa/mapbalam.png')}
                   style={styles.mapImage}
                   resizeMode="cover"
                 />
-                {/* Gradient/Overlay Gelap di Bawah Peta */}
                 <View style={styles.mapBottomOverlay}>
-                  <Text style={styles.mapPinLabel} numberOfLines={1}>
-                    📍 Witel Lampung Headquarter
-                  </Text>
+                  <View style={styles.mapLabelRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/location.png')}
+                      style={styles.mapPinAssetIcon}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.mapPinLabel} numberOfLines={1}>
+                      Witel Lampung Headquarter
+                    </Text>
+                  </View>
                   <TouchableOpacity
                     style={styles.openMapsBtn}
                     activeOpacity={0.85}
@@ -457,7 +504,11 @@ export default function DetailLowonganMahasiswaScreen({
           style={styles.applyButton}
           activeOpacity={0.85}
           onPress={handleLamar}>
-          <Text style={styles.applyButtonIcon}>▷</Text>
+          <Image
+            source={require('../assets/Mahasiswa/send.png')}
+            style={styles.applyButtonAssetIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.applyButtonText}>Lamar Sekarang</Text>
         </TouchableOpacity>
       </View>
@@ -548,10 +599,18 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   badgeBlue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#EBF4FA',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
+  },
+  badgeBlueAssetIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#1D4E6E',
   },
   badgeBlueText: {
     fontFamily: 'Inter-SemiBold',
@@ -581,11 +640,21 @@ const styles = StyleSheet.create({
     color: '#286184',
     marginTop: 3,
   },
+  divisionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 3,
+  },
+  divisionAssetIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#64748B',
+  },
   heroDivision: {
     fontFamily: 'Inter-Regular',
     fontSize: 11,
     color: '#64748B',
-    marginTop: 3,
   },
 
   // SEGMENTED TABS
@@ -727,18 +796,21 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
+  metaInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 3,
+  },
+  summaryLocationAsset: {
+    width: 14,
+    height: 14,
+    tintColor: '#64748B',
+  },
   summaryLocation: {
     fontFamily: 'Inter-Regular',
     fontSize: 12,
     color: '#475569',
-    marginTop: 2,
-  },
-  summarySalary: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#0D9488',
-    marginTop: 4,
-    marginBottom: 10,
   },
   skillsRow: {
     flexDirection: 'row',
@@ -801,10 +873,10 @@ const styles = StyleSheet.create({
     gap: 5,
     marginTop: 4,
   },
-  mitraCheckIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#0F2942',
+  mitraCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#0F2942',
   },
   mitraVerifiedText: {
     fontFamily: 'Inter-SemiBold',
@@ -832,12 +904,11 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 13,
   },
-  infoIcon: {
-    fontSize: 15,
-    color: '#286184',
+  infoAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#286184',
     marginTop: 2,
-    width: 20,
-    textAlign: 'center',
   },
   infoTextCol: {
     flex: 1,
@@ -894,6 +965,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     gap: 8,
   },
+  mapLabelRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  mapPinAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#FFFFFF',
+  },
   mapPinLabel: {
     flex: 1,
     fontFamily: 'Inter-SemiBold',
@@ -929,10 +1011,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 8,
   },
-  applyButtonIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
+  applyButtonAssetIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#FFFFFF',
   },
   applyButtonText: {
     fontFamily: 'Inter-SemiBold',

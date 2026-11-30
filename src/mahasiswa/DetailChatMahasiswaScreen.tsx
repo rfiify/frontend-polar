@@ -31,11 +31,12 @@ export default function DetailChatMahasiswaScreen({
   const [inputText, setInputText] = useState('');
   const [extraMessages, setExtraMessages] = useState<ExtraMessage[]>([]);
 
-  // Menangkap seluruh data profil dari PesanMahasiswaScreen
+  // Menangkap seluruh data profil dari PesanMahasiswaScreen / MulaiChatMahasiswaScreen
   const chatTitle = route?.params?.title || 'HRD Telkom Witel Lampu';
   const chatSubtitle =
     route?.params?.subtitle || 'Bpk. Dimas Ardiansyah • Mitra Magang\nMBKM';
   const avatarImage = route?.params?.avatarImage;
+  const avatarIcon = route?.params?.avatarIcon;
   const avatarText = route?.params?.avatarText || 'TLK';
   const avatarBg = route?.params?.avatarBg || '#05263B';
   const avatarTextColor = route?.params?.avatarTextColor || '#FFFFFF';
@@ -72,6 +73,12 @@ export default function DetailChatMahasiswaScreen({
           style={styles.smallAvatarImage}
           resizeMode="cover"
         />
+      ) : avatarIcon ? (
+        <Image
+          source={avatarIcon}
+          style={[styles.smallAvatarAssetIcon, { tintColor: avatarTextColor }]}
+          resizeMode="contain"
+        />
       ) : (
         <Text style={[styles.smallAvatarText, { color: avatarTextColor }]}>
           {avatarText}
@@ -95,7 +102,7 @@ export default function DetailChatMahasiswaScreen({
           <Text style={styles.backIcon}>←</Text>
         </TouchableOpacity>
 
-        {/* Foto Profil Terbawa dari PesanMahasiswaScreen + Dot Online */}
+        {/* Foto Profil Terbawa + Dot Online */}
         <View style={styles.avatarContainer}>
           <View style={[styles.avatarCircle, { backgroundColor: avatarBg }]}>
             {avatarImage ? (
@@ -103,6 +110,12 @@ export default function DetailChatMahasiswaScreen({
                 source={avatarImage}
                 style={styles.avatarImage}
                 resizeMode="cover"
+              />
+            ) : avatarIcon ? (
+              <Image
+                source={avatarIcon}
+                style={[styles.avatarAssetIcon, { tintColor: avatarTextColor }]}
+                resizeMode="contain"
               />
             ) : (
               <Text
@@ -122,11 +135,19 @@ export default function DetailChatMahasiswaScreen({
             </Text>
             {verifiedType === 'badge' && (
               <View style={styles.verifiedBadge}>
-                <Text style={styles.verifiedCheck}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.verifiedAssetCheck}
+                  resizeMode="contain"
+                />
               </View>
             )}
             {verifiedType === 'grad' && (
-              <Text style={styles.gradIcon}>🎓</Text>
+              <Image
+                source={require('../assets/Mahasiswa/chevron-right.png')}
+                style={styles.gradAssetIcon}
+                resizeMode="contain"
+              />
             )}
           </View>
           <Text style={styles.headerSubtitle} numberOfLines={2}>
@@ -197,7 +218,14 @@ export default function DetailChatMahasiswaScreen({
                 Kamis, 20 Februari 2025 pukul 10:00 WIB sangat cocok untuk saya.
               </Text>
             </View>
-            <Text style={styles.outgoingTime}>14:28 WIB ✓✓</Text>
+            <View style={styles.outgoingTimeRow}>
+              <Text style={styles.outgoingTime}>14:28 WIB</Text>
+              <Image
+                source={require('../assets/Mahasiswa/double-check.png')}
+                style={styles.doubleCheckAsset}
+                resizeMode="contain"
+              />
+            </View>
           </View>
 
           <Image
@@ -227,11 +255,16 @@ export default function DetailChatMahasiswaScreen({
         <View style={styles.outgoingRow}>
           <View style={styles.outgoingCol}>
             <View style={styles.outgoingBubble}>
-              <Text style={styles.outgoingText}>
-                Siap, terima kasih! 👍
-              </Text>
+              <Text style={styles.outgoingText}>Siap, terima kasih! 👍</Text>
             </View>
-            <Text style={styles.outgoingTime}>22.48 WIB ✓</Text>
+            <View style={styles.outgoingTimeRow}>
+              <Text style={styles.outgoingTime}>22.48 WIB</Text>
+              <Image
+                source={require('../assets/Mahasiswa/checkbox.png')}
+                style={styles.singleCheckAsset}
+                resizeMode="contain"
+              />
+            </View>
           </View>
 
           <Image
@@ -248,7 +281,14 @@ export default function DetailChatMahasiswaScreen({
               <View style={styles.outgoingBubble}>
                 <Text style={styles.outgoingText}>{msg.text}</Text>
               </View>
-              <Text style={styles.outgoingTime}>{msg.time} ✓</Text>
+              <View style={styles.outgoingTimeRow}>
+                <Text style={styles.outgoingTime}>{msg.time}</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.singleCheckAsset}
+                  resizeMode="contain"
+                />
+              </View>
             </View>
 
             <Image
@@ -268,7 +308,11 @@ export default function DetailChatMahasiswaScreen({
           onPress={() =>
             Alert.alert('Lampirkan File', 'Pilih dokumen atau gambar.')
           }>
-          <Text style={styles.attachIcon}>📎</Text>
+          <Image
+            source={require('../assets/Mahasiswa/attachment.png')}
+            style={styles.attachAssetIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <View style={styles.inputPill}>
@@ -281,7 +325,11 @@ export default function DetailChatMahasiswaScreen({
             onSubmitEditing={handleSend}
           />
           <TouchableOpacity activeOpacity={0.75}>
-            <Text style={styles.emojiIcon}>☺</Text>
+            <Image
+              source={require('../assets/Mahasiswa/smile.png')}
+              style={styles.emojiAssetIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
         </View>
 
@@ -289,7 +337,11 @@ export default function DetailChatMahasiswaScreen({
           style={styles.sendCircleButton}
           activeOpacity={0.85}
           onPress={handleSend}>
-          <Text style={styles.sendIcon}>▷</Text>
+          <Image
+            source={require('../assets/Mahasiswa/send.png')}
+            style={styles.sendAssetIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -338,6 +390,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  avatarAssetIcon: {
+    width: 20,
+    height: 20,
+  },
   avatarCircleText: {
     fontFamily: 'Inter-Bold',
     fontSize: 13,
@@ -376,13 +432,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 8.5,
-    color: '#286184',
+  verifiedAssetCheck: {
+    width: 8.5,
+    height: 8.5,
+    tintColor: '#286184',
   },
-  gradIcon: {
-    fontSize: 13,
+  gradAssetIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#0F2942',
   },
   headerSubtitle: {
     fontFamily: 'Inter-Regular',
@@ -433,6 +491,10 @@ const styles = StyleSheet.create({
   smallAvatarImage: {
     width: '100%',
     height: '100%',
+  },
+  smallAvatarAssetIcon: {
+    width: 14,
+    height: 14,
   },
   smallAvatarText: {
     fontFamily: 'Inter-Bold',
@@ -497,12 +559,27 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 19,
   },
+  outgoingTimeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+    marginRight: 2,
+  },
   outgoingTime: {
     fontFamily: 'Inter-Regular',
     fontSize: 10,
     color: '#64748B',
-    marginTop: 4,
-    marginRight: 2,
+  },
+  doubleCheckAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#286184',
+  },
+  singleCheckAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#64748B',
   },
   smallAvatarRight: {
     width: 28,
@@ -529,9 +606,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  attachIcon: {
-    fontSize: 18,
-    color: '#64748B',
+  attachAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#64748B',
   },
   inputPill: {
     flex: 1,
@@ -551,9 +629,10 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     paddingVertical: 0,
   },
-  emojiIcon: {
-    fontSize: 18,
-    color: '#94A3B8',
+  emojiAssetIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#94A3B8',
     marginLeft: 6,
   },
   sendCircleButton: {
@@ -564,9 +643,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
+  sendAssetIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#FFFFFF',
   },
 });

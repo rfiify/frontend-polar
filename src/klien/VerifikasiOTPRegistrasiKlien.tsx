@@ -1,7 +1,9 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
+  Alert,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -10,7 +12,6 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Platform,
 } from 'react-native';
 
 type Props = {
@@ -24,6 +25,8 @@ export default function VerifikasiOTPRegistrasiKlien({
 }: Props) {
   const email =
     route?.params?.email || 'klien@bisnis.com';
+  const demoMode = route?.params?.demoMode === true;
+  const demoOtpCode = route?.params?.otpCode || '123456';
 
   const [otp, setOtp] = useState([
     '',
@@ -40,7 +43,7 @@ export default function VerifikasiOTPRegistrasiKlien({
     useState(false);
 
   const inputRefs =
-    useRef<Array<TextInput | null>>([]);
+    useRef<Array<any | null>>([]);
 
   /* ============================================================
      TIMER
@@ -154,8 +157,11 @@ export default function VerifikasiOTPRegistrasiKlien({
       return;
     }
 
-    // Sementara UI flow.
-    // Nanti tinggal sambungkan ke endpoint backend.
+    if (demoMode && code !== demoOtpCode) {
+      Alert.alert('Kode OTP Demo Salah', `Gunakan kode demo ${demoOtpCode}.`);
+      return;
+    }
+
     setShowSuccess(true);
   };
 
@@ -187,11 +193,7 @@ export default function VerifikasiOTPRegistrasiKlien({
   return (
     <SafeAreaView style={styles.safeArea}>
 
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -415,9 +417,9 @@ export default function VerifikasiOTPRegistrasiKlien({
                   style={[
                     styles.otpBox,
                     value !== '' &&
-                      styles.otpBoxFilled,
+                    styles.otpBoxFilled,
                     isActive &&
-                      styles.otpBoxActive,
+                    styles.otpBoxActive,
                   ]}>
 
                   <TextInput
@@ -478,6 +480,12 @@ export default function VerifikasiOTPRegistrasiKlien({
               VERIFY BUTTON
           ================================================== */}
 
+          {demoMode && (
+            <View style={styles.demoHint}>
+              <Text style={styles.demoHintText}>DEMO MODE • Kode OTP: 123456</Text>
+            </View>
+          )}
+
           <TouchableOpacity
             style={styles.verifyButton}
             activeOpacity={0.85}
@@ -522,7 +530,7 @@ export default function VerifikasiOTPRegistrasiKlien({
                 style={[
                   styles.resendLink,
                   seconds > 0 &&
-                    styles.resendDisabled,
+                  styles.resendDisabled,
                 ]}>
                 Kirim Ulang Sekarang
               </Text>
@@ -638,16 +646,21 @@ export default function VerifikasiOTPRegistrasiKlien({
               onPress={() => {
                 setShowSuccess(false);
 
-                navigation.navigate(
-                  'LoginKlien',
-                );
+                if (demoMode) {
+                  navigation.reset({
+                    index: 0,
+                    routes: [{name: 'DashboardKlien'}],
+                  });
+                } else {
+                  navigation.navigate('LoginKlien');
+                }
               }}>
 
               <Text
                 style={
                   styles.successButtonText
                 }>
-                Lanjutkan ke Halaman Login
+                {demoMode ? 'Masuk ke Dashboard Demo' : 'Lanjutkan ke Halaman Login'}
               </Text>
 
               <Text
@@ -1237,6 +1250,20 @@ const styles = StyleSheet.create({
      VERIFY BUTTON
   ========================================================== */
 
+
+  demoHint: {
+    alignSelf: 'center',
+    backgroundColor: '#EDF4FA',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    marginBottom: 10,
+  },
+  demoHintText: {
+    color: '#286184',
+    fontSize: 11,
+    fontWeight: '800',
+  },
   verifyButton: {
     width: '100%',
 

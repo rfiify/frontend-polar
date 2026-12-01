@@ -275,10 +275,22 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
                   style={styles.receiptButton}
                   activeOpacity={0.8}
                   onPress={() =>
-                    Alert.alert(
-                      'Bukti Resi',
-                      `Menampilkan bukti transaksi ${item.title}`,
-                    )
+                    navigation?.navigate('BuktiResiMahasiswa', {
+                      amount: item.amount,
+                      activityTitle:
+                        item.id === '1'
+                          ? 'Pencairan Honor Web Proyek IoT Monitoring...'
+                          : `${item.title} - ${item.project.replace('\n', ' ')}`,
+                      clearingTime: item.dateTime
+                        .replace('\n', ' ')
+                        .replace(' • ', ', '),
+                      midtransRef: item.refId
+                        .replace('Ref ID: ', '')
+                        .replace('\n', ''),
+                      senderName: item.client,
+                      grossAmount:
+                        item.boxAmount || item.amount.replace('+', ''),
+                    })
                   }>
                   <Image
                     source={require('../assets/Mahasiswa/document.png')}

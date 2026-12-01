@@ -27,7 +27,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
         <View style={styles.brandHeader}>
           <View style={styles.brandLogoBox}>
             <Image
-              source={require('../assets/Mahasiswa/chevron-right.png')}
+              source={require('../assets/Mahasiswa/wallet.png')}
               style={styles.brandLogoAsset}
               resizeMode="contain"
             />

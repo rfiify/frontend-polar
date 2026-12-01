@@ -133,7 +133,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.menuRow}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('DataDiriAkademik')}>
+            onPress={() => navigation?.navigate('InformasiPribadiAkademikMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
                 source={require('../assets/Mahasiswa/user.png')}
@@ -187,7 +187,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={[styles.menuRow, styles.menuRowDivider]}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('MBankingEWallet')}>
+            onPress={() => navigation?.navigate('MBankingEWalletMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
                 source={require('../assets/Mahasiswa/wallet.png')}
@@ -212,7 +212,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.menuRow}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('PortofolioKarya')}>
+            onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
                 source={require('../assets/Mahasiswa/desain.png')}
@@ -240,7 +240,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.menuRow}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('PusatLaporanBantuan')}>
+            onPress={() => navigation?.navigate('PusatBantuanMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
                 source={require('../assets/Mahasiswa/support.png')}

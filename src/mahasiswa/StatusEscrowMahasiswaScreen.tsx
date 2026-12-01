@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Platform,
   StatusBar,
   Alert,
+  Clipboard,
 } from 'react-native';
 
 type Props = {
@@ -20,6 +21,8 @@ export default function StatusEscrowMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const [copiedToast, setCopiedToast] = useState(false);
+
   const projectTitle =
     route?.params?.projectTitle || 'IoT Integrasi Sensor & API Backend';
   const clientName =
@@ -27,10 +30,11 @@ export default function StatusEscrowMahasiswaScreen({
   const escrowAmount = route?.params?.amount || 'Rp 1.500.000';
 
   const handleCopyAccount = () => {
-    Alert.alert(
-      'Nomor Rekening Disalin',
-      'Nomor rekening 114-00-982144-88 berhasil disalin.',
-    );
+    Clipboard.setString('114-00-982144-88');
+    setCopiedToast(true);
+    setTimeout(() => {
+      setCopiedToast(false);
+    }, 2200);
   };
 
   return (
@@ -63,7 +67,7 @@ export default function StatusEscrowMahasiswaScreen({
 
             <View style={styles.safeAccountRow}>
               <Image
-                source={require('../assets/Mahasiswa/shield-check.png')}
+                source={require('../assets/Mahasiswa/tamengceklis.png')}
                 style={styles.safeShieldAsset}
                 resizeMode="contain"
               />
@@ -80,7 +84,7 @@ export default function StatusEscrowMahasiswaScreen({
           <View style={styles.verifiedPartnerPill}>
             <View style={styles.verifiedMiniCircle}>
               <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
+                source={require('../assets/Mahasiswa/shield-check.png')}
                 style={styles.verifiedMiniCheck}
                 resizeMode="contain"
               />
@@ -126,7 +130,7 @@ export default function StatusEscrowMahasiswaScreen({
             <View style={styles.timelineLeftCol}>
               <View style={styles.stepCircleDone}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={require('../assets/Mahasiswa/shield-check.png')}
                   style={styles.stepDoneAsset}
                   resizeMode="contain"
                 />
@@ -196,7 +200,7 @@ export default function StatusEscrowMahasiswaScreen({
 
                 <View style={styles.autoReleaseWarningRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/hourglass.png')}
+                    source={require('../assets/Mahasiswa/hourglassescrowmahasiswa.png')}
                     style={styles.warningHourglassAsset}
                     resizeMode="contain"
                   />
@@ -242,7 +246,7 @@ export default function StatusEscrowMahasiswaScreen({
           <View style={styles.autoReleaseTopRow}>
             <View style={styles.shieldBlueSquare}>
               <Image
-                source={require('../assets/Mahasiswa/shield-check.png')}
+                source={require('../assets/Mahasiswa/tamengceklis.png')}
                 style={styles.shieldWhiteAsset}
                 resizeMode="contain"
               />
@@ -303,12 +307,22 @@ export default function StatusEscrowMahasiswaScreen({
               </View>
 
               <TouchableOpacity
-                style={styles.copyButton}
+                style={[
+                  styles.copyButton,
+                  copiedToast && styles.copyButtonSuccess,
+                ]}
                 activeOpacity={0.75}
                 onPress={handleCopyAccount}>
                 <Image
-                  source={require('../assets/Mahasiswa/copy.png')}
-                  style={styles.copyAsset}
+                  source={
+                    copiedToast
+                      ? require('../assets/Mahasiswa/checkbox.png')
+                      : require('../assets/Mahasiswa/copy.png')
+                  }
+                  style={[
+                    styles.copyAsset,
+                    copiedToast && { tintColor: '#064E3B' },
+                  ]}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
@@ -317,7 +331,7 @@ export default function StatusEscrowMahasiswaScreen({
 
           <View style={styles.supervisionRow}>
             <Image
-              source={require('../assets/Mahasiswa/settings.png')}
+              source={require('../assets/Mahasiswa/tamengkaca.png')}
               style={styles.supervisionAsset}
               resizeMode="contain"
             />
@@ -370,6 +384,21 @@ export default function StatusEscrowMahasiswaScreen({
           </Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {copiedToast && (
+        <View style={styles.toastWrapper} pointerEvents="none">
+          <View style={styles.toastBox}>
+            <Image
+              source={require('../assets/Mahasiswa/checkbox.png')}
+              style={styles.toastIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.toastText}>
+              Nomor rekening berhasil disalin
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -905,6 +934,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  copyButtonSuccess: {
+    backgroundColor: '#D1FAE5',
+    borderColor: '#6EE7B7',
+  },
   copyAsset: {
     width: 15,
     height: 15,
@@ -966,5 +999,37 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-SemiBold',
     fontSize: 12,
     color: '#B91C1C',
+  },
+
+  toastWrapper: {
+    position: 'absolute',
+    bottom: 24,
+    left: 20,
+    right: 20,
+    alignItems: 'center',
+  },
+  toastBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#0A2942',
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 12,
+    gap: 8,
+    elevation: 5,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+  },
+  toastIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#6EE7B7',
+  },
+  toastText: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12.5,
+    color: '#FFFFFF',
   },
 });

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -33,94 +33,125 @@ const PerusahaanHeader = ({
   navigation,
   title,
 }: any) => {
+
+  // ==========================================================
+  // STATUS BAR
+  // ==========================================================
+
+  useEffect(() => {
+    StatusBar.setBarStyle('dark-content', true);
+
+    if (Platform.OS === 'android') {
+      StatusBar.setBackgroundColor('#F7F9FC');
+      StatusBar.setTranslucent(true);
+    }
+  }, []);
+
   return (
-    <View style={styles.header}>
+    <View style={styles.headerContainer}>
 
       {/* ======================================================
-          BAGIAN KIRI
+          STATUS BAR
           ====================================================== */}
 
-      <View style={styles.leftContainer}>
+      <StatusBar
+        barStyle="dark-content"
+        translucent={true}
+        backgroundColor="transparent"
+      />
 
-        {/* LOGO POLAR */}
-        <View style={styles.logoBox}>
-          <Text style={styles.logoText}>P</Text>
-        </View>
+      {/* ======================================================
+          HEADER
+          ====================================================== */}
 
-        {/* NAMA + TITLE */}
-        <View style={styles.brandContainer}>
+      <View style={styles.header}>
 
-          {/* BARIS POLAR + MITRA */}
-          <View style={styles.brandRow}>
+        {/* ======================================================
+            BAGIAN KIRI
+            ====================================================== */}
 
-            <Text style={styles.brandText}>
-              POLAR
-            </Text>
+        <View style={styles.leftContainer}>
 
-            <View style={styles.mitraBadge}>
-              <Text style={styles.mitraText}>
-                Mitra
+          {/* LOGO POLAR */}
+          <View style={styles.logoBox}>
+            <Text style={styles.logoText}>P</Text>
+          </View>
+
+          {/* NAMA + TITLE */}
+          <View style={styles.brandContainer}>
+
+            {/* BARIS POLAR + MITRA */}
+            <View style={styles.brandRow}>
+
+              <Text style={styles.brandText}>
+                POLAR
               </Text>
+
+              <View style={styles.mitraBadge}>
+                <Text style={styles.mitraText}>
+                  Mitra
+                </Text>
+              </View>
+
             </View>
 
+            {/* TITLE HALAMAN */}
+            <Text style={styles.title}>
+              {title}
+            </Text>
+
           </View>
 
-          {/* TITLE HALAMAN */}
-          <Text style={styles.title}>
-            {title}
-          </Text>
+        </View>
+
+        {/* ======================================================
+            BAGIAN KANAN
+            ====================================================== */}
+
+        <View style={styles.rightContainer}>
+
+          {/* NOTIFIKASI */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.notificationButton}
+            onPress={() =>
+              navigation.navigate('NotifikasiPerusahaan')
+            }
+          >
+            <Image
+              source={iconBell}
+              style={styles.notificationIcon}
+              resizeMode="contain"
+            />
+
+            {/* BADGE */}
+            <View style={styles.notificationBadge}>
+              <Text style={styles.notificationBadgeText}>
+                4
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* PROFILE */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.profileButton}
+            onPress={() =>
+              navigation.navigate('ProfilPerusahaan')
+            }
+          >
+            <View style={styles.profileCircle}>
+              <Image
+                source={iconProfile}
+                style={styles.profileIcon}
+                resizeMode="contain"
+              />
+            </View>
+          </TouchableOpacity>
 
         </View>
 
       </View>
-
-      {/* ======================================================
-          BAGIAN KANAN
-          ====================================================== */}
-
-      <View style={styles.rightContainer}>
-
-        {/* NOTIFIKASI */}
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.notificationButton}
-          onPress={() =>
-            navigation.navigate('NotifikasiPerusahaan')
-          }
-        >
-          <Image
-            source={iconBell}
-            style={styles.notificationIcon}
-            resizeMode="contain"
-          />
-
-          {/* BADGE */}
-          <View style={styles.notificationBadge}>
-            <Text style={styles.notificationBadgeText}>
-              4
-            </Text>
-          </View>
-        </TouchableOpacity>
-
-        {/* PROFILE */}
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.profileButton}
-          onPress={() =>
-            navigation.navigate('ProfilPerusahaan')
-          }
-        >
-          <View style={styles.profileCircle}>
-            <Image
-              source={iconProfile}
-              style={styles.profileIcon}
-              resizeMode="contain"
-            />
-          </View>
-        </TouchableOpacity>
-
-      </View>
-
     </View>
   );
 };
@@ -130,6 +161,14 @@ const PerusahaanHeader = ({
 // ============================================================
 
 const styles = StyleSheet.create({
+
+  // ==========================================================
+  // HEADER CONTAINER
+  // ==========================================================
+
+  headerContainer: {
+    backgroundColor: '#F7F9FC',
+  },
 
   // ==========================================================
   // HEADER
@@ -313,7 +352,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // BULATAN PROFILE - DIKECILKAN
+  // BULATAN PROFILE
   profileCircle: {
     width: 30,
     height: 30,
@@ -326,7 +365,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // ICON ORANG - DIKECILKAN
+  // ICON ORANG
   profileIcon: {
     width: 15,
     height: 15,

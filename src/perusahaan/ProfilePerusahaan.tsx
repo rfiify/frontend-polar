@@ -48,7 +48,9 @@ const ProfilePerusahaan = ({navigation}: any) => {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#F7F9FC"
+        backgroundColor="#FFFFFF"
+        translucent={false}
+        hidden={false}
       />
 
       <View style={styles.container}>
@@ -57,11 +59,12 @@ const ProfilePerusahaan = ({navigation}: any) => {
             HEADER
             ===================================================== */}
 
-        <PerusahaanHeader
-          navigation={navigation}
-          title="Profile"
-        />
-
+        <View style={styles.headerWrapper}>
+          <PerusahaanHeader
+            navigation={navigation}
+            title="Profile"
+          />
+        </View>
 
         {/* =====================================================
             CONTENT
@@ -82,7 +85,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
             {/* BACKGROUND CIRCLE */}
             <View style={styles.heroCircle} />
 
-
             {/* COMPANY LOGO */}
             <View style={styles.companyLogoWrapper}>
 
@@ -102,11 +104,11 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
             </View>
 
-
             {/* EDIT PROFILE */}
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.editProfileButton}
+              onPress={() => navigation.navigate('EditProfilePerusahaan')}
             >
 
               <Image
@@ -121,14 +123,12 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
             </TouchableOpacity>
 
-
             {/* COMPANY ID */}
             <View style={styles.companyIdBox}>
               <Text style={styles.companyId}>
                 ID: POL-MITRA-092
               </Text>
             </View>
-
 
             {/* COMPANY INFORMATION */}
             <View style={styles.companyInfo}>
@@ -147,11 +147,9 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
               </View>
 
-
               <Text style={styles.companyName}>
                 PT Nusantara Digital Raya
               </Text>
-
 
               <View style={styles.industryRow}>
 
@@ -169,7 +167,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
               </View>
 
             </View>
-
 
             {/* STATUS */}
             <View style={styles.statusCard}>
@@ -194,9 +191,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
               </View>
 
-
               <View style={styles.statusDivider} />
-
 
               <View style={styles.verifiedStatus}>
 
@@ -216,7 +211,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           </View>
 
-
           {/* ===================================================
               INFORMASI PERUSAHAAN
               =================================================== */}
@@ -225,7 +219,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
             INFORMASI PERUSAHAAN
           </Text>
 
-
           <View style={styles.informationCard}>
 
             {/* DATA PERUSAHAAN */}
@@ -233,6 +226,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.dataCompanyRow}
+              onPress={() => navigation.navigate('DataPerusahaan')}
             >
 
               <View style={styles.squareIcon}>
@@ -263,7 +257,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
             </TouchableOpacity>
 
-
             {/* PROFIL USAHA */}
 
             <View style={styles.infoBlueBox}>
@@ -288,7 +281,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
             </View>
 
-
             {/* LOKASI */}
 
             <View style={styles.infoBlueBox}>
@@ -312,7 +304,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
               </View>
 
             </View>
-
 
             {/* KONTAK */}
 
@@ -344,7 +335,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           </View>
 
-
           {/* ===================================================
               KEAMANAN
               =================================================== */}
@@ -362,7 +352,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
             />
 
           </View>
-
 
           <View style={styles.securityCard}>
 
@@ -383,7 +372,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
               </View>
 
-
               <View style={styles.securityTextContainer}>
 
                 <Text style={styles.securityTitle}>
@@ -396,16 +384,13 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
               </View>
 
-
               <Text style={styles.securityArrow}>
                 ›
               </Text>
 
             </TouchableOpacity>
 
-
             <View style={styles.horizontalDivider} />
-
 
             {/* 2FA */}
 
@@ -420,7 +405,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
                 />
 
               </View>
-
 
               <View style={styles.securityTextContainer}>
 
@@ -437,7 +421,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
                 </Text>
 
               </View>
-
 
               <View style={styles.activeBadge}>
 
@@ -456,7 +439,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
             <View style={styles.horizontalDividerBottom} />
 
           </View>
-
 
           {/* ===================================================
               LOGOUT
@@ -478,7 +460,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
             </Text>
 
           </TouchableOpacity>
-
 
           {/* ===================================================
               FOOTER
@@ -502,7 +483,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
         </ScrollView>
 
-
         {/* =====================================================
             NAVBAR
             ===================================================== */}
@@ -517,7 +497,6 @@ const ProfilePerusahaan = ({navigation}: any) => {
   );
 };
 
-
 const styles = StyleSheet.create({
 
   // ==========================================================
@@ -526,11 +505,16 @@ const styles = StyleSheet.create({
 
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F9FC',
+    backgroundColor: '#FFFFFF',
   },
 
   container: {
     flex: 1,
+    backgroundColor: '#F7F9FC',
+  },
+
+  headerWrapper: {
+    paddingTop: 20,
     backgroundColor: '#F7F9FC',
   },
 
@@ -542,39 +526,28 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
 
-
   // ==========================================================
   // PROFILE HERO
   // ==========================================================
 
   profileHero: {
     minHeight: 302,
-
     backgroundColor: '#FFFFFF',
-
     paddingHorizontal: 29,
     paddingTop: 20,
-
     position: 'relative',
-
     overflow: 'hidden',
-
     borderBottomLeftRadius: 17,
     borderBottomRightRadius: 17,
-
     elevation: 1,
   },
 
   heroCircle: {
     position: 'absolute',
-
     width: 205,
     height: 205,
-
     borderRadius: 103,
-
     backgroundColor: '#DCEFFF',
-
     right: -42,
     top: -37,
   },
@@ -582,35 +555,26 @@ const styles = StyleSheet.create({
   companyLogoWrapper: {
     width: 82,
     height: 82,
-
     position: 'relative',
   },
 
   companyLogo: {
     width: 78,
     height: 78,
-
     borderRadius: 15,
-
     borderWidth: 3,
     borderColor: '#0A3853',
-
     backgroundColor: '#FFFFFF',
   },
 
   logoVerifiedBadge: {
     position: 'absolute',
-
     width: 27,
     height: 27,
-
     right: -5,
     bottom: -3,
-
     borderRadius: 14,
-
     backgroundColor: '#FFFFFF',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -622,56 +586,42 @@ const styles = StyleSheet.create({
 
   editProfileButton: {
     position: 'absolute',
-
     top: 20,
     right: 28,
-
     height: 53,
-
     paddingHorizontal: 17,
-
     borderRadius: 11,
-
     backgroundColor: '#DDEFFF',
-
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-
     elevation: 1,
   },
 
   editIcon: {
     width: 20,
     height: 20,
-
     marginRight: 7,
   },
 
   editProfileText: {
     color: '#0E344D',
-
     fontSize: 17,
     fontWeight: '800',
   },
 
   companyIdBox: {
     position: 'absolute',
-
     top: 78,
     right: 29,
-
     backgroundColor: '#EDF7FF',
-
     borderRadius: 8,
-
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
 
   companyId: {
     color: '#397394',
-
     fontSize: 13,
     fontWeight: '800',
   },
@@ -682,15 +632,10 @@ const styles = StyleSheet.create({
 
   officialBadge: {
     alignSelf: 'flex-start',
-
     height: 29,
-
     paddingHorizontal: 9,
-
     borderRadius: 15,
-
     backgroundColor: '#E3EAEA',
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -698,52 +643,40 @@ const styles = StyleSheet.create({
   officialIcon: {
     width: 17,
     height: 17,
-
     marginRight: 5,
   },
 
   officialText: {
     color: '#4DB7B6',
-
     fontSize: 12,
-
     fontWeight: '800',
   },
 
   companyName: {
     color: '#102D40',
-
     fontSize: 22,
-
     fontWeight: '800',
-
     marginTop: 9,
   },
 
   industryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginTop: 4,
   },
 
   industryIcon: {
     width: 17,
     height: 17,
-
     marginRight: 7,
   },
 
   industryText: {
     color: '#5A6167',
-
     fontSize: 16,
-
     fontWeight: '500',
-
     flexShrink: 1,
   },
-
 
   // ==========================================================
   // STATUS
@@ -751,23 +684,17 @@ const styles = StyleSheet.create({
 
   statusCard: {
     height: 60,
-
     backgroundColor: '#E7F2FF',
-
     borderRadius: 11,
-
     marginTop: 17,
     marginBottom: 18,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingHorizontal: 12,
   },
 
   statusLeft: {
     flex: 1,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -775,59 +702,46 @@ const styles = StyleSheet.create({
   statusIcon: {
     width: 19,
     height: 19,
-
     marginRight: 8,
   },
 
   statusLabel: {
     color: '#5C6268',
-
     fontSize: 12,
-
     fontWeight: '700',
   },
 
   statusValue: {
     color: '#173248',
-
     fontSize: 14,
-
     fontWeight: '800',
-
     marginTop: 1,
   },
 
   statusDivider: {
     width: 1,
     height: 35,
-
     backgroundColor: '#D1DFEC',
-
     marginHorizontal: 10,
   },
 
   verifiedStatus: {
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingRight: 3,
   },
 
   verifiedIcon: {
     width: 18,
     height: 18,
-
     marginRight: 5,
   },
 
   verifiedText: {
     color: '#194A66',
-
     fontSize: 14,
-
     fontWeight: '800',
   },
-
 
   // ==========================================================
   // SECTION
@@ -835,17 +749,12 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     color: '#356E8E',
-
     fontSize: 14,
-
     fontWeight: '800',
-
     letterSpacing: 0.4,
-
     marginHorizontal: 28,
     marginTop: 21,
   },
-
 
   // ==========================================================
   // INFORMATION
@@ -853,22 +762,17 @@ const styles = StyleSheet.create({
 
   informationCard: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 16,
-
     marginHorizontal: 8,
     marginTop: 10,
-
     paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 19,
-
     elevation: 1,
   },
 
   dataCompanyRow: {
     minHeight: 67,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -876,11 +780,8 @@ const styles = StyleSheet.create({
   squareIcon: {
     width: 43,
     height: 43,
-
     borderRadius: 11,
-
     backgroundColor: '#DCEEFF',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -892,64 +793,45 @@ const styles = StyleSheet.create({
 
   dataTextContainer: {
     flex: 1,
-
     marginLeft: 12,
   },
 
   dataTitle: {
     color: '#132F43',
-
     fontSize: 17,
-
     fontWeight: '800',
   },
 
   dataSubtitle: {
     color: '#60676C',
-
     fontSize: 13,
-
     fontWeight: '600',
-
     marginTop: 1,
   },
 
   arrow: {
     color: '#39708E',
-
     fontSize: 34,
-
     fontWeight: '300',
-
     marginLeft: 6,
   },
 
   infoBlueBox: {
     minHeight: 66,
-
     borderRadius: 11,
-
     backgroundColor: '#F0F7FF',
-
     marginTop: 10,
-
     paddingHorizontal: 12,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   infoBlueBoxLarge: {
     minHeight: 88,
-
     borderRadius: 11,
-
     backgroundColor: '#F0F7FF',
-
     marginTop: 10,
-
     paddingHorizontal: 12,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -957,7 +839,6 @@ const styles = StyleSheet.create({
   infoIcon: {
     width: 23,
     height: 23,
-
     marginRight: 12,
   },
 
@@ -967,24 +848,17 @@ const styles = StyleSheet.create({
 
   infoLabel: {
     color: '#596168',
-
     fontSize: 13,
-
     fontWeight: '600',
-
     marginBottom: 2,
   },
 
   infoValue: {
     color: '#173248',
-
     fontSize: 16,
-
     fontWeight: '500',
-
     lineHeight: 22,
   },
-
 
   // ==========================================================
   // SECURITY
@@ -993,7 +867,6 @@ const styles = StyleSheet.create({
   securityTitleRow: {
     marginTop: 32,
     marginHorizontal: 28,
-
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1001,11 +874,8 @@ const styles = StyleSheet.create({
 
   securitySectionTitle: {
     color: '#356E8E',
-
     fontSize: 14,
-
     fontWeight: '800',
-
     letterSpacing: 0.4,
   },
 
@@ -1016,29 +886,23 @@ const styles = StyleSheet.create({
 
   securityCard: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 16,
-
     marginHorizontal: 8,
     marginTop: 10,
-
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 2,
-
     elevation: 1,
   },
 
   securityRow: {
     minHeight: 66,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
 
   securityRow2: {
     minHeight: 78,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -1046,11 +910,8 @@ const styles = StyleSheet.create({
   securityIconBox: {
     width: 43,
     height: 43,
-
     borderRadius: 11,
-
     backgroundColor: '#DCEEFF',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1058,11 +919,8 @@ const styles = StyleSheet.create({
   securityIconBoxShield: {
     width: 43,
     height: 43,
-
     borderRadius: 11,
-
     backgroundColor: '#E4F1EF',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1074,104 +932,74 @@ const styles = StyleSheet.create({
 
   securityTextContainer: {
     flex: 1,
-
     marginLeft: 12,
   },
 
   securityTitle: {
     color: '#132F43',
-
     fontSize: 15.5,
-
     fontWeight: '800',
-
     lineHeight: 20,
   },
 
   securitySubtitle: {
     color: '#62696E',
-
     fontSize: 12,
-
     fontWeight: '500',
-
     lineHeight: 16,
-
     marginTop: 1,
   },
 
   phoneText: {
     color: '#62696E',
-
     fontSize: 12,
-
     fontWeight: '500',
-
     marginTop: 0,
   },
 
   securityArrow: {
     color: '#4E5C64',
-
     fontSize: 31,
-
     fontWeight: '300',
-
     marginLeft: 6,
   },
 
   horizontalDivider: {
     height: 1,
-
     backgroundColor: '#DDE8F0',
-
     marginLeft: 56,
   },
 
   horizontalDividerBottom: {
     height: 1,
-
     backgroundColor: '#DDE8F0',
-
     marginLeft: 56,
-
     marginBottom: 1,
   },
 
   activeBadge: {
     height: 26,
-
     paddingHorizontal: 8,
-
     borderRadius: 14,
-
     backgroundColor: '#E3EFEF',
-
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-
     marginLeft: 4,
   },
 
   activeCheck: {
     color: '#51B8B7',
-
     fontSize: 14,
-
     fontWeight: '800',
-
     marginRight: 3,
   },
 
   activeText: {
     color: '#50B2B1',
-
     fontSize: 11,
-
     fontWeight: '800',
   },
-
 
   // ==========================================================
   // LOGOUT
@@ -1179,37 +1007,27 @@ const styles = StyleSheet.create({
 
   logoutCard: {
     height: 66,
-
     backgroundColor: '#FFFFFF',
-
     borderRadius: 15,
-
     marginHorizontal: 8,
     marginTop: 31,
-
     alignItems: 'center',
     justifyContent: 'center',
-
     flexDirection: 'row',
-
     elevation: 1,
   },
 
   logoutIcon: {
     width: 21,
     height: 21,
-
     marginRight: 7,
   },
 
   logoutText: {
     color: '#C8232C',
-
     fontSize: 16,
-
     fontWeight: '800',
   },
-
 
   // ==========================================================
   // FOOTER
@@ -1217,36 +1035,27 @@ const styles = StyleSheet.create({
 
   footerInfo: {
     alignItems: 'center',
-
     paddingTop: 14,
     paddingBottom: 18,
   },
 
   footerPolar: {
     color: '#163B52',
-
     fontSize: 15,
-
     fontWeight: '800',
-
     marginBottom: 3,
   },
 
   footerVersion: {
     color: '#70767B',
-
     fontSize: 12,
-
     fontWeight: '600',
-
     marginBottom: 3,
   },
 
   footerDescription: {
     color: '#70767B',
-
     fontSize: 12,
-
     fontWeight: '600',
   },
 

@@ -253,17 +253,14 @@ const DashboardPerusahaan = ({navigation}: any) => {
               statsResult.message,
             );
           } else {
-            // Total lowongan
             setTotalJobs(
               statsResult.data?.totalJobs ?? 0,
             );
 
-            // Total seluruh pelamar
             setTotalApplicants(
               statsResult.data?.totalApplicants ?? 0,
             );
 
-            // Pelamar yang masih perlu diverifikasi
             setPendingVerification(
               statsResult.data
                 ?.pendingVerification ?? 0,
@@ -416,7 +413,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
               resizeMode="contain"
             />
 
-            {/* TITIK NOTIFIKASI */}
             {hasUnreadNotification && (
               <View
                 style={
@@ -456,10 +452,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
         contentContainerStyle={
           styles.scrollContent
         }>
-
-        {/* =========================================================
-            WELCOME CARD
-        ========================================================= */}
 
         <View style={styles.welcomeCard}>
 
@@ -509,10 +501,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* =========================================================
-            RINGKASAN REKRUTMEN
-        ========================================================= */}
-
         <View style={styles.sectionHeader}>
 
           <View style={styles.sectionHeaderLeft}>
@@ -537,13 +525,8 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* =========================================================
-            STATISTIK
-        ========================================================= */}
-
         <View style={styles.statsRow}>
 
-          {/* LOWONGAN */}
           <View style={styles.statCard}>
 
             <View style={styles.statTop}>
@@ -580,7 +563,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
           </View>
 
-          {/* TOTAL PELAMAR */}
           <View style={styles.statCard}>
 
             <View style={styles.statTop}>
@@ -616,10 +598,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
           </View>
 
         </View>
-
-        {/* =========================================================
-            PERLU DIVERIFIKASI
-        ========================================================= */}
 
         <TouchableOpacity
           activeOpacity={0.85}
@@ -677,10 +655,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* =========================================================
-            MANAJEMEN LOWONGAN
-        ========================================================= */}
-
         <View style={styles.managementHeader}>
 
           <Text style={styles.managementTitle}>
@@ -693,7 +667,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* TAMBAH LOWONGAN */}
         <TouchableOpacity
           activeOpacity={0.85}
           style={styles.addJobButton}
@@ -713,7 +686,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* LIHAT SEMUA */}
         <TouchableOpacity
           activeOpacity={0.85}
           style={styles.allJobsCard}
@@ -752,10 +724,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* =========================================================
-            NOTIFIKASI
-        ========================================================= */}
-
         <View style={styles.notificationHeader}>
 
           <View style={styles.notificationTitleRow}>
@@ -785,10 +753,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
           </TouchableOpacity>
 
         </View>
-
-        {/* =========================================================
-            NOTIFIKASI DARI BACKEND
-        ========================================================= */}
 
         {notifications.length > 0 ? (
           notifications.map(
@@ -829,7 +793,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
                     )
                   }>
 
-                  {/* ICON */}
                   <View
                     style={
                       styles.notificationIcon
@@ -845,7 +808,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
                   </View>
 
-                  {/* CONTENT */}
                   <View
                     style={
                       styles.notificationContent
@@ -883,7 +845,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
                   </View>
 
-                  {/* UNREAD DOT */}
                   {isUnread && (
                     <View
                       style={
@@ -947,10 +908,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
       </ScrollView>
 
-      {/* =========================================================
-          BOTTOM NAVIGATION
-      ========================================================= */}
-
       <PerusahaanNavbar
         navigation={navigation}
         activeScreen="DashboardPerusahaan"
@@ -974,7 +931,7 @@ const styles = StyleSheet.create({
   // ============================================================
 
   header: {
-    height: 108,
+    height: 94,
     backgroundColor: '#F8FAFD',
 
     flexDirection: 'row',
@@ -982,8 +939,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
 
     paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 14,
+    paddingTop: 20,
+    paddingBottom: 11,
 
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F6',
@@ -995,12 +952,12 @@ const styles = StyleSheet.create({
   },
 
   logoPolar: {
-    width: 43,
-    height: 43,
+    width: 38,
+    height: 38,
   },
 
   headerInfo: {
-    marginLeft: 9,
+    marginLeft: 8,
   },
 
   polarRow: {
@@ -1010,31 +967,31 @@ const styles = StyleSheet.create({
 
   polarText: {
     color: '#082F47',
-    fontSize: 21,
-    lineHeight: 23,
+    fontSize: 20,
+    lineHeight: 22,
     fontWeight: '800',
   },
 
   mitraBadge: {
-    marginLeft: 6,
+    marginLeft: 5,
 
     backgroundColor: '#C6E2F8',
 
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
 
-    borderRadius: 9,
+    borderRadius: 8,
   },
 
   mitraText: {
     color: '#326B8A',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
 
   berandaText: {
     color: '#555C61',
-    fontSize: 12,
+    fontSize: 11,
     marginTop: 2,
   },
 
@@ -1044,18 +1001,18 @@ const styles = StyleSheet.create({
   },
 
   notificationButton: {
-    width: 38,
-    height: 40,
+    width: 36,
+    height: 38,
 
     alignItems: 'center',
     justifyContent: 'center',
 
-    marginRight: 7,
+    marginRight: 6,
   },
 
   bellImage: {
-    width: 25,
-    height: 25,
+    width: 22,
+    height: 22,
   },
 
   headerNotificationDot: {
@@ -1068,15 +1025,15 @@ const styles = StyleSheet.create({
 
     backgroundColor: '#326B8A',
 
-    top: 4,
-    right: 2,
+    top: 3,
+    right: 1,
   },
 
   profileButton: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
 
-    borderRadius: 20,
+    borderRadius: 19,
 
     backgroundColor: '#002D46',
 
@@ -1085,8 +1042,8 @@ const styles = StyleSheet.create({
   },
 
   profileImage: {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
   },
 
   // ============================================================

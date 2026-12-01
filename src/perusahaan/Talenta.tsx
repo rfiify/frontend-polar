@@ -347,8 +347,8 @@ const Talenta = ({navigation}: any) => {
   return (
     <View style={styles.container}>
       <StatusBar
-        translucent={true}
-        backgroundColor="transparent"
+        translucent={false}
+        backgroundColor="#F8FAFD"
         barStyle="dark-content"
       />
 
@@ -683,7 +683,8 @@ const styles = StyleSheet.create({
   },
 
   headerWrapper: {
-    marginTop: 5,
+    paddingTop: 20,
+    backgroundColor: '#F8FAFD',
   },
 
   scrollContent: {

@@ -11,10 +11,27 @@ import RoleSelectionScreen from './src/screens/RoleSelectionScreen';
 // ===============================
 // MAHASISWA
 // ===============================
+import BerandaMahasiswaScreen from './src/mahasiswa/BerandaMahasiswaScreen';
+import ChatProyekMahasiswaScreen from './src/mahasiswa/ChatProyekMahasiswaScreen';
+import DetailChatMahasiswaScreen from './src/mahasiswa/DetailChatMahasiswaScreen';
+import DetailLamaranMahasiswaScreen from './src/mahasiswa/DetailLamaranMahasiswaScreen';
+import DetailLowonganMahasiswaScreen from './src/mahasiswa/DetailLowonganMahasiswaScreen';
+import DetailProyekMahasiswaScreen from './src/mahasiswa/DetailProyekMahasiswaScreen';
+import DetailProyekSelesaiMahasiswaScreen from './src/mahasiswa/DetailProyekSelesaiMahasiswaScreen';
+import KirimHasilKerjaMahasiswaScreen from './src/mahasiswa/KirimHasilKerjaMahasiswaScreen';
+import LamarLowonganMahasiswaScreen from './src/mahasiswa/LamarLowonganMahasiswaScreen';
 import LoginMahasiswaScreen from './src/mahasiswa/LoginMahasiswaScreen';
+import LowonganMahasiswaScreen from './src/mahasiswa/LowonganMahasiswaScreen';
 import LupaPasswordMahasiswa from './src/mahasiswa/LupaPasswordMahasiswa';
+import MenuAkunMahasiswaScreen from './src/mahasiswa/MenuAkunMahasiswaScreen';
+import MulaiChatMahasiswaScreen from './src/mahasiswa/MulaiChatMahasiswaScreen';
+import PesananTransaksiMahasiswaScreen from './src/mahasiswa/PesananTransaksiMahasiswaScreen';
+import PesanMahasiswaScreen from './src/mahasiswa/PesanMahasiswaScreen';
+import ProyekMahasiswaScreen from './src/mahasiswa/ProyekMahasiswaScreen';
 import RegisterMahasiswaScreen from './src/mahasiswa/RegisterMahasiswaScreen';
 import ResetPasswordMahasiswa from './src/mahasiswa/ResetPasswordMahasiswa';
+import RiwayatTransaksiMahasiswaScreen from './src/mahasiswa/RiwayatTransaksiMahasiswaScreen';
+import StatusLamaranMahasiswaScreen from './src/mahasiswa/StatusLamaranMahasiswaScreen';
 import VerifikasiOTPLupaPasswordMahasiswa from './src/mahasiswa/VerifikasiOTPLupaPasswordMahasiswa';
 import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';
 
@@ -31,7 +48,6 @@ import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
 import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
 import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
 import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
-
 
 // ===============================
 // KLIEN
@@ -127,6 +143,115 @@ export default function App() {
           name="VerifikasiOTPLupaPasswordMahasiswa"
           component={VerifikasiOTPLupaPasswordMahasiswa}
         />
+
+        <Stack.Screen
+          name="BerandaMahasiswa"
+          component={BerandaMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="RiwayatTransaksiMahasiswa"
+          component={RiwayatTransaksiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
+
+        <Stack.Screen
+          name="LowonganMahasiswa"
+          component={LowonganMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="ProyekMahasiswa"
+          component={ProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="PesanMahasiswa"
+          component={PesanMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="MenuAkunMahasiswa"
+          component={MenuAkunMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailLowonganMahasiswa"
+          component={DetailLowonganMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="LamarLowonganMahasiswa"
+          component={LamarLowonganMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailProyekMahasiswa"
+          component={DetailProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="KirimHasilKerjaMahasiswa"
+          component={KirimHasilKerjaMahasiswaScreen}
+          options={{ headerShown: false }}
+
+        />
+
+        <Stack.Screen
+          name="PesananTransaksiMahasiswa"
+          component={PesananTransaksiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
+        <Stack.Screen
+          name="ChatProyekMahasiswa"
+          component={ChatProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailProyekSelesaiMahasiswa"
+          component={DetailProyekSelesaiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailChatMahasiswa"
+          component={DetailChatMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
+        <Stack.Screen
+          name="MulaiChatMahasiswa"
+          component={MulaiChatMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="StatusLamaranMahasiswa"
+          component={StatusLamaranMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailLamaranMahasiswa"
+          component={DetailLamaranMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
 
         <Stack.Screen
           name="ResetPasswordMahasiswa"

@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
   Alert,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import { useAuth } from '../auth/AuthContext';
 import HeaderMahasiswa from './HeaderMahasiswa';
+import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
 type Props = {
   navigation?: any;
@@ -18,6 +19,7 @@ type Props = {
 
 export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<NavTabKey>('Menu/Akun');
+  const { logout } = useAuth();
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -43,7 +45,14 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         {
           text: 'Keluar',
           style: 'destructive',
-          onPress: () => navigation?.replace('LoginMahasiswa'),
+          onPress: async () => {
+            try {
+              await logout();
+              navigation?.reset({ index: 0, routes: [{ name: 'LoginMahasiswa' }] });
+            } catch (error: any) {
+              Alert.alert('Logout gagal', error?.message || 'Sesi tidak dapat diakhiri.');
+            }
+          },
         },
       ],
     );

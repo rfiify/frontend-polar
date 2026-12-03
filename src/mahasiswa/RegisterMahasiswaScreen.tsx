@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Modal,
-  Alert,
-  StatusBar,
-  SafeAreaView,
-  Image,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const COLORS = {
   background: '#F8FAFC',
@@ -58,33 +59,21 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
     try {
       setLoading(true);
 
-      const response = await fetch('http://10.0.2.2:5000/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          password: password,
-          role: 'student',
-          name: nama.trim(),
-          student_number: nim.trim(),
-        }),
+      const result = await authService.register({
+        email: email.trim(),
+        password,
+        role: 'student',
+        name: nama.trim(),
+        student_number: nim.trim(),
       });
 
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        Alert.alert('Registrasi gagal', result.message || 'Terjadi kesalahan.');
-        return;
-      }
-
+      navigation.setParams?.({
+        email: email.trim(),
+        otpPreview: (result as any)?.data?.otp_preview,
+      });
       setSuccessModal(true);
-    } catch (error) {
-      Alert.alert(
-        'Tidak dapat terhubung',
-        'Periksa koneksi internet atau server.',
-      );
+    } catch (error: any) {
+      Alert.alert('Registrasi gagal', error?.message || 'Terjadi kesalahan.');
     } finally {
       setLoading(false);
     }
@@ -92,7 +81,7 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
 
   const handleMasukSekarang = () => {
     setSuccessModal(false);
-    navigation.navigate('LoginMahasiswa');
+    navigation.navigate('VerifikasiOTPMahasiswa', { email: email.trim() });
   };
 
   return (

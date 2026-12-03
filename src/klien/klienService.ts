@@ -1,17 +1,14 @@
-import { activities, chats, demoProfile, projects, talents } from './mockData';
-import { KlienProject } from './types';
+import { Activity, ChatThread, KlienProject, Talent } from './types';
 
 export const klienService = {
-    getProfile: () => demoProfile,
-    getProjects: () => projects,
-    getProject: (id: string) => projects.find(item => item.id === id),
-    getTalents: () => talents,
-    getTalent: (id: string) => talents.find(item => item.id === id),
-    getActivities: () => activities,
-    getChats: () => chats,
-    addProject: (project: Omit<KlienProject, 'id' | 'applicants' | 'status'>) => {
-        const created: KlienProject = { ...project, id: `PRJ-${Date.now().toString().slice(-4)}`, applicants: 0, status: 'Pencarian' };
-        projects.unshift(created);
-        return created;
+    getProfile: () => ({ name: '', email: '', phone: '', address: '' }),
+    getProjects: (): KlienProject[] => [],
+    getProject: (_id: string): KlienProject | undefined => undefined,
+    getTalents: (): Talent[] => [],
+    getTalent: (_id: string): Talent | undefined => undefined,
+    getActivities: (): Activity[] => [],
+    getChats: (): ChatThread[] => [],
+    addProject: (_project: Omit<KlienProject, 'id' | 'applicants' | 'status'>) => {
+        throw new Error('Pembuatan proyek khusus belum tersedia sebagai endpoint backend. Gunakan alur penawaran melalui percakapan.');
     },
 };

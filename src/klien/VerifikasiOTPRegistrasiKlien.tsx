@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -23,10 +24,7 @@ export default function VerifikasiOTPRegistrasiKlien({
   navigation,
   route,
 }: Props) {
-  const email =
-    route?.params?.email || 'klien@bisnis.com';
-  const demoMode = route?.params?.demoMode === true;
-  const demoOtpCode = route?.params?.otpCode || '123456';
+  const email = route?.params?.email || '';
 
   const [otp, setOtp] = useState([
     '',
@@ -150,44 +148,35 @@ export default function VerifikasiOTPRegistrasiKlien({
      VERIFY OTP
   ============================================================ */
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const code = otp.join('');
-
     if (code.length !== 6) {
+      Alert.alert('Kode OTP Belum Lengkap', 'Silakan masukkan 6 digit kode OTP.');
       return;
     }
-
-    if (demoMode && code !== demoOtpCode) {
-      Alert.alert('Kode OTP Demo Salah', `Gunakan kode demo ${demoOtpCode}.`);
-      return;
+    try {
+      await authService.verifyOtp(email, code);
+      setShowSuccess(true);
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
     }
-
-    setShowSuccess(true);
   };
 
   /* ============================================================
      RESEND OTP
   ============================================================ */
 
-  const handleResend = () => {
-    if (seconds > 0) {
-      return;
+  const handleResend = async () => {
+    if (seconds > 0) return;
+    try {
+      await authService.resendOtp(email);
+      setOtp(['', '', '', '', '', '']);
+      setSeconds(299);
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
+      Alert.alert('OTP dikirim ulang', 'Kode OTP baru telah dikirim ke email Anda.');
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
     }
-
-    setOtp([
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-    ]);
-
-    setSeconds(299);
-
-    setTimeout(() => {
-      inputRefs.current[0]?.focus();
-    }, 100);
   };
 
   return (
@@ -480,12 +469,6 @@ export default function VerifikasiOTPRegistrasiKlien({
               VERIFY BUTTON
           ================================================== */}
 
-          {demoMode && (
-            <View style={styles.demoHint}>
-              <Text style={styles.demoHintText}>DEMO MODE • Kode OTP: 123456</Text>
-            </View>
-          )}
-
           <TouchableOpacity
             style={styles.verifyButton}
             activeOpacity={0.85}
@@ -645,22 +628,14 @@ export default function VerifikasiOTPRegistrasiKlien({
               activeOpacity={0.85}
               onPress={() => {
                 setShowSuccess(false);
-
-                if (demoMode) {
-                  navigation.reset({
-                    index: 0,
-                    routes: [{name: 'DashboardKlien'}],
-                  });
-                } else {
-                  navigation.navigate('LoginKlien');
-                }
+                navigation.navigate('LoginKlien');
               }}>
 
               <Text
                 style={
                   styles.successButtonText
                 }>
-                {demoMode ? 'Masuk ke Dashboard Demo' : 'Lanjutkan ke Halaman Login'}
+                Lanjutkan ke Halaman Login
               </Text>
 
               <Text

@@ -1,7 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React, { useEffect, useState } from 'react';
-import { getKlienSession, KlienSession } from './src/klien/authSession';
+import React from 'react';
+import { AuthProvider, getDashboardRoute, useAuth } from './src/auth/AuthContext';
 
 // ===============================
 // ROLE SELECTION
@@ -75,35 +75,21 @@ import VerifikasiOTPRegistrasiKlien from './src/klien/VerifikasiOTPRegistrasiKli
 
 const Stack = createNativeStackNavigator();
 
-export default function App() {
-  const [initializing, setInitializing] = useState(true);
-  const [session, setSession] = useState<KlienSession | null>(null);
-
-  // Get the session data on app start
-  useEffect(() => {
-    const bootstrapAsync = async () => {
-      try {
-        const sessionData = await getKlienSession();
-        setSession(sessionData);
-      } catch (e) {
-        // Restoring session failed
-        console.error(e);
-      } finally {
-        setInitializing(false);
-      }
-    };
-
-    bootstrapAsync();
-  }, []);
+function AuthenticatedApp() {
+  const { initializing, user } = useAuth();
 
   if (initializing) {
-    return null; // or a loading spinner
+    return null;
   }
+
+  const initialRouteName = user?.role
+    ? getDashboardRoute(user.role)
+    : 'RoleSelection';
 
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={session ? "DashboardKlien" : "RoleSelection"}
+        initialRouteName={initialRouteName}
         screenOptions={{
           headerShown: false,
         }}>
@@ -432,5 +418,13 @@ export default function App() {
 
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AuthenticatedApp />
+    </AuthProvider>
   );
 }

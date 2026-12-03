@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { clearAuthSession, getAuthSession, saveAuthSession } from '../auth/sessionStorage';
 
 export type KlienUser = {
     id?: string | number;
@@ -11,62 +11,41 @@ export type KlienUser = {
 
 export type KlienSession = {
     token: string;
+    refreshToken?: string;
     user: KlienUser;
-    demoMode?: boolean;
-};
-
-const SESSION_KEY = '@polar:klien_session';
-
-export const DEMO_KLIEN = {
-    email: 'klien@demo.com',
-    password: 'klien123',
-};
-
-export const loginDemoKlien = async (
-    email: string,
-    password: string,
-): Promise<KlienSession> => {
-    await new Promise<void>(resolve => setTimeout(() => resolve(), 700));
-
-    if (email.trim().toLowerCase() !== DEMO_KLIEN.email || password !== DEMO_KLIEN.password) {
-        throw new Error('Email atau kata sandi demo tidak sesuai.');
-    }
-
-    const session: KlienSession = {
-        token: 'demo-klien-token',
-        demoMode: true,
-        user: {
-            id: 'demo-klien-1',
-            name: 'PT. Solusi Digital Nusantara',
-            email: DEMO_KLIEN.email,
-            role: 'klien',
-        },
-    };
-
-    await saveKlienSession(session.token, session.user, true);
-    return session;
 };
 
 export const saveKlienSession = async (
     token: string,
     user: KlienUser,
-    demoMode = false,
 ): Promise<void> => {
-    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ token, user, demoMode }));
+    const existing = await getAuthSession();
+    await saveAuthSession({
+        accessToken: token,
+        refreshToken: existing?.refreshToken || token,
+        user: {
+            id: user.id || 0,
+            email: user.email || '',
+            role: (user.role as any) || 'client',
+        },
+    });
 };
 
 export const getKlienSession = async (): Promise<KlienSession | null> => {
-    const stored = await AsyncStorage.getItem(SESSION_KEY);
-    if (!stored) return null;
-
-    try {
-        return JSON.parse(stored) as KlienSession;
-    } catch {
-        await AsyncStorage.removeItem(SESSION_KEY);
-        return null;
-    }
+    const session = await getAuthSession();
+    if (!session) return null;
+    return {
+        token: session.accessToken,
+        refreshToken: session.refreshToken,
+        user: {
+            id: session.user.id,
+            email: session.user.email,
+            role: session.user.role,
+            name: session.user.email,
+        },
+    };
 };
 
 export const clearKlienSession = async (): Promise<void> => {
-    await AsyncStorage.removeItem(SESSION_KEY);
+    await clearAuthSession();
 };

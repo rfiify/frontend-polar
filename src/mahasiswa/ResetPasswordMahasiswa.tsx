@@ -1,22 +1,25 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Modal,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
+  route: any;
 };
 
-export default function ResetPasswordMahasiswa({navigation}: Props) {
+export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -50,14 +53,23 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
 
   /* ================= SAVE ================= */
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!passwordValid || !passwordsMatch) {
+      Alert.alert('Password belum valid', 'Pastikan password kuat dan konfirmasi sama.');
       return;
     }
-
-    // Sementara UI saja.
-    // Nanti disambungkan ke API reset password.
-    setShowSuccess(true);
+    const email = route?.params?.email || '';
+    const otp = route?.params?.otp || '';
+    if (!email || !otp) {
+      Alert.alert('Sesi reset tidak lengkap', 'Ulangi proses lupa kata sandi.');
+      return;
+    }
+    try {
+      await authService.resetPassword(email, otp, password);
+      setShowSuccess(true);
+    } catch (error: any) {
+      Alert.alert('Gagal memperbarui password', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   /* ================= LOGIN ================= */
@@ -82,23 +94,23 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
               HEADER
           ===================================================== */}
 
-         <View style={styles.header}>
-           <View style={styles.headerLeft}>
-             <TouchableOpacity
-               onPress={() => navigation.goBack()}
-               style={styles.backButton}
-               activeOpacity={0.7}
-             >
-               <Text style={styles.backText}>‹</Text>
-             </TouchableOpacity>
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={styles.backButton}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.backText}>‹</Text>
+              </TouchableOpacity>
 
-             <Text style={styles.headerTitle}>Buat Kata Sandi Baru</Text>
-           </View>
+              <Text style={styles.headerTitle}>Buat Kata Sandi Baru</Text>
+            </View>
 
-           <View style={styles.profileCircle}>
-             <Text style={styles.profileIcon}>♙</Text>
-           </View>
-         </View>
+            <View style={styles.profileCircle}>
+              <Text style={styles.profileIcon}>♙</Text>
+            </View>
+          </View>
 
           {/* =====================================================
               CONTENT
@@ -202,7 +214,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.strengthBar,
                       index < strength &&
-                        styles.strengthBarActive,
+                      styles.strengthBarActive,
                     ]}
                   />
                 ))}
@@ -223,7 +235,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.criteriaCircle,
                       !hasMinLength &&
-                        styles.criteriaCircleInactive,
+                      styles.criteriaCircleInactive,
                     ]}>
 
                     <Text style={styles.criteriaCheck}>
@@ -244,7 +256,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.criteriaCircle,
                       !hasUpperLower &&
-                        styles.criteriaCircleInactive,
+                      styles.criteriaCircleInactive,
                     ]}>
 
                     <Text style={styles.criteriaCheck}>
@@ -265,7 +277,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.criteriaCircle,
                       !hasNumber &&
-                        styles.criteriaCircleInactive,
+                      styles.criteriaCircleInactive,
                     ]}>
 
                     <Text style={styles.criteriaCheck}>
@@ -286,7 +298,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.criteriaCircle,
                       !hasSymbol &&
-                        styles.criteriaCircleInactive,
+                      styles.criteriaCircleInactive,
                     ]}>
 
                     <Text style={styles.criteriaCheck}>
@@ -299,7 +311,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
                     style={[
                       styles.criteriaText,
                       !hasSymbol &&
-                        styles.criteriaTextInactive,
+                      styles.criteriaTextInactive,
                     ]}>
                     Simbol khusus (@#$%^&*)
                   </Text>
@@ -380,7 +392,7 @@ export default function ResetPasswordMahasiswa({navigation}: Props) {
               style={[
                 styles.saveButton,
                 (!passwordValid || !passwordsMatch) &&
-                  styles.saveButtonDisabled,
+                styles.saveButtonDisabled,
               ]}
               activeOpacity={0.8}
               onPress={handleSave}>
@@ -521,58 +533,58 @@ const styles = StyleSheet.create({
 
   /* ================= HEADER ================= */
 
-/* ================= HEADER ================= */
+  /* ================= HEADER ================= */
 
-header: {
-  height: 88,
-  paddingHorizontal: 18,
-  paddingTop: 16,
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  backgroundColor: '#F4F8FC',
-  borderBottomWidth: 1,
-  borderBottomColor: '#E8EFF4',
-},
+  header: {
+    height: 88,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F4F8FC',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EFF4',
+  },
 
-headerLeft: {
-  flexDirection: 'row',
-  alignItems: 'center',
-},
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
 
-backButton: {
-  width: 38,
-  height: 40,
-  justifyContent: 'center',
-  alignItems: 'flex-start',
-  marginRight: 4,
-  transform: [{translateY: 7}],
-},
+  backButton: {
+    width: 38,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginRight: 4,
+    transform: [{ translateY: 7 }],
+  },
 
-backText: {
-  color: '#062D47',
-  fontSize: 36,
-  lineHeight: 40,
-  fontWeight: '300',
-},
+  backText: {
+    color: '#062D47',
+    fontSize: 36,
+    lineHeight: 40,
+    fontWeight: '300',
+  },
 
-headerTitle: {
-  color: '#062D47',
-  fontSize: 16,
-  fontWeight: '800',
-  marginLeft: 2,
-  transform: [{translateY: 7}],
-},
+  headerTitle: {
+    color: '#062D47',
+    fontSize: 16,
+    fontWeight: '800',
+    marginLeft: 2,
+    transform: [{ translateY: 7 }],
+  },
 
-profileCircle: {
-  width: 36,
-  height: 36,
-  borderRadius: 18,
-  backgroundColor: '#063452',
-  justifyContent: 'center',
-  alignItems: 'center',
-  transform: [{translateY: 7}],
-},
+  profileCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#063452',
+    justifyContent: 'center',
+    alignItems: 'center',
+    transform: [{ translateY: 7 }],
+  },
 
   profileIcon: {
     color: '#FFFFFF',

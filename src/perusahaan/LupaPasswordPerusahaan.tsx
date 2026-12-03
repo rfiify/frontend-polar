@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -31,14 +33,17 @@ const BoldArrow = ({ direction = 'left', color = '#062D47', size = 20 }: { direc
 export default function LupaPasswordPerusahaan({ navigation }: Props) {
   const [email, setEmail] = useState('');
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!email.trim()) {
+      Alert.alert('Email wajib diisi', 'Masukkan email perusahaan.');
       return;
     }
-
-    navigation.navigate('VerifikasiOTPPerusahaan', {
-      email: email.trim(),
-    });
+    try {
+      await authService.forgotPassword(email.trim());
+      navigation.navigate('VerifikasiOTPPerusahaan', { email: email.trim() });
+    } catch (error: any) {
+      Alert.alert('Gagal meminta reset', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -139,7 +144,7 @@ export default function LupaPasswordPerusahaan({ navigation }: Props) {
 
               <View style={styles.helperRow}>
                 <View style={styles.infoIconCircle}>
-                   <Text style={styles.infoText}>i</Text>
+                  <Text style={styles.infoText}>i</Text>
                 </View>
                 <Text style={styles.helperText}>
                   Kode OTP atau tautan pemulihan akan dikirimkan ke email resmi terdaftar.
@@ -173,9 +178,9 @@ export default function LupaPasswordPerusahaan({ navigation }: Props) {
 
             {/* SECURITY BADGE */}
             <View style={styles.securityBadge}>
-               <Text style={styles.securityBadgeText}>
-                 🏢 Mitra Industri Polinela • Enkripsi SSL 256-Bit
-               </Text>
+              <Text style={styles.securityBadgeText}>
+                🏢 Mitra Industri Polinela • Enkripsi SSL 256-Bit
+              </Text>
             </View>
           </View>
         </ScrollView>

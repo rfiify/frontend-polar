@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 import {
   Image,
@@ -13,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -59,18 +61,18 @@ export default function VerifikasiOTPPerusahaan({
   // BACKEND BELUM DIHUBUNGKAN
   // ============================================================
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     Keyboard.dismiss();
-
     if (otp.length !== 6) {
+      Alert.alert('Kode OTP belum lengkap', 'Masukkan 6 digit kode OTP.');
       return;
     }
-
-    // Sementara hanya UI.
-    // Nanti bagian ini tinggal disambungkan
-    // ke endpoint backend teman lu.
-
-    setShowSuccessModal(true);
+    try {
+      await authService.verifyResetOtp(email, otp);
+      setShowSuccessModal(true);
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
+    }
   };
 
   // ============================================================
@@ -78,9 +80,13 @@ export default function VerifikasiOTPPerusahaan({
   // UI SAJA
   // ============================================================
 
-  const handleResend = () => {
-    // Belum menggunakan backend.
-    console.log('Kirim ulang OTP');
+  const handleResend = async () => {
+    try {
+      await authService.resendResetOtp(email);
+      Alert.alert('Kode OTP dikirim ulang', `Kode baru dikirim ke ${email}.`);
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   // ============================================================
@@ -94,6 +100,7 @@ export default function VerifikasiOTPPerusahaan({
       'ResetPasswordPerusahaan',
       {
         email: email,
+        otp: otp,
       },
     );
   };
@@ -261,7 +268,7 @@ export default function VerifikasiOTPPerusahaan({
                       style={[
                         styles.otpText,
                         value === '' &&
-                          styles.otpPlaceholder,
+                        styles.otpPlaceholder,
                       ]}
                     >
                       {value || '•'}
@@ -308,7 +315,7 @@ export default function VerifikasiOTPPerusahaan({
               style={[
                 styles.verifyButton,
                 otp.length !== 6 &&
-                  styles.verifyButtonDisabled,
+                styles.verifyButtonDisabled,
               ]}
               activeOpacity={0.8}
               onPress={handleVerify}

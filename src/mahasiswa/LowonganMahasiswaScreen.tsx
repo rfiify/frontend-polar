@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
+  ActivityIndicator,
   Image,
   ImageSourcePropType,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { Job, jobsApi } from '../services/jobs.api';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
@@ -30,80 +32,59 @@ type JobItem = {
   footerInfo: string;
 };
 
-const JOBS_DATA: JobItem[] = [
-  {
-    id: '1',
-    badges: ['Mitra Resmi Polinela', 'Magang / Full-time'],
-    initials: 'TI',
-    avatarBg: '#0F2942',
-    avatarTextColor: '#FFFFFF',
-    title: 'Frontend Web Developer Intern',
-    company: 'PT Telkom Indonesia (Persero) Tbk • Witel Lam...',
-    locationIcon: require('../assets/Mahasiswa/location.png'),
-    location: 'Bandar Lampung (Hybrid)',
-    skills: ['React.js', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'],
-    footerInfo: 'Dibutuhkan 2 Mahasiswa • 2 hari lalu',
-  },
-  {
-    id: '2',
-    badges: ['Part-time', 'Prioritas Desain Komunikasi/MI'],
-    initials: 'AT',
-    avatarBg: '#1D4E6E',
-    avatarTextColor: '#FFFFFF',
-    title: 'UI/UX Designer Junior',
-    company: 'CV Agro Tech Nusantara • Natar, Lampung Sel...',
-    locationIcon: require('../assets/Mahasiswa/office.png'),
-    location: 'On-site (Workshop Natar)',
-    skills: ['Figma', 'Design System', 'Wireframing', 'User Research'],
-    footerInfo: 'Batas 30 Okt 2024 • Hari ini',
-  },
-  {
-    id: '3',
-    badges: ['Mitra BUMN', 'Kontrak 6 Bulan'],
-    initials: 'BSI',
-    avatarBg: '#064E3B',
-    avatarTextColor: '#FFFFFF',
-    title: 'Staff Administrasi Digital &...',
-    company: 'Bank Syariah Indonesia (BSI) KC Lampung - Dev...',
-    locationIcon: require('../assets/Mahasiswa/location.png'),
-    location: 'Bandar Lampung (On-site)',
-    skills: ['MS Excel Lanjutan', 'Pengarsipan Digital', 'Ketelitian Data'],
-    footerInfo: 'Dibutuhkan 3 Mahasiswa • 3 hari lalu',
-  },
-  {
-    id: '4',
-    badges: ['Proyek Riset Magang', 'Pertanian / TRPL'],
-    initials: 'SA',
-    avatarBg: '#0B253A',
-    avatarTextColor: '#FFFFFF',
-    title: 'IoT & Smart Farming Assistant',
-    company: 'PT Sinergi Agro Digital Lampung • Branti, Lam...',
-    locationIcon: require('../assets/Mahasiswa/leaf.png'),
-    location: 'Greenhouse Lab & Remote Monitoring',
-    skills: ['Sensor IoT', 'Arduino/ESP32', 'Python Dasar', 'Pertanian Modern'],
-    footerInfo: 'Rekrutmen Kuliah • 5 hari lalu',
-  },
-  {
-    id: '5',
-    badges: ['Full Remote', 'Terbuka Semester 5 & 7'],
-    initials: 'NL',
-    avatarBg: '#E0F2FE',
-    avatarTextColor: '#0284C7',
-    title: 'Junior QA Tester (Manual & Auto)',
-    company: 'Nusantara Labs Techindo',
-    locationIcon: require('../assets/Mahasiswa/wifi.png'),
-    location: 'Kerja Fleksibel dari Rumah / Kampus',
-    skills: ['Test Case', 'Postman', 'Bug Reporting', 'Git'],
-    footerInfo: '1 minggu lalu',
-  },
-];
-
 export default function LowonganMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('Semua');
   const [locationChipVisible, setLocationChipVisible] = useState(true);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<NavTabKey>('Lowongan');
+  const [jobs, setJobs] = useState<JobItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    jobsApi
+      .list('?limit=50')
+      .then(result => {
+        if (!active) return;
+        setJobs(
+          result.data.map((job: Job, index: number) => ({
+            id: String(job.id ?? index),
+            badges: [
+              String(job.job_type ?? 'Lowongan'),
+              String(job.category ?? 'Umum'),
+            ],
+            initials: String(job.company_name ?? 'PT')
+              .split(/\s+/)
+              .map(part => part[0])
+              .join('')
+              .slice(0, 3)
+              .toUpperCase(),
+            avatarBg: '#0F2942',
+            avatarTextColor: '#FFFFFF',
+            title: String(job.title ?? 'Lowongan'),
+            company: String(job.company_name ?? '-'),
+            locationIcon: require('../assets/Mahasiswa/location.png'),
+            location: String(job.location ?? '-'),
+            skills:
+              typeof job.requirements === 'string' ? [job.requirements] : [],
+            footerInfo: job.deadline
+              ? `Batas ${String(job.deadline)}`
+              : 'Tanggal belum ditentukan',
+          })),
+        );
+      })
+      .catch(
+        err =>
+          active &&
+          setLoadError(err instanceof Error ? err.message : 'Gagal memuat lowongan.'),
+      )
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleBookmark = (id: string) => {
     setBookmarkedIds(prev =>
@@ -126,11 +107,36 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
     }
   };
 
-  const filteredJobs = JOBS_DATA.filter(
+  const filteredJobs = jobs.filter(
     job =>
       job.title.toLowerCase().includes(search.toLowerCase()) ||
       job.company.toLowerCase().includes(search.toLowerCase()),
   );
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <HeaderMahasiswa navigation={navigation} subtitle="Lowongan" />
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#286184" />
+          <Text style={styles.loaderText}>Memuat lowongan...</Text>
+        </View>
+        <NavbarMahasiswa activeTab={activeTab} onSelectTab={handleTabChange} />
+      </View>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <View style={styles.container}>
+        <HeaderMahasiswa navigation={navigation} subtitle="Lowongan" />
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{loadError}</Text>
+        </View>
+        <NavbarMahasiswa activeTab={activeTab} onSelectTab={handleTabChange} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -756,5 +762,40 @@ const styles = StyleSheet.create({
     width: 13,
     height: 13,
     tintColor: '#15344E',
+  },
+  loaderContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loaderText: {
+    marginTop: 12,
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#64748B',
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  errorText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#DC2626',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: '#10B981',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 14,
+    color: '#FFFFFF',
   },
 });

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -12,12 +12,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAuth } from '../auth/AuthContext';
 
 type Props = {
   navigation: any;
 };
 
-const LoginPerusahaanScreen = ({navigation}: Props) => {
+const LoginPerusahaanScreen = ({ navigation }: Props) => {
+  const { login } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -25,36 +28,29 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // ============================================================
-  // DUMMY LOGIN
-  // ============================================================
-
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim()) {
-      Alert.alert(
-        'Email Kosong',
-        'Silakan masukkan email perusahaan.',
-      );
+      Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
       return;
     }
-
     if (!password) {
-      Alert.alert(
-        'Password Kosong',
-        'Silakan masukkan kata sandi.',
-      );
+      Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
       return;
     }
 
-    setLoading(true);
-
-    // Dummy login.
-    // Belum menggunakan backend/API.
-    setTimeout(() => {
+    try {
+      setLoading(true);
+      const user = await login(email.trim(), password, 'company');
+      if (user.role !== 'company') {
+        Alert.alert('Peran Tidak Sesuai', 'Akun ini bukan akun perusahaan.');
+        return;
+      }
+      navigation.reset({ index: 0, routes: [{ name: 'DashboardPerusahaan' }] });
+    } catch (error) {
+      Alert.alert('Login Gagal', error instanceof Error ? error.message : 'Tidak dapat terhubung ke server.');
+    } finally {
       setLoading(false);
-
-      navigation.navigate('DashboardPerusahaan');
-    }, 300);
+    }
   };
 
   // ============================================================
@@ -331,7 +327,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                     style={[
                       styles.checkbox,
                       rememberMe &&
-                        styles.checkboxChecked,
+                      styles.checkboxChecked,
                     ]}
                   >
 
@@ -374,7 +370,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 style={[
                   styles.loginButton,
                   loading &&
-                    styles.loginButtonDisabled,
+                  styles.loginButtonDisabled,
                 ]}
                 onPress={handleLogin}
                 disabled={loading}

@@ -12,6 +12,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 import { getKlienSession, KlienUser } from './authSession';
 import KlienBottomNav from './components/KlienBottomNav';
 import { klienService } from './klienService';
@@ -67,6 +68,8 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     const [checkingSession, setCheckingSession] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
+    const [profileName, setProfileName] = useState('');
+    const [organizationLabel, setOrganizationLabel] = useState('Klien');
 
     useEffect(() => {
         let mounted = true;
@@ -82,6 +85,16 @@ const DashboardKlien = ({ navigation, route }: Props) => {
             }
 
             setUser(route.params?.user || session.user || {});
+            try {
+                const profile = await profileApi.getProfile();
+                if (mounted) {
+                    setProfileName(String(profile.data?.name || session.user.email || 'Klien'));
+                    setOrganizationLabel(String(profile.data?.address || 'Klien'));
+                }
+            } catch {
+                if (mounted) setProfileName(String(session.user.email || 'Klien'));
+            }
+
             setCheckingSession(false);
         };
 
@@ -91,11 +104,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
         };
     }, [navigation, route.params]);
 
-    const displayName =
-        user.name || user.nama || user.fullName || user.email || 'Pak Hendrawan';
-
-    const organizationLabel =
-        'Mitra Industri UMKM Kopi Krakatau • Polinela Hub';
+    const displayName = profileName || user.name || user.nama || user.fullName || user.email || 'Klien';
 
     const activeProjects = klienService
         .getProjects()

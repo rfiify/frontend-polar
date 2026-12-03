@@ -1,6 +1,7 @@
-import React, {useRef, useState} from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
+  Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -9,8 +10,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Platform,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -59,7 +60,7 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
   navigation,
   route,
 }: Props) => {
-  const email = route?.params?.email || 'rafi@perusahaan.ac.id';
+  const email = route?.params?.email || '';
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
 
@@ -88,25 +89,27 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
     }
   };
 
-  const handleVerifikasi = () => {
+  const handleVerifikasi = async () => {
     const kode = otp.join('');
-
     if (kode.length !== 6) {
-      Alert.alert(
-        'Kode OTP Belum Lengkap',
-        'Silakan masukkan 6 digit kode OTP.',
-      );
+      Alert.alert('Kode OTP Belum Lengkap', 'Silakan masukkan 6 digit kode OTP.');
       return;
     }
-
-    navigation.navigate('LengkapiProfilPerusahaan');
+    try {
+      await authService.verifyOtp(email, kode);
+      navigation.navigate('LengkapiProfilPerusahaan');
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
+    }
   };
 
-  const handleKirimUlang = () => {
-    Alert.alert(
-      'Kode OTP Dikirim',
-      `Kode OTP baru telah dikirim ke ${email}.`,
-    );
+  const handleKirimUlang = async () => {
+    try {
+      await authService.resendOtp(email);
+      Alert.alert('Kode OTP Dikirim', `Kode OTP baru telah dikirim ke ${email}.`);
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -669,9 +672,9 @@ const styles = StyleSheet.create({
   },
 
 
-/* ===========================================================
-     RESEND
-  =========================================================== */
+  /* ===========================================================
+       RESEND
+    =========================================================== */
 
   resendRow: {
     flexDirection: 'row',

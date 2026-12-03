@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   SafeAreaView,
@@ -9,12 +9,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
 };
 
-const RegistrasiPerusahaanScreen = ({navigation}: Props) => {
+const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,62 +27,29 @@ const RegistrasiPerusahaanScreen = ({navigation}: Props) => {
 
   const [setuju, setSetuju] = useState(false);
 
-  const handleDaftar = () => {
-    if (!nama.trim()) {
-      Alert.alert(
-        'Nama Kosong',
-        'Silakan masukkan nama penanggung jawab.',
-      );
-      return;
+  const handleDaftar = async () => {
+    if (!nama.trim()) return Alert.alert('Nama Kosong', 'Silakan masukkan nama penanggung jawab.');
+    if (!email.trim()) return Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
+    if (!password) return Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
+    if (password.length < 8) return Alert.alert('Password Terlalu Pendek', 'Kata sandi minimal 8 karakter.');
+    if (password !== konfirmasiPassword) return Alert.alert('Password Tidak Sama', 'Konfirmasi password harus sama.');
+    if (!setuju) return Alert.alert('Persetujuan Diperlukan', 'Silakan menyetujui ketentuan layanan.');
+
+    try {
+      await authService.register({
+        email: email.trim(),
+        password,
+        role: 'company',
+        company_name: nama.trim(),
+        name: nama.trim(),
+      });
+      navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', { email: email.trim() });
+    } catch (error: any) {
+      Alert.alert('Registrasi gagal', error?.message || 'Tidak dapat terhubung ke backend.');
     }
+  };
 
-    if (!email.trim()) {
-      Alert.alert(
-        'Email Kosong',
-        'Silakan masukkan email perusahaan.',
-      );
-      return;
-    }
-
-    if (!password) {
-      Alert.alert(
-        'Password Kosong',
-        'Silakan masukkan kata sandi.',
-      );
-      return;
-    }
-
-    if (password.length < 8) {
-      Alert.alert(
-        'Password Terlalu Pendek',
-        'Kata sandi minimal 8 karakter.',
-      );
-      return;
-    }
-
-    if (password !== konfirmasiPassword) {
-      Alert.alert(
-        'Password Tidak Sama',
-        'Konfirmasi password harus sama dengan password.',
-      );
-      return;
-    }
-
-    if (!setuju) {
-      Alert.alert(
-        'Persetujuan Diperlukan',
-        'Silakan menyetujui ketentuan layanan POLAR.',
-      );
-      return;
-    }
-
-    // Sementara UI/navigation saja.
-     navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
-       email: email.trim(),
-     });
-   };
-
-   return (
+  return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         style={styles.scroll}
@@ -542,14 +510,14 @@ const styles = StyleSheet.create({
   /* FORM */
   /* ================================================= */
 
- formCard: {
-   backgroundColor: '#FFFFFF',
-   borderRadius: 14,
-   paddingHorizontal: 13,
-   paddingTop: 15,
-   paddingBottom: 12,
-   marginTop: 14,
- },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingTop: 15,
+    paddingBottom: 12,
+    marginTop: 14,
+  },
 
 
   label: {

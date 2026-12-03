@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Platform,
     SafeAreaView,
@@ -9,6 +9,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { Order, ordersApi } from '../services/orders.api';
 import KlienBottomNav from './components/KlienBottomNav';
 
 const COLORS = {
@@ -51,75 +52,38 @@ type OrderItem = {
     chatTarget?: { orderId: string; name: string };
 };
 
-const ACTIVE_ORDERS: OrderItem[] = [
-    {
-        id: 'PRJ-001',
-        title: 'Desain UI/UX Mobile App Kopi Krakatau',
-        assignee: 'Bagus Pratama',
-        major: 'D4 TRPL Smt 7 Polinela',
-        statusType: 'process',
-        statusLabel: 'Proses Pengerjaan',
-        iconBoxGlyph: '📱',
-        showVerified: true,
-        stageText: 'Tahapan: Milestone 2 dari 3',
-        stageRightText: 'Sedang dikerjakan',
-        deadlineText: '2 hari lagi',
-        primaryCtaLabel: 'Review Milestone',
-        primaryCtaRoute: 'KlienReviewMilestone',
-        primaryCtaParams: { orderId: 'PRJ-001' },
-        chatTarget: { orderId: 'PRJ-001', name: 'Bagus Pratama' },
-    },
-    {
-        id: 'PRJ-002',
-        title: 'Sistem Landing Page & Katalog UMKM',
-        assignee: 'Tim Lab RPL Polinela (3 Mahasiswa)',
-        major: 'D3 Manajemen Informatika',
-        statusType: 'payment',
-        statusLabel: 'Perlu Pembayaran',
-        iconBoxGlyph: '🕸️',
-        primaryCtaRoute: 'KlienProyek',
-        primaryCtaParams: { orderId: 'PRJ-002', mode: 'escrow' },
-    },
-    {
-        id: 'PRJ-003',
-        title: 'Integrasi IoT Sensor Suhu Gudang',
-        assignee: 'Ahmad Fauzan',
-        major: 'D4 Rekayasa Komputer Smt 8',
-        statusType: 'revision',
-        statusLabel: 'Revisi Berjalan',
-        iconBoxGlyph: '📡',
-        escrowText: 'Escrow Tertahan: Rp 850.000',
-        revisionBadge: 'Revisi #1',
-        noteText:
-            'Catatan perbaikan: Kalibrasi ulang baud rate modul ESP32 dan sinkronisasi MQTT gateway.',
-        primaryCtaLabel: 'Cek Riwayat Revisi',
-        primaryCtaRoute: 'KlienReviewMilestone',
-        primaryCtaParams: { orderId: 'PRJ-003', tab: 'revisi' },
-        chatTarget: { orderId: 'PRJ-003', name: 'Ahmad Fauzan' },
-    },
-];
-
-const TRANSACTION_HISTORY = [
-    {
-        id: 'TRX-108',
-        title: 'Desain Brand Identity & Kemasan Kopi',
-        assignee: 'Siti Rahmawati • D3 Manajemen Informatika',
-        date: '14 Nov 2026',
-        amount: 'Rp 1.750.000',
-        status: 'Selesai',
-    },
-    {
-        id: 'TRX-104',
-        title: 'Dashboard Monitoring Stok Gudang',
-        assignee: 'Bagus Pratama • D4 TRPL Smt 7 Polinela',
-        date: '28 Okt 2026',
-        amount: 'Rp 3.200.000',
-        status: 'Selesai',
-    },
-];
-
 export default function KlienPesananScreen({ navigation }: any) {
     const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
+    const [activeOrders, setActiveOrders] = useState<OrderItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        ordersApi.list()
+            .then(result => {
+                if (!active) return;
+                setActiveOrders(result.data.map((order: Order) => {
+                    const status = String(order.status ?? '').toUpperCase();
+                    const statusType: OrderItem['statusType'] = status === 'REVISION' ? 'revision' : status === 'PENDING' ? 'payment' : 'process';
+                    return {
+                        id: String(order.id ?? ''),
+                        title: String(order.gig_title ?? 'Pesanan'),
+                        assignee: String(order.student_name ?? '-'),
+                        major: String(order.package_name ?? 'Paket belum ditentukan'),
+                        statusType,
+                        statusLabel: status === 'REVISION' ? 'Revisi Berjalan' : status === 'PENDING' ? 'Perlu Pembayaran' : status,
+                        iconBoxGlyph: '📦',
+                        deadlineText: order.deadline ? String(order.deadline) : undefined,
+                        primaryCtaRoute: 'KlienDetailProyek',
+                        primaryCtaParams: { orderId: String(order.id ?? '') },
+                    };
+                }));
+            })
+            .catch(err => active && setLoadError(err instanceof Error ? err.message : 'Gagal memuat pesanan.'))
+            .finally(() => active && setLoading(false));
+        return () => { active = false; };
+    }, []);
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -169,7 +133,7 @@ export default function KlienPesananScreen({ navigation }: any) {
                                     styles.segmentCountText,
                                     activeTab === 'aktif' && styles.segmentCountTextActive,
                                 ]}>
-                                {ACTIVE_ORDERS.length}
+                                {activeOrders.length}
                             </Text>
                         </View>
                     </TouchableOpacity>
@@ -198,12 +162,12 @@ export default function KlienPesananScreen({ navigation }: any) {
                         <View style={styles.sectionHeaderRow}>
                             <Text style={styles.sectionTitle}>Pesanan Sedang Dikelola</Text>
                             <Text style={styles.sectionMetaCount}>
-                                {ACTIVE_ORDERS.length} Pekerjaan
+                                {activeOrders.length} Pekerjaan
                             </Text>
                         </View>
 
                         {/* Order Cards */}
-                        {ACTIVE_ORDERS.map((order) => {
+                        {activeOrders.map((order) => {
                             const isProcess = order.statusType === 'process';
                             const isPayment = order.statusType === 'payment';
                             const isRevision = order.statusType === 'revision';
@@ -391,26 +355,9 @@ export default function KlienPesananScreen({ navigation }: any) {
                     <>
                         <View style={styles.sectionHeaderRow}>
                             <Text style={styles.sectionTitle}>Riwayat Transaksi Selesai</Text>
-                            <Text style={styles.sectionMetaCount}>
-                                {TRANSACTION_HISTORY.length} Transaksi
-                            </Text>
+                            <Text style={styles.sectionMetaCount}>0 Transaksi</Text>
                         </View>
-
-                        {TRANSACTION_HISTORY.map((item) => (
-                            <View key={item.id} style={styles.historyCard}>
-                                <View style={styles.historyTop}>
-                                    <Text style={styles.orderTitle}>{item.title}</Text>
-                                    <View style={styles.historyDoneBadge}>
-                                        <Text style={styles.historyDoneText}>{item.status}</Text>
-                                    </View>
-                                </View>
-                                <Text style={styles.assigneeText}>{item.assignee}</Text>
-                                <View style={styles.historyBottom}>
-                                    <Text style={styles.historyDate}>{item.date}</Text>
-                                    <Text style={styles.historyAmount}>{item.amount}</Text>
-                                </View>
-                            </View>
-                        ))}
+                        <View style={styles.emptyCard}><Text style={styles.emptyText}>Belum ada transaksi dari backend.</Text></View>
                     </>
                 )}
             </ScrollView>
@@ -775,48 +722,19 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: COLORS.blue,
     },
-    historyCard: {
+    emptyCard: {
+        marginTop: 12,
+        padding: 16,
+        borderRadius: 12,
         backgroundColor: COLORS.white,
-        borderRadius: 14,
         borderWidth: 1,
         borderColor: COLORS.border,
-        padding: 13,
-        marginBottom: 10,
-    },
-    historyTop: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        gap: 8,
-        marginBottom: 4,
-    },
-    historyDoneBadge: {
-        backgroundColor: '#E6F6EC',
-        borderRadius: 10,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-    },
-    historyDoneText: {
-        fontSize: 10,
-        fontWeight: '800',
-        color: '#238252',
-    },
-    historyBottom: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
-        marginTop: 10,
-        paddingTop: 8,
-        borderTopWidth: 1,
-        borderTopColor: '#F1F5F8',
+        justifyContent: 'center',
     },
-    historyDate: {
-        fontSize: 11,
+    emptyText: {
+        fontSize: 12,
         color: COLORS.textMuted,
-    },
-    historyAmount: {
-        fontSize: 12.5,
-        fontWeight: '800',
-        color: COLORS.navy,
+        textAlign: 'center',
     },
 });

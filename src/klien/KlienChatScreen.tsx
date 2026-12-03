@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
     KeyboardAvoidingView,
     Platform,
+    RefreshControl,
     SafeAreaView,
     ScrollView,
     StatusBar,
@@ -10,11 +12,15 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
+import EventSource from 'react-native-sse';
+import { getAuthSession } from '../auth/sessionStorage';
+import { API_BASE_URL } from '../config/env';
+import { chatApi, ChatMessage, Conversation } from '../services/chat.api';
+
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
-import { klienService } from './klienService';
 // Lightweight text glyph icons keep this screen independent of optional icon packages.
 const Feather = ({ name, size = 16, color = '#6E7D88', style }: any) => {
     const glyphs: Record<string, string> = {
@@ -32,11 +38,6 @@ const MaterialCommunityIcons = ({ name, size = 16, color = '#6E7D88' }: any) => 
 
 const iconBell = require('../assets/iconBell.png');
 const iconProfile = require('../assets/iconProfile.png');
-
-const DUMMY_AVATARS = [
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-];
 
 const COLORS = {
     navy: '#0C2C40',
@@ -59,28 +60,101 @@ const COLORS = {
 export default function KlienChatScreen({ navigation, route }: any) {
     const [filter, setFilter] = useState<'Semua' | 'Belum Dibaca'>('Semua');
     const [query, setQuery] = useState('');
-    const [roomId, setRoomId] = useState<string | null>(() =>
-        route?.params?.talentId ? 'CH-1' : null,
-    );
+    const [roomId, setRoomId] = useState<string | null>(route?.params?.conversationId ? String(route.params.conversationId) : null);
     const [draft, setDraft] = useState('');
-    const [sent, setSent] = useState<string[]>([]);
+    const [chats, setChats] = useState<Conversation[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [loadingChats, setLoadingChats] = useState(true);
+    const [loadingMessages, setLoadingMessages] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [chatError, setChatError] = useState<string | null>(null);
 
-    const chats = klienService.getChats();
+    const loadChats = async () => {
+        try {
+            setLoadingChats(true);
+            setChatError(null);
+            const result = await chatApi.conversations();
+            setChats(result.data);
+        } catch (error) {
+            setChatError(error instanceof Error ? error.message : 'Gagal memuat percakapan.');
+        } finally {
+            setLoadingChats(false);
+        }
+    };
+
+    useEffect(() => { loadChats(); }, []);
+
+    const loadMessages = async (conversationId: string) => {
+        try {
+            setLoadingMessages(true);
+            setChatError(null);
+            const result = await chatApi.messages(conversationId);
+            setMessages(result.data);
+            await chatApi.markRead(conversationId);
+        } catch (error) {
+            setChatError(error instanceof Error ? error.message : 'Gagal memuat pesan.');
+        } finally {
+            setLoadingMessages(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!roomId) return;
+        let source: EventSource | null = null;
+        let active = true;
+        loadMessages(roomId);
+
+        (async () => {
+            const session = await getAuthSession();
+            if (!active || !session?.accessToken) return;
+            source = new EventSource(`${API_BASE_URL}/conversations/${roomId}/stream`, {
+                headers: { Authorization: `Bearer ${session.accessToken}` },
+            });
+            source.addEventListener('message', event => {
+                if (!event.data) return;
+                try {
+                    const payload = JSON.parse(event.data);
+                    if (payload.event === 'connected' || !payload.id) return;
+                    setMessages(prev => prev.some(item => item.id === payload.id) ? prev : [...prev, payload]);
+                } catch { }
+            });
+            source.addEventListener('error', () => { });
+        })();
+
+        return () => {
+            active = false;
+            source?.removeAllEventListeners();
+            source?.close();
+        };
+    }, [roomId]);
+
+    const sendMessage = async () => {
+        if (!roomId || !draft.trim() || sending) return;
+        const text = draft.trim();
+        setDraft('');
+        setSending(true);
+        try {
+            const result = await chatApi.send(roomId, { message: text });
+            setMessages(prev => prev.some(item => item.id === result.data.id) ? prev : [...prev, result.data]);
+        } catch (error) {
+            setDraft(text);
+            setChatError(error instanceof Error ? error.message : 'Pesan gagal dikirim.');
+        } finally {
+            setSending(false);
+        }
+    };
+
     const visibleChats = chats.filter((chat: any) => {
-        const matchesQuery = `${chat.name} ${chat.message}`
-            .toLowerCase()
-            .includes(query.toLowerCase());
-        const matchesFilter = filter === 'Semua' || chat.unread > 0;
+        const participant = chat.other_participant;
+        const matchesQuery = `${participant?.name || ''} ${chat.last_message?.text || ''}`.toLowerCase().includes(query.toLowerCase());
+        const matchesFilter = filter === 'Semua' || Number(chat.unread_count || 0) > 0;
         return matchesQuery && matchesFilter;
     });
 
-    const sendMessage = () => {
-        if (!draft.trim()) return;
-        setSent((items) => [...items, draft.trim()]);
-        setDraft('');
-    };
-
     if (roomId) {
+        const activeChat = chats.find((chat: any) => String(chat.conversation_id) === roomId);
+        const participant = (activeChat as any)?.other_participant;
+
         return (
             <SafeAreaView style={r.safeArea}>
                 <StatusBar barStyle="dark-content" />
@@ -95,19 +169,17 @@ export default function KlienChatScreen({ navigation, route }: any) {
                     </TouchableOpacity>
 
                     <View style={r.avatarWrap}>
-                        <Image
-                            source={{ uri: DUMMY_AVATARS[0] }}
-                            style={r.avatar}
-                            resizeMode="cover"
-                        />
-                        <View style={r.onlineBadge} />
+                        {participant?.avatar ? (
+                            <Image source={{ uri: participant.avatar.startsWith('http') ? participant.avatar : `${API_BASE_URL}${participant.avatar}` }} style={r.avatar} resizeMode="cover" />
+                        ) : (
+                            <View style={[r.avatar, { backgroundColor: '#DDECF6', alignItems: 'center', justifyContent: 'center' }]}><Text style={{ color: '#286184', fontWeight: '800' }}>{String(participant?.name || '?')[0]?.toUpperCase()}</Text></View>
+                        )}
                     </View>
 
                     <View style={r.identity}>
-                        <Text style={r.name}>Bagus Pratama</Text>
+                        <Text style={r.name}>{participant?.name || 'Percakapan'}</Text>
                         <View style={r.statusRow}>
-                            <View style={r.statusDot} />
-                            <Text style={r.statusText}>Online</Text>
+                            <Text style={r.statusText}>{participant?.role || 'Pengguna'}</Text>
                         </View>
                     </View>
 
@@ -122,171 +194,179 @@ export default function KlienChatScreen({ navigation, route }: any) {
                     <ScrollView
                         showsVerticalScrollIndicator={false}
                         contentContainerStyle={r.scrollContent}>
-                        {/* Active Project Banner Card */}
-                        <View style={r.projectBanner}>
-                            <View style={r.projectBannerTop}>
-                                <View style={r.projectLeft}>
-                                    <View style={r.activeTagRow}>
-                                        <View style={r.activeDot} />
-                                        <Text style={r.activeTagText}>PROYEK AKTIF</Text>
+                        {false && (
+                            <>
+                                {/* Active Project Banner Card */}
+                                <View style={r.projectBanner}>
+                                    <View style={r.projectBannerTop}>
+                                        <View style={r.projectLeft}>
+                                            <View style={r.activeTagRow}>
+                                                <View style={r.activeDot} />
+                                                <Text style={r.activeTagText}>PROYEK AKTIF</Text>
+                                            </View>
+                                            <Text style={r.projectTitle}>
+                                                {'Desain UI/UX Mobile App Kopi\nKrakatau'}
+                                            </Text>
+                                        </View>
+
+                                        <TouchableOpacity
+                                            style={r.reviewBtn}
+                                            activeOpacity={0.85}
+                                            onPress={() => navigation.navigate('KlienReviewMilestone')}>
+                                            <Text style={r.reviewBtnText}>Review  ›</Text>
+                                        </TouchableOpacity>
                                     </View>
-                                    <Text style={r.projectTitle}>
-                                        {'Desain UI/UX Mobile App Kopi\nKrakatau'}
+
+                                    <View style={r.milestoneRow}>
+                                        <Feather name="check-circle" size={13} color={COLORS.blue} />
+                                        <Text style={r.milestoneText}>Milestone 2/3 (65%)</Text>
+                                    </View>
+
+                                    <View style={r.progressTrack}>
+                                        <View style={r.progressFill} />
+                                    </View>
+                                </View>
+
+                                {/* Date Pill */}
+                                <View style={r.dateChip}>
+                                    <Text style={r.dateChipText}>Hari Ini</Text>
+                                </View>
+
+                                {/* Incoming Message 1 */}
+                                <View style={r.incomingGroup}>
+                                    <Text style={r.senderCaption}>
+                                        Bagus Pratama  • D3 Rekayasa Perangkat Lunak
                                     </Text>
-                                </View>
-
-                                <TouchableOpacity
-                                    style={r.reviewBtn}
-                                    activeOpacity={0.85}
-                                    onPress={() => navigation.navigate('KlienReviewMilestone')}>
-                                    <Text style={r.reviewBtnText}>Review  ›</Text>
-                                </TouchableOpacity>
-                            </View>
-
-                            <View style={r.milestoneRow}>
-                                <Feather name="check-circle" size={13} color={COLORS.blue} />
-                                <Text style={r.milestoneText}>Milestone 2/3 (65%)</Text>
-                            </View>
-
-                            <View style={r.progressTrack}>
-                                <View style={r.progressFill} />
-                            </View>
-                        </View>
-
-                        {/* Date Pill */}
-                        <View style={r.dateChip}>
-                            <Text style={r.dateChipText}>Hari Ini</Text>
-                        </View>
-
-                        {/* Incoming Message 1 */}
-                        <View style={r.incomingGroup}>
-                            <Text style={r.senderCaption}>
-                                Bagus Pratama  • D3 Rekayasa Perangkat Lunak
-                            </Text>
-                            <View style={r.incomingBubble}>
-                                <Text style={r.incomingBody}>
-                                    Halo Pak Hendrawan, preview figma milestone 2 sudah saya unggah
-                                    untuk direview. Silakan dicek terlebih dahulu ya Pak!
-                                </Text>
-                                <Text style={r.incomingTime}>10:24 WIB</Text>
-                            </View>
-                        </View>
-
-                        {/* File Attachment Card */}
-                        <View style={r.fileCard}>
-                            <View style={r.fileTopRow}>
-                                <View style={r.fileIconBox}>
-                                    <Feather name="tool" size={16} color={COLORS.blue} />
-                                </View>
-                                <View style={r.fileTextCol}>
-                                    <Text style={r.fileName}>Preview_Figma_KopiKrakatau_v2</Text>
-                                    <Text style={r.fileExt}>.fig</Text>
-                                    <Text style={r.fileMeta}>Figma Cloud Link • 18.4 MB</Text>
-                                </View>
-                            </View>
-
-                            <View style={r.fileBtnRow}>
-                                <TouchableOpacity style={r.fileBtn} activeOpacity={0.85}>
-                                    <Feather
-                                        name="external-link"
-                                        size={13}
-                                        color={COLORS.blue}
-                                        style={r.btnIcon}
-                                    />
-                                    <Text style={r.fileBtnText}>Buka</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity style={r.fileBtn} activeOpacity={0.85}>
-                                    <Feather
-                                        name="download"
-                                        size={13}
-                                        color={COLORS.blue}
-                                        style={r.btnIcon}
-                                    />
-                                    <Text style={r.fileBtnText}>Unduh Aset</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-
-                        {/* Outgoing Message */}
-                        <View style={r.outgoingBubble}>
-                            <Text style={r.outgoingBody}>
-                                Halo Bagus, terima kasih banyak. Saya sedang memeriksa alur checkout
-                                dan halaman katalog kopinya bersama tim.
-                            </Text>
-                            <View style={r.outgoingMeta}>
-                                <Text style={r.outgoingTime}>10:28 WIB</Text>
-                                <Feather
-                                    name="check"
-                                    size={12}
-                                    color="#9EC5DD"
-                                    style={r.checkIcon}
-                                />
-                            </View>
-                        </View>
-
-                        {/* Incoming Message 2 */}
-                        <View style={r.incomingGroup}>
-                            <View style={r.incomingBubble}>
-                                <Text style={r.incomingBody}>
-                                    Baik Pak, jika ada catatan revisi pada bagian checkout atau palet
-                                    warna earthy brown, saya siap langsung sesuaikan hari ini.
-                                </Text>
-                                <Text style={r.incomingTime}>10:30 WIB</Text>
-                            </View>
-                        </View>
-
-                        {/* Escrow System Card */}
-                        <View style={r.escrowCard}>
-                            <View style={r.escrowTopRow}>
-                                <View style={r.escrowBadgeCircle}>
-                                    <MaterialCommunityIcons
-                                        name="scale-balance"
-                                        size={16}
-                                        color={COLORS.blue}
-                                    />
-                                </View>
-                                <View style={r.escrowTitleGroup}>
-                                    <Text style={r.escrowTitle}>Sistem POLAR Escrow</Text>
-                                    <View style={r.autoPill}>
-                                        <Text style={r.autoPillText}>Otomatis</Text>
+                                    <View style={r.incomingBubble}>
+                                        <Text style={r.incomingBody}>
+                                            Halo Pak Hendrawan, preview figma milestone 2 sudah saya unggah
+                                            untuk direview. Silakan dicek terlebih dahulu ya Pak!
+                                        </Text>
+                                        <Text style={r.incomingTime}>10:24 WIB</Text>
                                     </View>
                                 </View>
-                            </View>
 
-                            <Text style={r.escrowDesc}>
-                                Tahapan Milestone 2 menanti persetujuan klien. Dana escrow Anda aman
-                                di rekening penampung resmi Politeknik Negeri Lampung.
-                            </Text>
+                                {/* File Attachment Card */}
+                                <View style={r.fileCard}>
+                                    <View style={r.fileTopRow}>
+                                        <View style={r.fileIconBox}>
+                                            <Feather name="tool" size={16} color={COLORS.blue} />
+                                        </View>
+                                        <View style={r.fileTextCol}>
+                                            <Text style={r.fileName}>Preview_Figma_KopiKrakatau_v2</Text>
+                                            <Text style={r.fileExt}>.fig</Text>
+                                            <Text style={r.fileMeta}>Figma Cloud Link • 18.4 MB</Text>
+                                        </View>
+                                    </View>
 
-                            <View style={r.escrowBtnRow}>
-                                <TouchableOpacity
-                                    style={r.verifyEscrowBtn}
-                                    activeOpacity={0.85}
-                                    onPress={() => navigation.navigate('KlienReviewMilestone')}>
-                                    <Text style={r.verifyEscrowText}>Verifikasi Deliverable</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity style={r.guideEscrowBtn} activeOpacity={0.85}>
-                                    <Text style={r.guideEscrowText}>Panduan Escrow</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-
-                        {/* Newly Sent Messages */}
-                        {sent.map((text, idx) => (
-                            <View key={idx} style={r.outgoingBubble}>
-                                <Text style={r.outgoingBody}>{text}</Text>
-                                <View style={r.outgoingMeta}>
-                                    <Text style={r.outgoingTime}>Baru saja</Text>
-                                    <Feather
-                                        name="check"
-                                        size={12}
-                                        color="#9EC5DD"
-                                        style={r.checkIcon}
-                                    />
+                                    <View style={r.fileBtnRow}>
+                                        <TouchableOpacity style={r.fileBtn} activeOpacity={0.85}>
+                                            <Feather
+                                                name="external-link"
+                                                size={13}
+                                                color={COLORS.blue}
+                                                style={r.btnIcon}
+                                            />
+                                            <Text style={r.fileBtnText}>Buka</Text>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity style={r.fileBtn} activeOpacity={0.85}>
+                                            <Feather
+                                                name="download"
+                                                size={13}
+                                                color={COLORS.blue}
+                                                style={r.btnIcon}
+                                            />
+                                            <Text style={r.fileBtnText}>Unduh Aset</Text>
+                                        </TouchableOpacity>
+                                    </View>
                                 </View>
-                            </View>
-                        ))}
+
+                                {/* Outgoing Message */}
+                                <View style={r.outgoingBubble}>
+                                    <Text style={r.outgoingBody}>
+                                        Halo Bagus, terima kasih banyak. Saya sedang memeriksa alur checkout
+                                        dan halaman katalog kopinya bersama tim.
+                                    </Text>
+                                    <View style={r.outgoingMeta}>
+                                        <Text style={r.outgoingTime}>10:28 WIB</Text>
+                                        <Feather
+                                            name="check"
+                                            size={12}
+                                            color="#9EC5DD"
+                                            style={r.checkIcon}
+                                        />
+                                    </View>
+                                </View>
+
+                                {/* Incoming Message 2 */}
+                                <View style={r.incomingGroup}>
+                                    <View style={r.incomingBubble}>
+                                        <Text style={r.incomingBody}>
+                                            Baik Pak, jika ada catatan revisi pada bagian checkout atau palet
+                                            warna earthy brown, saya siap langsung sesuaikan hari ini.
+                                        </Text>
+                                        <Text style={r.incomingTime}>10:30 WIB</Text>
+                                    </View>
+                                </View>
+
+                                {/* Escrow System Card */}
+                                <View style={r.escrowCard}>
+                                    <View style={r.escrowTopRow}>
+                                        <View style={r.escrowBadgeCircle}>
+                                            <MaterialCommunityIcons
+                                                name="scale-balance"
+                                                size={16}
+                                                color={COLORS.blue}
+                                            />
+                                        </View>
+                                        <View style={r.escrowTitleGroup}>
+                                            <Text style={r.escrowTitle}>Sistem POLAR Escrow</Text>
+                                            <View style={r.autoPill}>
+                                                <Text style={r.autoPillText}>Otomatis</Text>
+                                            </View>
+                                        </View>
+                                    </View>
+
+                                    <Text style={r.escrowDesc}>
+                                        Tahapan Milestone 2 menanti persetujuan klien. Dana escrow Anda aman
+                                        di rekening penampung resmi Politeknik Negeri Lampung.
+                                    </Text>
+
+                                    <View style={r.escrowBtnRow}>
+                                        <TouchableOpacity
+                                            style={r.verifyEscrowBtn}
+                                            activeOpacity={0.85}
+                                            onPress={() => navigation.navigate('KlienReviewMilestone')}>
+                                            <Text style={r.verifyEscrowText}>Verifikasi Deliverable</Text>
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity style={r.guideEscrowBtn} activeOpacity={0.85}>
+                                            <Text style={r.guideEscrowText}>Panduan Escrow</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            </>
+                        )}
+
+                        {/* Message List */}
+                        {loadingMessages ? (
+                            <View style={{ padding: 24, alignItems: 'center' }}><ActivityIndicator color="#286184" /></View>
+                        ) : chatError ? (
+                            <View style={{ padding: 16 }}><Text style={{ color: '#B42318', textAlign: 'center' }}>{chatError}</Text><TouchableOpacity onPress={() => roomId && loadMessages(roomId)} style={{ marginTop: 10 }}><Text style={{ color: '#286184', textAlign: 'center', fontWeight: '700' }}>Coba Lagi</Text></TouchableOpacity></View>
+                        ) : messages.length === 0 ? (
+                            <View style={{ padding: 32, alignItems: 'center' }}><Text style={{ color: '#8696A2' }}>Belum ada pesan dalam percakapan ini.</Text></View>
+                        ) : messages.map((message: any) => {
+                            const outgoing = String(message.sender_id) !== String(participant?.user_id);
+                            return (
+                                <View key={String(message.id)} style={outgoing ? r.outgoingBubble : r.incomingGroup}>
+                                    {outgoing ? (
+                                        <><Text style={r.outgoingBody}>{message.message || message.text || ''}</Text>{message.attachment_url ? <Text style={r.outgoingTime}>{message.attachment_url}</Text> : null}</>
+                                    ) : (
+                                        <View style={r.incomingBubble}><Text style={r.incomingBody}>{message.message || message.text || ''}</Text>{message.attachment_url ? <Text style={r.incomingTime}>{message.attachment_url}</Text> : null}<Text style={r.incomingTime}>{message.sent_at ? new Date(message.sent_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}</Text></View>
+                                    )}
+                                </View>
+                            );
+                        })}
                     </ScrollView>
 
                     {/* Quick Action Chips Above Composer */}
@@ -323,7 +403,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
                         <TextInput
                             value={draft}
                             onChangeText={setDraft}
-                            placeholder="Tulis pesan ke Bagus Pratama"
+                            placeholder={`Tulis pesan ke ${participant?.name || 'pengguna'} `}
                             placeholderTextColor={COLORS.textMuted}
                             style={r.input}
                             onSubmitEditing={sendMessage}
@@ -388,7 +468,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
                                 c.pillCountText,
                                 filter === 'Semua' && c.pillCountTextActive,
                             ]}>
-                            3
+                            {chats.length}
                         </Text>
                     </View>
                 </TouchableOpacity>
@@ -412,7 +492,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
                 <View style={c.sectionTitleGroup}>
                     <Text style={c.sectionTitle}>Percakapan Proyek</Text>
                     <View style={c.activeBadge}>
-                        <Text style={c.activeBadgeText}>3 Aktif</Text>
+                        <Text style={c.activeBadgeText}>{chats.length} Percakapan</Text>
                     </View>
                 </View>
 
@@ -424,129 +504,39 @@ export default function KlienChatScreen({ navigation, route }: any) {
             {/* Chat Threads */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={c.listContent}>
-                {visibleChats.map((chat: any, idx: number) => {
-                    const isBagus = idx === 0;
-                    const displayName = isBagus
-                        ? 'Bagus Pratama'
-                        : chat.name || 'Siti Rahmawati';
-                    const displayRole = isBagus
-                        ? 'D4 TRPL Smt 7 • Talenta Terverifikasi'
-                        : 'D3 Manajemen Informatika Smt 6';
-                    const displayMessage = isBagus
-                        ? 'Halo Pak, preview figma milestone 2 sudah...'
-                        : 'Revisi skema warna earthy brown sudah...';
-                    const displayTime = isBagus ? '10:24 WIB' : chat.time || 'Kemarin';
-
-                    return (
-                        <TouchableOpacity
-                            key={chat.id || idx}
-                            activeOpacity={0.88}
-                            onPress={() => setRoomId(chat.id || 'CH-1')}
-                            style={[c.threadCard, isBagus && c.threadCardSelected]}>
-                            <View style={c.threadAvatarWrap}>
-                                <Image
-                                    source={{ uri: DUMMY_AVATARS[idx % DUMMY_AVATARS.length] }}
-                                    style={c.threadAvatar}
-                                    resizeMode="cover"
-                                />
-                                {isBagus && <View style={c.threadOnlineDot} />}
-                            </View>
-
-                            <View style={c.threadBody}>
-                                <View style={c.threadTopLine}>
-                                    <View style={c.nameVerifiedWrap}>
-                                        <Text numberOfLines={1} style={c.threadName}>
-                                            {displayName}
-                                        </Text>
-                                        {isBagus && (
-                                            <View style={c.verifiedTick}>
-                                                <Feather name="check" size={9} color={COLORS.white} />
-                                            </View>
-                                        )}
-                                    </View>
-
-                                    <Text
-                                        style={[
-                                            c.threadTime,
-                                            isBagus && c.threadTimeActive,
-                                        ]}>
-                                        {displayTime}
-                                    </Text>
+                contentContainerStyle={c.listContent}
+                refreshControl={<RefreshControl refreshing={loadingChats} onRefresh={loadChats} />}>
+                {loadingChats ? (
+                    <View style={{ padding: 32, alignItems: 'center' }}><ActivityIndicator color="#286184" /></View>
+                ) : chatError ? (
+                    <View style={{ padding: 20, alignItems: 'center' }}><Text style={{ color: '#B42318', textAlign: 'center' }}>{chatError}</Text><TouchableOpacity onPress={loadChats} style={{ marginTop: 12 }}><Text style={{ color: '#286184', fontWeight: '700' }}>Coba Lagi</Text></TouchableOpacity></View>
+                ) : visibleChats.length === 0 ? (
+                    <View style={{ padding: 32, alignItems: 'center' }}><Text style={{ color: '#8696A2', textAlign: 'center' }}>Belum ada percakapan.</Text></View>
+                ) : (
+                    visibleChats.map((chat: any) => {
+                        const participant = chat.other_participant;
+                        return (
+                            <TouchableOpacity key={String(chat.conversation_id)} activeOpacity={0.88} onPress={() => setRoomId(String(chat.conversation_id))} style={c.threadCard}>
+                                <View style={c.threadAvatarWrap}>
+                                    {participant?.avatar ? <Image source={{ uri: participant.avatar.startsWith('http') ? participant.avatar : `${API_BASE_URL}${participant.avatar}` }} style={c.threadAvatar} /> : <View style={[c.threadAvatar, { backgroundColor: '#DDECF6', alignItems: 'center', justifyContent: 'center' }]}><Text style={{ color: '#286184', fontWeight: '800' }}>{String(participant?.name || '?')[0]?.toUpperCase()}</Text></View>}
                                 </View>
-
-                                <Text numberOfLines={1} style={c.threadRole}>
-                                    {displayRole}
-                                </Text>
-
-                                <View style={c.messagePreviewRow}>
-                                    {!isBagus && (
-                                        <Feather
-                                            name="check"
-                                            size={12}
-                                            color={COLORS.blue}
-                                            style={c.readTick}
-                                        />
-                                    )}
-                                    <Text numberOfLines={1} style={c.threadPreview}>
-                                        {displayMessage}
-                                    </Text>
+                                <View style={c.threadBody}>
+                                    <View style={c.threadTopLine}><Text numberOfLines={1} style={c.threadName}>{participant?.name || participant?.email || 'Pengguna'}</Text><Text style={c.threadTime}>{chat.last_message?.sent_at ? new Date(chat.last_message.sent_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : ''}</Text></View>
+                                    <Text numberOfLines={1} style={c.threadRole}>{participant?.role || ''}</Text>
+                                    <Text numberOfLines={1} style={c.threadPreview}>{chat.last_message?.text || (chat.last_message?.attachment_url ? 'Lampiran berkas' : 'Belum ada pesan')}</Text>
+                                    {Number(chat.unread_count || 0) > 0 ? <View style={c.unreadCounter}><Text style={c.unreadCounterText}>{chat.unread_count}</Text></View> : null}
                                 </View>
-
-                                <View style={c.threadBottomRow}>
-                                    {isBagus ? (
-                                        <>
-                                            <View style={c.chipsLeft}>
-                                                <View style={c.projectChip}>
-                                                    <Text style={c.projectChipText}>
-                                                        UI/UX Kopi Kra
-                                                    </Text>
-                                                </View>
-                                                <View style={c.milestoneChip}>
-                                                    <Text style={c.milestoneChipText}>
-                                                        Milestone 2/3
-                                                    </Text>
-                                                </View>
-                                                <View style={c.escrowChip}>
-                                                    <Feather
-                                                        name="lock"
-                                                        size={9}
-                                                        color={COLORS.blue}
-                                                    />
-                                                    <Text style={c.escrowChipText}>
-                                                        Escrow Aman
-                                                    </Text>
-                                                </View>
-                                            </View>
-
-                                            <View style={c.unreadCounter}>
-                                                <Text style={c.unreadCounterText}>
-                                                    {chat.unread || 2}
-                                                </Text>
-                                            </View>
-                                        </>
-                                    ) : (
-                                        <View style={c.bottomMetaRow}>
-                                            <View style={c.greyTaskChip}>
-                                                <Text style={c.greyTaskChipText}>
-                                                    Redesain Banner & Aset Grafis
-                                                </Text>
-                                            </View>
-                                            <Text style={c.readLabel}>Dibaca</Text>
-                                        </View>
-                                    )}
-                                </View>
-                            </View>
-                        </TouchableOpacity>
-                    );
-                })}
+                            </TouchableOpacity>
+                        );
+                    })
+                )}
             </ScrollView>
 
             {/* Floating New Chat Button */}
             <TouchableOpacity
                 style={c.fabButton}
                 activeOpacity={0.88}
-                onPress={() => setRoomId(chats[0]?.id || 'CH-1')}>
+                onPress={() => chats[0] ? setRoomId(String((chats[0] as any).conversation_id)) : setRoomId(null)}>
                 <Feather name="message-square" size={16} color={COLORS.white} />
                 <Text style={c.fabText}>Pesan Baru</Text>
             </TouchableOpacity>

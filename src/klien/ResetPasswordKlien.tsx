@@ -1,17 +1,19 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
+  Alert,
   KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TextInput,
   Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const COLORS = {
   background: '#F3F8FC',
@@ -29,28 +31,45 @@ const COLORS = {
   greyPlaceholder: '#858F98',
 };
 
-export default function ResetPasswordKlien({navigation}: any) {
+export default function ResetPasswordKlien({ navigation, route }: any) {
   const [password, setPassword] = useState('');
   const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
-
-  // POPUP SUCCESS
   const [showSuccess, setShowSuccess] = useState(false);
 
   const hasMinLength = password.length >= 8;
   const hasUpperLower = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const hasNumberOrSymbol = /[0-9!@#$%^&*(),.?":{}|<>_\-+=]/.test(password);
 
-  const handleUpdate = () => {
-    if (!password || !konfirmasiPassword) return;
-    if (!hasMinLength || !hasUpperLower || !hasNumberOrSymbol) return;
-    if (password !== konfirmasiPassword) {
-      // Show error or handle mismatch
+  const handleUpdate = async () => {
+    if (!password || !konfirmasiPassword) {
+      Alert.alert('Password kosong', 'Isi password baru dan konfirmasi.');
       return;
     }
-    setShowSuccess(true);
+    if (!hasMinLength || !hasUpperLower || !hasNumberOrSymbol) {
+      Alert.alert('Password belum kuat', 'Gunakan huruf besar, kecil, dan angka atau simbol.');
+      return;
+    }
+    if (password !== konfirmasiPassword) {
+      Alert.alert('Password tidak sama', 'Konfirmasi password harus sama.');
+      return;
+    }
+
+    const email = route?.params?.email || '';
+    const otp = route?.params?.otp || '';
+    if (!email || !otp) {
+      Alert.alert('Sesi reset tidak lengkap', 'Ulangi proses lupa kata sandi.');
+      return;
+    }
+
+    try {
+      await authService.resetPassword(email, otp, password);
+      setShowSuccess(true);
+    } catch (error: any) {
+      Alert.alert('Gagal memperbarui password', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -111,8 +130,8 @@ export default function ResetPasswordKlien({navigation}: any) {
               </View>
               <View style={styles.smallBadge}>
                 <View style={styles.starIcon}>
-                   <View style={styles.starH} />
-                   <View style={styles.starV} />
+                  <View style={styles.starH} />
+                  <View style={styles.starV} />
                 </View>
               </View>
             </View>
@@ -201,7 +220,7 @@ export default function ResetPasswordKlien({navigation}: any) {
               {/* INFO BOX */}
               <View style={styles.infoBox}>
                 <View style={styles.infoCircle}>
-                   <Text style={styles.infoChar}>i</Text>
+                  <Text style={styles.infoChar}>i</Text>
                 </View>
                 <Text style={styles.infoText}>
                   Pastikan kata sandi baru berbeda dari kata sandi sebelumnya untuk keamanan optimal seluruh kontrak proyek POLAR Anda.
@@ -212,7 +231,7 @@ export default function ResetPasswordKlien({navigation}: any) {
               <TouchableOpacity
                 style={[
                   styles.primaryButton,
-                  (!password || !konfirmasiPassword) && {opacity: 0.7}
+                  (!password || !konfirmasiPassword) && { opacity: 0.7 }
                 ]}
                 onPress={handleUpdate}
               >
@@ -261,7 +280,7 @@ export default function ResetPasswordKlien({navigation}: any) {
   );
 }
 
-function Requirement({text, valid}: {text: string, valid: boolean}) {
+function Requirement({ text, valid }: { text: string, valid: boolean }) {
   return (
     <View style={styles.reqRow}>
       <View style={[styles.reqDot, valid && styles.reqDotValid]}>
@@ -319,7 +338,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 5,
     left: 0,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
   },
   backArrowBottom: {
     width: 10,
@@ -329,7 +348,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 5,
     left: 0,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   headerTitle: {
     fontSize: 16,
@@ -510,7 +529,7 @@ const styles = StyleSheet.create({
     borderColor: '#EDF1F5',
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
     shadowRadius: 15,
     elevation: 3,
@@ -654,7 +673,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 2,
     right: 2,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   infoBox: {
     backgroundColor: '#F7FAFC',
@@ -716,7 +735,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderRightWidth: 2,
     borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     right: 0,
   },
@@ -794,7 +813,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderRightWidth: 2,
     borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     right: 0,
   },

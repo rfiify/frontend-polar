@@ -1,17 +1,18 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
+  Alert,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
-  Alert,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const COLORS = {
   background: '#F3F8FC',
@@ -30,23 +31,21 @@ const COLORS = {
   buttonNavy: '#173F5A',
 };
 
-export default function LupaPasswordKlien({navigation}: any) {
+export default function LupaPasswordKlien({ navigation }: any) {
   const [email, setEmail] = useState('');
 
-  const handleKirim = () => {
+  const handleKirim = async () => {
     const emailTrimmed = email.trim();
-
     if (!emailTrimmed) {
-      Alert.alert(
-        'Email Belum Diisi',
-        'Silakan masukkan email yang terdaftar pada akun Klien.',
-      );
+      Alert.alert('Email Belum Diisi', 'Silakan masukkan email yang terdaftar pada akun Klien.');
       return;
     }
-
-    navigation.navigate('VerifikasiOTPLupaPasswordKlien', {
-      email: emailTrimmed,
-    });
+    try {
+      await authService.forgotPassword(emailTrimmed);
+      navigation.navigate('VerifikasiOTPLupaPasswordKlien', { email: emailTrimmed });
+    } catch (error: any) {
+      Alert.alert('Gagal meminta reset', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -331,7 +330,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 5,
     left: 0,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
   },
 
   backArrowBottom: {
@@ -342,7 +341,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 5,
     left: 0,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
 
   headerTitle: {
@@ -482,7 +481,7 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     borderColor: COLORS.navy,
     borderTopColor: 'transparent',
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
 
   arrowHead: {
@@ -499,7 +498,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 4,
     right: 4,
-    transform: [{rotate: '135deg'}],
+    transform: [{ rotate: '135deg' }],
   },
 
   lockContainer: {
@@ -562,7 +561,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1.5,
     borderBottomWidth: 1.5,
     borderColor: COLORS.white,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
     marginTop: -1,
   },
 
@@ -653,7 +652,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderWidth: 1.5,
     borderColor: COLORS.blueIcon,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     marginTop: -12,
     marginLeft: -1,
   },
@@ -708,7 +707,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderRightWidth: 2,
     borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     right: 0,
   },
@@ -767,7 +766,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1.5,
     borderBottomWidth: 1.5,
     borderColor: COLORS.blueIcon,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
     marginTop: -2,
   },
 

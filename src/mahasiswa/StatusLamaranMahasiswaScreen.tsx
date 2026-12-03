@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
   ImageSourcePropType,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { Application, applicationsApi } from '../services/applications.api';
 
 type Props = {
   navigation?: any;
@@ -33,73 +34,43 @@ type ApplicationItem = {
   actionButtonType?: 'detail_primary' | 'evaluasi_outline' | null;
 };
 
-const APPLICATION_LIST: ApplicationItem[] = [
-  {
-    id: '1',
-    filterGroup: 'Terkirim',
-    jobTitle: 'Frontend Web Developer Intern',
-    companyName: 'PT Telkom Indonesia (Persero) Tbk',
-    locationMode: 'Witel Lampung • Hybrid (On-Site & Remote)',
-    logoSource: require('../assets/kandidat/avatar-telkom.png'),
-    statusType: 'terkirim',
-    statusIcon: '⏳',
-    statusHeader: 'Terkirim •',
-    statusDate: 'Hari ini, 28 Okt 2024',
-    statusDesc:
-      'Menunggu Antrean Review HRD. Berkas portofolio SIAKAD Polinela Anda telah diamankan.',
-    actionButtonType: 'detail_primary',
-  },
-  {
-    id: '2',
-    filterGroup: 'Dibaca',
-    jobTitle: 'UI/UX Designer Intern',
-    companyName: 'PT Bank Lampung (Persero)',
-    locationMode: 'Kantor Pusat Teluk Betung • On-Site',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
-    statusType: 'dibaca',
-    statusIcon: '👁',
-    statusHeader: 'Dibaca oleh HRD •',
-    statusDate: '24 Okt 2024 (4 hari lalu)',
-    statusDesc:
-      'Sedang dalam tahap seleksi berkas portofolio\nFigma & design system Polinela.',
-    actionButtonType: 'detail_primary',
-  },
-  {
-    id: '3',
-    filterGroup: 'Ditolak',
-    jobTitle: 'Mobile App Developer (Flutter)',
-    companyName: 'CV Digital Media Lampung',
-    locationMode: 'Kedaton, Bandar Lampung • Remote',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
-    statusType: 'ditolak_red',
-    statusIcon: '⊗',
-    statusHeader: 'Belum Sesuai (Ditolak) •',
-    statusDate: '15 Okt 2024',
-    statusDesc:
-      'Kualifikasi kuota telah terpenuhi. Tetap semangat! Rekomendasi lowongan serupa telah disiapkan di POLAR Hub.',
-    actionButtonType: 'evaluasi_outline',
-  },
-  {
-    id: '4',
-    filterGroup: 'Ditolak',
-    jobTitle: 'Fullstack Web Intern (Laravel & V',
-    companyName: 'PT Nusantara Agro Industri',
-    locationMode: 'Natar, Lampung Selatan • On-Site',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
-    statusType: 'ditolak_closed',
-    statusIcon: '🗑',
-    statusHeader: 'Ditolak • Perekrutan Ditutup •',
-    statusDate: '02 Okt 2024',
-    statusDesc:
-      'Posisi ditutup lebih awal oleh pihak industri karena periode kuota program telah selesai.',
-    actionButtonType: null,
-  },
-];
-
 export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
   const [selectedTab, setSelectedTab] = useState<FilterTabKey>('Semua');
+  const [applications, setApplications] = useState<ApplicationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const filteredApplications = APPLICATION_LIST.filter(item => {
+  useEffect(() => {
+    let active = true;
+    applicationsApi.myApplications()
+      .then(result => {
+        if (!active) return;
+        setApplications(result.data.map((item: Application) => {
+          const status = String(item.status ?? 'SUBMITTED').toUpperCase();
+          const rejected = status === 'REJECTED';
+          const filterGroup: ApplicationItem['filterGroup'] = rejected ? 'Ditolak' : status === 'REVIEWING' ? 'Dibaca' : 'Terkirim';
+          return {
+            id: String(item.application_id ?? item.id ?? ''),
+            filterGroup,
+            jobTitle: String(item.job_title ?? 'Lowongan'),
+            companyName: String(item.company_name ?? '-'),
+            locationMode: String(item.location ?? '-'),
+            logoSource: require('../assets/kandidat/profile-rayhan.png'),
+            statusType: rejected ? 'ditolak_red' : filterGroup === 'Dibaca' ? 'dibaca' : 'terkirim',
+            statusIcon: rejected ? '⊗' : filterGroup === 'Dibaca' ? '👁' : '⏳',
+            statusHeader: `${status} •`,
+            statusDate: item.applied_at ? new Date(String(item.applied_at)).toLocaleDateString('id-ID') : '-',
+            statusDesc: String(item.cover_letter ?? 'Lamaran telah dikirim.'),
+            actionButtonType: 'detail_primary',
+          };
+        }));
+      })
+      .catch(err => active && setLoadError(err instanceof Error ? err.message : 'Gagal memuat lamaran.'))
+      .finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, []);
+
+  const filteredApplications = applications.filter(item => {
     if (selectedTab === 'Semua') return true;
     return item.filterGroup === selectedTab;
   });
@@ -144,7 +115,7 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>

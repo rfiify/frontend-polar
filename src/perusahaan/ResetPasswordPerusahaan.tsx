@@ -1,23 +1,27 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  StatusBar,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Modal,
-  Image,
+  View,
 } from 'react-native';
+
+import { authService } from '../services/authService';
 
 import logo from '../assets/logo.png';
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
 /* ============================================================
@@ -41,7 +45,7 @@ const LockIcon = () => {
    Mata untuk show / hide password
 ============================================================ */
 
-const EyeIcon = ({visible}: {visible: boolean}) => {
+const EyeIcon = ({ visible }: { visible: boolean }) => {
   return (
     <View style={styles.eyeIcon}>
       <View style={styles.eyeShape}>
@@ -55,6 +59,7 @@ const EyeIcon = ({visible}: {visible: boolean}) => {
 
 export default function ResetPasswordPerusahaan({
   navigation,
+  route,
 }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -98,30 +103,43 @@ export default function ResetPasswordPerusahaan({
   const strengthLevel = passwordStrong
     ? 3
     : password.length >= 4
-    ? 2
-    : password.length >= 1
-    ? 1
-    : 0;
+      ? 2
+      : password.length >= 1
+        ? 1
+        : 0;
 
   /* ============================================================
      SAVE PASSWORD
      UI ONLY - BELUM TERHUBUNG BACKEND
   ============================================================ */
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!password || !confirmPassword) {
+      Alert.alert('Password kosong', 'Isi password baru dan konfirmasi.');
       return;
     }
-
     if (!passwordStrong) {
+      Alert.alert('Password belum kuat', 'Gunakan huruf besar, kecil, angka, dan simbol.');
       return;
     }
-
     if (!passwordMatch) {
+      Alert.alert('Password tidak sama', 'Konfirmasi password harus sama.');
       return;
     }
 
-    setShowSuccess(true);
+    const email = route?.params?.email || '';
+    const otp = route?.params?.otp || '';
+    if (!email || !otp) {
+      Alert.alert('Sesi reset tidak lengkap', 'Ulangi proses lupa kata sandi.');
+      return;
+    }
+
+    try {
+      await authService.resetPassword(email, otp, password);
+      setShowSuccess(true);
+    } catch (error: any) {
+      Alert.alert('Gagal memperbarui password', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -321,7 +339,7 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.strengthBar,
                     strengthLevel >= 1 &&
-                      styles.strengthActive,
+                    styles.strengthActive,
                   ]}
                 />
 
@@ -329,7 +347,7 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.strengthBar,
                     strengthLevel >= 2 &&
-                      styles.strengthActive,
+                    styles.strengthActive,
                   ]}
                 />
 
@@ -337,7 +355,7 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.strengthBar,
                     strengthLevel >= 3 &&
-                      styles.strengthActive,
+                    styles.strengthActive,
                   ]}
                 />
 
@@ -354,7 +372,7 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.requirement,
                     hasMinLength &&
-                      styles.requirementPassed,
+                    styles.requirementPassed,
                   ]}
                 >
                   {hasMinLength ? '●' : '○'} Minimal 8 karakter
@@ -364,14 +382,14 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.requirement,
                     hasUppercase &&
-                      hasLowercase &&
-                      hasNumber &&
-                      styles.requirementPassed,
+                    hasLowercase &&
+                    hasNumber &&
+                    styles.requirementPassed,
                   ]}
                 >
                   {hasUppercase &&
-                  hasLowercase &&
-                  hasNumber
+                    hasLowercase &&
+                    hasNumber
                     ? '●'
                     : '○'}{' '}
                   Kombinasi huruf kapital, huruf kecil & angka
@@ -381,7 +399,7 @@ export default function ResetPasswordPerusahaan({
                   style={[
                     styles.requirement,
                     hasSymbol &&
-                      styles.requirementPassed,
+                    styles.requirementPassed,
                   ]}
                 >
                   {hasSymbol ? '●' : '○'} Mengandung minimal 1 simbol
@@ -449,7 +467,7 @@ export default function ResetPasswordPerusahaan({
                 style={[
                   styles.confirmInfo,
                   passwordMatch &&
-                    styles.confirmSuccess,
+                  styles.confirmSuccess,
                 ]}
               >
                 ⓘ Pastikan kedua kata sandi terisi dengan benar dan
@@ -471,7 +489,7 @@ export default function ResetPasswordPerusahaan({
                   !confirmPassword ||
                   !passwordStrong ||
                   !passwordMatch) &&
-                  styles.saveDisabled,
+                styles.saveDisabled,
               ]}
               activeOpacity={0.8}
               onPress={handleSave}

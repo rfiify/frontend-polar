@@ -1,17 +1,18 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const COLORS = {
   background: '#F3F8FC',
@@ -30,7 +31,7 @@ const COLORS = {
   green: '#38A169',
 };
 
-export default function RegistrasiKlienScreen({navigation}: any) {
+export default function RegistrasiKlienScreen({ navigation }: any) {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,27 +39,23 @@ export default function RegistrasiKlienScreen({navigation}: any) {
   const [showPassword, setShowPassword] = useState(false);
   const [agree, setAgree] = useState(false);
 
-const handleRegister = () => {
-  if (!nama.trim()) {
-    return;
-  }
-
-  if (!email.trim()) {
-    return;
-  }
-
-  if (!password.trim()) {
-    return;
-  }
-
-  if (!agree) {
-    return;
-  }
-
-  navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-    email: email.trim(),
-  });
-};
+  const handleRegister = async () => {
+    if (!nama.trim() || !email.trim() || !password.trim() || !agree) {
+      Alert.alert('Data belum lengkap', 'Lengkapi nama, email, password, dan persetujuan.');
+      return;
+    }
+    try {
+      await authService.register({
+        email: email.trim(),
+        password,
+        role: 'client',
+        name: nama.trim(),
+      });
+      navigation.navigate('VerifikasiOTPRegistrasiKlien', { email: email.trim() });
+    } catch (error: any) {
+      Alert.alert('Registrasi gagal', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -218,7 +215,7 @@ const handleRegister = () => {
 
             {/* REGISTER BUTTON */}
             <TouchableOpacity
-              style={[styles.registerButton, !agree && {opacity: 0.8}]}
+              style={[styles.registerButton, !agree && { opacity: 0.8 }]}
               activeOpacity={0.85}
               onPress={handleRegister}>
               <Text style={styles.registerButtonText}>Daftarkan Akun</Text>
@@ -294,7 +291,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: '#062D47',
     borderRadius: 1,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
   },
   backArrowBottom: {
     position: 'absolute',
@@ -304,7 +301,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: '#062D47',
     borderRadius: 1,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   headerTitle: {
     fontSize: 18,
@@ -531,7 +528,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1.5,
     borderRightWidth: 1.5,
     borderColor: '#A0AEC0',
-    transform: [{rotate: '-180deg'}],
+    transform: [{ rotate: '-180deg' }],
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
   },
@@ -592,7 +589,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 1.5,
     backgroundColor: '#A0AEC0',
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
 
   /* ================= AGREEMENT ================= */
@@ -666,7 +663,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderRightWidth: 2,
     borderColor: '#FFFFFF',
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     right: 0,
   },

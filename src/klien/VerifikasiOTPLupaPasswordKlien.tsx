@@ -1,17 +1,18 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  StatusBar,
+  Alert,
   KeyboardAvoidingView,
   Platform,
-  Alert,
+  SafeAreaView,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const COLORS = {
   background: '#F3F8FC',
@@ -66,19 +67,27 @@ export default function VerifikasiOTPLupaPasswordKlien({
     }
   };
 
-  const handleVerify = () => {
-    const otpCode = otp.join('');
-    if (otpCode.length !== 6) {
-      Alert.alert('Gagal', 'Masukkan 6 digit kode verifikasi.');
+  const handleVerify = async () => {
+    const enteredOtp = otp.join('');
+    if (enteredOtp.length !== 6) {
+      Alert.alert('Kode OTP belum lengkap', 'Masukkan 6 digit kode OTP.');
       return;
     }
-    navigation.navigate('ResetPasswordKlien', { email });
+    try {
+      await authService.verifyResetOtp(email, enteredOtp);
+      navigation.navigate('ResetPasswordKlien', { email, otp: enteredOtp });
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
+    }
   };
 
-  const handleResend = () => {
-    if (seconds > 0) return;
-    setSeconds(55);
-    Alert.alert('OTP Dikirim', 'Kode OTP baru telah dikirim ke email Anda.');
+  const handleResend = async () => {
+    try {
+      await authService.resendResetOtp(email);
+      Alert.alert('OTP dikirim ulang', 'Kode OTP baru telah dikirim ke email Anda.');
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -142,12 +151,12 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
               <View style={styles.badgeOverlap}>
                 <View style={styles.refreshIconInner}>
-                   <View style={styles.refreshCircle} />
-                   <View style={styles.refreshArrowHead} />
-                   <View style={styles.lockIconInside}>
-                      <View style={styles.lockTopInside} />
-                      <View style={styles.lockBodyInside} />
-                   </View>
+                  <View style={styles.refreshCircle} />
+                  <View style={styles.refreshArrowHead} />
+                  <View style={styles.lockIconInside}>
+                    <View style={styles.lockTopInside} />
+                    <View style={styles.lockBodyInside} />
+                  </View>
                 </View>
               </View>
             </View>
@@ -190,30 +199,30 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
               <View style={styles.otpInputRow}>
                 {otp.map((value, index) => {
-                    const firstEmptyIndex = otp.findIndex(v => v === '');
-                    const isActive = index === firstEmptyIndex || (otp.every(v => v !== '') && index === 5);
-                    return (
-                        <View
-                            key={index}
-                            style={[
-                                styles.otpBox,
-                                value !== '' && styles.otpBoxFilled,
-                                isActive && styles.otpBoxActive
-                            ]}
-                        >
-                            <TextInput
-                                ref={ref => (inputRefs.current[index] = ref)}
-                                value={value}
-                                onChangeText={text => handleOtpChange(text, index)}
-                                onKeyPress={event => handleKeyPress(event, index)}
-                                keyboardType="number-pad"
-                                maxLength={1}
-                                style={styles.textInput}
-                                placeholder={index >= 4 ? "-" : ""}
-                                placeholderTextColor={COLORS.otpPlaceholder}
-                            />
-                        </View>
-                    );
+                  const firstEmptyIndex = otp.findIndex(v => v === '');
+                  const isActive = index === firstEmptyIndex || (otp.every(v => v !== '') && index === 5);
+                  return (
+                    <View
+                      key={index}
+                      style={[
+                        styles.otpBox,
+                        value !== '' && styles.otpBoxFilled,
+                        isActive && styles.otpBoxActive
+                      ]}
+                    >
+                      <TextInput
+                        ref={ref => (inputRefs.current[index] = ref)}
+                        value={value}
+                        onChangeText={text => handleOtpChange(text, index)}
+                        onKeyPress={event => handleKeyPress(event, index)}
+                        keyboardType="number-pad"
+                        maxLength={1}
+                        style={styles.textInput}
+                        placeholder={index >= 4 ? "-" : ""}
+                        placeholderTextColor={COLORS.otpPlaceholder}
+                      />
+                    </View>
+                  );
                 })}
               </View>
 
@@ -240,8 +249,8 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 onPress={handleResend}
               >
                 <View style={styles.resendIconContainer}>
-                   <View style={styles.resLineSmall} />
-                   <View style={styles.resHeadSmall} />
+                  <View style={styles.resLineSmall} />
+                  <View style={styles.resHeadSmall} />
                 </View>
                 <Text style={styles.resendLink}>
                   Kirim Ulang OTP <Text style={styles.timerText}>(Tunggu {seconds}s)</Text>
@@ -331,7 +340,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 5,
     left: 0,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
   },
   backArrowBottom: {
     width: 10,
@@ -341,7 +350,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 5,
     left: 0,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   headerTitle: {
     fontSize: 16,
@@ -454,7 +463,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2.5,
     borderRightWidth: 2.5,
     borderColor: COLORS.blue,
-    transform: [{rotate: '-180deg'}],
+    transform: [{ rotate: '-180deg' }],
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
   },
@@ -471,7 +480,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 2.5,
     backgroundColor: COLORS.blue,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     left: 1,
     bottom: 4,
@@ -481,7 +490,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 2.5,
     backgroundColor: COLORS.blue,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
     position: 'absolute',
     right: 0,
     bottom: 6,
@@ -526,7 +535,7 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
     borderBottomColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   lockIconInside: {
     position: 'absolute',
@@ -601,7 +610,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1.5,
     borderRightWidth: 1.5,
     borderColor: COLORS.blue,
-    transform: [{rotate: '-180deg'}],
+    transform: [{ rotate: '-180deg' }],
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
   },
@@ -669,7 +678,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
     shadowRadius: 15,
   },
@@ -766,7 +775,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderRightWidth: 2,
     borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
     position: 'absolute',
     right: 0,
   },
@@ -811,7 +820,7 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
     borderBottomColor: COLORS.blue,
-    transform: [{rotate: '45deg'}],
+    transform: [{ rotate: '45deg' }],
   },
   resendLink: {
     fontSize: 13,
@@ -850,7 +859,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderLeftWidth: 2,
     borderColor: COLORS.navy,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
     position: 'absolute',
     left: 0,
   },
@@ -898,7 +907,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1.5,
     borderBottomWidth: 1.5,
     borderColor: COLORS.blue,
-    transform: [{rotate: '-45deg'}],
+    transform: [{ rotate: '-45deg' }],
   },
   footerBadgeText: {
     fontSize: 10,

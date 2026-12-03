@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import {
-  View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Alert,
-  StatusBar,
-  Image,
+  View,
 } from 'react-native';
+import { useAuth } from '../auth/AuthContext';
 
 const COLORS = {
   background: '#F8FAFC',
@@ -35,6 +36,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const { login } = useAuth();
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -44,30 +46,10 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
 
     try {
       setLoading(true);
-      const response = await fetch('http://10.0.2.2:5000/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          password: password,
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert(
-          'Login Gagal',
-          data.message || 'Email atau kata sandi salah.',
-        );
-        return;
-      }
-
-      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!');
-      navigation.replace('BerandaMahasiswa');
-    } catch (error) {
-      Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
+      const user = await login(email.trim(), password, 'student');
+      navigation.reset({ index: 0, routes: [{ name: 'BerandaMahasiswa' }] });
+    } catch (error: any) {
+      Alert.alert('Login Gagal', error?.message || 'Tidak dapat terhubung ke server.');
     } finally {
       setLoading(false);
     }

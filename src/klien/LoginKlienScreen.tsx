@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { KlienUser, loginDemoKlien, saveKlienSession } from './authSession';
+import { useAuth } from '../auth/AuthContext';
 
 const COLORS = {
   background: '#F8FAFC',
@@ -35,6 +35,7 @@ export default function LoginKlienScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const { login } = useAuth();
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -44,63 +45,14 @@ export default function LoginKlienScreen({ navigation }: Props) {
 
     try {
       setLoading(true);
-
-      if (email.trim().toLowerCase() === 'klien@demo.com') {
-        await loginDemoKlien(email, password);
-        navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-          email: 'klien@demo.com',
-          demoMode: true,
-          otpCode: '123456',
-        });
+      const user = await login(email.trim(), password, 'client');
+      if (user.role !== 'client') {
+        Alert.alert('Peran Tidak Sesuai', 'Akun ini bukan akun klien.');
         return;
       }
-
-      const response = await fetch('http://10.0.2.2:5000/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert('Login Gagal', data.message || 'Email atau kata sandi salah.');
-        return;
-      }
-
-      const token = data.token || data.accessToken || data.access_token || data.data?.token || '';
-      const rawUser = data.user || data.data?.user || data.data || {};
-      const userData: KlienUser = {
-        id: rawUser.id,
-        email: rawUser.email || email.trim(),
-        name: rawUser.name || rawUser.nama || rawUser.fullName || rawUser.username,
-        nama: rawUser.nama,
-        fullName: rawUser.fullName,
-        role: rawUser.role,
-      };
-
-      await saveKlienSession(token, userData);
-      navigation.reset({ index: 0, routes: [{ name: 'DashboardKlien', params: { user: userData } }] });
+      navigation.reset({ index: 0, routes: [{ name: 'DashboardKlien' }] });
     } catch (error) {
       Alert.alert('Login Gagal', error instanceof Error ? error.message : 'Tidak dapat terhubung ke server.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDemoLogin = async () => {
-    setEmail('klien@demo.com');
-    setPassword('klien123');
-
-    try {
-      setLoading(true);
-      await loginDemoKlien('klien@demo.com', 'klien123');
-      navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-        email: 'klien@demo.com',
-        demoMode: true,
-        otpCode: '123456',
-      });
-    } catch (error) {
-      Alert.alert('Login Gagal', error instanceof Error ? error.message : 'Gagal login demo.');
     } finally {
       setLoading(false);
     }
@@ -235,36 +187,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
                 {!loading && <Text style={styles.loginArrow}>→</Text>}
               </View>
             </TouchableOpacity>
-
-            {/* DEMO ACCOUNT */}
-            <View style={styles.demoCard}>
-              <View style={styles.demoBadgeRow}>
-                <View style={styles.demoBadge}>
-                  <Text style={styles.demoBadgeText}>DEMO MODE</Text>
-                </View>
-                <Text style={styles.demoHintText}>Akun uji aplikasi</Text>
-              </View>
-              <View style={styles.demoCredentialRow}>
-                <View style={styles.demoCredential}>
-                  <Text style={styles.demoCredentialLabel}>Email</Text>
-                  <Text style={styles.demoCredentialValue}>klien@demo.com</Text>
-                </View>
-                <View style={styles.demoCredential}>
-                  <Text style={styles.demoCredentialLabel}>Kata sandi</Text>
-                  <Text style={styles.demoCredentialValue}>klien123</Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                style={[styles.demoButton, loading && styles.loginButtonDisabled]}
-                activeOpacity={0.85}
-                onPress={handleDemoLogin}
-                disabled={loading}>
-                <Text style={styles.demoButtonText}>
-                  {loading ? 'Memproses...' : 'Masuk ke Mode Demo'}
-                </Text>
-                {!loading && <Text style={styles.demoButtonArrow}>→</Text>}
-              </TouchableOpacity>
-            </View>
 
             {/* OR SEPARATOR */}
             <View style={styles.orRow}>

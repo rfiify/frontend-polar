@@ -1,15 +1,16 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -28,73 +29,19 @@ export default function VerifikasiOTPMahasiswa({
   const [resending, setResending] = useState(false);
 
   const handleVerify = async () => {
-    if (!otp.trim()) {
-      Alert.alert(
-        'Kode OTP belum diisi',
-        'Silakan masukkan kode OTP terlebih dahulu.',
-      );
-      return;
-    }
-
     if (otp.trim().length !== 6) {
-      Alert.alert(
-        'Kode OTP tidak valid',
-        'Kode OTP harus terdiri dari 6 digit.',
-      );
+      Alert.alert('Kode OTP tidak valid', 'Kode OTP harus terdiri dari 6 digit.');
       return;
     }
 
     try {
       setLoading(true);
-
-      const response = await fetch(
-        'http://10.0.2.2:5000/auth/verify-otp',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-            otp: otp.trim(),
-          }),
-        },
-      );
-
-      const result = await response.json();
-
-      console.log('VERIFY OTP:', result);
-
-      if (!response.ok || !result.success) {
-        Alert.alert(
-          'Verifikasi gagal',
-          result.message ||
-            'Kode OTP tidak valid atau sudah kedaluwarsa.',
-        );
-        return;
-      }
-
-      Alert.alert(
-        'Verifikasi berhasil',
-        'Email Anda berhasil diverifikasi. Silakan masuk ke akun POLAR.',
-        [
-          {
-            text: 'Masuk Sekarang',
-            onPress: () => {
-              navigation.navigate('LoginMahasiswa', {
-                email: email,
-              });
-            },
-          },
-        ],
-      );
-    } catch (error) {
-      console.error('VERIFY OTP ERROR:', error);
-
-      Alert.alert(
-        'Tidak dapat terhubung',
-        'Periksa apakah backend POLAR sedang berjalan.',
-      );
+      await authService.verifyOtp(email.trim(), otp.trim());
+      Alert.alert('Verifikasi berhasil', 'Email Anda berhasil diverifikasi. Silakan masuk ke akun POLAR.', [
+        { text: 'Masuk Sekarang', onPress: () => navigation.navigate('LoginMahasiswa', { email }) },
+      ]);
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Tidak dapat terhubung ke backend.');
     } finally {
       setLoading(false);
     }
@@ -103,46 +50,11 @@ export default function VerifikasiOTPMahasiswa({
   const handleResendOTP = async () => {
     try {
       setResending(true);
-
-      const response = await fetch(
-        'http://10.0.2.2:5000/auth/resend-otp',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-          }),
-        },
-      );
-
-      const result = await response.json();
-
-      console.log('RESEND OTP:', result);
-
-      if (!response.ok || !result.success) {
-        Alert.alert(
-          'Gagal mengirim OTP',
-          result.message ||
-            'OTP tidak dapat dikirim ulang.',
-        );
-        return;
-      }
-
-      Alert.alert(
-        'OTP berhasil dikirim',
-        `Kode OTP baru berhasil dibuat.\n\nKode testing: ${
-          result.otp_preview || '-'
-        }`,
-      );
-    } catch (error) {
-      console.error('RESEND OTP ERROR:', error);
-
-      Alert.alert(
-        'Tidak dapat terhubung',
-        'Periksa apakah backend POLAR sedang berjalan.',
-      );
+      const result = await authService.resendOtp(email.trim());
+      const preview = (result as any)?.data?.otp_preview;
+      Alert.alert('OTP berhasil dikirim', preview ? `Kode testing: ${preview}` : 'Kode OTP baru telah dikirim.');
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim OTP', error?.message || 'Tidak dapat terhubung ke backend.');
     } finally {
       setResending(false);
     }
@@ -151,7 +63,7 @@ export default function VerifikasiOTPMahasiswa({
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={
           Platform.OS === 'ios' ? 'padding' : undefined
         }>

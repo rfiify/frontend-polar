@@ -1,16 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
   ImageSourcePropType,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { Payment, paymentsApi } from '../services/payments.api';
 
 type Props = {
   navigation?: any;
@@ -39,6 +40,8 @@ type TransactionItem = {
   actionType: 'receipt' | 'escrow';
 };
 
+const UNUSED_LEGACY_TRANSACTIONS: TransactionItem[] = [];
+/* Legacy fixture removed from display.
 const TRANSACTIONS: TransactionItem[] = [
   {
     id: '1',
@@ -125,11 +128,30 @@ const TRANSACTIONS: TransactionItem[] = [
     actionType: 'escrow',
   },
 ];
+*/
 
 export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
+  const [transactions, setTransactions] = useState<Payment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    paymentsApi
+      .transactions()
+      .then(result => active && setTransactions(result.data))
+      .catch(err =>
+        active && setError(err instanceof Error ? err.message : 'Gagal memuat transaksi.'),
+      )
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>
@@ -155,18 +177,18 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
             style={styles.monthFilterPill}
             activeOpacity={0.8}
             onPress={() =>
-              Alert.alert('Filter Periode', 'Menampilkan periode Februari 2025')
+              Alert.alert('Filter Periode', 'Gunakan filter backend jika tersedia.')
             }>
             <Image
               source={require('../assets/Mahasiswa/calendar.png')}
               style={styles.calendarAsset}
               resizeMode="contain"
             />
-            <Text style={styles.monthFilterText}>Februari 2025 ⌄</Text>
+            <Text style={styles.monthFilterText}>Semua Periode ⌄</Text>
           </TouchableOpacity>
 
           <View style={styles.countBadgePill}>
-            <Text style={styles.countBadgeBold}>4</Text>
+            <Text style={styles.countBadgeBold}>{transactions.length}</Text>
             <Text style={styles.countBadgeText}> Transaksi Terdata</Text>
           </View>
         </View>
@@ -176,7 +198,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           <View style={styles.activeStatusChip}>
             <Text style={styles.activeStatusChipText}>Semua Status</Text>
             <View style={styles.chipCountCircle}>
-              <Text style={styles.chipCountText}>4</Text>
+              <Text style={styles.chipCountText}>{transactions.length}</Text>
             </View>
           </View>
         </View>
@@ -185,133 +207,36 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
         <Text style={styles.sectionHeading}>Riwayat Mutasi Dana</Text>
 
         {/* List Kartu Mutasi Dana */}
-        {TRANSACTIONS.map(item => (
-          <View
-            key={item.id}
-            style={[
-              styles.trxCard,
-              { borderLeftWidth: 3.5, borderLeftColor: item.accentColor },
-            ]}>
-            {/* Baris Atas: Ikon + Judul + Nominal & Status */}
-            <View style={styles.trxTopRow}>
-              <View
-                style={[styles.trxIconBox, { backgroundColor: item.iconBg }]}>
-                <Image
-                  source={item.iconAsset}
-                  style={[styles.trxIconAsset, { tintColor: item.iconTint }]}
-                  resizeMode="contain"
-                />
-              </View>
-
-              <View style={styles.trxMetaCol}>
-                <View style={styles.trxTitleAmountRow}>
-                  <Text style={styles.trxTitle} numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text
-                    style={
-                      item.amountIsPositive
-                        ? styles.trxAmountGreen
-                        : styles.trxAmountDark
-                    }>
-                    {item.amount}
-                  </Text>
-                </View>
-
-                <View style={styles.trxClientStatusRow}>
-                  <Text style={styles.trxClientBlue} numberOfLines={1}>
-                    {item.client}
-                  </Text>
-                  <View
-                    style={
-                      item.statusType === 'success'
-                        ? styles.pillSuccess
-                        : styles.pillPending
-                    }>
-                    <View
-                      style={
-                        item.statusType === 'success'
-                          ? styles.dotSuccess
-                          : styles.dotPending
-                      }
-                    />
-                    <Text
-                      style={
-                        item.statusType === 'success'
-                          ? styles.textSuccess
-                          : styles.textPending
-                      }>
-                      {item.statusLabel}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.trxProjectName}>{item.project}</Text>
-              </View>
+        {loading ? (
+          <Text style={styles.sectionHeading}>Memuat transaksi...</Text>
+        ) : error ? (
+          <TouchableOpacity
+            onPress={() => {
+              setLoading(true);
+              setError(null);
+              paymentsApi
+                .transactions()
+                .then(r => setTransactions(r.data))
+                .catch(e =>
+                  setError(e instanceof Error ? e.message : 'Gagal memuat transaksi.'),
+                )
+                .finally(() => setLoading(false));
+            }}>
+            <Text style={styles.sectionHeading}>
+              {error} — Ketuk untuk coba lagi
+            </Text>
+          </TouchableOpacity>
+        ) : transactions.length === 0 ? (
+          <Text style={styles.sectionHeading}>Belum ada transaksi.</Text>
+        ) : (
+          transactions.map((item: Payment) => (
+            <View key={String(item.payment_id ?? item.id)} style={styles.trxCard}>
+              <Text style={styles.trxTitle}>{String(item.gig_title ?? 'Transaksi POLAR')}</Text>
+              <Text style={styles.trxAmountDark}>{String(item.amount ?? '-')}</Text>
+              <Text style={{ color: '#596771', marginTop: 6 }}>{String(item.payment_status ?? item.status ?? '-')}</Text>
             </View>
-
-            {/* Inner Box Rincian Bruto / Catatan Escrow */}
-            <View style={styles.trxDetailBox}>
-              {item.boxNote ? (
-                <Text style={styles.trxBoxNote}>{item.boxNote}</Text>
-              ) : (
-                <View style={styles.trxBrutoRow}>
-                  <Text style={styles.trxBrutoLabel}>{item.boxTitle}</Text>
-                  <Text style={styles.trxBrutoValue}>{item.boxAmount}</Text>
-                </View>
-              )}
-
-              <View style={styles.trxRefRow}>
-                <Text style={styles.trxRefText}>{item.refId}</Text>
-                <Text style={styles.trxDateText}>{item.dateTime}</Text>
-              </View>
-            </View>
-
-            {/* Footer Kartu */}
-            <View style={styles.trxFooterRow}>
-              <View style={styles.trxFooterLeft}>
-                <Image
-                  source={item.footerIcon}
-                  style={styles.trxFooterAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.trxFooterLabel}>{item.footerLabel}</Text>
-              </View>
-
-              {item.actionType === 'receipt' ? (
-                <TouchableOpacity
-                  style={styles.receiptButton}
-                  activeOpacity={0.8}
-                  onPress={() =>
-                    Alert.alert(
-                      'Bukti Resi',
-                      `Menampilkan bukti transaksi ${item.title}`,
-                    )
-                  }>
-                  <Image
-                    source={require('../assets/Mahasiswa/document.png')}
-                    style={styles.receiptAsset}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.receiptButtonText}>Lihat Bukti Resi</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() =>
-                    Alert.alert(
-                      'Status Escrow',
-                      'Dana sedang ditahan POLAR Escrow menunggu persetujuan klien.',
-                    )
-                  }>
-                  <Text style={styles.escrowLinkText}>
-                    Cek Status Escrow →
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        ))}
+          ))
+        )}
       </ScrollView>
     </View>
   );

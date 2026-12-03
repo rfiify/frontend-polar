@@ -1,44 +1,49 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Image,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
 };
 
-export default function LupaPasswordMahasiswa({navigation}: Props) {
+export default function LupaPasswordMahasiswa({ navigation }: Props) {
   const [method, setMethod] = useState<'email' | 'whatsapp'>('email');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (method === 'email') {
-      navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', {
-        email: email.trim(),
-        method: 'email',
-      });
+      if (!email.trim()) {
+        Alert.alert('Email wajib diisi', 'Masukkan alamat email akun POLAR Anda.');
+        return;
+      }
+      try {
+        await authService.forgotPassword(email.trim());
+        navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', { email: email.trim(), method: 'email' });
+      } catch (error: any) {
+        Alert.alert('Gagal meminta reset', error?.message || 'Tidak dapat terhubung ke backend.');
+      }
     } else {
-      navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', {
-        whatsapp: whatsapp.trim(),
-        method: 'whatsapp',
-      });
+      Alert.alert('Metode belum tersedia', 'Pemulihan saat ini menggunakan email.');
     }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -300,7 +305,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-start',
     marginRight: 4,
-    transform: [{translateY: 7}],
+    transform: [{ translateY: 7 }],
   },
 
   backText: {
@@ -315,7 +320,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     marginLeft: 2,
-    transform: [{translateY: 7}],
+    transform: [{ translateY: 7 }],
   },
 
   profileCircle: {
@@ -325,7 +330,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#063452',
     justifyContent: 'center',
     alignItems: 'center',
-    transform: [{translateY: 7}],
+    transform: [{ translateY: 7 }],
   },
 
   profileIcon: {

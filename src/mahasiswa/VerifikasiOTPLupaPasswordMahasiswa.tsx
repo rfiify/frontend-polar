@@ -1,15 +1,17 @@
-import React, {useRef, useState} from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
+  View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 type Props = {
   navigation: any;
@@ -55,21 +57,28 @@ export default function VerifikasiOTPLupaPasswordMahasiswa({
     }
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const enteredOtp = otp.join('');
-
     if (enteredOtp.length !== 6) {
-      console.log('OTP belum lengkap');
+      Alert.alert('Kode OTP belum lengkap', 'Masukkan 6 digit kode OTP.');
       return;
     }
-
-    console.log('OTP Reset Password:', enteredOtp);
-
-    navigation.navigate('ResetPasswordMahasiswa');
+    try {
+      await authService.verifyResetOtp(email, enteredOtp);
+      navigation.navigate('ResetPasswordMahasiswa', { email, otp: enteredOtp });
+    } catch (error: any) {
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
+    }
   };
 
-  const handleResend = () => {
-    console.log('Kirim ulang OTP');
+  const handleResend = async () => {
+    try {
+      const result = await authService.resendResetOtp(email);
+      const preview = (result as any)?.data?.otp_preview;
+      Alert.alert('OTP dikirim ulang', preview ? `Kode testing: ${preview}` : 'Kode OTP baru telah dikirim.');
+    } catch (error: any) {
+      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   return (
@@ -123,25 +132,25 @@ export default function VerifikasiOTPLupaPasswordMahasiswa({
             </Text>
 
             {/* SUBTITLE */}
-<Text style={styles.subtitle}>
-  Kami telah mengirimkan kode verifikasi 6 digit
-  {'\n'}
-  {isWhatsApp
-    ? 'ke nomor WhatsApp Anda.'
-    : 'ke email kampus Anda.'}
-</Text>
+            <Text style={styles.subtitle}>
+              Kami telah mengirimkan kode verifikasi 6 digit
+              {'\n'}
+              {isWhatsApp
+                ? 'ke nomor WhatsApp Anda.'
+                : 'ke email kampus Anda.'}
+            </Text>
 
-{destination ? (
-  <Text style={styles.emailText}>
-    {destination}
-  </Text>
-) : (
-  <Text style={styles.emailText}>
-    {isWhatsApp
-      ? 'Nomor WhatsApp Terdaftar'
-      : 'Email Kampus Polinela'}
-  </Text>
-)}
+            {destination ? (
+              <Text style={styles.emailText}>
+                {destination}
+              </Text>
+            ) : (
+              <Text style={styles.emailText}>
+                {isWhatsApp
+                  ? 'Nomor WhatsApp Terdaftar'
+                  : 'Email Kampus Polinela'}
+              </Text>
+            )}
 
             {/* OTP CARD */}
             <View style={styles.card}>
@@ -181,11 +190,11 @@ export default function VerifikasiOTPLupaPasswordMahasiswa({
               <View style={styles.infoBox}>
                 <Text style={styles.infoIcon}>ⓘ</Text>
 
-            <Text style={styles.infoText}>
-              Masukkan kode OTP 6 digit yang telah
-              dikirimkan ke{' '}
-              {isWhatsApp ? 'WhatsApp Anda.' : 'email Anda.'}
-            </Text>
+                <Text style={styles.infoText}>
+                  Masukkan kode OTP 6 digit yang telah
+                  dikirimkan ke{' '}
+                  {isWhatsApp ? 'WhatsApp Anda.' : 'email Anda.'}
+                </Text>
               </View>
 
               {/* VERIFY BUTTON */}
@@ -264,56 +273,56 @@ const styles = StyleSheet.create({
 
   /* HEADER */
 
-header: {
-  height: 88,
-  paddingHorizontal: 18,
-  paddingTop: 16,
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  backgroundColor: '#F4F8FC',
-  borderBottomWidth: 1,
-  borderBottomColor: '#E8EFF4',
-},
+  header: {
+    height: 88,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F4F8FC',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EFF4',
+  },
 
-headerLeft: {
-  flexDirection: 'row',
-  alignItems: 'center',
-},
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
 
-backButton: {
-  width: 38,
-  height: 40,
-  justifyContent: 'center',
-  alignItems: 'flex-start',
-  marginRight: 4,
-  transform: [{translateY: 7}],
-},
+  backButton: {
+    width: 38,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginRight: 4,
+    transform: [{ translateY: 7 }],
+  },
 
-backText: {
-  color: '#062D47',
-  fontSize: 36,
-  lineHeight: 40,
-  fontWeight: '300',
-},
+  backText: {
+    color: '#062D47',
+    fontSize: 36,
+    lineHeight: 40,
+    fontWeight: '300',
+  },
 
-headerTitle: {
-  color: '#062D47',
-  fontSize: 16,
-  fontWeight: '800',
-  marginLeft: 2,
-  transform: [{translateY: 7}],
-},
+  headerTitle: {
+    color: '#062D47',
+    fontSize: 16,
+    fontWeight: '800',
+    marginLeft: 2,
+    transform: [{ translateY: 7 }],
+  },
 
-profileCircle: {
-  width: 36,
-  height: 36,
-  borderRadius: 18,
-  backgroundColor: '#063452',
-  justifyContent: 'center',
-  alignItems: 'center',
-  transform: [{translateY: 7}],
-},
+  profileCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#063452',
+    justifyContent: 'center',
+    alignItems: 'center',
+    transform: [{ translateY: 7 }],
+  },
 
   profileIcon: {
     color: '#FFFFFF',

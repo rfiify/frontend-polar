@@ -1565,8 +1565,8 @@ const styles = StyleSheet.create({
   },
 
   closeImage: {
-    width: 24,
-    height: 24,
+    width: 18,
+    height: 18,
   },
 
   headerTitle: {

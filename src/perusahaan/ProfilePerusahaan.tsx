@@ -48,8 +48,8 @@ const ProfilePerusahaan = ({navigation}: any) => {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-        translucent={false}
+        backgroundColor="#F7F9FC"
+        translucent={true}
         hidden={false}
       />
 
@@ -57,18 +57,16 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
         {/* =====================================================
             HEADER
-            ===================================================== */}
+        ===================================================== */}
 
-        <View style={styles.headerWrapper}>
-          <PerusahaanHeader
-            navigation={navigation}
-            title="Profile"
-          />
-        </View>
+        <PerusahaanHeader
+          navigation={navigation}
+          title="Profile"
+        />
 
         {/* =====================================================
             CONTENT
-            ===================================================== */}
+        ===================================================== */}
 
         <ScrollView
           style={styles.scrollView}
@@ -78,7 +76,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           {/* ===================================================
               PROFILE HERO
-              =================================================== */}
+          =================================================== */}
 
           <View style={styles.profileHero}>
 
@@ -213,7 +211,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           {/* ===================================================
               INFORMASI PERUSAHAAN
-              =================================================== */}
+          =================================================== */}
 
           <Text style={styles.sectionTitle}>
             INFORMASI PERUSAHAAN
@@ -337,7 +335,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           {/* ===================================================
               KEAMANAN
-              =================================================== */}
+          =================================================== */}
 
           <View style={styles.securityTitleRow}>
 
@@ -442,7 +440,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           {/* ===================================================
               LOGOUT
-              =================================================== */}
+          =================================================== */}
 
           <TouchableOpacity
             activeOpacity={0.8}
@@ -463,7 +461,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
           {/* ===================================================
               FOOTER
-              =================================================== */}
+          =================================================== */}
 
           <View style={styles.footerInfo}>
 
@@ -485,7 +483,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
 
         {/* =====================================================
             NAVBAR
-            ===================================================== */}
+        ===================================================== */}
 
         <PerusahaanNavbar
           navigation={navigation}
@@ -510,11 +508,6 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#F7F9FC',
-  },
-
-  headerWrapper: {
-    paddingTop: 20,
     backgroundColor: '#F7F9FC',
   },
 

@@ -12,11 +12,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import PerusahaanNavbar from './PerusahaanNavbar';
-
-const logoPolar = require('../assets/logoPolar.png');
-
-const iconBell = require('../assets/iconBell.png');
-const iconProfile = require('../assets/iconProfile.png');
+import PerusahaanHeader from './PerusahaanHeader';
 
 const iconCompany = require('../assets/perusahaan/iconCompany.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
@@ -363,85 +359,10 @@ const DashboardPerusahaan = ({navigation}: any) => {
           HEADER
       ========================================================= */}
 
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-
-          {/* LOGO POLAR */}
-          <Image
-            source={logoPolar}
-            style={styles.logoPolar}
-            resizeMode="contain"
-          />
-
-          <View style={styles.headerInfo}>
-            <View style={styles.polarRow}>
-
-              <Text style={styles.polarText}>
-                POLAR
-              </Text>
-
-              <View style={styles.mitraBadge}>
-                <Text style={styles.mitraText}>
-                  Mitra
-                </Text>
-              </View>
-
-            </View>
-
-            <Text style={styles.berandaText}>
-              Beranda
-            </Text>
-          </View>
-        </View>
-
-        {/* HEADER KANAN */}
-        <View style={styles.headerRight}>
-
-          {/* NOTIFIKASI */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.notificationButton}
-            onPress={() =>
-              navigation.navigate(
-                'NotifikasiPerusahaan',
-              )
-            }>
-
-            <Image
-              source={iconBell}
-              style={styles.bellImage}
-              resizeMode="contain"
-            />
-
-            {hasUnreadNotification && (
-              <View
-                style={
-                  styles.headerNotificationDot
-                }
-              />
-            )}
-
-          </TouchableOpacity>
-
-          {/* PROFILE */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.profileButton}
-            onPress={() =>
-              navigation.navigate(
-                'ProfilPerusahaan',
-              )
-            }>
-
-            <Image
-              source={iconProfile}
-              style={styles.profileImage}
-              resizeMode="contain"
-            />
-
-          </TouchableOpacity>
-        </View>
-      </View>
+      <PerusahaanHeader
+        navigation={navigation}
+        title="Beranda"
+      />
 
       {/* =========================================================
           CONTENT
@@ -867,7 +788,7 @@ const DashboardPerusahaan = ({navigation}: any) => {
               }>
 
               <Image
-                source={iconBell}
+                source={iconCheck}
                 style={
                   styles.emptyNotificationImage
                 }
@@ -924,126 +845,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-  },
-
-  // ============================================================
-  // HEADER
-  // ============================================================
-
-  header: {
-    height: 94,
-    backgroundColor: '#F8FAFD',
-
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 11,
-
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
-  },
-
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  logoPolar: {
-    width: 38,
-    height: 38,
-  },
-
-  headerInfo: {
-    marginLeft: 8,
-  },
-
-  polarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  polarText: {
-    color: '#082F47',
-    fontSize: 20,
-    lineHeight: 22,
-    fontWeight: '800',
-  },
-
-  mitraBadge: {
-    marginLeft: 5,
-
-    backgroundColor: '#C6E2F8',
-
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-
-    borderRadius: 8,
-  },
-
-  mitraText: {
-    color: '#326B8A',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-
-  berandaText: {
-    color: '#555C61',
-    fontSize: 11,
-    marginTop: 2,
-  },
-
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  notificationButton: {
-    width: 36,
-    height: 38,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    marginRight: 6,
-  },
-
-  bellImage: {
-    width: 22,
-    height: 22,
-  },
-
-  headerNotificationDot: {
-    position: 'absolute',
-
-    width: 6,
-    height: 6,
-
-    borderRadius: 3,
-
-    backgroundColor: '#326B8A',
-
-    top: 3,
-    right: 1,
-  },
-
-  profileButton: {
-    width: 38,
-    height: 38,
-
-    borderRadius: 19,
-
-    backgroundColor: '#002D46',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  profileImage: {
-    width: 22,
-    height: 22,
   },
 
   // ============================================================

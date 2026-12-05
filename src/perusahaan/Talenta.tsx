@@ -213,6 +213,7 @@ const Talenta = ({navigation}: any) => {
             <Text style={styles.candidateName}>
               {item.nama}
             </Text>
+
             <Image
               source={iconVerified}
               style={styles.verifiedIcon}
@@ -233,6 +234,7 @@ const Talenta = ({navigation}: any) => {
             style={styles.smallBadgeIcon}
             resizeMode="contain"
           />
+
           <Text style={styles.candidateBadgeText}>
             {item.badge}
           </Text>
@@ -241,6 +243,7 @@ const Talenta = ({navigation}: any) => {
         {item.id === '1' && (
           <View style={styles.candidateBadge}>
             <View style={styles.blueDot} />
+
             <Text style={styles.candidateBadgeText}>
               {item.status}
             </Text>
@@ -352,12 +355,11 @@ const Talenta = ({navigation}: any) => {
         barStyle="dark-content"
       />
 
-      <View style={styles.headerWrapper}>
-        <PerusahaanHeader
-          navigation={navigation}
-          title="Talenta"
-        />
-      </View>
+      {/* HEADER SAMA SEPERTI HALAMAN CHAT */}
+      <PerusahaanHeader
+        navigation={navigation}
+        title="Talenta"
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -680,11 +682,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-  },
-
-  headerWrapper: {
-    paddingTop: 20,
-    backgroundColor: '#F8FAFD',
   },
 
   scrollContent: {

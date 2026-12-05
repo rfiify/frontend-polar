@@ -12,57 +12,42 @@ import {
   TouchableOpacity,
   View,
   Modal,
+  Image,
 } from 'react-native';
 
 import {
   pick,
   types,
-  isCancel,
+  isErrorWithCode,
+  errorCodes,
 } from '@react-native-documents/picker';
 
-// Recognizable Bold Arrow Component
-const BoldArrow = ({ direction = 'left', color = '#062D47', size = 20 }: { direction?: 'left' | 'right', color?: string, size?: number }) => {
-  const isRight = direction === 'right';
-  const thickness = size * 0.12;
-  const headSize = size * 0.42;
+import RegistrasiPerusahaanHeader from './RegistrasiPerusahaanHeader';
 
-  return (
-    <View style={{
-      width: size,
-      height: size,
-      justifyContent: 'center',
-      alignItems: 'center',
-      transform: [{ rotate: isRight ? '180deg' : '0deg' }]
-    }}>
-      <View style={{
-        width: size * 0.75,
-        height: thickness,
-        backgroundColor: color,
-        borderRadius: thickness / 2,
-        position: 'absolute',
-      }} />
-      <View style={{
-        position: 'absolute',
-        left: size * 0.08,
-        width: headSize,
-        height: headSize,
-        borderTopWidth: thickness,
-        borderLeftWidth: thickness,
-        borderColor: color,
-        transform: [{ rotate: '-45deg' }],
-        borderTopLeftRadius: 1.5
-      }} />
-    </View>
-  );
-};
+// ============================================================
+// ASSETS
+// ============================================================
+
+const iconChevronDown = require('../assets/perusahaan/lengkapiProfil/iconChevronDown.png');
+const iconLock = require('../assets/perusahaan/lengkapiProfil/iconLock.png');
+const iconUpload = require('../assets/perusahaan/lengkapiProfil/iconUpload.png');
+const iconDocument = require('../assets/perusahaan/lengkapiProfil/iconDocument.png');
+const iconShield = require('../assets/perusahaan/lengkapiProfil/iconShield.png');
+const iconInfo = require('../assets/perusahaan/lengkapiProfil/iconInfo.png');
+const iconSend = require('../assets/perusahaan/lengkapiProfil/iconSend.png');
+const iconHourglass = require('../assets/perusahaan/lengkapiProfil/iconHourglass.png');
+
+// ============================================================
+// COMPONENT
+// ============================================================
 
 const LengkapiProfilPerusahaan = ({navigation, route}: any) => {
-  const emailTerdaftar =
-    route?.params?.email || 'hrd@mitrafirdaus.co.id';
+  // ==========================================================
+  // STATE
+  // ==========================================================
 
-  // ============================================================
-  // FORM STATE
-  // ============================================================
+  const emailTerdaftar =
+    route?.params?.email || 'kontak@perusahaan.com';
 
   const [namaPerusahaan, setNamaPerusahaan] = useState('');
   const [jenisPerusahaan, setJenisPerusahaan] = useState('');
@@ -71,329 +56,1195 @@ const LengkapiProfilPerusahaan = ({navigation, route}: any) => {
   const [telepon, setTelepon] = useState('');
   const [website, setWebsite] = useState('');
 
-  // ============================================================
-  // DOKUMEN STATE
-  // ============================================================
+  const [dokumenUtama, setDokumenUtama] =
+    useState<any>(null);
 
-  const [dokumenUtama, setDokumenUtama] = useState<any>(null);
   const [dokumenPendukung, setDokumenPendukung] =
     useState<any>(null);
 
-  // ============================================================
-  // MODAL STATE
-  // ============================================================
-  const [showModal, setShowModal] = useState(false);
+  const [showVerificationModal, setShowVerificationModal] =
+    useState(false);
 
-  // ============================================================
-  // HANDLERS
-  // ============================================================
+  const [showJenisModal, setShowJenisModal] =
+    useState(false);
+
+  // ==========================================================
+  // DROPDOWN JENIS PERUSAHAAN
+  // ==========================================================
 
   const handlePilihJenis = () => {
+    setShowJenisModal(true);
+  };
+
+  const pilihJenisPerusahaan = (jenis: string) => {
+    setJenisPerusahaan(jenis);
+    setShowJenisModal(false);
+  };
+
+  // ==========================================================
+  // VALIDASI FILE
+  // ==========================================================
+
+  const isFileAllowed = (file: any) => {
+    const name = file?.name || '';
+    const type = file?.type || '';
+    const nativeType = file?.nativeType || '';
+
+    const extensionAllowed =
+      /\.(pdf|jpg|jpeg|png)$/i.test(name);
+
+    const mimeAllowed =
+      type === 'application/pdf' ||
+      type === 'image/jpeg' ||
+      type === 'image/png' ||
+      type?.startsWith('image/') ||
+      nativeType === 'application/pdf' ||
+      nativeType?.startsWith('image/');
+
+    return extensionAllowed || mimeAllowed;
+  };
+
+  // ==========================================================
+  // ERROR DOCUMENT PICKER
+  // ==========================================================
+
+  const handlePickerError = (error: unknown) => {
+    if (isErrorWithCode(error)) {
+      if (
+        error.code ===
+        errorCodes.OPERATION_CANCELED
+      ) {
+        return;
+      }
+
+      if (
+        error.code ===
+        errorCodes.IN_PROGRESS
+      ) {
+        Alert.alert(
+          'Picker Sedang Dibuka',
+          'Tunggu sampai pemilih dokumen selesai.',
+        );
+        return;
+      }
+
+      if (
+        error.code ===
+        errorCodes.UNABLE_TO_OPEN_FILE_TYPE
+      ) {
+        Alert.alert(
+          'Tidak Bisa Membuka Dokumen',
+          'Pemilih dokumen tidak dapat dibuka pada perangkat ini.',
+        );
+        return;
+      }
+
+      console.log(
+        'Document picker error:',
+        error,
+      );
+
+      Alert.alert(
+        'Gagal Memilih File',
+        'Terjadi kesalahan saat membuka pemilih dokumen.',
+      );
+
+      return;
+    }
+
+    console.log(
+      'Unknown document picker error:',
+      error,
+    );
+
     Alert.alert(
-      'Jenis Perusahaan',
-      'Pilih jenis badan usaha',
-      [
-        { text: 'PT', onPress: () => setJenisPerusahaan('PT (Perseroan Terbatas)') },
-        { text: 'CV', onPress: () => setJenisPerusahaan('CV (Commanditaire Vennootschap)') },
-        { text: 'Firma', onPress: () => setJenisPerusahaan('Firma') },
-        { text: 'Yayasan', onPress: () => setJenisPerusahaan('Yayasan') },
-        { text: 'Batal', style: 'cancel' },
-      ],
+      'Gagal Memilih File',
+      'Terjadi kesalahan saat memilih dokumen.',
     );
   };
 
-  const isFileAllowed = (file: any) => {
-    const mimeType = (file?.type || '').toLowerCase();
-    const fileName = (file?.name || '').toLowerCase();
-    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
-    return allowedExtensions.some(ext => fileName.endsWith(ext)) || mimeType.includes('pdf') || mimeType.includes('image');
-  };
+  // ==========================================================
+  // PILIH DOKUMEN UTAMA
+  // ==========================================================
 
   const handleUploadUtama = async () => {
     try {
-      const results = await pick({ type: [types.pdf, types.images], copyTo: 'cachesDirectory' });
-      const result = results?.[0];
-      if (!result) return;
-      if (!isFileAllowed(result)) {
-        Alert.alert('Format Tidak Didukung', 'Pilih file PDF, JPG, JPEG, atau PNG.');
+      console.log(
+        'Membuka document picker untuk dokumen utama...',
+      );
+
+      const results = await pick({
+        type: [types.pdf, types.images],
+        allowMultiSelection: false,
+        mode: 'import',
+      });
+
+      const file = Array.isArray(results)
+        ? results[0]
+        : results;
+
+      console.log(
+        'Hasil dokumen utama:',
+        file,
+      );
+
+      if (!file) {
         return;
       }
-      if (result.size && result.size > 5 * 1024 * 1024) {
-        Alert.alert('Ukuran Terlalu Besar', 'Maksimal 5MB.');
+
+      // ------------------------------------------------------
+      // VALIDASI FORMAT
+      // ------------------------------------------------------
+
+      if (!isFileAllowed(file)) {
+        Alert.alert(
+          'Format Tidak Didukung',
+          'Silakan pilih file PDF, JPG, JPEG, atau PNG.',
+        );
         return;
       }
-      setDokumenUtama(result);
+
+      // ------------------------------------------------------
+      // VALIDASI UKURAN
+      // ------------------------------------------------------
+
+      if (
+        file.size &&
+        file.size > 5 * 1024 * 1024
+      ) {
+        Alert.alert(
+          'Ukuran File Terlalu Besar',
+          'Ukuran file maksimal 5 MB.',
+        );
+        return;
+      }
+
+      // ------------------------------------------------------
+      // SIMPAN FILE KE STATE
+      // ------------------------------------------------------
+
+      setDokumenUtama(file);
+
+      Alert.alert(
+        'Dokumen Dipilih',
+        `${file.name || 'Dokumen'} berhasil dipilih.`,
+      );
     } catch (error) {
-      if (!isCancel(error)) Alert.alert('Gagal', 'Terjadi kesalahan saat memilih file.');
+      handlePickerError(error);
     }
   };
+
+  // ==========================================================
+  // PILIH DOKUMEN PENDUKUNG
+  // ==========================================================
 
   const handleUploadPendukung = async () => {
     try {
-      const results = await pick({ type: [types.pdf, types.images], copyTo: 'cachesDirectory' });
-      const result = results?.[0];
-      if (!result) return;
-      if (!isFileAllowed(result)) {
-        Alert.alert('Format Tidak Didukung', 'Pilih file PDF, JPG, JPEG, atau PNG.');
+      console.log(
+        'Membuka document picker untuk dokumen pendukung...',
+      );
+
+      const results = await pick({
+        type: [types.pdf, types.images],
+        allowMultiSelection: false,
+        mode: 'import',
+      });
+
+      const file = Array.isArray(results)
+        ? results[0]
+        : results;
+
+      console.log(
+        'Hasil dokumen pendukung:',
+        file,
+      );
+
+      if (!file) {
         return;
       }
-      if (result.size && result.size > 5 * 1024 * 1024) {
-        Alert.alert('Ukuran Terlalu Besar', 'Maksimal 5MB.');
+
+      // ------------------------------------------------------
+      // VALIDASI FORMAT
+      // ------------------------------------------------------
+
+      if (!isFileAllowed(file)) {
+        Alert.alert(
+          'Format Tidak Didukung',
+          'Silakan pilih file PDF, JPG, JPEG, atau PNG.',
+        );
         return;
       }
-      setDokumenPendukung(result);
+
+      // ------------------------------------------------------
+      // VALIDASI UKURAN
+      // ------------------------------------------------------
+
+      if (
+        file.size &&
+        file.size > 5 * 1024 * 1024
+      ) {
+        Alert.alert(
+          'Ukuran File Terlalu Besar',
+          'Ukuran file maksimal 5 MB.',
+        );
+        return;
+      }
+
+      // ------------------------------------------------------
+      // SIMPAN FILE KE STATE
+      // ------------------------------------------------------
+
+      setDokumenPendukung(file);
+
+      Alert.alert(
+        'Dokumen Dipilih',
+        `${file.name || 'Dokumen'} berhasil dipilih.`,
+      );
     } catch (error) {
-      if (!isCancel(error)) Alert.alert('Gagal', 'Terjadi kesalahan saat memilih file.');
+      handlePickerError(error);
     }
   };
+
+  // ==========================================================
+  // FORMAT UKURAN FILE
+  // ==========================================================
+
+  const formatFileSize = (
+    size?: number | null,
+  ) => {
+    if (!size) {
+      return 'Ukuran tidak diketahui';
+    }
+
+    if (size < 1024) {
+      return `${size} B`;
+    }
+
+    if (size < 1024 * 1024) {
+      return `${(
+        size / 1024
+      ).toFixed(1)} KB`;
+    }
+
+    return `${(
+      size /
+      (1024 * 1024)
+    ).toFixed(1)} MB`;
+  };
+
+  // ==========================================================
+  // KIRIM
+  // ==========================================================
 
   const handleKirim = () => {
-    if (!namaPerusahaan.trim() || !jenisPerusahaan || !bidangUsaha.trim() || !alamat.trim() || !telepon.trim() || !dokumenUtama) {
-      Alert.alert('Data Belum Lengkap', 'Silakan lengkapi semua data wajib yang bertanda (*).');
+    if (!namaPerusahaan.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Nama perusahaan wajib diisi.',
+      );
       return;
     }
-    setShowModal(true);
+
+    if (!jenisPerusahaan.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Jenis perusahaan wajib dipilih.',
+      );
+      return;
+    }
+
+    if (!bidangUsaha.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Bidang usaha wajib diisi.',
+      );
+      return;
+    }
+
+    if (!alamat.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Alamat perusahaan wajib diisi.',
+      );
+      return;
+    }
+
+    if (!telepon.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Nomor telepon perusahaan wajib diisi.',
+      );
+      return;
+    }
+
+    if (!dokumenUtama) {
+      Alert.alert(
+        'Dokumen Belum Ada',
+        'Silakan upload dokumen legalitas utama.',
+      );
+      return;
+    }
+
+    // ========================================================
+    // BUKA POPUP VERIFIKASI
+    // ========================================================
+
+    setShowVerificationModal(true);
   };
 
-  const formatFileSize = (size?: number) => {
-    if (!size) return '';
-    if (size < 1024) return `${size} B`;
-    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-  };
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor="#F7F9FC"
+      />
 
-      <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {/* HEADER */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <View style={styles.logoContainer}>
-            <View style={styles.logoBox}>
-              <Text style={styles.logoP}>P</Text>
-            </View>
-            <Text style={styles.logoText}>POLAR</Text>
-          </View>
-          <TouchableOpacity style={styles.profileCircle}>
-            <View style={styles.profileIconInner}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
-            </View>
-          </TouchableOpacity>
-        </View>
+      <RegistrasiPerusahaanHeader
+        onBack={() => navigation.goBack()}
+      />
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={
+          Platform.OS === 'ios'
+            ? 'padding'
+            : undefined
+        }>
+
+        <ScrollView
+          contentContainerStyle={
+            styles.container
+          }
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled">
+
+          {/* ================================================== */}
+          {/* JUDUL */}
+          {/* ================================================== */}
+
           <View style={styles.pageIntro}>
-            <View style={styles.stepBadge}>
-               <Text style={styles.stepBadgeText}>🏁 Tahap 2 dari 2: Profil & Legalitas</Text>
-            </View>
-            <Text style={styles.pageTitle}>Lengkapi Profil Perusahaan</Text>
+            <Text style={styles.pageTitle}>
+              Lengkapi Profil Perusahaan
+            </Text>
+
             <Text style={styles.pageSubtitle}>
-              Lengkapi informasi dan dokumen perusahaan untuk proses verifikasi Admin POLAR.
+              Lengkapi informasi dan dokumen
+              perusahaan untuk proses verifikasi
+              Admin POLAR.
             </Text>
           </View>
 
-          {/* FORM CARD */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Informasi Perusahaan</Text>
-            <Text style={styles.cardDescription}>Masukkan informasi dasar mengenai perusahaan Anda.</Text>
+          {/* ================================================== */}
+          {/* INFORMASI PERUSAHAAN */}
+          {/* ================================================== */}
 
-            <Text style={styles.label}>Nama Perusahaan <Text style={styles.required}>*</Text></Text>
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>
+              Informasi Perusahaan
+            </Text>
+
+            <Text
+              style={styles.sectionDescription}>
+              Masukkan informasi dasar mengenai
+              perusahaan Anda.
+            </Text>
+
+            {/* NAMA PERUSAHAAN */}
+
+            <Text style={styles.label}>
+              Nama Perusahaan
+              <Text style={styles.required}>
+                {' '}
+                *
+              </Text>
+            </Text>
+
             <TextInput
               style={styles.input}
-              value={namaPerusahaan}
-              onChangeText={setNamaPerusahaan}
               placeholder="Masukkan nama resmi perusahaan"
-              placeholderTextColor="#8A9BAA"
+              placeholderTextColor="#7C8996"
+              value={namaPerusahaan}
+              onChangeText={
+                setNamaPerusahaan
+              }
             />
 
-            <Text style={styles.label}>Jenis Perusahaan <Text style={styles.required}>*</Text></Text>
-            <TouchableOpacity style={styles.selectInput} onPress={handlePilihJenis}>
-              <Text style={[styles.selectText, !jenisPerusahaan && {color: '#8A9BAA'}]}>
-                {jenisPerusahaan || 'Pilih jenis badan usaha'}
+            {/* JENIS PERUSAHAAN */}
+
+            <Text style={styles.label}>
+              Jenis Perusahaan
+              <Text style={styles.required}>
+                {' '}
+                *
               </Text>
-              <Text style={styles.chevronDown}>▼</Text>
+            </Text>
+
+            <TouchableOpacity
+              style={styles.dropdown}
+              activeOpacity={0.7}
+              onPress={
+                handlePilihJenis
+              }>
+
+              <Text
+                style={[
+                  styles.dropdownText,
+                  !jenisPerusahaan &&
+                    styles.placeholderText,
+                ]}>
+                {jenisPerusahaan ||
+                  'Pilih jenis badan usaha'}
+              </Text>
+
+              <Image
+                source={iconChevronDown}
+                style={
+                  styles.chevronIcon
+                }
+                resizeMode="contain"
+              />
             </TouchableOpacity>
 
-            <Text style={styles.label}>Bidang Usaha <Text style={styles.required}>*</Text></Text>
+            {/* BIDANG USAHA */}
+
+            <Text style={styles.label}>
+              Bidang Usaha
+              <Text style={styles.required}>
+                {' '}
+                *
+              </Text>
+            </Text>
+
             <TextInput
               style={styles.input}
-              value={bidangUsaha}
-              onChangeText={setBidangUsaha}
               placeholder="Contoh: Teknologi Informasi, Agrikultur"
-              placeholderTextColor="#8A9BAA"
+              placeholderTextColor="#7C8996"
+              value={bidangUsaha}
+              onChangeText={
+                setBidangUsaha
+              }
             />
 
-            <Text style={styles.label}>Alamat Perusahaan <Text style={styles.required}>*</Text></Text>
+            {/* ALAMAT */}
+
+            <Text style={styles.label}>
+              Alamat Perusahaan
+              <Text style={styles.required}>
+                {' '}
+                *
+              </Text>
+            </Text>
+
             <TextInput
-              style={[styles.input, styles.textArea]}
+              style={[
+                styles.input,
+                styles.textArea,
+              ]}
+              placeholder="Masukkan alamat lengkap operasional atau kantor pusat"
+              placeholderTextColor="#7C8996"
               value={alamat}
               onChangeText={setAlamat}
-              placeholder="Masukkan alamat lengkap operasional atau kantor pusat"
-              placeholderTextColor="#8A9BAA"
               multiline
+              textAlignVertical="top"
             />
 
-            <Text style={styles.label}>Nomor Telepon Perusahaan <Text style={styles.required}>*</Text></Text>
-            <View style={styles.inputWrapperPhone}>
-               <Text style={styles.countryCode}>+62</Text>
-               <TextInput
-                style={styles.inputPhone}
-                value={telepon}
-                onChangeText={setTelepon}
-                placeholder="812-3456-7890 / (021) 555-0123"
-                placeholderTextColor="#8A9BAA"
-                keyboardType="phone-pad"
+            {/* TELEPON */}
+
+            <Text style={styles.label}>
+              Nomor Telepon Perusahaan
+              <Text style={styles.required}>
+                {' '}
+                *
+              </Text>
+            </Text>
+
+            <TextInput
+              style={styles.input}
+              placeholder="+62  812-3456-7890 / (021) 555-0123"
+              placeholderTextColor="#7C8996"
+              value={telepon}
+              onChangeText={setTelepon}
+              keyboardType="phone-pad"
+            />
+
+            {/* EMAIL */}
+
+            <View
+              style={
+                styles.emailLabelRow
+              }>
+
+              <Text
+                style={styles.labelEmail}>
+                Email Perusahaan
+              </Text>
+
+              <View
+                style={
+                  styles.registeredBadge
+                }>
+
+                <Text
+                  style={
+                    styles.registeredText
+                  }>
+                  Terdaftar
+                </Text>
+
+              </View>
+            </View>
+
+            <View
+              style={
+                styles.emailInputWrapper
+              }>
+
+              <TextInput
+                style={styles.emailInput}
+                placeholder="kontak@perusahaan.com"
+                placeholderTextColor="#7C8996"
+                value={emailTerdaftar}
+                editable={false}
+              />
+
+              <Image
+                source={iconLock}
+                style={
+                  styles.emailLockIcon
+                }
+                resizeMode="contain"
               />
             </View>
 
-            <View style={styles.emailHeaderRow}>
-               <Text style={styles.labelNoMargin}>Email Perusahaan</Text>
-               <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedText}>Terdaftar</Text>
-               </View>
-            </View>
-            <View style={styles.emailDisplayBox}>
-               <Text style={styles.emailText}>{emailTerdaftar}</Text>
-               <Text style={styles.lockIconSmall}>🔒</Text>
-            </View>
-            <Text style={styles.emailHelper}>Email akun yang didaftarkan pada tahap awal.</Text>
+            <Text
+              style={styles.emailHelper}>
+              Email akun yang didaftarkan pada
+              tahap awal.
+            </Text>
 
-            <Text style={styles.label}>Website Perusahaan (Opsional)</Text>
+            {/* WEBSITE */}
+
+            <View
+              style={
+                styles.websiteLabelRow
+              }>
+
+              <Text
+                style={styles.labelEmail}>
+                Website Perusahaan
+              </Text>
+
+              <Text
+                style={
+                  styles.optionalText
+                }>
+                (Opsional)
+              </Text>
+            </View>
+
             <TextInput
               style={styles.input}
+              placeholder="https://www.perusahaan.com"
+              placeholderTextColor="#7C8996"
               value={website}
               onChangeText={setWebsite}
-              placeholder="https://www.perusahaan.com"
-              placeholderTextColor="#8A9BAA"
               autoCapitalize="none"
+              keyboardType="url"
             />
           </View>
 
-          {/* LEGALITY CARD */}
+          {/* ================================================== */}
+          {/* DOKUMEN LEGALITAS */}
+          {/* ================================================== */}
+
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Dokumen Legalitas</Text>
-            <Text style={styles.cardDescription}>Unggah dokumen resmi sebagai bukti identitas dan legalitas perusahaan.</Text>
+            <Text style={styles.sectionTitle}>
+              Dokumen Legalitas
+            </Text>
 
-            <View style={styles.docLabelRow}>
-               <Text style={styles.labelSmall}>Dokumen Legalitas Utama <Text style={styles.required}>*</Text></Text>
-               <Text style={styles.docExample}>NIB / Akta / NPWP / SIUP</Text>
+            <Text
+              style={styles.sectionDescription}>
+              Unggah dokumen resmi sebagai bukti
+              identitas dan legalitas perusahaan.
+            </Text>
+
+            {/* DOKUMEN UTAMA */}
+
+            <View
+              style={
+                styles.documentTitleRow
+              }>
+
+              <Text
+                style={
+                  styles.labelDocument
+                }>
+                Dokumen Legalitas Utama
+                <Text style={styles.required}>
+                  {' '}
+                  *
+                </Text>
+              </Text>
+
+              <Text
+                style={
+                  styles.documentExamples
+                }>
+                NIB / Akta / NPWP / SIUP
+              </Text>
             </View>
 
             <TouchableOpacity
-               style={[styles.uploadBox, dokumenUtama && styles.uploadBoxActive]}
-               onPress={handleUploadUtama}
-            >
-               <View style={styles.uploadIconCircle}>
-                  <Text style={styles.uploadIcon}>{dokumenUtama ? '✓' : '↑'}</Text>
-               </View>
-               <Text style={styles.uploadTitle}>{dokumenUtama ? dokumenUtama.name : 'Unggah Dokumen Legalitas'}</Text>
-               <Text style={styles.uploadSubTitle}>
-                  {dokumenUtama ? `${formatFileSize(dokumenUtama.size)} • Ganti` : 'Format PDF, JPG, atau PNG (Maks. 5MB)'}
-               </Text>
-            </TouchableOpacity>
+              style={
+                styles.mainUploadBox
+              }
+              activeOpacity={0.75}
+              onPress={
+                handleUploadUtama
+              }>
 
-            <View style={styles.docLabelRow}>
-               <Text style={styles.labelSmall}>Dokumen Pendukung</Text>
-               <Text style={styles.docExample}>Surat Kuasa / SK / Portofolio</Text>
-            </View>
-            <TouchableOpacity
-               style={[styles.uploadBoxSmall, dokumenPendukung && styles.uploadBoxActive]}
-               onPress={handleUploadPendukung}
-            >
-               <View style={styles.uploadIconCircleSmall}>
-                  <Text style={styles.uploadIconSmall}>{dokumenPendukung ? '✓' : '+'}</Text>
-               </View>
-               <View style={{flex:1}}>
-                  <Text style={styles.uploadTitleSmall}>{dokumenPendukung ? dokumenPendukung.name : 'Unggah Dokumen Pendukung'}</Text>
-                  <Text style={styles.uploadSubTitleSmall}>
-                     {dokumenPendukung ? formatFileSize(dokumenPendukung.size) : 'Opsional • PDF, JPG, PNG (Maks. 5MB)'}
+              <View
+                style={
+                  styles.uploadCircle
+                }>
+
+                <Image
+                  source={
+                    dokumenUtama
+                      ? iconDocument
+                      : iconUpload
+                  }
+                  style={
+                    styles.mainUploadIcon
+                  }
+                  resizeMode="contain"
+                />
+              </View>
+
+              {dokumenUtama ? (
+                <>
+                  <Text
+                    style={
+                      styles.mainUploadTitle
+                    }
+                    numberOfLines={1}>
+
+                    {dokumenUtama.name ||
+                      'Dokumen berhasil dipilih'}
                   </Text>
-               </View>
+
+                  <Text
+                    style={
+                      styles.mainUploadSubtitle
+                    }>
+
+                    {formatFileSize(
+                      dokumenUtama.size,
+                    )}
+
+                    {'  •  '}
+                    Ketuk untuk mengganti
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text
+                    style={
+                      styles.mainUploadTitle
+                    }>
+                    Unggah Dokumen Legalitas
+                  </Text>
+
+                  <Text
+                    style={
+                      styles.mainUploadSubtitle
+                    }>
+                    Format PDF, JPG, atau PNG
+                    (Maks. 5MB)
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
 
-            <View style={styles.noteBox}>
-               <Text style={styles.noteIcon}>✓</Text>
-               <Text style={styles.noteText}>Pastikan dokumen yang diunggah terbaca dengan jelas, masih dalam masa berlaku, dan nama tertera identik dengan profil badan usaha.</Text>
+            {/* DOKUMEN PENDUKUNG HEADER */}
+
+            <View
+              style={
+                styles.supportHeader
+              }>
+
+              <Text
+                style={
+                  styles.labelDocument
+                }>
+                Dokumen{'\n'}Pendukung
+              </Text>
+
+              <Text
+                style={
+                  styles.supportExamples
+                }>
+                Surat Kuasa / SK /{'\n'}
+                Portofolio
+              </Text>
+            </View>
+
+            {/* DOKUMEN PENDUKUNG */}
+
+            <TouchableOpacity
+              style={
+                styles.supportUploadBox
+              }
+              activeOpacity={0.75}
+              onPress={
+                handleUploadPendukung
+              }>
+
+              <Image
+                source={
+                  dokumenPendukung
+                    ? iconDocument
+                    : iconUpload
+                }
+                style={
+                  styles.supportIcon
+                }
+                resizeMode="contain"
+              />
+
+              <View
+                style={
+                  styles.supportTextContainer
+                }>
+
+                {dokumenPendukung ? (
+                  <>
+                    <Text
+                      style={
+                        styles.supportUploadTitle
+                      }
+                      numberOfLines={1}>
+
+                      {dokumenPendukung.name ||
+                        'Dokumen berhasil dipilih'}
+                    </Text>
+
+                    <Text
+                      style={
+                        styles.supportUploadSubtitle
+                      }>
+
+                      {formatFileSize(
+                        dokumenPendukung.size,
+                      )}
+
+                      {'  •  '}
+                      Ketuk untuk mengganti
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text
+                      style={
+                        styles.supportUploadTitle
+                      }>
+                      Unggah Dokumen Pendukung
+                    </Text>
+
+                    <Text
+                      style={
+                        styles.supportUploadSubtitle
+                      }>
+                      Opsional • PDF, JPG, PNG
+                      (Maks. 5M)
+                    </Text>
+                  </>
+                )}
+              </View>
+            </TouchableOpacity>
+
+            {/* CATATAN DOKUMEN */}
+
+            <View
+              style={
+                styles.documentNotice
+              }>
+
+              <Image
+                source={iconShield}
+                style={
+                  styles.noticeIcon
+                }
+                resizeMode="contain"
+              />
+
+              <Text
+                style={
+                  styles.noticeText
+                }>
+                Pastikan dokumen yang diunggah
+                terbaca dengan jelas, masih dalam
+                masa berlaku, dan nama tertera
+                identik dengan profil badan usaha.
+              </Text>
             </View>
           </View>
 
-          {/* VERIFICATION INFO */}
-          <View style={styles.verifInfoBox}>
-             <View style={styles.verifInfoHeader}>
-                <View style={styles.verifInfoIconCircle}>
-                   <Text style={styles.verifInfoIcon}>i</Text>
-                </View>
-                <Text style={styles.verifInfoTitle}>Informasi Verifikasi</Text>
-             </View>
-             <Text style={styles.verifInfoText}>
-               Setelah seluruh data dan dokumen dikirim, Admin POLAR akan melakukan pemeriksaan keabsahan. Anda akan menerima pemberitahuan melalui email setelah hasil verifikasi tersedia (maksimal 1-2 hari kerja).
-             </Text>
+          {/* ================================================== */}
+          {/* INFORMASI VERIFIKASI */}
+          {/* ================================================== */}
+
+          <View
+            style={
+              styles.verificationBox
+            }>
+
+            <Image
+              source={iconInfo}
+              style={
+                styles.verificationIcon
+              }
+              resizeMode="contain"
+            />
+
+            <View
+              style={
+                styles.verificationContent
+              }>
+
+              <Text
+                style={
+                  styles.verificationTitle
+                }>
+                Informasi Verifikasi
+              </Text>
+
+              <Text
+                style={
+                  styles.verificationText
+                }>
+                Setelah seluruh data dan dokumen
+                dikirim, Admin POLAR akan melakukan
+                pemeriksaan keabsahan. Anda akan
+                menerima pemberitahuan melalui email
+                setelah hasil verifikasi tersedia
+                (maksimal 1-2 hari kerja).
+              </Text>
+            </View>
           </View>
 
-          {/* SUBMIT BUTTON */}
-          <TouchableOpacity style={styles.submitBtn} onPress={handleKirim} activeOpacity={0.8}>
-             <Text style={styles.submitBtnText}>Kirim untuk Verifikasi</Text>
-             <Text style={styles.submitBtnArrow}>→</Text>
+          {/* ================================================== */}
+          {/* BUTTON KIRIM */}
+          {/* ================================================== */}
+
+          <TouchableOpacity
+            style={
+              styles.submitButton
+            }
+            activeOpacity={0.85}
+            onPress={handleKirim}>
+
+            <Text
+              style={styles.submitText}>
+              Kirim untuk Verifikasi
+            </Text>
+
+            <Image
+              source={iconSend}
+              style={styles.sendIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
-          <Text style={styles.disclaimerText}>Dengan menekan tombol di atas, Anda menyatakan bahwa data yang diisi adalah benar dan dapat dipertanggungjawabkan.</Text>
+
+          <Text
+            style={styles.disclaimer}>
+            Dengan menekan tombol di atas, Anda
+            menyatakan bahwa data yang diisi adalah
+            benar dan dapat dipertanggungjawabkan.
+          </Text>
+
+          <View
+            style={styles.bottomSpace}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* =====================================================
-          VERIFICATION PENDING MODAL
-      ===================================================== */}
-      <Modal
-        visible={showModal}
-        transparent={true}
-        animationType="fade"
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {/* Hourglass Icon */}
-            <View style={styles.hourglassWrapper}>
-              <View style={styles.hourglassCircleMain}>
-                <View style={styles.hourglassIconContainer}>
-                  <View style={styles.hourglassTop} />
-                  <View style={styles.hourglassBottom} />
-                </View>
-              </View>
-            </View>
+      {/* ====================================================== */}
+      {/* MODAL JENIS PERUSAHAAN */}
+      {/* ====================================================== */}
 
-            <Text style={styles.modalTitle}>Pengajuan Sedang Diverifikasi</Text>
-            <Text style={styles.modalSubtitle}>
-              Data profil dan berkas perusahaan Anda sedang ditinjau oleh Admin POLAR Polinela.
+      <Modal
+        visible={showJenisModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() =>
+          setShowJenisModal(false)
+        }>
+
+        <View
+          style={
+            styles.modalOverlay
+          }>
+
+          <View
+            style={
+              styles.jenisModalCard
+            }>
+
+            <Text
+              style={
+                styles.jenisModalTitle
+              }>
+              Pilih Jenis Badan Usaha
             </Text>
 
-            {/* Email Box */}
-            <View style={styles.modalEmailCard}>
-              <Text style={styles.modalEmailLabel}>
-                Hasil verifikasi (Disetujui / Ditolak) akan dikirimkan melalui email:
+            <Text
+              style={
+                styles.jenisModalSubtitle
+              }>
+              Pilih jenis badan usaha perusahaan Anda
+            </Text>
+
+            <TouchableOpacity
+              style={
+                styles.jenisOption
+              }
+              activeOpacity={0.7}
+              onPress={() =>
+                pilihJenisPerusahaan(
+                  'PT',
+                )
+              }>
+
+              <Text
+                style={
+                  styles.jenisOptionText
+                }>
+                PT
               </Text>
-              <Text style={styles.modalEmailValue}>{emailTerdaftar}</Text>
-              <Text style={styles.modalEstimation}>Estimasi peninjauan: 1-2 hari kerja</Text>
+
+              <Text
+                style={
+                  styles.jenisOptionArrow
+                }>
+                ›
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={
+                styles.jenisOption
+              }
+              activeOpacity={0.7}
+              onPress={() =>
+                pilihJenisPerusahaan(
+                  'CV',
+                )
+              }>
+
+              <Text
+                style={
+                  styles.jenisOptionText
+                }>
+                CV
+              </Text>
+
+              <Text
+                style={
+                  styles.jenisOptionArrow
+                }>
+                ›
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={
+                styles.jenisOption
+              }
+              activeOpacity={0.7}
+              onPress={() =>
+                pilihJenisPerusahaan(
+                  'Firma',
+                )
+              }>
+
+              <Text
+                style={
+                  styles.jenisOptionText
+                }>
+                Firma
+              </Text>
+
+              <Text
+                style={
+                  styles.jenisOptionArrow
+                }>
+                ›
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={
+                styles.jenisOption
+              }
+              activeOpacity={0.7}
+              onPress={() =>
+                pilihJenisPerusahaan(
+                  'Yayasan',
+                )
+              }>
+
+              <Text
+                style={
+                  styles.jenisOptionText
+                }>
+                Yayasan
+              </Text>
+
+              <Text
+                style={
+                  styles.jenisOptionArrow
+                }>
+                ›
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={
+                styles.cancelJenisButton
+              }
+              activeOpacity={0.7}
+              onPress={() =>
+                setShowJenisModal(false)
+              }>
+
+              <Text
+                style={
+                  styles.cancelJenisText
+                }>
+                Batal
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* ====================================================== */}
+      {/* MODAL PENGAJUAN SEDANG DIVERIFIKASI */}
+      {/* ====================================================== */}
+
+      <Modal
+        visible={showVerificationModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() =>
+          setShowVerificationModal(false)
+        }>
+
+        <View
+          style={
+            styles.verificationModalOverlay
+          }>
+
+          <View
+            style={
+              styles.verificationModalCard
+            }>
+
+            {/* ICON JAM PASIR */}
+
+            <View
+              style={
+                styles.hourglassCircle
+              }>
+
+              <Image
+                source={iconHourglass}
+                style={
+                  styles.hourglassIcon
+                }
+                resizeMode="contain"
+              />
+
             </View>
 
-            {/* Selesai Button */}
+            {/* TITLE */}
+
+            <Text
+              style={
+                styles.verificationModalTitle
+              }>
+              Pengajuan Sedang Diverifikasi
+            </Text>
+
+            {/* DESCRIPTION */}
+
+            <Text
+              style={
+                styles.verificationModalDescription
+              }>
+              Data profil dan berkas perusahaan Anda
+              {'\n'}
+              sedang ditinjau oleh Admin POLAR Polinela.
+            </Text>
+
+            {/* EMAIL BOX */}
+
+            <View
+              style={
+                styles.verificationEmailBox
+              }>
+
+              <Text
+                style={
+                  styles.verificationEmailText
+                }>
+                Hasil verifikasi (Disetujui / Ditolak) akan
+                {'\n'}
+                dikirimkan melalui email:
+              </Text>
+
+              <Text
+                style={
+                  styles.verificationEmailAddress
+                }>
+                {emailTerdaftar}
+              </Text>
+
+              <Text
+                style={
+                  styles.verificationEstimate
+                }>
+                Estimasi peninjauan: 1–2 hari kerja
+              </Text>
+
+            </View>
+
+            {/* SELESAI */}
+
             <TouchableOpacity
-              style={styles.selesaiButton}
+              style={
+                styles.verificationDoneButton
+              }
               activeOpacity={0.8}
               onPress={() => {
-                setShowModal(false);
-                navigation.navigate('RoleSelection');
-              }}
-            >
-              <View style={styles.selesaiBtnContent}>
-                <Text style={styles.selesaiButtonText}>Selesai</Text>
-                <View style={{ marginLeft: 8 }}>
-                  <BoldArrow direction="right" color="#FFFFFF" size={16} />
-                </View>
-              </View>
+                setShowVerificationModal(false);
+                navigation.navigate('LoginPerusahaan');
+              }}>
+
+              <Text
+                style={
+                  styles.verificationDoneText
+                }>
+                Selesai →
+              </Text>
+
             </TouchableOpacity>
+
           </View>
         </View>
       </Modal>
@@ -402,100 +1253,604 @@ const LengkapiProfilPerusahaan = ({navigation, route}: any) => {
   );
 };
 
+// ============================================================
+// STYLES
+// ============================================================
+
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
-  header: {
-    height: Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 40,
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F7F9FC',
+  },
+
+  flex: {
+    flex: 1,
+  },
+
+  container: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 30,
+  },
+
+  // ==========================================================
+  // INTRO
+  // ==========================================================
+
+  pageIntro: {
+    marginBottom: 18,
+  },
+
+  pageTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#062D47',
+    marginBottom: 6,
+  },
+
+  pageSubtitle: {
+    fontSize: 14,
+    lineHeight: 19,
+    color: '#5F6872',
+  },
+
+  // ==========================================================
+  // CARD
+  // ==========================================================
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 11,
+    paddingHorizontal: 15,
+    paddingVertical: 16,
+    marginBottom: 15,
+  },
+
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#173F5B',
+    marginBottom: 3,
+  },
+
+  sectionDescription: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: '#606A73',
+    marginBottom: 8,
+  },
+
+  // ==========================================================
+  // LABEL
+  // ==========================================================
+
+  label: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#243743',
+    marginTop: 12,
+    marginBottom: 7,
+  },
+
+  required: {
+    color: '#D83A3A',
+  },
+
+  // ==========================================================
+  // INPUT
+  // ==========================================================
+
+  input: {
+    height: 48,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    fontSize: 14,
+    color: '#243743',
+    backgroundColor: '#EAF5FF',
+  },
+
+  textArea: {
+    height: 86,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+
+  // ==========================================================
+  // DROPDOWN
+  // ==========================================================
+
+  dropdown: {
+    height: 48,
+    borderRadius: 10,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
+    backgroundColor: '#EAF5FF',
   },
-  backButton: { paddingRight: 10 },
-  backArrow: { fontSize: 28, color: '#062D47', fontWeight: 'bold' },
-  logoContainer: { flexDirection: 'row', alignItems: 'center' },
-  logoBox: { width: 34, height: 34, borderRadius: 8, backgroundColor: '#062D47', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  logoP: { color: '#FFFFFF', fontSize: 20, fontWeight: 'bold' },
-  logoText: { color: '#062D47', fontSize: 22, fontWeight: 'bold', letterSpacing: 1 },
-  profileCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#062D47', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
-  profileIconInner: { alignItems: 'center', marginTop: 4 },
-  profileHead: { width: 11, height: 11, borderRadius: 5.5, backgroundColor: '#FFF' },
-  profileBody: { width: 22, height: 12, borderRadius: 6, backgroundColor: '#FFF', marginTop: 1 },
-  scrollContent: { flexGrow: 1, paddingBottom: 40, backgroundColor: '#F8FAFC' },
-  pageIntro: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 },
-  stepBadge: { alignSelf: 'flex-start', backgroundColor: '#E1EEF6', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, marginBottom: 12 },
-  stepBadgeText: { color: '#286184', fontSize: 12, fontWeight: 'bold' },
-  pageTitle: { fontSize: 24, fontWeight: 'bold', color: '#062D47', marginBottom: 8 },
-  pageSubtitle: { fontSize: 14, color: '#596771', lineHeight: 22 },
-  card: { marginHorizontal: 20, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 },
-  cardTitle: { fontSize: 18, fontWeight: 'bold', color: '#062D47', marginBottom: 4 },
-  cardDescription: { fontSize: 14, color: '#8A9BAA', marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: 'bold', color: '#062D47', marginBottom: 8 },
-  labelNoMargin: { fontSize: 14, fontWeight: 'bold', color: '#062D47' },
-  required: { color: '#C53030' },
-  input: { height: 56, backgroundColor: '#F4F8FC', borderRadius: 12, paddingHorizontal: 16, fontSize: 15, color: '#062D47', marginBottom: 16 },
-  textArea: { height: 100, paddingTop: 16, textAlignVertical: 'top' },
-  selectInput: { height: 56, backgroundColor: '#F4F8FC', borderRadius: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  selectText: { fontSize: 15, color: '#062D47' },
-  chevronDown: { fontSize: 12, color: '#8A9BAA' },
-  inputWrapperPhone: { height: 56, backgroundColor: '#F4F8FC', borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 16 },
-  countryCode: { fontSize: 15, fontWeight: 'bold', color: '#062D47', marginRight: 12 },
-  inputPhone: { flex: 1, fontSize: 15, color: '#062D47' },
-  emailHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  verifiedBadge: { backgroundColor: '#E1EEF6', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  verifiedText: { color: '#286184', fontSize: 11, fontWeight: 'bold' },
-  emailDisplayBox: { height: 56, backgroundColor: '#EDF4FB', borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
-  emailText: { flex: 1, fontSize: 15, color: '#596771' },
-  lockIconSmall: { fontSize: 16, color: '#8A9BAA' },
-  emailHelper: { fontSize: 12, color: '#8A9BAA', marginTop: 6, marginBottom: 16 },
-  docLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 10, marginBottom: 8 },
-  labelSmall: { fontSize: 14, fontWeight: 'bold', color: '#062D47' },
-  docExample: { fontSize: 12, color: '#286184', fontWeight: '500' },
-  uploadBox: { height: 140, backgroundColor: '#F4F8FC', borderRadius: 16, borderStyle: 'dashed', borderWidth: 1.5, borderColor: '#D1E2EF', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  uploadBoxActive: { backgroundColor: '#E1EEF6', borderColor: '#286184', borderStyle: 'solid' },
-  uploadIconCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#D1E2EF', justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
-  uploadIcon: { fontSize: 24, color: '#286184', fontWeight: 'bold' },
-  uploadTitle: { fontSize: 15, fontWeight: 'bold', color: '#062D47', textAlign: 'center' },
-  uploadSubTitle: { fontSize: 12, color: '#8A9BAA', textAlign: 'center', marginTop: 4 },
-  uploadBoxSmall: { height: 70, backgroundColor: '#F4F8FC', borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 4 },
-  uploadIconCircleSmall: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#D1E2EF', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  uploadIconSmall: { fontSize: 20, color: '#286184', fontWeight: 'bold' },
-  uploadTitleSmall: { fontSize: 14, fontWeight: 'bold', color: '#062D47' },
-  uploadSubTitleSmall: { fontSize: 11, color: '#8A9BAA', marginTop: 2 },
-  noteBox: { flexDirection: 'row', backgroundColor: '#E1EEF6', padding: 12, borderRadius: 12, marginTop: 16 },
-  noteIcon: { fontSize: 14, color: '#286184', marginRight: 8, fontWeight: 'bold' },
-  noteText: { flex: 1, fontSize: 12, color: '#596771', lineHeight: 18 },
-  verifInfoBox: { marginHorizontal: 20, backgroundColor: '#EBF4FA', padding: 16, borderRadius: 16, marginBottom: 24 },
-  verifInfoHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  verifInfoIconCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#286184', justifyContent: 'center', alignItems: 'center', marginRight: 10 },
-  verifInfoIcon: { color: '#286184', fontSize: 12, fontWeight: 'bold' },
-  verifInfoTitle: { fontSize: 15, fontWeight: 'bold', color: '#062D47' },
-  verifInfoText: { fontSize: 13, color: '#596771', lineHeight: 20, paddingLeft: 34 },
-  submitBtn: { marginHorizontal: 20, height: 56, backgroundColor: '#062D47', borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  submitBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
-  submitBtnArrow: { color: '#FFFFFF', fontSize: 24, marginLeft: 12, fontWeight: 'bold' },
-  disclaimerText: { fontSize: 12, color: '#8A9BAA', textAlign: 'center', marginHorizontal: 30, lineHeight: 18 },
 
-  // MODAL STYLES
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(5, 32, 48, 0.7)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-  modalContent: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 24, paddingVertical: 32, paddingHorizontal: 24, alignItems: 'center', elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.25, shadowRadius: 10 },
-  hourglassWrapper: { marginBottom: 20 },
-  hourglassCircleMain: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#F1F8FF', justifyContent: 'center', alignItems: 'center' },
-  hourglassIconContainer: { width: 22, height: 28, justifyContent: 'space-between', alignItems: 'center' },
-  hourglassTop: { width: 0, height: 0, borderLeftWidth: 11, borderRightWidth: 11, borderTopWidth: 13, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#063452' },
-  hourglassBottom: { width: 0, height: 0, borderLeftWidth: 11, borderRightWidth: 11, borderBottomWidth: 13, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#063452' },
-  modalTitle: { fontSize: 22, fontWeight: 'bold', color: '#062D47', textAlign: 'center', marginBottom: 12 },
-  modalSubtitle: { fontSize: 15, color: '#596771', textAlign: 'center', lineHeight: 22, marginBottom: 24 },
-  modalEmailCard: { width: '100%', backgroundColor: '#F4F8FC', borderRadius: 16, padding: 18, alignItems: 'center', marginBottom: 32, borderWidth: 1, borderColor: '#EBF2F7' },
-  modalEmailLabel: { fontSize: 13, color: '#596771', textAlign: 'center', marginBottom: 10 },
-  modalEmailValue: { fontSize: 17, fontWeight: 'bold', color: '#062D47', marginBottom: 10 },
-  modalEstimation: { fontSize: 13, color: '#8A9BAA', fontWeight: '500' },
-  selesaiButton: { width: '100%', height: 56, backgroundColor: '#1B3D54', borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  selesaiBtnContent: { flexDirection: 'row', alignItems: 'center' },
-  selesaiButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
+  dropdownText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#243743',
+  },
+
+  placeholderText: {
+    color: '#56636E',
+  },
+
+  chevronIcon: {
+    width: 12,
+    height: 12,
+    marginLeft: 8,
+  },
+
+  // ==========================================================
+  // EMAIL
+  // ==========================================================
+
+  emailLabelRow: {
+    marginTop: 12,
+    marginBottom: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  labelEmail: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#243743',
+  },
+
+  registeredBadge: {
+    backgroundColor: '#DCECF8',
+    borderRadius: 11,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+  },
+
+  registeredText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#456779',
+  },
+
+  emailInputWrapper: {
+    height: 48,
+    borderRadius: 10,
+    backgroundColor: '#EAF5FF',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  emailInput: {
+    flex: 1,
+    height: 48,
+    paddingHorizontal: 14,
+    fontSize: 14,
+    color: '#52616D',
+  },
+
+  emailLockIcon: {
+    width: 18,
+    height: 18,
+    marginRight: 13,
+  },
+
+  emailHelper: {
+    fontSize: 11.5,
+    color: '#68747E',
+    marginTop: 6,
+  },
+
+  // ==========================================================
+  // WEBSITE
+  // ==========================================================
+
+  websiteLabelRow: {
+    marginTop: 14,
+    marginBottom: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  optionalText: {
+    fontSize: 11,
+    color: '#69757E',
+    marginLeft: 5,
+  },
+
+  // ==========================================================
+  // DOCUMENT
+  // ==========================================================
+
+  labelDocument: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#243743',
+  },
+
+  documentTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    marginTop: 5,
+    marginBottom: 8,
+  },
+
+  documentExamples: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#287093',
+    marginLeft: 5,
+  },
+
+  mainUploadBox: {
+    minHeight: 116,
+    borderRadius: 10,
+    backgroundColor: '#EAF5FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    paddingVertical: 13,
+  },
+
+  uploadCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#A9DFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+
+  mainUploadIcon: {
+    width: 21,
+    height: 21,
+  },
+
+  mainUploadTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#173F5B',
+    textAlign: 'center',
+    maxWidth: '90%',
+  },
+
+  mainUploadSubtitle: {
+    fontSize: 11.5,
+    color: '#596874',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+
+  supportHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    marginBottom: 8,
+  },
+
+  supportExamples: {
+    fontSize: 10.5,
+    lineHeight: 15,
+    color: '#3C4A54',
+    textAlign: 'left',
+    width: 125,
+  },
+
+  supportUploadBox: {
+    minHeight: 65,
+    borderRadius: 10,
+    backgroundColor: '#EAF5FF',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  supportIcon: {
+    width: 24,
+    height: 24,
+    marginRight: 12,
+  },
+
+  supportTextContainer: {
+    flex: 1,
+  },
+
+  supportUploadTitle: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#173F5B',
+    marginBottom: 3,
+  },
+
+  supportUploadSubtitle: {
+    fontSize: 11,
+    color: '#68747E',
+  },
+
+  documentNotice: {
+    backgroundColor: '#E1F0FF',
+    borderRadius: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 11,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+
+  noticeIcon: {
+    width: 18,
+    height: 18,
+    marginRight: 9,
+    marginTop: 1,
+  },
+
+  noticeText: {
+    flex: 1,
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: '#4E5E69',
+  },
+
+  // ==========================================================
+  // VERIFICATION
+  // ==========================================================
+
+  verificationBox: {
+    backgroundColor: '#D5ECFF',
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 13,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+
+  verificationIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 10,
+    marginTop: 1,
+  },
+
+  verificationContent: {
+    flex: 1,
+  },
+
+  verificationTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#173F5B',
+    marginBottom: 6,
+  },
+
+  verificationText: {
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: '#4F5E68',
+  },
+
+  // ==========================================================
+  // BUTTON
+  // ==========================================================
+
+  submitButton: {
+    height: 49,
+    borderRadius: 11,
+    backgroundColor: '#002E47',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  submitText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+
+  sendIcon: {
+    width: 17,
+    height: 17,
+    marginLeft: 8,
+  },
+
+  disclaimer: {
+    fontSize: 10.5,
+    lineHeight: 15,
+    color: '#5F6972',
+    textAlign: 'center',
+    marginTop: 8,
+    paddingHorizontal: 10,
+  },
+
+  bottomSpace: {
+    height: 18,
+  },
+
+  // ==========================================================
+  // MODAL UMUM
+  // ==========================================================
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 25,
+  },
+
+  // ==========================================================
+  // MODAL JENIS PERUSAHAAN
+  // ==========================================================
+
+  jenisModalCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    paddingBottom: 15,
+  },
+
+  jenisModalTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#062D47',
+    marginBottom: 5,
+  },
+
+  jenisModalSubtitle: {
+    fontSize: 13,
+    color: '#68747E',
+    marginBottom: 15,
+  },
+
+  jenisOption: {
+    height: 49,
+    borderRadius: 10,
+    backgroundColor: '#EAF5FF',
+    paddingHorizontal: 15,
+    marginBottom: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  jenisOptionText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#173F5B',
+  },
+
+  jenisOptionArrow: {
+    fontSize: 24,
+    color: '#5B7483',
+    fontWeight: '400',
+  },
+
+  cancelJenisButton: {
+    height: 45,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 3,
+  },
+
+  cancelJenisText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#6A737B',
+  },
+
+  // ==========================================================
+  // MODAL PENGAJUAN SEDANG DIVERIFIKASI
+  // ==========================================================
+
+  verificationModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+
+  verificationModalCard: {
+    width: '100%',
+    maxWidth: 410,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    paddingHorizontal: 28,
+    paddingTop: 28,
+    paddingBottom: 26,
+    alignItems: 'center',
+  },
+
+  hourglassCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#EEF6FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 13,
+  },
+
+  hourglassIcon: {
+    width: 43,
+    height: 43,
+  },
+
+  verificationModalTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#253447',
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+
+  verificationModalDescription: {
+    fontSize: 15.5,
+    lineHeight: 23,
+    color: '#5E6670',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+
+  verificationEmailBox: {
+    width: '100%',
+    backgroundColor: '#F0F6FF',
+    borderWidth: 1,
+    borderColor: '#D8E7F7',
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginBottom: 22,
+  },
+
+  verificationEmailText: {
+    color: '#5E6670',
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+
+  verificationEmailAddress: {
+    color: '#173F5B',
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 5,
+    marginBottom: 9,
+    textAlign: 'center',
+  },
+
+  verificationEstimate: {
+    color: '#7B858F',
+    fontSize: 13,
+    textAlign: 'center',
+  },
+
+  verificationDoneButton: {
+    width: '100%',
+    height: 51,
+    backgroundColor: '#173F5B',
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  verificationDoneText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '500',
+  },
 });
+
 export default LengkapiProfilPerusahaan;

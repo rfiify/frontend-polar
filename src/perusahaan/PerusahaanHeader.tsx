@@ -15,6 +15,7 @@ import {
 
 const iconBell = require('../assets/iconBell.png');
 const iconProfile = require('../assets/iconProfile.png');
+const logoPolar = require('../assets/perusahaan/logoPolar.png');
 
 // ============================================================
 // SAFE AREA STATUS BAR
@@ -42,8 +43,13 @@ const PerusahaanHeader = ({
     StatusBar.setBarStyle('dark-content', true);
 
     if (Platform.OS === 'android') {
-      StatusBar.setBackgroundColor('#F7F9FC');
-      StatusBar.setTranslucent(true);
+      if (typeof StatusBar.setBackgroundColor === 'function') {
+        StatusBar.setBackgroundColor('#F7F9FC');
+      }
+
+      if (typeof StatusBar.setTranslucent === 'function') {
+        StatusBar.setTranslucent(true);
+      }
     }
   }, []);
 
@@ -73,9 +79,11 @@ const PerusahaanHeader = ({
         <View style={styles.leftContainer}>
 
           {/* LOGO POLAR */}
-          <View style={styles.logoBox}>
-            <Text style={styles.logoText}>P</Text>
-          </View>
+          <Image
+            source={logoPolar}
+            style={styles.logo}
+            resizeMode="contain"
+          />
 
           {/* NAMA + TITLE */}
           <View style={styles.brandContainer}>
@@ -201,25 +209,11 @@ const styles = StyleSheet.create({
   // LOGO POLAR
   // ==========================================================
 
-  logoBox: {
+  logo: {
     width: 38,
     height: 38,
 
-    borderRadius: 10,
-
-    backgroundColor: '#173B57',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
     marginRight: 10,
-  },
-
-  logoText: {
-    color: '#FFFFFF',
-
-    fontSize: 22,
-    fontWeight: '800',
   },
 
   // ==========================================================

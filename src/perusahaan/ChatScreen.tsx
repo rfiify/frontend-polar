@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,15 +11,11 @@ import {
 } from 'react-native';
 
 import PerusahaanNavbar from './PerusahaanNavbar';
+import PerusahaanHeader from './PerusahaanHeader';
 
 /* ============================================================
    ASSETS
 ============================================================ */
-
-const logoPolar = require('../assets/logoPolar.png');
-
-const iconNotification = require('../assets/iconBell.png');
-const iconProfile = require('../assets/iconProfile.png');
 
 const iconSearch = require('../assets/perusahaan/iconSearch.png');
 const iconFilter = require('../assets/perusahaan/iconFilter.png');
@@ -95,96 +90,16 @@ const ChatScreen = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
 
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F7FAFD"
-        translucent={false}
-      />
-
       <View style={styles.container}>
 
         {/* ====================================================
             HEADER
         ==================================================== */}
 
-        <View style={styles.header}>
-
-          <View style={styles.brandContainer}>
-
-            <View style={styles.logoBox}>
-              <Image
-                source={logoPolar}
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={styles.brandTextContainer}>
-
-              <View style={styles.brandNameRow}>
-
-                <Text style={styles.brandName}>
-                  POLAR
-                </Text>
-
-                <View style={styles.mitraBadge}>
-                  <Text style={styles.mitraText}>
-                    Mitra
-                  </Text>
-                </View>
-
-              </View>
-
-              <Text style={styles.chatLabel}>
-                Chat
-              </Text>
-
-            </View>
-
-          </View>
-
-
-          {/* HEADER KANAN */}
-
-          <View style={styles.headerRight}>
-
-            {/* NOTIFIKASI */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.notificationButton}
-              onPress={() =>
-                navigation.navigate('NotifikasiPerusahaan')
-              }
-            >
-              <Image
-                source={iconNotification}
-                style={styles.notificationIcon}
-                resizeMode="contain"
-              />
-
-              <View style={styles.notificationDot} />
-            </TouchableOpacity>
-
-
-            {/* PROFILE */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.profileButton}
-              onPress={() =>
-                navigation.navigate('ProfilPerusahaan')
-              }
-            >
-              <Image
-                source={iconProfile}
-                style={styles.profileIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-
-          </View>
-
-        </View>
-
+        <PerusahaanHeader
+          navigation={navigation}
+          title="Chat"
+        />
 
         {/* ====================================================
             CONTENT
@@ -472,148 +387,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F7FAFD',
-  },
-
-
-  /* ==========================================================
-     HEADER
-  ========================================================== */
-
-  header: {
-    height: 145,
-
-    paddingHorizontal: 20,
-
-    paddingTop: 65,
-    paddingBottom: 12,
-
-    backgroundColor: '#F7FAFD',
-
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  brandContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  logoBox: {
-    width: 46,
-    height: 46,
-
-    borderRadius: 9,
-
-    backgroundColor: '#123F5B',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    overflow: 'hidden',
-  },
-
-  logoImage: {
-    width: 36,
-    height: 36,
-  },
-
-  brandTextContainer: {
-    marginLeft: 9,
-  },
-
-  brandNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  brandName: {
-    color: '#102F43',
-
-    fontSize: 18,
-
-    fontWeight: '900',
-  },
-
-  mitraBadge: {
-    backgroundColor: '#A9DDF6',
-
-    borderRadius: 6,
-
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-
-    marginLeft: 5,
-  },
-
-  mitraText: {
-    color: '#24627E',
-
-    fontSize: 9,
-
-    fontWeight: '800',
-  },
-
-  chatLabel: {
-    color: '#4E5960',
-
-    fontSize: 10,
-
-    marginTop: 2,
-  },
-
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  notificationButton: {
-    width: 40,
-    height: 42,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    marginRight: 8,
-  },
-
-  notificationIcon: {
-    width: 25,
-    height: 25,
-  },
-
-  notificationDot: {
-    position: 'absolute',
-
-    top: 5,
-    right: 5,
-
-    width: 8,
-    height: 8,
-
-    borderRadius: 5,
-
-    backgroundColor: '#D52835',
-
-    borderWidth: 1.5,
-    borderColor: '#F7FAFD',
-  },
-
-  profileButton: {
-    width: 34,
-    height: 34,
-
-    borderRadius: 17,
-
-    backgroundColor: '#062E47',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  profileIcon: {
-    width: 20,
-    height: 20,
   },
 
 

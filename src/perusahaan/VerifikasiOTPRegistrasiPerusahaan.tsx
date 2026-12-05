@@ -12,45 +12,61 @@ import {
   Platform,
 } from 'react-native';
 
+import RegistrasiPerusahaanHeader from './RegistrasiPerusahaanHeader';
+
 type Props = {
   navigation: any;
   route: any;
 };
 
 // Recognizable Bold Arrow Component with improved alignment
-const BoldArrow = ({ direction = 'left', color = '#062D47', size = 20 }: { direction?: 'left' | 'right', color?: string, size?: number }) => {
+const BoldArrow = ({
+  direction = 'left',
+  color = '#062D47',
+  size = 20,
+}: {
+  direction?: 'left' | 'right';
+  color?: string;
+  size?: number;
+}) => {
   const isRight = direction === 'right';
   const thickness = size * 0.12;
   const headSize = size * 0.45;
 
   return (
-    <View style={{
-      width: size,
-      height: size,
-      justifyContent: 'center',
-      alignItems: 'center',
-      transform: [{ rotate: isRight ? '180deg' : '0deg' }]
-    }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        justifyContent: 'center',
+        alignItems: 'center',
+        transform: [{rotate: isRight ? '180deg' : '0deg'}],
+      }}>
       {/* Main Line - centered */}
-      <View style={{
-        width: size * 0.75,
-        height: thickness,
-        backgroundColor: color,
-        borderRadius: thickness / 2,
-        position: 'absolute',
-      }} />
+      <View
+        style={{
+          width: size * 0.75,
+          height: thickness,
+          backgroundColor: color,
+          borderRadius: thickness / 2,
+          position: 'absolute',
+        }}
+      />
+
       {/* Arrow Head (Chevron) - centered vertically with the line */}
-      <View style={{
-        position: 'absolute',
-        left: size * 0.08,
-        width: headSize,
-        height: headSize,
-        borderTopWidth: thickness,
-        borderLeftWidth: thickness,
-        borderColor: color,
-        transform: [{ rotate: '-45deg' }],
-        borderTopLeftRadius: thickness * 0.4
-      }} />
+      <View
+        style={{
+          position: 'absolute',
+          left: size * 0.08,
+          width: headSize,
+          height: headSize,
+          borderTopWidth: thickness,
+          borderLeftWidth: thickness,
+          borderColor: color,
+          transform: [{rotate: '-45deg'}],
+          borderTopLeftRadius: thickness * 0.4,
+        }}
+      />
     </View>
   );
 };
@@ -127,29 +143,9 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
             HEADER
         ===================================================== */}
 
-        <View style={styles.header}>
-          <View style={styles.headerContent}>
-
-            {/* PANAH KEMBALI */}
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              activeOpacity={0.7}>
-              <BoldArrow direction="left" color="#062D47" size={26} />
-            </TouchableOpacity>
-
-
-            {/* LOGO POLAR */}
-            <View style={styles.logoRow}>
-              <View style={styles.logoBox}>
-                <Text style={styles.logoP}>P</Text>
-              </View>
-              <Text style={styles.logoText}>POLAR</Text>
-            </View>
-
-          </View>
-        </View>
-
+        <RegistrasiPerusahaanHeader
+          onBack={() => navigation.goBack()}
+        />
 
         {/* =====================================================
             CONTENT
@@ -166,18 +162,15 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
             </View>
           </View>
 
-
           {/* TITLE */}
           <Text style={styles.title}>
             Verifikasi Email Perusahaan
           </Text>
 
-
           {/* DESCRIPTION */}
           <Text style={styles.description}>
             Masukkan 6 digit kode OTP yang kami kirimkan ke:
           </Text>
-
 
           {/* EMAIL */}
           <View style={styles.emailPill}>
@@ -185,22 +178,25 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
               <View style={styles.smallMailLeft} />
               <View style={styles.smallMailRight} />
             </View>
+
             <Text
               style={styles.emailText}
               numberOfLines={1}
               ellipsizeMode="middle">
               {email}
             </Text>
+
             <View style={styles.emailDivider} />
+
             <Text style={styles.timer}>
               04:45
             </Text>
           </View>
 
-
           {/* =====================================================
               OTP INPUT
           ===================================================== */}
+
           <View style={styles.otpContainer}>
             {otp.map((value, index) => (
               <TextInput
@@ -224,66 +220,84 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
             ))}
           </View>
 
-
           {/* =====================================================
               VERIFY BUTTON
           ===================================================== */}
+
           <TouchableOpacity
             style={styles.verifyButton}
             onPress={handleVerifikasi}
             activeOpacity={0.8}>
+
             <Text style={styles.verifyButtonText}>
-              Verifikasi &amp; Lanjutkan
+              Verifikasi & Lanjutkan
             </Text>
+
             <View style={styles.buttonArrowContainer}>
-              <BoldArrow direction="right" color="#FFFFFF" size={18} />
+              <BoldArrow
+                direction="right"
+                color="#FFFFFF"
+                size={18}
+              />
             </View>
           </TouchableOpacity>
-
 
           {/* =====================================================
               RESEND
           ===================================================== */}
+
           <View style={styles.resendRow}>
             <Text style={styles.resendText}>
               Belum menerima kode?
             </Text>
+
             <TouchableOpacity
               onPress={handleKirimUlang}
               activeOpacity={0.7}>
+
               <Text style={styles.resendLink}>
                 {' '}Kirim Ulang
               </Text>
+
             </TouchableOpacity>
+
             <Text style={styles.resendTimer}>
               {' '}(45s)
             </Text>
           </View>
 
-
           {/* =====================================================
               BACK TO REGISTRATION
           ===================================================== */}
+
           <TouchableOpacity
             style={styles.backRegistration}
             onPress={() => navigation.goBack()}
             activeOpacity={0.7}>
+
             <View style={styles.backRegistrationArrowContainer}>
-              <BoldArrow direction="left" color="#727A81" size={16} />
+              <BoldArrow
+                direction="left"
+                color="#727A81"
+                size={16}
+              />
             </View>
+
             <Text style={styles.backRegistrationText}>
               Kembali ke pendaftaran
             </Text>
-          </TouchableOpacity>
 
+          </TouchableOpacity>
 
           {/* =====================================================
               HELP
           ===================================================== */}
+
           <View style={styles.helpSection}>
             <Text style={styles.helpText}>
               Butuh bantuan verifikasi?
             </Text>
+
             <TouchableOpacity
               onPress={() =>
                 Alert.alert(
@@ -292,20 +306,23 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
                 )
               }
               activeOpacity={0.7}>
+
               <Text style={styles.csText}>
                 Hubungi CS
               </Text>
+
             </TouchableOpacity>
           </View>
-
 
           {/* =====================================================
               SECURITY
           ===================================================== */}
+
           <View style={styles.securityRow}>
             <Text style={styles.lockIconSymbol}>
               ♙
             </Text>
+
             <Text style={styles.securityText}>
               Enkripsi SSL 256-Bit • Mitra Industri Polinela
             </Text>
@@ -318,9 +335,8 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
   );
 };
 
-
 /* =============================================================
-   STYLES
+  STYLES
 ============================================================= */
 
 const styles = StyleSheet.create({
@@ -345,17 +361,23 @@ const styles = StyleSheet.create({
     paddingBottom: 45,
   },
 
-
   /* ===========================================================
      HEADER
   =========================================================== */
 
   header: {
-    height: Platform.OS === 'android' ? 70 + (StatusBar.currentHeight || 0) : 108,
+    height:
+      Platform.OS === 'android'
+        ? 70 + (StatusBar.currentHeight || 0)
+        : 108,
+
     backgroundColor: '#FFFFFF',
+
     borderBottomWidth: 1,
     borderBottomColor: '#DCE4EC',
+
     justifyContent: 'flex-end',
+
     paddingHorizontal: 27,
     paddingBottom: 17,
   },
@@ -365,8 +387,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-
-
 
   /* ===========================================================
      HEADER BACK
@@ -379,7 +399,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 10,
   },
-
 
   /* ===========================================================
      LOGO
@@ -417,7 +436,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-
   /* ===========================================================
      CONTENT
   =========================================================== */
@@ -427,7 +445,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 34,
   },
-
 
   /* ===========================================================
      EMAIL ICON
@@ -490,7 +507,6 @@ const styles = StyleSheet.create({
     top: -8,
   },
 
-
   /* ===========================================================
      TITLE
   =========================================================== */
@@ -512,7 +528,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
-
 
   /* ===========================================================
      EMAIL PILL
@@ -589,7 +604,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-
   /* ===========================================================
      OTP
   =========================================================== */
@@ -626,7 +640,6 @@ const styles = StyleSheet.create({
 
     elevation: 1,
   },
-
 
   /* ===========================================================
      VERIFY BUTTON
@@ -668,8 +681,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-
-/* ===========================================================
+  /* ===========================================================
      RESEND
   =========================================================== */
 
@@ -703,7 +715,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-
   /* ===========================================================
      BACK TO REGISTRATION
   =========================================================== */
@@ -731,7 +742,6 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 
-
   /* ===========================================================
      HELP
   =========================================================== */
@@ -758,7 +768,6 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     includeFontPadding: false,
   },
-
 
   /* ===========================================================
      SECURITY

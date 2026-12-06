@@ -1,822 +1,770 @@
 import React, { useState } from 'react';
 import {
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  ImageSourcePropType,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import KlienBottomNav from './components/KlienBottomNav';
+import KlienHeader from './components/KlienHeader';
+
+const ASSETS: Record<string, ImageSourcePropType> = {
+  tabCheck: require('../assets/klien/pesanan/iconTabCheck.png'),
+  tabDoc: require('../assets/klien/pesanan/iconTabDoc.png'),
+  devicePhone: require('../assets/klien/pesanan/iconDevicePhone.png'),
+  verifiedCheck: require('../assets/klien/pesanan/iconVerifiedCheck.png'),
+  clockRed: require('../assets/klien/pesanan/iconClockRed.png'),
+  chatBubble: require('../assets/klien/pesanan/iconChat.png'),
+  historyDoc: require('../assets/klien/pesanan/iconTabDoc.png'),
+  downloadIcon: require('../assets/klien/pesanan/iconDownload.png'),
+};
 
 const COLORS = {
-    navy: '#0B2B3F',
-    navyMid: '#123850',
-    blue: '#1E6E9E',
-    blueSoft: '#EEF6FC',
-    blueBadgeBg: '#D4ECFA',
-    blueBadgeText: '#1A628D',
-    redBadgeBg: '#FDE4E4',
-    redBadgeText: '#C92A2A',
-    tabTrackBg: '#E4EFF7',
-    bgPage: '#FFFFFF',
-    white: '#FFFFFF',
-    textPrimary: '#102330',
-    textSecondary: '#5B6C78',
-    textMuted: '#8696A2',
-    border: '#E7EEF3',
-    iconBoxBg: '#EDF5FA',
+  navy: '#0B2B3F',
+  navyMid: '#123850',
+  blue: '#1E6E9E',
+  blueSoft: '#EEF6FC',
+  blueBadgeBg: '#C8E7FA',
+  blueBadgeText: '#175E88',
+  redBadgeText: '#E03131',
+  greenBadgeBg: '#C7F0D8',
+  greenBadgeText: '#147A46',
+  greenDot: '#169C58',
+  tabTrackBg: '#E4EFF7',
+  bgPage: '#F8FBFD',
+  white: '#FFFFFF',
+  textPrimary: '#102330',
+  textSecondary: '#5B6C78',
+  textMuted: '#8696A2',
+  border: '#E7EEF3',
+  dividerSoft: '#E2ECF4',
+  iconBoxBg: '#EEF5FA',
 };
 
-type OrderItem = {
-    id: string;
-    title: string;
-    assignee: string;
-    major: string;
-    statusType: 'process' | 'payment' | 'revision';
-    statusLabel: string;
-    iconBoxGlyph: string;
-    showVerified?: boolean;
-    stageText?: string;
-    stageRightText?: string;
-    deadlineText?: string;
-    escrowText?: string;
-    revisionBadge?: string;
-    noteText?: string;
-    primaryCtaLabel?: string;
-    primaryCtaRoute?: string;
-    primaryCtaParams?: Record<string, any>;
-    chatTarget?: { orderId: string; name: string };
+const ACTIVE_ORDER = {
+  id: 'PRJ-001',
+  title: 'Desain UI/UX Mobile App Kopi Krakatau',
+  assignee: 'Bagus Pratama',
+  major: 'D4 TRPL Smt 7 Polinela',
+  statusLabel: 'Proses Pengerjaan',
+  stageText: 'Tahapan: Milestone 2 dari 3',
+  stageRightText: 'Sedang dikerjakan',
+  deadlineText: '2 hari lagi',
+  ctaLabel: 'Lihat Status',
+  ctaRoute: 'KlienStatusPesanan',
+  ctaParams: {
+    orderId: '#ESC-PRJ-2048',
+    projectTitle: 'Desain UI/UX Mobile',
+    freelancerName: 'Bagus Pratama',
+    freelancerMajor: 'D4 TRPL Smt 7 Polinela',
+  },
+  chatParams: {
+    orderId: '#ESC-PRJ-2048',
+    freelancerName: 'Bagus Pratama',
+    projectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
+  },
 };
-
-const ACTIVE_ORDERS: OrderItem[] = [
-    {
-        id: 'PRJ-001',
-        title: 'Desain UI/UX Mobile App Kopi Krakatau',
-        assignee: 'Bagus Pratama',
-        major: 'D4 TRPL Smt 7 Polinela',
-        statusType: 'process',
-        statusLabel: 'Proses Pengerjaan',
-        iconBoxGlyph: '📱',
-        showVerified: true,
-        stageText: 'Tahapan: Milestone 2 dari 3',
-        stageRightText: 'Sedang dikerjakan',
-        deadlineText: '2 hari lagi',
-        primaryCtaLabel: 'Review Milestone',
-        primaryCtaRoute: 'KlienReviewMilestone',
-        primaryCtaParams: { orderId: 'PRJ-001' },
-        chatTarget: { orderId: 'PRJ-001', name: 'Bagus Pratama' },
-    },
-    {
-        id: 'PRJ-002',
-        title: 'Sistem Landing Page & Katalog UMKM',
-        assignee: 'Tim Lab RPL Polinela (3 Mahasiswa)',
-        major: 'D3 Manajemen Informatika',
-        statusType: 'payment',
-        statusLabel: 'Perlu Pembayaran',
-        iconBoxGlyph: '🕸️',
-        primaryCtaRoute: 'KlienProyek',
-        primaryCtaParams: { orderId: 'PRJ-002', mode: 'escrow' },
-    },
-    {
-        id: 'PRJ-003',
-        title: 'Integrasi IoT Sensor Suhu Gudang',
-        assignee: 'Ahmad Fauzan',
-        major: 'D4 Rekayasa Komputer Smt 8',
-        statusType: 'revision',
-        statusLabel: 'Revisi Berjalan',
-        iconBoxGlyph: '📡',
-        escrowText: 'Escrow Tertahan: Rp 850.000',
-        revisionBadge: 'Revisi #1',
-        noteText:
-            'Catatan perbaikan: Kalibrasi ulang baud rate modul ESP32 dan sinkronisasi MQTT gateway.',
-        primaryCtaLabel: 'Cek Riwayat Revisi',
-        primaryCtaRoute: 'KlienReviewMilestone',
-        primaryCtaParams: { orderId: 'PRJ-003', tab: 'revisi' },
-        chatTarget: { orderId: 'PRJ-003', name: 'Ahmad Fauzan' },
-    },
-];
 
 const TRANSACTION_HISTORY = [
-    {
-        id: 'TRX-108',
-        title: 'Desain Brand Identity & Kemasan Kopi',
-        assignee: 'Siti Rahmawati • D3 Manajemen Informatika',
-        date: '14 Nov 2026',
-        amount: 'Rp 1.750.000',
-        status: 'Selesai',
+  {
+    id: '#ESC-2024-7712',
+    title: 'Redesain Landing Page',
+    assignee: 'Siti Rahmawati • D3 Manajemen Informatika\nSmt 6',
+    status: 'Selesai • Cair',
+    date: '12 Okt 2024',
+    amount: 'Rp 1.250.000',
+    paymentMethod: 'Via BCA Virtual Account',
+    detailRoute: 'KlienDetailTransaksi',
+    detailParams: {
+      orderId: '#ESC-2024-7712',
+      projectTitle: 'Redesain Landing Page',
+      categoryLabel: 'UI/UX Design',
+      freelancerName: 'Siti Rahmawati',
+      freelancerInitials: 'SR',
+      freelancerMajor: 'D3 Manajemen Informatika Smt 6',
+      amount: 'Rp 1.250.000',
+      date: '12 Okt 2024',
+      paymentMethod: 'BCA Virtual Account',
     },
-    {
-        id: 'TRX-104',
-        title: 'Dashboard Monitoring Stok Gudang',
-        assignee: 'Bagus Pratama • D4 TRPL Smt 7 Polinela',
-        date: '28 Okt 2026',
-        amount: 'Rp 3.200.000',
-        status: 'Selesai',
-    },
+  },
 ];
 
 export default function KlienPesananScreen({ navigation }: any) {
-    const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
+  const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
 
-    return (
-        <SafeAreaView style={styles.safeArea}>
-            <StatusBar barStyle="dark-content" />
+  const handleDownloadInvoice = (item: (typeof TRANSACTION_HISTORY)[0]) => {
+    Alert.alert(
+      'Unduh Bukti Transaksi',
+      `Bukti transaksi ${item.id} (${item.amount}) siap diunduh.`,
+    );
+  };
 
-            {/* Header POLAR KLIEN */}
-            <View style={styles.topHeader}>
-                <Text style={styles.brandWordmark}>POLAR</Text>
-                <View style={styles.klienBadge}>
-                    <Text style={styles.klienBadgeText}>KLIEN</Text>
-                </View>
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.white}
+        translucent={false}
+      />
+
+      <View style={styles.headerWrapper}>
+        <KlienHeader title="Pesanan" navigation={navigation} />
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        {/* Segmented Tab Switcher */}
+        <View style={styles.segmentedWrapper}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setActiveTab('aktif')}
+            style={[
+              styles.segmentTab,
+              activeTab === 'aktif' && styles.segmentTabActive,
+            ]}>
+            <Image
+              source={ASSETS.tabCheck}
+              style={[
+                styles.segmentIcon,
+                activeTab === 'aktif' && styles.segmentIconActive,
+              ]}
+              resizeMode="contain"
+            />
+            <Text
+              style={[
+                styles.segmentLabel,
+                activeTab === 'aktif' && styles.segmentTextActive,
+              ]}>
+              Pesanan Aktif
+            </Text>
+            <View
+              style={[
+                styles.segmentCountPill,
+                activeTab === 'aktif' && styles.segmentCountPillActive,
+              ]}>
+              <Text style={styles.segmentCountText}>3</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setActiveTab('riwayat')}
+            style={[
+              styles.segmentTab,
+              activeTab === 'riwayat' && styles.segmentTabActive,
+            ]}>
+            <Image
+              source={ASSETS.tabDoc}
+              style={[
+                styles.segmentIcon,
+                activeTab === 'riwayat' && styles.segmentIconActive,
+              ]}
+              resizeMode="contain"
+            />
+            <Text
+              style={[
+                styles.segmentLabel,
+                activeTab === 'riwayat' && styles.segmentTextActive,
+              ]}>
+              Riwayat Transaksi
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {activeTab === 'aktif' ? (
+          <>
+            {/* Section Header */}
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>Pesanan Sedang Dikelola</Text>
+              <Text style={styles.sectionMetaCount}>3 Pekerjaan</Text>
             </View>
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}>
-                {/* Segmented Tab Switcher */}
-                <View style={styles.segmentedWrapper}>
-                    <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() => setActiveTab('aktif')}
-                        style={[
-                            styles.segmentTab,
-                            activeTab === 'aktif' && styles.segmentTabActive,
-                        ]}>
-                        <Text
-                            style={[
-                                styles.segmentIcon,
-                                activeTab === 'aktif' && styles.segmentTextActive,
-                            ]}>
-                            ✓
-                        </Text>
-                        <Text
-                            style={[
-                                styles.segmentLabel,
-                                activeTab === 'aktif' && styles.segmentTextActive,
-                            ]}>
-                            Pesanan Aktif
-                        </Text>
-                        <View
-                            style={[
-                                styles.segmentCountPill,
-                                activeTab === 'aktif' && styles.segmentCountPillActive,
-                            ]}>
-                            <Text
-                                style={[
-                                    styles.segmentCountText,
-                                    activeTab === 'aktif' && styles.segmentCountTextActive,
-                                ]}>
-                                {ACTIVE_ORDERS.length}
-                            </Text>
-                        </View>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() => setActiveTab('riwayat')}
-                        style={[
-                            styles.segmentTab,
-                            activeTab === 'riwayat' && styles.segmentTabActive,
-                        ]}>
-                        <Text style={styles.segmentIcon}>📄</Text>
-                        <Text
-                            style={[
-                                styles.segmentLabel,
-                                activeTab === 'riwayat' && styles.segmentTextActive,
-                            ]}>
-                            Riwayat Transaksi
-                        </Text>
-                    </TouchableOpacity>
+            {/* Single Order Card */}
+            <View style={styles.orderCard}>
+              <View style={styles.cardTopRow}>
+                <View style={styles.orderIconBox}>
+                  <Image
+                    source={ASSETS.devicePhone}
+                    style={styles.orderIconImg}
+                    resizeMode="contain"
+                  />
                 </View>
 
-                {activeTab === 'aktif' ? (
-                    <>
-                        {/* Section Header */}
-                        <View style={styles.sectionHeaderRow}>
-                            <Text style={styles.sectionTitle}>Pesanan Sedang Dikelola</Text>
-                            <Text style={styles.sectionMetaCount}>
-                                {ACTIVE_ORDERS.length} Pekerjaan
-                            </Text>
-                        </View>
+                <View style={styles.orderHeaderCenter}>
+                  <Text numberOfLines={1} style={styles.orderTitle}>
+                    {ACTIVE_ORDER.title}
+                  </Text>
 
-                        {/* Order Cards */}
-                        {ACTIVE_ORDERS.map((order) => {
-                            const isProcess = order.statusType === 'process';
-                            const isPayment = order.statusType === 'payment';
-                            const isRevision = order.statusType === 'revision';
+                  <View style={styles.assigneeRow}>
+                    <Text numberOfLines={1} style={styles.assigneeText}>
+                      {ACTIVE_ORDER.assignee}
+                    </Text>
+                    <Image
+                      source={ASSETS.verifiedCheck}
+                      style={styles.verifiedIconImg}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-                            return (
-                                <TouchableOpacity
-                                    key={order.id}
-                                    activeOpacity={0.92}
-                                    style={[
-                                        styles.orderCard,
-                                        isPayment && styles.orderCardPaymentTop,
-                                    ]}
-                                    onPress={() => {
-                                        if (order.primaryCtaRoute) {
-                                            navigation.navigate(
-                                                order.primaryCtaRoute,
-                                                order.primaryCtaParams,
-                                            );
-                                        }
-                                    }}>
-                                    {/* Top Row: Icon + Title + Status Pill */}
-                                    <View style={styles.cardTopRow}>
-                                        <View style={styles.orderIconBox}>
-                                            <Text style={styles.orderIconGlyph}>
-                                                {order.iconBoxGlyph}
-                                            </Text>
-                                        </View>
+                  <Text numberOfLines={1} style={styles.majorText}>
+                    {ACTIVE_ORDER.major}
+                  </Text>
+                </View>
 
-                                        <View style={styles.orderHeaderCenter}>
-                                            <Text numberOfLines={1} style={styles.orderTitle}>
-                                                {order.title}
-                                            </Text>
+                <View style={styles.statusBadge}>
+                  <View style={styles.statusBlueDot} />
+                  <Text style={styles.statusBadgeText}>
+                    {ACTIVE_ORDER.statusLabel}
+                  </Text>
+                </View>
+              </View>
 
-                                            <View style={styles.assigneeRow}>
-                                                <Text numberOfLines={1} style={styles.assigneeText}>
-                                                    {order.assignee}
-                                                </Text>
-                                                {order.showVerified && (
-                                                    <View style={styles.miniCheckCircle}>
-                                                        <Text style={styles.miniCheckGlyph}>✓</Text>
-                                                    </View>
-                                                )}
-                                            </View>
+              <View style={styles.infoPanel}>
+                <View style={styles.infoPanelTop}>
+                  <Text style={styles.panelStageText}>
+                    {ACTIVE_ORDER.stageText}
+                  </Text>
+                  <Text style={styles.panelStageRight}>
+                    {ACTIVE_ORDER.stageRightText}
+                  </Text>
+                </View>
+                <View style={styles.deadlineRow}>
+                  <Image
+                    source={ASSETS.clockRed}
+                    style={styles.deadlineClockImg}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.deadlineLabel}>
+                    {ACTIVE_ORDER.deadlineText}
+                  </Text>
+                </View>
+              </View>
 
-                                            <Text numberOfLines={2} style={styles.majorText}>
-                                                {order.major}
-                                            </Text>
-                                        </View>
+              <View style={styles.cardActionsRow}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  style={styles.primaryCtaBtn}
+                  onPress={() =>
+                    navigation.navigate(
+                      ACTIVE_ORDER.ctaRoute,
+                      ACTIVE_ORDER.ctaParams,
+                    )
+                  }>
+                  <Text style={styles.primaryCtaText}>
+                    {ACTIVE_ORDER.ctaLabel}
+                  </Text>
+                </TouchableOpacity>
 
-                                        <View
-                                            style={[
-                                                styles.statusBadge,
-                                                isProcess && styles.badgeBlue,
-                                                isPayment && styles.badgeRed,
-                                                isRevision && styles.badgeSky,
-                                            ]}>
-                                            <Text
-                                                style={[
-                                                    styles.statusBadgeText,
-                                                    isProcess && styles.badgeBlueText,
-                                                    isPayment && styles.badgeRedText,
-                                                    isRevision && styles.badgeSkyText,
-                                                ]}>
-                                                {isProcess
-                                                    ? `• ${order.statusLabel}`
-                                                    : isPayment
-                                                        ? `🗓 ${order.statusLabel}`
-                                                        : `↻ ${order.statusLabel}`}
-                                            </Text>
-                                        </View>
-                                    </View>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  style={styles.chatSquareBtn}
+                  onPress={() =>
+                    navigation.navigate('KlienChat', ACTIVE_ORDER.chatParams)
+                  }>
+                  <Image
+                    source={ASSETS.chatBubble}
+                    style={styles.chatSquareIconImg}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>Riwayat Transaksi</Text>
+              <Text style={styles.sectionMetaCount}>
+                {TRANSACTION_HISTORY.length} Transaksi
+              </Text>
+            </View>
 
-                                    {/* Milestone / Deadline Box */}
-                                    {isProcess && (
-                                        <View style={styles.infoPanel}>
-                                            <View style={styles.infoPanelTop}>
-                                                <Text style={styles.panelStageText}>
-                                                    {order.stageText}
-                                                </Text>
-                                                <Text style={styles.panelStageRight}>
-                                                    {order.stageRightText}
-                                                </Text>
-                                            </View>
-                                            <View style={styles.deadlineRow}>
-                                                <Text style={styles.deadlineClock}>⏱</Text>
-                                                <Text style={styles.deadlineLabel}>
-                                                    {order.deadlineText}
-                                                </Text>
-                                            </View>
-                                        </View>
-                                    )}
+            {TRANSACTION_HISTORY.map(item => (
+              <View key={item.id} style={styles.historyCard}>
+                {/* Header Card */}
+                <View style={styles.historyHeaderRow}>
+                  <View style={styles.historyIconBox}>
+                    <Image
+                      source={ASSETS.historyDoc}
+                      style={styles.historyIconImg}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-                                    {/* Revision & Escrow Box */}
-                                    {isRevision && (
-                                        <View style={styles.infoPanel}>
-                                            <View style={styles.infoPanelTop}>
-                                                <Text style={styles.escrowBoldText}>
-                                                    {order.escrowText}
-                                                </Text>
-                                                <Text style={styles.revisionMutedText}>
-                                                    {order.revisionBadge}
-                                                </Text>
-                                            </View>
-                                            <View style={styles.noteRow}>
-                                                <Text style={styles.noteInfoIcon}>ⓘ</Text>
-                                                <Text style={styles.noteBodyText}>
-                                                    {order.noteText}
-                                                </Text>
-                                            </View>
-                                        </View>
-                                    )}
+                  <View style={styles.historyHeaderCenter}>
+                    <Text numberOfLines={1} style={styles.historyTitle}>
+                      {item.title}
+                    </Text>
+                    <Text style={styles.historyAssignee}>
+                      {item.assignee}
+                    </Text>
+                  </View>
 
-                                    {/* Action Buttons Row */}
-                                    {order.primaryCtaLabel && (
-                                        <View style={styles.cardActionsRow}>
-                                            <TouchableOpacity
-                                                activeOpacity={0.85}
-                                                style={[
-                                                    styles.primaryCtaBtn,
-                                                    isProcess
-                                                        ? styles.ctaSolidNavy
-                                                        : styles.ctaSoftBlue,
-                                                ]}
-                                                onPress={() =>
-                                                    navigation.navigate(
-                                                        order.primaryCtaRoute,
-                                                        order.primaryCtaParams,
-                                                    )
-                                                }>
-                                                <Text
-                                                    style={[
-                                                        styles.primaryCtaText,
-                                                        isProcess
-                                                            ? styles.ctaSolidNavyText
-                                                            : styles.ctaSoftBlueText,
-                                                    ]}>
-                                                    {isProcess ? '≡ ' : '↺ '}
-                                                    {order.primaryCtaLabel}
-                                                </Text>
-                                            </TouchableOpacity>
+                  <View style={styles.historyDoneBadge}>
+                    <View style={styles.historyGreenDot} />
+                    <Text style={styles.historyDoneText}>{item.status}</Text>
+                  </View>
+                </View>
 
-                                            <TouchableOpacity
-                                                activeOpacity={0.85}
-                                                style={styles.chatSquareBtn}
-                                                onPress={() =>
-                                                    navigation.navigate(
-                                                        'KlienChat',
-                                                        order.chatTarget,
-                                                    )
-                                                }>
-                                                <Text style={styles.chatSquareIcon}>💬</Text>
-                                            </TouchableOpacity>
-                                        </View>
-                                    )}
-                                </TouchableOpacity>
-                            );
-                        })}
+                {/* Summary Panel */}
+                <View style={styles.historySummaryPanel}>
+                  <View style={styles.summaryMetaRow}>
+                    <Text style={styles.summaryMetaLabel}>ID Transaksi</Text>
+                    <Text style={styles.summaryMetaValue}>{item.id}</Text>
+                  </View>
 
-                        {/* Legal Protection Banner */}
-                        <View style={styles.protectionCard}>
-                            <View style={styles.protectionIconWrap}>
-                                <Text style={styles.protectionIcon}>⚖️</Text>
-                            </View>
-                            <View style={styles.protectionContent}>
-                                <Text style={styles.protectionTitle}>
-                                    Jaminan Perlindungan Hukum Polinela
-                                </Text>
-                                <Text style={styles.protectionDesc}>
-                                    Setiap pesanan diikat oleh SPK Digital Resmi. Dana klien
-                                    ditahan di Bank Rekening Penampung Polinela dan hanya cair
-                                    saat Anda menyetujui hasil deliverable.
-                                </Text>
-                                <TouchableOpacity
-                                    activeOpacity={0.8}
-                                    style={styles.protectionLinkRow}
-                                    onPress={() => navigation.navigate('KlienProfil')}>
-                                    <Text style={styles.protectionLinkText}>
-                                        🛡 Baca Ketentuan Escrow & Dispute Resolution
-                                    </Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </>
-                ) : (
-                    <>
-                        <View style={styles.sectionHeaderRow}>
-                            <Text style={styles.sectionTitle}>Riwayat Transaksi Selesai</Text>
-                            <Text style={styles.sectionMetaCount}>
-                                {TRANSACTION_HISTORY.length} Transaksi
-                            </Text>
-                        </View>
+                  <View style={styles.summaryMetaRow}>
+                    <Text style={styles.summaryMetaLabel}>Tanggal</Text>
+                    <Text style={styles.summaryMetaValue}>{item.date}</Text>
+                  </View>
 
-                        {TRANSACTION_HISTORY.map((item) => (
-                            <View key={item.id} style={styles.historyCard}>
-                                <View style={styles.historyTop}>
-                                    <Text style={styles.orderTitle}>{item.title}</Text>
-                                    <View style={styles.historyDoneBadge}>
-                                        <Text style={styles.historyDoneText}>{item.status}</Text>
-                                    </View>
-                                </View>
-                                <Text style={styles.assigneeText}>{item.assignee}</Text>
-                                <View style={styles.historyBottom}>
-                                    <Text style={styles.historyDate}>{item.date}</Text>
-                                    <Text style={styles.historyAmount}>{item.amount}</Text>
-                                </View>
-                            </View>
-                        ))}
-                    </>
-                )}
-            </ScrollView>
+                  <View style={styles.summaryDivider} />
 
-            <KlienBottomNav navigation={navigation} active="KlienPesanan" />
-        </SafeAreaView>
-    );
+                  <View style={styles.summaryTotalRow}>
+                    <Text style={styles.summaryTotalLabel}>
+                      Total Pembayaran
+                    </Text>
+                    <View style={styles.summaryTotalRight}>
+                      <Text style={styles.summaryTotalAmount}>
+                        {item.amount}
+                      </Text>
+                      <Text style={styles.summaryPaymentMethod}>
+                        {item.paymentMethod}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Action Buttons */}
+                <View style={styles.cardActionsRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    style={styles.primaryCtaBtn}
+                    onPress={() =>
+                      navigation.navigate(item.detailRoute, item.detailParams)
+                    }>
+                    <Text style={styles.primaryCtaText}>Lihat Detail</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    style={styles.downloadSquareBtn}
+                    onPress={() => handleDownloadInvoice(item)}>
+                    <Image
+                      source={ASSETS.downloadIcon}
+                      style={styles.downloadIconImg}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+          </>
+        )}
+      </ScrollView>
+
+      <KlienBottomNav navigation={navigation} active="KlienPesanan" />
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    safeArea: {
-        flex: 1,
-        backgroundColor: COLORS.bgPage,
-    },
-    topHeader: {
-        height: Platform.OS === 'android' ? 82 : 54,
-        paddingTop: Platform.OS === 'android' ? 22 : 0,
-        backgroundColor: COLORS.white,
-        paddingHorizontal: 18,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    brandWordmark: {
-        fontSize: 19,
-        fontWeight: '900',
-        color: COLORS.navy,
-        letterSpacing: 0.3,
-    },
-    klienBadge: {
-        marginLeft: 8,
-        backgroundColor: COLORS.blueBadgeBg,
-        borderRadius: 6,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-    },
-    klienBadgeText: {
-        fontSize: 10,
-        fontWeight: '800',
-        color: COLORS.blueBadgeText,
-        letterSpacing: 0.4,
-    },
-    scrollContent: {
-        paddingHorizontal: 16,
-        paddingTop: 10,
-        paddingBottom: 24,
-    },
-    segmentedWrapper: {
-        flexDirection: 'row',
-        backgroundColor: COLORS.tabTrackBg,
-        borderRadius: 12,
-        padding: 4,
-    },
-    segmentTab: {
-        flex: 1,
-        height: 38,
-        borderRadius: 9,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 8,
-    },
-    segmentTabActive: {
-        backgroundColor: COLORS.white,
-        shadowColor: '#0B2B3F',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        elevation: 1,
-    },
-    segmentIcon: {
-        fontSize: 12,
-        color: COLORS.textSecondary,
-        marginRight: 5,
-    },
-    segmentLabel: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: COLORS.textSecondary,
-    },
-    segmentTextActive: {
-        color: COLORS.navy,
-        fontWeight: '800',
-    },
-    segmentCountPill: {
-        marginLeft: 5,
-        backgroundColor: '#CFE4F2',
-        borderRadius: 10,
-        paddingHorizontal: 6,
-        paddingVertical: 1,
-    },
-    segmentCountPillActive: {
-        backgroundColor: COLORS.blueBadgeBg,
-    },
-    segmentCountText: {
-        fontSize: 10.5,
-        fontWeight: '800',
-        color: COLORS.blue,
-    },
-    segmentCountTextActive: {
-        color: COLORS.blueBadgeText,
-    },
-    sectionHeaderRow: {
-        marginTop: 18,
-        marginBottom: 10,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    sectionTitle: {
-        fontSize: 15.5,
-        fontWeight: '800',
-        color: COLORS.navy,
-    },
-    sectionMetaCount: {
-        fontSize: 11.5,
-        fontWeight: '600',
-        color: COLORS.textSecondary,
-    },
-    orderCard: {
-        backgroundColor: COLORS.white,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        padding: 13,
-        marginBottom: 12,
-    },
-    orderCardPaymentTop: {
-        borderTopWidth: 2,
-        borderTopColor: COLORS.navy,
-    },
-    cardTopRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-    },
-    orderIconBox: {
-        width: 40,
-        height: 40,
-        borderRadius: 11,
-        backgroundColor: COLORS.iconBoxBg,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 10,
-    },
-    orderIconGlyph: {
-        fontSize: 18,
-    },
-    orderHeaderCenter: {
-        flex: 1,
-        paddingRight: 6,
-    },
-    orderTitle: {
-        fontSize: 13.5,
-        fontWeight: '800',
-        color: COLORS.navy,
-        lineHeight: 18,
-    },
-    assigneeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 2,
-    },
-    assigneeText: {
-        fontSize: 11.5,
-        color: COLORS.textSecondary,
-    },
-    miniCheckCircle: {
-        marginLeft: 4,
-        width: 13,
-        height: 13,
-        borderRadius: 7,
-        backgroundColor: COLORS.blueSoft,
-        borderWidth: 1,
-        borderColor: COLORS.blue,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    miniCheckGlyph: {
-        fontSize: 8,
-        fontWeight: '900',
-        color: COLORS.blue,
-    },
-    majorText: {
-        fontSize: 11.5,
-        color: COLORS.textSecondary,
-        lineHeight: 16,
-        marginTop: 1,
-    },
-    statusBadge: {
-        borderRadius: 12,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        alignSelf: 'flex-start',
-    },
-    badgeBlue: {
-        backgroundColor: COLORS.blueBadgeBg,
-    },
-    badgeRed: {
-        backgroundColor: COLORS.redBadgeBg,
-    },
-    badgeSky: {
-        backgroundColor: '#E5F2FC',
-    },
-    statusBadgeText: {
-        fontSize: 10,
-        fontWeight: '700',
-    },
-    badgeBlueText: {
-        color: COLORS.blueBadgeText,
-    },
-    badgeRedText: {
-        color: COLORS.redBadgeText,
-    },
-    badgeSkyText: {
-        color: COLORS.blue,
-    },
-    infoPanel: {
-        marginTop: 12,
-        backgroundColor: COLORS.blueSoft,
-        borderRadius: 12,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-    },
-    infoPanelTop: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 8,
-    },
-    panelStageText: {
-        fontSize: 11.5,
-        fontWeight: '700',
-        color: COLORS.navyMid,
-    },
-    panelStageRight: {
-        fontSize: 11.5,
-        fontWeight: '700',
-        color: COLORS.blue,
-    },
-    deadlineRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 5,
-    },
-    deadlineClock: {
-        fontSize: 12,
-        color: COLORS.redBadgeText,
-        marginRight: 4,
-    },
-    deadlineLabel: {
-        fontSize: 11.5,
-        fontWeight: '700',
-        color: COLORS.redBadgeText,
-    },
-    escrowBoldText: {
-        fontSize: 11.5,
-        fontWeight: '800',
-        color: COLORS.navy,
-    },
-    revisionMutedText: {
-        fontSize: 11,
-        fontWeight: '600',
-        color: COLORS.textMuted,
-    },
-    noteRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        marginTop: 6,
-    },
-    noteInfoIcon: {
-        fontSize: 12,
-        color: COLORS.blue,
-        marginRight: 6,
-        marginTop: 1,
-    },
-    noteBodyText: {
-        flex: 1,
-        fontSize: 11.5,
-        color: COLORS.textSecondary,
-        lineHeight: 16,
-    },
-    cardActionsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginTop: 12,
-    },
-    primaryCtaBtn: {
-        flex: 1,
-        height: 40,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 12,
-    },
-    ctaSolidNavy: {
-        backgroundColor: COLORS.navy,
-    },
-    ctaSoftBlue: {
-        backgroundColor: COLORS.blueSoft,
-    },
-    primaryCtaText: {
-        fontSize: 12.5,
-        fontWeight: '800',
-    },
-    ctaSolidNavyText: {
-        color: COLORS.white,
-    },
-    ctaSoftBlueText: {
-        color: COLORS.blue,
-    },
-    chatSquareBtn: {
-        width: 40,
-        height: 40,
-        borderRadius: 10,
-        backgroundColor: COLORS.blueSoft,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    chatSquareIcon: {
-        fontSize: 16,
-    },
-    protectionCard: {
-        marginTop: 14,
-        backgroundColor: COLORS.blueSoft,
-        borderRadius: 16,
-        padding: 14,
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-    },
-    protectionIconWrap: {
-        width: 34,
-        height: 34,
-        borderRadius: 10,
-        backgroundColor: COLORS.blueBadgeBg,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 11,
-        marginTop: 2,
-    },
-    protectionIcon: {
-        fontSize: 16,
-    },
-    protectionContent: {
-        flex: 1,
-    },
-    protectionTitle: {
-        fontSize: 13,
-        fontWeight: '800',
-        color: COLORS.navy,
-    },
-    protectionDesc: {
-        fontSize: 11.5,
-        color: COLORS.textSecondary,
-        lineHeight: 16.5,
-        marginTop: 4,
-    },
-    protectionLinkRow: {
-        marginTop: 8,
-    },
-    protectionLinkText: {
-        fontSize: 11,
-        fontWeight: '700',
-        color: COLORS.blue,
-    },
-    historyCard: {
-        backgroundColor: COLORS.white,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        padding: 13,
-        marginBottom: 10,
-    },
-    historyTop: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        gap: 8,
-        marginBottom: 4,
-    },
-    historyDoneBadge: {
-        backgroundColor: '#E6F6EC',
-        borderRadius: 10,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-    },
-    historyDoneText: {
-        fontSize: 10,
-        fontWeight: '800',
-        color: '#238252',
-    },
-    historyBottom: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: 10,
-        paddingTop: 8,
-        borderTopWidth: 1,
-        borderTopColor: '#F1F5F8',
-    },
-    historyDate: {
-        fontSize: 11,
-        color: COLORS.textMuted,
-    },
-    historyAmount: {
-        fontSize: 12.5,
-        fontWeight: '800',
-        color: COLORS.navy,
-    },
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.bgPage,
+  },
+  headerWrapper: {
+    paddingTop: Platform.OS === 'android' ? 48 : 16,
+    backgroundColor: COLORS.white,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 28,
+  },
+  segmentedWrapper: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.tabTrackBg,
+    borderRadius: 14,
+    padding: 4,
+  },
+  segmentTab: {
+    flex: 1,
+    height: 44,
+    borderRadius: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    gap: 6,
+  },
+  segmentTabActive: {
+    backgroundColor: COLORS.white,
+    shadowColor: '#0B2B3F',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  segmentIcon: {
+    width: 16,
+    height: 16,
+    tintColor: COLORS.textSecondary,
+  },
+  segmentIconActive: {
+    tintColor: COLORS.navy,
+  },
+  segmentLabel: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  segmentTextActive: {
+    color: COLORS.navy,
+    fontWeight: '800',
+  },
+  segmentCountPill: {
+    marginLeft: 2,
+    backgroundColor: '#CFE4F2',
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+  },
+  segmentCountPillActive: {
+    backgroundColor: COLORS.blueBadgeBg,
+  },
+  segmentCountText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.blueBadgeText,
+  },
+
+  sectionHeaderRow: {
+    marginTop: 20,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  sectionMetaCount: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+
+  orderCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 15,
+    shadowColor: '#0B2B3F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  orderIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 13,
+    backgroundColor: COLORS.iconBoxBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  orderIconImg: {
+    width: 24,
+    height: 24,
+    tintColor: COLORS.navy,
+  },
+  orderHeaderCenter: {
+    flex: 1,
+    paddingRight: 8,
+  },
+  orderTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.navy,
+    lineHeight: 21,
+  },
+  assigneeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 3,
+    gap: 5,
+  },
+  assigneeText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+    flexShrink: 1,
+  },
+  verifiedIconImg: {
+    width: 16,
+    height: 16,
+    tintColor: '#1C7ED6',
+  },
+  majorText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    lineHeight: 19,
+    marginTop: 3,
+  },
+
+  statusBadge: {
+    borderRadius: 14,
+    backgroundColor: COLORS.blueBadgeBg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  statusBlueDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.blueBadgeText,
+  },
+  statusBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.blueBadgeText,
+  },
+
+  infoPanel: {
+    marginTop: 14,
+    backgroundColor: COLORS.blueSoft,
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  infoPanelTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  panelStageText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  panelStageRight: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.blue,
+  },
+  deadlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 7,
+    gap: 6,
+  },
+  deadlineClockImg: {
+    width: 15,
+    height: 15,
+    tintColor: COLORS.redBadgeText,
+  },
+  deadlineLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.redBadgeText,
+  },
+
+  cardActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 14,
+  },
+  primaryCtaBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: COLORS.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  primaryCtaText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: COLORS.white,
+  },
+  chatSquareBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chatSquareIconImg: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.textSecondary,
+  },
+
+  historyCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 15,
+    marginBottom: 12,
+    shadowColor: '#0B2B3F',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  historyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  historyIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 13,
+    backgroundColor: COLORS.iconBoxBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 11,
+  },
+  historyIconImg: {
+    width: 21,
+    height: 21,
+    tintColor: COLORS.navy,
+  },
+  historyHeaderCenter: {
+    flex: 1,
+    paddingRight: 6,
+  },
+  historyTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: COLORS.navy,
+    lineHeight: 20,
+  },
+  historyAssignee: {
+    marginTop: 3,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+  },
+  historyDoneBadge: {
+    backgroundColor: COLORS.greenBadgeBg,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+  },
+  historyGreenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.greenDot,
+  },
+  historyDoneText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.greenBadgeText,
+  },
+
+  historySummaryPanel: {
+    marginTop: 14,
+    backgroundColor: COLORS.blueSoft,
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  summaryMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  summaryMetaLabel: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  summaryMetaValue: {
+    fontSize: 13.5,
+    color: COLORS.textPrimary,
+    fontWeight: '700',
+  },
+  summaryDivider: {
+    height: 1,
+    backgroundColor: COLORS.dividerSoft,
+    marginVertical: 2,
+  },
+  summaryTotalRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 2,
+  },
+  summaryTotalLabel: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  summaryTotalRight: {
+    alignItems: 'flex-end',
+  },
+  summaryTotalAmount: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  summaryPaymentMethod: {
+    marginTop: 2,
+    fontSize: 12,
+    color: COLORS.textSecondary,
+  },
+  downloadSquareBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  downloadIconImg: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.textSecondary,
+  },
 });

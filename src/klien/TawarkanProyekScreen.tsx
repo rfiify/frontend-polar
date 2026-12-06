@@ -1,108 +1,859 @@
 import React, { useState } from 'react';
-import { Alert, Image, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  ImageSourcePropType,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  pick,
+  types,
+  isErrorWithCode,
+  errorCodes,
+} from '@react-native-documents/picker';
 import { klienService } from './klienService';
 
-const avatars = [
-    require('../assets/kandidat/bagusPratama.png'),
-    require('../assets/kandidat/nandaPutriLestari.png'),
-    require('../assets/kandidat/dimasAryaSaputra.png'),
-    require('../assets/kandidat/sitiRahmawati.png'),
+const avatars: ImageSourcePropType[] = [
+  require('../assets/kandidat/bagusPratama.png'),
+  require('../assets/kandidat/nandaPutriLestari.png'),
+  require('../assets/kandidat/dimasAryaSaputra.png'),
+  require('../assets/kandidat/sitiRahmawati.png'),
 ];
 
+const ICONS = {
+  back: require('../assets/klien/tawarkanProyek/arrow-left.png'),
+  verifiedDark: require('../assets/klien/tawarkanProyek/verified-dark.png'),
+  star: require('../assets/klien/tawarkanProyek/star.png'),
+  medal: require('../assets/klien/tawarkanProyek/medal.png'),
+  code: require('../assets/klien/tawarkanProyek/code.png'),
+  categoryChip: require('../assets/klien/tawarkanProyek/category-chip.png'),
+  calendar: require('../assets/klien/tawarkanProyek/calendar.png'),
+  pdfFile: require('../assets/klien/tawarkanProyek/pdf-file.png'),
+  trash: require('../assets/klien/tawarkanProyek/trash.png'),
+  clock: require('../assets/klien/tawarkanProyek/clock.png'),
+  chat: require('../assets/klien/tawarkanProyek/chat.png'),
+  send: require('../assets/klien/tawarkanProyek/send.png'),
+};
+
+type AttachedFile = {
+  name: string;
+  sizeText: string;
+  typeLabel: string;
+  uri?: string;
+};
+
+const formatFileSize = (bytes?: number | null): string => {
+  if (!bytes || bytes <= 0) return '1.2 MB';
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1) return `${mb.toFixed(1)} MB`;
+  const kb = Math.max(1, Math.round(bytes / 1024));
+  return `${kb} KB`;
+};
+
+const getFileTypeLabel = (fileName: string): string => {
+  const ext = fileName.split('.').pop()?.toUpperCase();
+  if (ext === 'PDF') return 'PDF Document';
+  if (ext === 'PNG' || ext === 'JPG' || ext === 'JPEG') return `${ext} Image`;
+  if (ext === 'ZIP') return 'ZIP Archive';
+  return 'Document';
+};
+
 export default function TawarkanProyekScreen({ navigation, route }: any) {
-    const talents = klienService.getTalents();
-    const talentId = route?.params?.talentId;
-    const talent = talents.find(item => item.id === talentId) || talents[0];
-    const talentIndex = talents.findIndex(item => item.id === talent.id);
-    const [title, setTitle] = useState('Pembuatan Fitur Checkout & Integrasi Midtrans untuk Marketplace UMKM Krakatau');
-    const [category, setCategory] = useState('Web & Mobile Development');
-    const [deadline, setDeadline] = useState('18 April 2025');
-    const [budget, setBudget] = useState('Rp 4.500.000');
-    const [description, setDescription] = useState('Membantu pengembangan fitur checkout & integrasi Midtrans pada website maupun aplikasi marketplace UMKM Krakatau, dilanjutkan dengan testing dan dokumentasi teknis.');
-    const [attachment, setAttachment] = useState('BRD_Payment_Flow_v1.pdf');
-
-    const submit = () => {
-        if (!title.trim() || !budget.trim() || !description.trim()) {
-            Alert.alert('Form belum lengkap', 'Judul, anggaran, dan deskripsi kebutuhan wajib diisi.');
-            return;
-        }
-        navigation.navigate('PenawaranBerhasil', { talentId: talent.id, projectTitle: title, budget, deadline });
+  const talents = klienService.getTalents() || [];
+  const talentId = route?.params?.talentId;
+  const talent = talents.find(item => item.id === talentId) ||
+    talents[0] || {
+      id: '1',
+      name: 'Bagus Pratama',
+      major: 'D4 Teknologi Rekayasa Perangkat Lunak',
+      semester: 7,
+      rating: 4.9,
     };
+  const talentIndex = talents.findIndex(item => item.id === talent.id);
 
-    return (
-        <SafeAreaView style={styles.safeArea}>
-            <StatusBar barStyle="dark-content" />
-            <View style={styles.header}>
-                <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                    <Text style={styles.backArrow}>‹</Text>
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>Tawaran Proyek</Text>
-                <View style={styles.headerSpacer} />
+  const [title, setTitle] = useState(
+    'Pembuatan Fitur Checkout & Integrasi Midtrans untuk Marketplace UMKM Krakatau',
+  );
+  const [category, setCategory] = useState('Web & Mobile Development');
+  const [deadline, setDeadline] = useState('18/04/2025');
+  const [description, setDescription] = useState(
+    'Membantu perapihan integrasi endpoint Midtrans Snap di aplikasi React existing, validasi webhook, serta styling ringkasan pesanan invoice.',
+  );
+  const [attachment, setAttachment] = useState<AttachedFile | null>({
+    name: 'SRS_Payment_Flow_v1.pdf',
+    sizeText: '2.4 MB',
+    typeLabel: 'PDF Document',
+  });
+
+  const reviewCount = (talent as any).reviewCount || 18;
+  const semesterBadge = `Smt ${talent.semester || 7} Polinela`;
+
+  const handlePickDocument = async () => {
+    try {
+      const [res] = await pick({
+        type: [types.pdf, types.images, types.zip],
+      });
+
+      if (res) {
+        if (res.size && res.size > 15 * 1024 * 1024) {
+          Alert.alert('Ukuran Terlalu Besar', 'Maksimal ukuran file adalah 15MB.');
+          return;
+        }
+
+        const pickedName = res.name || 'Dokumen_Lampiran.pdf';
+        setAttachment({
+          name: pickedName,
+          sizeText: formatFileSize(res.size),
+          typeLabel: getFileTypeLabel(pickedName),
+          uri: res.uri,
+        });
+      }
+    } catch (err) {
+      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
+        return;
+      }
+      Alert.alert('Gagal Memilih File', 'Pastikan izin penyimpanan aktif di emulator.');
+    }
+  };
+
+  const submit = () => {
+    if (!title.trim() || !deadline.trim() || !description.trim()) {
+      Alert.alert(
+        'Form belum lengkap',
+        'Judul proyek, target tenggat waktu, dan deskripsi kebutuhan wajib diisi.',
+      );
+      return;
+    }
+    navigation.navigate('PenawaranBerhasil', {
+      talentId: talent.id,
+      projectTitle: title,
+      budget: 'Rp 4.500.000',
+      deadline,
+      attachmentName: attachment?.name || '',
+    });
+  };
+
+  const handleToggleCategory = () => {
+    setCategory(prev =>
+      prev === 'Web & Mobile Development'
+        ? 'Desain & UI/UX'
+        : 'Web & Mobile Development',
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.headerBackBtn}
+          activeOpacity={0.75}
+          onPress={() => navigation.goBack()}>
+          <Image
+            source={ICONS.back}
+            style={styles.headerBackIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Tawari Proyek</Text>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        <View style={styles.profileCard}>
+          <View style={styles.profileTopRow}>
+            <View style={styles.avatarWrapper}>
+              <Image
+                source={avatars[talentIndex >= 0 ? talentIndex : 0]}
+                style={styles.avatar}
+                resizeMode="cover"
+              />
+              <View style={styles.verifiedBadgeCircle}>
+                <Image
+                  source={ICONS.verifiedDark}
+                  style={styles.verifiedBadgeIcon}
+                  resizeMode="contain"
+                />
+              </View>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-                <View style={styles.talentRow}>
-                    <Image source={avatars[talentIndex >= 0 ? talentIndex : 0]} style={styles.avatar} />
-                    <View style={styles.talentInfo}>
-                        <Text style={styles.talentName}>{talent.name}</Text>
-                        <Text style={styles.talentMajor}>{talent.major} • Smt {talent.semester} • Polinela</Text>
-                        <View style={styles.verifiedRow}><View style={styles.verifiedDot}><Text style={styles.verifiedCheck}>✓</Text></View><Text style={styles.verifiedText}>Skill & Portfolio Lunak</Text></View>
-                    </View>
-                    <View style={styles.rating}><Text style={styles.star}>★</Text><Text style={styles.ratingText}>{talent.rating}</Text></View>
+            <View style={styles.profileInfoCol}>
+              <View style={styles.nameBadgeRow}>
+                <Text style={styles.talentName} numberOfLines={1}>
+                  {talent.name}
+                </Text>
+                <View style={styles.semesterPill}>
+                  <Text style={styles.semesterPillText}>{semesterBadge}</Text>
                 </View>
+              </View>
 
-                <Text style={styles.sectionTitle}>Judul Proyek / Fitur Target *</Text>
-                <TextInput value={title} onChangeText={setTitle} multiline style={[styles.input, styles.titleInput]} />
+              <Text style={styles.talentMajor} numberOfLines={1}>
+                {talent.major || 'D4 Teknologi Rekayasa Perangkat Lunak'}
+              </Text>
 
-                <Text style={styles.sectionTitle}>Kategori Proyek *</Text>
-                <TouchableOpacity style={styles.selectInput} onPress={() => setCategory(category === 'Web & Mobile Development' ? 'Desain & UI/UX' : 'Web & Mobile Development')}>
-                    <Text style={styles.selectText}>{category}</Text><Text style={styles.chevron}>⌄</Text>
-                </TouchableOpacity>
+              <View style={styles.ratingRow}>
+                <Image
+                  source={ICONS.star}
+                  style={styles.starIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.ratingScore}>{talent.rating}</Text>
+                <Text style={styles.reviewCountText}>
+                  ({reviewCount} ulasan terverifikasi)
+                </Text>
+              </View>
+            </View>
+          </View>
 
-                <View style={styles.rowFields}>
-                    <View style={styles.fieldHalf}>
-                        <Text style={styles.sectionTitle}>Target Tanggal Selesai *</Text>
-                        <View style={styles.dateInput}><Text style={styles.inputText}>{deadline}</Text><Text style={styles.calendar}>▦</Text></View>
-                    </View>
-                    <View style={styles.fieldHalf}>
-                        <Text style={styles.sectionTitle}>Anggaran Proyek</Text>
-                        <View style={styles.budgetInput}><Text style={styles.inputText}>{budget}</Text></View>
-                    </View>
-                </View>
+          <View style={styles.achievementRow}>
+            <View style={styles.achievementPill}>
+              <Image
+                source={ICONS.medal}
+                style={styles.achievementIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.achievementText}>Juara 2 KMIPN</Text>
+            </View>
 
-                <Text style={styles.sectionTitle}>Deskripsi Kebutuhan & Scope *</Text>
-                <TextInput value={description} onChangeText={setDescription} multiline textAlignVertical="top" style={[styles.input, styles.descriptionInput]} />
+            <View style={styles.achievementPill}>
+              <Image
+                source={ICONS.code}
+                style={styles.achievementIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.achievementText}>
+                Frontend & Mobile Specialist
+              </Text>
+            </View>
+          </View>
+        </View>
 
-                <Text style={styles.sectionTitle}>Lampiran Tambahan</Text>
-                {attachment ? (
-                    <View style={styles.attachmentRow}>
-                        <View style={styles.pdfIcon}><Text style={styles.pdfText}>PDF</Text></View>
-                        <View style={styles.attachmentInfo}><Text style={styles.attachmentName}>{attachment}</Text><Text style={styles.attachmentMeta}>2.4 MB • PDF Document</Text></View>
-                        <TouchableOpacity onPress={() => setAttachment('')}><Text style={styles.removeAttachment}>×</Text></TouchableOpacity>
-                    </View>
-                ) : (
-                    <TouchableOpacity style={styles.uploadBox} onPress={() => setAttachment('BRD_Payment_Flow_v1.pdf')}>
-                        <Text style={styles.uploadIcon}>＋</Text><Text style={styles.uploadText}>Unggah Dokumen</Text>
-                    </TouchableOpacity>
-                )}
+        <View style={styles.formCard}>
+          <Text style={styles.fieldLabel}>
+            Judul Proyek / Fitur Target <Text style={styles.requiredStar}>*</Text>
+          </Text>
 
-                <View style={styles.actionRow}>
-                    <TouchableOpacity style={styles.chatButton} onPress={() => navigation.navigate('KlienChat', { talentId: talent.id })}>
-                        <Text style={styles.chatButtonText}>💬  Chat Dulu</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.submitButton} onPress={submit}>
-                        <Text style={styles.submitButtonText}>Kirim Penawaran Resmi</Text>
-                    </TouchableOpacity>
-                </View>
-            </ScrollView>
-        </SafeAreaView>
-    );
+          <View style={styles.softInputBox}>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              placeholder="Masukkan judul proyek..."
+              placeholderTextColor="#94A3B8"
+              style={styles.singleLineInput}
+            />
+          </View>
+
+          <View style={styles.categoryRow}>
+            <Text style={styles.categoryLabel}>Kategori:</Text>
+            <TouchableOpacity
+              style={styles.categoryPill}
+              activeOpacity={0.8}
+              onPress={handleToggleCategory}>
+              <Image
+                source={ICONS.categoryChip}
+                style={styles.categoryIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.categoryPillText}>{category}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.formCard}>
+          <Text style={styles.fieldLabel}>
+            Target Tenggat Waktu (Deadline){' '}
+            <Text style={styles.requiredStar}>*</Text>
+          </Text>
+
+          <View style={styles.dateInputBox}>
+            <TextInput
+              value={deadline}
+              onChangeText={setDeadline}
+              placeholder="DD/MM/YYYY"
+              placeholderTextColor="#94A3B8"
+              style={styles.dateTextInput}
+            />
+            <Image
+              source={ICONS.calendar}
+              style={styles.calendarIcon}
+              resizeMode="contain"
+            />
+          </View>
+
+          <Text style={styles.helperCaption}>
+            Estimasi durasi: ~2 minggu kerja aktif.
+          </Text>
+        </View>
+
+        <View style={styles.formCard}>
+          <View style={styles.labelHeaderRow}>
+            <Text style={styles.fieldLabelNoMargin}>
+              Deskripsi Kebutuhan & Brief{' '}
+              <Text style={styles.requiredStar}>*</Text>
+            </Text>
+            <Text style={styles.wordLimitText}>Maks. 1.000 kata</Text>
+          </View>
+
+          <View style={styles.softTextAreaBox}>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              textAlignVertical="top"
+              placeholder="Tuliskan deskripsi kebutuhan & brief proyek..."
+              placeholderTextColor="#94A3B8"
+              style={styles.textAreaInput}
+            />
+          </View>
+        </View>
+
+        <View style={styles.formCard}>
+          <Text style={styles.fieldLabel}>Lampiran Tambahan</Text>
+
+          {attachment ? (
+            <View style={styles.attachmentBox}>
+              <View style={styles.pdfSquareBadge}>
+                <Image
+                  source={ICONS.pdfFile}
+                  style={styles.pdfSquareIcon}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <View style={styles.attachmentMetaCol}>
+                <Text style={styles.attachmentFileName} numberOfLines={1}>
+                  {attachment.name}
+                </Text>
+                <Text style={styles.attachmentFileSub}>
+                  {attachment.sizeText} • {attachment.typeLabel}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={handlePickDocument}>
+                <Text style={styles.replaceFileText}>Ganti</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.deleteFileBtn}
+                activeOpacity={0.75}
+                onPress={() => setAttachment(null)}>
+                <Image
+                  source={ICONS.trash}
+                  style={styles.trashIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.uploadEmptyBox}
+              activeOpacity={0.8}
+              onPress={handlePickDocument}>
+              <Text style={styles.uploadEmptyText}>
+                + Unggah Dokumen Lampiran
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          <Text style={styles.helperCaption}>
+            Mendukung format PDF, PNG, JPG, ZIP hingga 15MB.
+          </Text>
+        </View>
+
+        <View style={styles.noticeBanner}>
+          <Image
+            source={ICONS.clock}
+            style={styles.noticeClockIcon}
+            resizeMode="contain"
+          />
+          <View style={styles.noticeTextCol}>
+            <Text style={styles.noticeTitle}>Batas Waktu Respons: 48 Jam</Text>
+            <Text style={styles.noticeBody}>
+              {talent.name} memiliki waktu 48 jam untuk menerima penawaran ini
+              atau mengajukan penyesuaian milestone sebelum penawaran kadaluwarsa
+              secara otomatis.
+            </Text>
+          </View>
+        </View>
+
+        <View style={{ height: 18 }} />
+      </ScrollView>
+
+      <View style={styles.bottomActionBar}>
+        <TouchableOpacity
+          style={styles.chatFirstBtn}
+          activeOpacity={0.85}
+          onPress={() =>
+            navigation.navigate('KlienChat', { talentId: talent.id })
+          }>
+          <Image
+            source={ICONS.chat}
+            style={styles.chatFirstIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.chatFirstText}>Chat Dulu</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.sendOfferBtn}
+          activeOpacity={0.88}
+          onPress={submit}>
+          <Text style={styles.sendOfferText}>Kirim Penawaran Resmi</Text>
+          <Image
+            source={ICONS.send}
+            style={styles.sendOfferIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: '#F7FAFC' },
-    header: { height: Platform.OS === 'android' ? 82 : 64, paddingTop: Platform.OS === 'android' ? 22 : 0, paddingHorizontal: 16, backgroundColor: '#F7FAFC', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#EDF2F5' },
-    backButton: { width: 40, height: 40, justifyContent: 'center' }, backArrow: { fontSize: 32, lineHeight: 32, color: '#123447' }, headerTitle: { fontSize: 17, fontWeight: '800', color: '#123447' }, headerSpacer: { width: 40 },
-    content: { paddingHorizontal: 16, paddingBottom: 28 }, talentRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EDF2F5' }, avatar: { width: 54, height: 54, borderRadius: 27 }, talentInfo: { flex: 1, marginLeft: 10 }, talentName: { fontSize: 15, fontWeight: '800', color: '#123447' }, talentMajor: { fontSize: 10, color: '#71808A', marginTop: 3 }, verifiedRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5 }, verifiedDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#2F83B5', alignItems: 'center', justifyContent: 'center', marginRight: 5 }, verifiedCheck: { color: '#fff', fontSize: 9, fontWeight: '800' }, verifiedText: { fontSize: 9, color: '#587C94', fontWeight: '700' }, rating: { flexDirection: 'row', alignItems: 'center' }, star: { color: '#D99B22', fontSize: 12 }, ratingText: { fontSize: 11, fontWeight: '800', color: '#123447', marginLeft: 3 },
-    sectionTitle: { fontSize: 12, fontWeight: '800', color: '#123447', marginTop: 12, marginBottom: 7 }, input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E1E9EF', borderRadius: 10, paddingHorizontal: 12, color: '#263943', fontSize: 12 }, titleInput: { height: 74, paddingTop: 11, textAlignVertical: 'top' }, selectInput: { height: 48, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E1E9EF', borderRadius: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, selectText: { fontSize: 12, color: '#263943' }, chevron: { fontSize: 18, color: '#71808A' }, rowFields: { flexDirection: 'row', gap: 10 }, fieldHalf: { flex: 1 }, dateInput: { height: 48, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E1E9EF', borderRadius: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, budgetInput: { height: 48, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E1E9EF', borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center' }, inputText: { fontSize: 11, color: '#263943' }, calendar: { color: '#71808A' }, descriptionInput: { height: 112, paddingTop: 11 }, attachmentRow: { height: 62, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E1E9EF', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center' }, pdfIcon: { width: 38, height: 44, borderRadius: 6, backgroundColor: '#FFE9E9', alignItems: 'center', justifyContent: 'center' }, pdfText: { fontSize: 9, fontWeight: '800', color: '#D24A4A' }, attachmentInfo: { flex: 1, marginLeft: 9 }, attachmentName: { fontSize: 11, fontWeight: '700', color: '#263943' }, attachmentMeta: { fontSize: 9, color: '#83919A', marginTop: 4 }, removeAttachment: { fontSize: 23, color: '#83919A', paddingHorizontal: 8 }, uploadBox: { height: 62, borderWidth: 1, borderColor: '#CFE0EA', borderStyle: 'dashed', borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }, uploadIcon: { fontSize: 18, color: '#1D6A97', marginRight: 8 }, uploadText: { color: '#1D6A97', fontWeight: '700', fontSize: 12 }, actionRow: { flexDirection: 'row', gap: 10, marginTop: 18 }, chatButton: { flex: 1, height: 48, borderRadius: 10, borderWidth: 1, borderColor: '#CFE0EA', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }, chatButtonText: { color: '#263943', fontWeight: '700', fontSize: 11 }, submitButton: { flex: 1.45, height: 48, borderRadius: 10, backgroundColor: '#123447', alignItems: 'center', justifyContent: 'center' }, submitButtonText: { color: '#fff', fontWeight: '800', fontSize: 11 },
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F4F8FC',
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F4F8FC',
+    paddingTop:
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 14 : 16,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EBF2F8',
+    gap: 12,
+  },
+  headerBackBtn: {
+    padding: 4,
+  },
+  headerBackIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#0A2942',
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0A2942',
+  },
+
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#FAFCFF',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 20,
+  },
+
+  profileCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F0F4F8',
+    padding: 14,
+    marginBottom: 12,
+    shadowColor: '#0A2942',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  profileTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  avatarWrapper: {
+    width: 56,
+    height: 56,
+    position: 'relative',
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#E7F0F6',
+  },
+  verifiedBadgeCircle: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#0A2942',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  verifiedBadgeIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#FFFFFF',
+  },
+  profileInfoCol: {
+    flex: 1,
+  },
+  nameBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 3,
+  },
+  talentName: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0F172A',
+    flexShrink: 1,
+  },
+  semesterPill: {
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 10,
+  },
+  semesterPillText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+  talentMajor: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginBottom: 4,
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  starIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#F59E0B',
+  },
+  ratingScore: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  reviewCountText: {
+    fontSize: 11.5,
+    color: '#64748B',
+  },
+
+  achievementRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  achievementPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8F2FC',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    gap: 5,
+  },
+  achievementIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#2B6CB0',
+  },
+  achievementText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F0F4F8',
+    padding: 14,
+    marginBottom: 12,
+    shadowColor: '#0A2942',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0F172A',
+    marginBottom: 9,
+  },
+  fieldLabelNoMargin: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  requiredStar: {
+    color: '#DC2626',
+  },
+  labelHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 9,
+  },
+  wordLimitText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#475569',
+  },
+
+  softInputBox: {
+    backgroundColor: '#EAF3FC',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    height: 46,
+    justifyContent: 'center',
+  },
+  singleLineInput: {
+    fontSize: 12.5,
+    color: '#1E293B',
+    padding: 0,
+  },
+  categoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 11,
+  },
+  categoryLabel: {
+    fontSize: 11.5,
+    color: '#475569',
+  },
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    gap: 6,
+  },
+  categoryIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#0A2942',
+  },
+  categoryPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#0A2942',
+  },
+
+  dateInputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#EAF3FC',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    height: 46,
+  },
+  dateTextInput: {
+    flex: 1,
+    fontSize: 13,
+    color: '#1E293B',
+    padding: 0,
+  },
+  calendarIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#2B6CB0',
+  },
+  helperCaption: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 8,
+  },
+
+  softTextAreaBox: {
+    backgroundColor: '#EAF3FC',
+    borderRadius: 12,
+    padding: 13,
+    minHeight: 110,
+  },
+  textAreaInput: {
+    fontSize: 12.5,
+    color: '#1E293B',
+    lineHeight: 18,
+    padding: 0,
+    minHeight: 84,
+  },
+
+  attachmentBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EAF3FC',
+    borderRadius: 14,
+    padding: 10,
+    gap: 10,
+  },
+  pdfSquareBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#FADBD8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pdfSquareIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#B91C1C',
+  },
+  attachmentMetaCol: {
+    flex: 1,
+  },
+  attachmentFileName: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 2,
+  },
+  attachmentFileSub: {
+    fontSize: 10.5,
+    color: '#64748B',
+  },
+  replaceFileText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+    paddingHorizontal: 4,
+  },
+  deleteFileBtn: {
+    padding: 4,
+  },
+  trashIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#B91C1C',
+  },
+  uploadEmptyBox: {
+    height: 54,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#93C5FD',
+    backgroundColor: '#F4F9FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadEmptyText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+
+  noticeBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#E3EFFC',
+    borderRadius: 14,
+    padding: 13,
+    gap: 10,
+    marginTop: 2,
+  },
+  noticeClockIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#2B6CB0',
+    marginTop: 2,
+  },
+  noticeTextCol: {
+    flex: 1,
+  },
+  noticeTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#2B6CB0',
+    marginBottom: 3,
+  },
+  noticeBody: {
+    fontSize: 11.5,
+    color: '#475569',
+    lineHeight: 16.5,
+  },
+
+  bottomActionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    gap: 10,
+  },
+  chatFirstBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#DCEBFA',
+    height: 46,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    gap: 7,
+  },
+  chatFirstIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#0A2942',
+  },
+  chatFirstText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0A2942',
+  },
+  sendOfferBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0A2942',
+    height: 46,
+    borderRadius: 12,
+    gap: 8,
+  },
+  sendOfferText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  sendOfferIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#FFFFFF',
+  },
 });

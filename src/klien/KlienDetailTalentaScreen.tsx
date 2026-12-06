@@ -1,158 +1,604 @@
 import React from 'react';
-import { Image, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import KlienHeader from './components/KlienHeader';
+import {
+  Image,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  Platform,
+  ImageSourcePropType,
+} from 'react-native';
 import { klienService } from './klienService';
 
-const avatars = [
-    require('../assets/kandidat/bagusPratama.png'),
-    require('../assets/kandidat/nandaPutriLestari.png'),
-    require('../assets/kandidat/dimasAryaSaputra.png'),
-    require('../assets/kandidat/sitiRahmawati.png'),
+const avatars: ImageSourcePropType[] = [
+  require('../assets/kandidat/bagusPratama.png'),
+  require('../assets/kandidat/nandaPutriLestari.png'),
+  require('../assets/kandidat/dimasAryaSaputra.png'),
+  require('../assets/kandidat/sitiRahmawati.png'),
+];
+
+const ICONS = {
+  back: require('../assets/klien/klienDetailTalenta/arrow-left.png'),
+  verified: require('../assets/klien/klienDetailTalenta/verified-badge.png'),
+  star: require('../assets/klien/klienDetailTalenta/star.png'),
+  folderStar: require('../assets/klien/klienDetailTalenta/folder-star.png'),
+  externalLink: require('../assets/klien/klienDetailTalenta/external-link.png'),
+  lock: require('../assets/klien/klienDetailTalenta/lock.png'),
+  phone: require('../assets/klien/klienDetailTalenta/smartphone.png'),
+  chat: require('../assets/klien/klienDetailTalenta/chat.png'),
+  send: require('../assets/klien/klienDetailTalenta/send.png'),
+};
+
+const PORTFOLIO_IMAGES = {
+  kopiKrakatau: require('../assets/klien/klienDetailTalenta/kopi-krakatau.png'),
+  rekamMedis: require('../assets/klien/klienDetailTalenta/rekam-medis.png'),
+  presensiRfid: require('../assets/klien/klienDetailTalenta/presensi-rfid.png'),
+};
+
+type PortfolioCardItem = {
+  id: string;
+  title: string;
+  stackLabel: string;
+  description: string;
+  role: string;
+  verificationLabel: string;
+  badgeText: string;
+  badgeVariant: 'dark' | 'light';
+  badgeIcon: ImageSourcePropType;
+  bannerImage: ImageSourcePropType;
+};
+
+const DEFAULT_PORTFOLIOS: PortfolioCardItem[] = [
+  {
+    id: '1',
+    title: 'Platform E-Commerce Kopi Krakatau',
+    stackLabel: 'React +\nMidtrans',
+    description:
+      'Membangun arsitektur frontend toko daring Tefactory Polinela dengan integrasi payment gateway dan pelacakan resi otomatis.',
+    role: 'Peran: Lead Frontend',
+    verificationLabel: 'Verified Mitra Polinela',
+    badgeText: 'Live Demo',
+    badgeVariant: 'dark',
+    badgeIcon: ICONS.externalLink,
+    bannerImage: PORTFOLIO_IMAGES.kopiKrakatau,
+  },
+  {
+    id: '2',
+    title: 'Rekam Medis Klinik Kampus Polinela',
+    stackLabel: 'Tailwind +\nREST',
+    description:
+      'Digitalisasi 1.200 rekam medis mahasiswa dan staf pengajar dengan proteksi akses berjenjang dan laporan riwayat kesehatan instan.',
+    role: 'Peran: UI Engineer',
+    verificationLabel: 'Uji Coba Lapangan TRPL',
+    badgeText: 'Sistem Internal',
+    badgeVariant: 'light',
+    badgeIcon: ICONS.lock,
+    bannerImage: PORTFOLIO_IMAGES.rekamMedis,
+  },
+  {
+    id: '3',
+    title: 'Presensi RFID & Geofencing Kampus',
+    stackLabel: 'Flutter\nMobile',
+    description:
+      'Aplikasi presensi praktikum presisi tinggi berbasis radius koordinat GPS dan pemindaian kartu tanda mahasiswa NFC/RFID.',
+    role: 'Peran: Mobile Developer',
+    verificationLabel: 'Proyek R&D Mandiri',
+    badgeText: 'Flutter App',
+    badgeVariant: 'dark',
+    badgeIcon: ICONS.phone,
+    bannerImage: PORTFOLIO_IMAGES.presensiRfid,
+  },
 ];
 
 export default function KlienDetailTalentaScreen({ navigation, route }: any) {
-    const talent = klienService.getTalent(route.params?.id);
-    if (!talent) {
-        return (
-            <SafeAreaView style={styles.safeArea}>
-                <Text style={styles.notFound}>Talenta tidak ditemukan</Text>
-            </SafeAreaView>
-        );
-    }
+  const talent = klienService.getTalent(route.params?.id);
 
-    const index = klienService.getTalents().findIndex(item => item.id === talent.id);
-
+  if (!talent) {
     return (
-        <SafeAreaView style={styles.safeArea}>
-            <StatusBar barStyle="dark-content" />
-            <KlienHeader title="Detail Mahasiswa" navigation={navigation} />
-
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-                <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                    <Text style={styles.backArrow}>‹</Text>
-                    <Text style={styles.backText}>Kembali</Text>
-                </TouchableOpacity>
-
-                <View style={styles.profileCard}>
-                    <View style={styles.avatarWrapper}>
-                        <Image source={avatars[index >= 0 ? index : 0]} style={styles.avatar} resizeMode="cover" />
-                        <View style={[styles.statusDot, !talent.available && styles.statusDotOffline]} />
-                    </View>
-                    <Text style={styles.name}>{talent.name}</Text>
-                    <Text style={styles.major}>{talent.major}</Text>
-                    <Text style={styles.university}>{talent.university}</Text>
-
-                    <View style={[styles.statusBadge, !talent.available && styles.statusBadgeOffline]}>
-                        <Text style={styles.statusText}>{talent.available ? 'Tersedia untuk proyek' : 'Sedang mengerjakan proyek'}</Text>
-                    </View>
-
-                    <View style={styles.statsRow}>
-                        <View style={styles.statBox}>
-                            <Text style={styles.statNumber}>★ {talent.rating}</Text>
-                            <Text style={styles.statLabel}>Rating</Text>
-                        </View>
-                        <View style={styles.statDivider} />
-                        <View style={styles.statBox}>
-                            <Text style={styles.statNumber}>{talent.completedProjects}</Text>
-                            <Text style={styles.statLabel}>Proyek selesai</Text>
-                        </View>
-                        <View style={styles.statDivider} />
-                        <View style={styles.statBox}>
-                            <Text style={styles.statNumber}>{talent.semester}</Text>
-                            <Text style={styles.statLabel}>Semester</Text>
-                        </View>
-                    </View>
-                </View>
-
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>Tentang</Text>
-                    <Text style={styles.bio}>{talent.bio}</Text>
-                </View>
-
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>Keahlian</Text>
-                    <View style={styles.skillRow}>
-                        {talent.skills.map(skill => (
-                            <View key={skill} style={styles.skill}><Text style={styles.skillText}>{skill}</Text></View>
-                        ))}
-                    </View>
-                </View>
-
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>Informasi Akademik</Text>
-                    <View style={styles.infoRow}><Text style={styles.infoLabel}>Pendidikan</Text><Text style={styles.infoValue}>{talent.education}</Text></View>
-                    <View style={styles.infoRow}><Text style={styles.infoLabel}>Lokasi</Text><Text style={styles.infoValue}>{talent.location}</Text></View>
-                    <View style={styles.infoRow}><Text style={styles.infoLabel}>Pengalaman</Text><Text style={styles.infoValue}>{talent.experience}</Text></View>
-                </View>
-
-                <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>Portofolio</Text>
-                    {(talent.portfolio || []).map((item, portfolioIndex) => (
-                        <View key={item} style={styles.portfolioRow}>
-                            <View style={styles.portfolioIcon}><Text style={styles.portfolioIconText}>{portfolioIndex + 1}</Text></View>
-                            <Text style={styles.portfolioText}>{item}</Text>
-                        </View>
-                    ))}
-                </View>
-
-                <TouchableOpacity
-                    style={styles.primaryButton}
-                    activeOpacity={0.85}
-                    onPress={() => navigation.navigate('KlienChat', { talentId: talent.id })}>
-                    <Text style={styles.primaryButtonText}>Mulai Percakapan</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.secondaryButton}
-                    activeOpacity={0.85}
-                    onPress={() => navigation.navigate('TawarkanProyek', { talentId: talent.id })}>
-                    <Text style={styles.secondaryButtonText}>Undang ke Proyek</Text>
-                </TouchableOpacity>
-
-                <View style={{ height: 24 }} />
-            </ScrollView>
-        </SafeAreaView>
+      <SafeAreaView style={styles.safeArea}>
+        <Text style={styles.notFound}>Talenta tidak ditemukan</Text>
+      </SafeAreaView>
     );
+  }
+
+  const index = klienService.getTalents().findIndex(item => item.id === talent.id);
+  const avatarSource = avatars[index >= 0 ? index : 0];
+
+  const nimText = (talent as any).nim || '21753042';
+  const prodiSemesterText =
+    (talent as any).shortAcademic ||
+    `D4 TRPL Smt ${talent.semester || 7} Polinela`;
+  const reviewCount = (talent as any).reviewCount || 18;
+  const onTimeText = (talent as any).onTimeRate || '100% Tepat Waktu';
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.headerBackBtn}
+          activeOpacity={0.75}
+          onPress={() => navigation.goBack()}>
+          <Image source={ICONS.back} style={styles.headerBackIcon} resizeMode="contain" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Detail Mahasiswa</Text>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        <View style={styles.profileCard}>
+          <View style={styles.avatarBox}>
+            <Image source={avatarSource} style={styles.avatarImg} resizeMode="cover" />
+            <View
+              style={[
+                styles.onlineStatusDot,
+                !talent.available && styles.offlineStatusDot,
+              ]}
+            />
+          </View>
+
+          <View style={styles.profileInfoCol}>
+            <View style={styles.nameVerifiedRow}>
+              <Text style={styles.studentName} numberOfLines={1}>
+                {talent.name}
+              </Text>
+              <View style={styles.verifiedPill}>
+                <Image
+                  source={ICONS.verified}
+                  style={styles.verifiedIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.verifiedText}>Terverifikasi</Text>
+              </View>
+            </View>
+
+            <Text style={styles.academicSubText}>
+              NIM {nimText} • {prodiSemesterText}
+            </Text>
+
+            <View style={styles.ratingRow}>
+              <Image source={ICONS.star} style={styles.starIcon} resizeMode="contain" />
+              <Text style={styles.ratingScore}>{talent.rating}</Text>
+              <Text style={styles.reviewCountText}>({reviewCount} ulasan mitra)</Text>
+              <Text style={styles.bulletDot}>•</Text>
+            </View>
+
+            <Text style={styles.onTimeText}>{onTimeText}</Text>
+          </View>
+        </View>
+
+        <View style={styles.sectionHeaderRow}>
+          <Image
+            source={ICONS.folderStar}
+            style={styles.sectionHeaderIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.sectionHeaderTitle}>Portofolio Terverifikasi TEFA</Text>
+        </View>
+
+        {DEFAULT_PORTFOLIOS.map(item => (
+          <View key={item.id} style={styles.portfolioCard}>
+            <View style={styles.bannerWrapper}>
+              <Image
+                source={item.bannerImage}
+                style={styles.bannerImage}
+                resizeMode="cover"
+              />
+              <View
+                style={[
+                  styles.bannerBadge,
+                  item.badgeVariant === 'dark'
+                    ? styles.bannerBadgeDark
+                    : styles.bannerBadgeLight,
+                ]}>
+                <Image
+                  source={item.badgeIcon}
+                  style={[
+                    styles.bannerBadgeIcon,
+                    item.badgeVariant === 'dark'
+                      ? styles.bannerBadgeIconLight
+                      : styles.bannerBadgeIconDark,
+                  ]}
+                  resizeMode="contain"
+                />
+                <Text
+                  style={[
+                    styles.bannerBadgeText,
+                    item.badgeVariant === 'dark'
+                      ? styles.bannerBadgeTextLight
+                      : styles.bannerBadgeTextDark,
+                  ]}>
+                  {item.badgeText}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.portfolioTitleRow}>
+              <Text style={styles.portfolioTitle}>{item.title}</Text>
+              <View style={styles.stackPill}>
+                <Text style={styles.stackPillText}>{item.stackLabel}</Text>
+              </View>
+            </View>
+
+            <Text style={styles.portfolioDesc}>{item.description}</Text>
+
+            <View style={styles.portfolioFooterRow}>
+              <Text style={styles.roleText}>{item.role}</Text>
+              <Text style={styles.mitraStatusText}>{item.verificationLabel}</Text>
+            </View>
+          </View>
+        ))}
+
+        <View style={{ height: 18 }} />
+      </ScrollView>
+
+      <View style={styles.bottomActionBar}>
+        <TouchableOpacity
+          style={styles.chatButton}
+          activeOpacity={0.85}
+          onPress={() => navigation.navigate('KlienChat', { talentId: talent.id })}>
+          <Image source={ICONS.chat} style={styles.chatIcon} resizeMode="contain" />
+          <Text style={styles.chatButtonText}>Chat</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.offerButton}
+          activeOpacity={0.88}
+          onPress={() => navigation.navigate('TawarkanProyek', { talentId: talent.id })}>
+          <Image source={ICONS.send} style={styles.offerIcon} resizeMode="contain" />
+          <Text style={styles.offerButtonText}>Tawarkan Proyek</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: '#F8FAFD' },
-    notFound: { textAlign: 'center', marginTop: 80, color: '#596771' },
-    content: { paddingHorizontal: 16, paddingBottom: 20 },
-    backButton: { height: 44, flexDirection: 'row', alignItems: 'center' },
-    backArrow: { color: '#286184', fontSize: 28, lineHeight: 28, marginRight: 4 },
-    backText: { color: '#286184', fontSize: 14, fontWeight: '700' },
-    profileCard: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E9EFF4', alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16 },
-    avatarWrapper: { width: 96, height: 96, marginBottom: 12 },
-    avatar: { width: 96, height: 96, borderRadius: 48, backgroundColor: '#E7F0F6' },
-    statusDot: { position: 'absolute', right: 3, bottom: 5, width: 16, height: 16, borderRadius: 8, backgroundColor: '#34A56F', borderWidth: 3, borderColor: '#FFFFFF' },
-    statusDotOffline: { backgroundColor: '#98A6AF' },
-    name: { color: '#062D47', fontSize: 21, fontWeight: '800' },
-    major: { color: '#286184', fontSize: 13, fontWeight: '700', marginTop: 5 },
-    university: { color: '#6F808C', fontSize: 12, marginTop: 3 },
-    statusBadge: { backgroundColor: '#E5F6EC', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10 },
-    statusBadgeOffline: { backgroundColor: '#EEF1F4' },
-    statusText: { color: '#2D7C57', fontSize: 11, fontWeight: '700' },
-    statsRow: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, borderTopWidth: 1, borderTopColor: '#EDF2F5', paddingTop: 14 },
-    statBox: { flex: 1, alignItems: 'center' },
-    statDivider: { width: 1, height: 34, backgroundColor: '#EDF2F5' },
-    statNumber: { color: '#062D47', fontSize: 17, fontWeight: '800' },
-    statLabel: { color: '#7A8993', fontSize: 10, marginTop: 4 },
-    sectionCard: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E9EFF4', padding: 16, marginTop: 12 },
-    sectionTitle: { color: '#062D47', fontSize: 15, fontWeight: '800', marginBottom: 10 },
-    bio: { color: '#596771', fontSize: 13, lineHeight: 20 },
-    skillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    skill: { backgroundColor: '#EBF4FA', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
-    skillText: { color: '#286184', fontSize: 12, fontWeight: '700' },
-    infoRow: { flexDirection: 'row', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F0F4F7' },
-    infoLabel: { width: 92, color: '#7A8993', fontSize: 12 },
-    infoValue: { flex: 1, color: '#062D47', fontSize: 12, fontWeight: '600' },
-    portfolioRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 9 },
-    portfolioIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#EAF3F8', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-    portfolioIconText: { color: '#286184', fontWeight: '800', fontSize: 12 },
-    portfolioText: { flex: 1, color: '#062D47', fontSize: 13, fontWeight: '600' },
-    primaryButton: { height: 52, backgroundColor: '#062D47', borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
-    primaryButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-    secondaryButton: { height: 52, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#062D47', alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-    secondaryButtonText: { color: '#062D47', fontSize: 15, fontWeight: '800' },
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F4F8FC',
+  },
+  notFound: {
+    textAlign: 'center',
+    marginTop: 80,
+    color: '#596771',
+    fontSize: 14,
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F4F8FC',
+    paddingTop:
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 14 : 16,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EBF2F8',
+    gap: 12,
+  },
+  headerBackBtn: {
+    padding: 4,
+  },
+  headerBackIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#0A2942',
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0A2942',
+  },
+
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#FAFCFF',
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 20,
+  },
+
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F0F4F8',
+    padding: 14,
+    gap: 12,
+    shadowColor: '#0A2942',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  avatarBox: {
+    width: 62,
+    height: 62,
+    position: 'relative',
+  },
+  avatarImg: {
+    width: 62,
+    height: 62,
+    borderRadius: 12,
+    backgroundColor: '#E7F0F6',
+  },
+  onlineStatusDot: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 15,
+    height: 15,
+    borderRadius: 7.5,
+    backgroundColor: '#5EEAD4',
+    borderWidth: 2,
+    borderColor: '#0A2942',
+  },
+  offlineStatusDot: {
+    backgroundColor: '#94A3B8',
+    borderColor: '#FFFFFF',
+  },
+  profileInfoCol: {
+    flex: 1,
+  },
+  nameVerifiedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 3,
+  },
+  studentName: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0F172A',
+    flexShrink: 1,
+  },
+  verifiedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E3EFFC',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    gap: 4,
+  },
+  verifiedIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#2B6CB0',
+  },
+  verifiedText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+  academicSubText: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginBottom: 5,
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 4,
+  },
+  starIcon: {
+    width: 12,
+    height: 12,
+    tintColor: '#F59E0B',
+  },
+  ratingScore: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  reviewCountText: {
+    fontSize: 11.5,
+    color: '#64748B',
+  },
+  bulletDot: {
+    fontSize: 11,
+    color: '#CBD5E1',
+    marginLeft: 2,
+  },
+  onTimeText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 18,
+    marginBottom: 12,
+  },
+  sectionHeaderIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#0A2942',
+  },
+  sectionHeaderTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+
+  portfolioCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F0F4F8',
+    padding: 12,
+    marginBottom: 14,
+    shadowColor: '#0A2942',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  bannerWrapper: {
+    width: '100%',
+    height: 148,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#E2E8F0',
+    marginBottom: 12,
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  bannerBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 10,
+    gap: 4,
+  },
+  bannerBadgeDark: {
+    backgroundColor: 'rgba(15, 39, 61, 0.88)',
+  },
+  bannerBadgeLight: {
+    backgroundColor: 'rgba(219, 234, 254, 0.94)',
+  },
+  bannerBadgeIcon: {
+    width: 11,
+    height: 11,
+  },
+  bannerBadgeIconLight: {
+    tintColor: '#FFFFFF',
+  },
+  bannerBadgeIconDark: {
+    tintColor: '#0A2942',
+  },
+  bannerBadgeText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+  },
+  bannerBadgeTextLight: {
+    color: '#FFFFFF',
+  },
+  bannerBadgeTextDark: {
+    color: '#0A2942',
+  },
+
+  portfolioTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 8,
+  },
+  portfolioTitle: {
+    flex: 1,
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#0F172A',
+    lineHeight: 20,
+  },
+  stackPill: {
+    backgroundColor: '#DCEBFA',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    minWidth: 82,
+  },
+  stackPillText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#0A2942',
+    lineHeight: 14,
+  },
+  portfolioDesc: {
+    fontSize: 11.5,
+    color: '#475569',
+    lineHeight: 17,
+    marginBottom: 12,
+  },
+  portfolioFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 2,
+  },
+  roleText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  mitraStatusText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+
+  bottomActionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    gap: 10,
+  },
+  chatButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#DCEBFA',
+    height: 46,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    gap: 7,
+  },
+  chatIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#0A2942',
+  },
+  chatButtonText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#0A2942',
+  },
+  offerButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#06263E',
+    height: 46,
+    borderRadius: 12,
+    gap: 8,
+  },
+  offerIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#FFFFFF',
+  },
+  offerButtonText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
 });

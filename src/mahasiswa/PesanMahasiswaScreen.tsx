@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
+  ImageSourcePropType,
+  Platform,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Platform,
-  StatusBar,
-  ImageSourcePropType,
+  View,
 } from 'react-native';
+import { chatApi, Conversation } from '../services/chat.api';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
 type Props = {
@@ -35,114 +36,11 @@ type ChatItem = {
   isSupportIcon?: boolean;
 };
 
-const CHAT_DATA: ChatItem[] = [
-  {
-    id: '1',
-    name: 'HRD Telkom Witel Lampung',
-    verifiedType: 'badge',
-    roleLabel: 'Bpk. Dimas (Mitra Magang)',
-    message:
-      'Halo Rayhan, berkas portofolio kamu sudah kami review. Apakah besok ada waktu luang untuk briefing awal?',
-    time: '14:45 WIB',
-    timeHighlight: true,
-    unread: true,
-    isOnline: true,
-    checkStatus: null,
-    avatarImage: require('../assets/kandidat/avatar-telkom.png'),
-    avatarBg: '#F1F5F9',
-  },
-  {
-    id: '2',
-    name: 'Ibu Rina Marlina',
-    verifiedType: 'badge',
-    roleLabel: 'Rekruter AGIT',
-    message: 'Undangan tautan wawancara teks magang su',
-    time: '10:35 WIB',
-    timeHighlight: false,
-    unread: false,
-    isOnline: false,
-    checkStatus: 'double',
-    avatarImage: require('../assets/kandidat/sitiRahmawati.png'),
-    avatarBg: '#CBD5E1',
-  },
-  {
-    id: '3',
-    name: 'Bpk. Fajar Setiawan',
-    verifiedType: null,
-    roleLabel: 'Klien UMKM Kopi',
-    message:
-      'Baik mas, nanti tolong kirimkan rincian modul IoT-nya ya untuk dipelajari tim koperasi.',
-    time: 'Kemarin',
-    timeHighlight: true,
-    unread: true,
-    isOnline: true,
-    checkStatus: null,
-    avatarImage: require('../assets/kandidat/bagusPratama.png'),
-    avatarBg: '#14532D',
-  },
-  {
-    id: '4',
-    name: 'Daffa Ramadhan',
-    verifiedType: null,
-    roleLabel: 'Rekan Tim Gemastik ITERA',
-    message: 'Rayhan, draft proposal Gemastik bagian front',
-    time: 'Kemarin',
-    timeHighlight: false,
-    unread: false,
-    isOnline: false,
-    checkStatus: 'single',
-    avatarText: 'DR',
-    avatarBg: '#15344E',
-    avatarTextColor: '#FFFFFF',
-  },
-  {
-    id: '5',
-    name: 'Firdaus Alfarizi',
-    verifiedType: null,
-    roleLabel: "TRPL '25 Polinela",
-    message: 'Boleh minta contoh kode konfigurasi Tailwind',
-    time: '2 hari lalu',
-    timeHighlight: false,
-    unread: false,
-    isOnline: false,
-    checkStatus: 'double',
-    avatarImage: require('../assets/kandidat/dimasAryaSaputra.png'),
-    avatarBg: '#334155',
-  },
-  {
-    id: '6',
-    name: 'Dr. Eko Prasetyo, M.Kom.',
-    verifiedType: 'grad',
-    roleLabel: 'Dosen Pembimbing PKL',
-    message: 'Laporan kemajuan magang bab 2 sudah saya',
-    time: '3 hari lalu',
-    timeHighlight: false,
-    unread: false,
-    isOnline: false,
-    checkStatus: 'double',
-    avatarImage: require('../assets/kandidat/bagusPratama.png'),
-    avatarBg: '#475569',
-  },
-  {
-    id: '7',
-    name: 'POLAR Care Support',
-    verifiedType: 'badge',
-    roleLabel: 'Layanan Bantuan Resmi',
-    message: 'Tiket #CS-8921 mengenai verifikasi SKS mag',
-    time: '',
-    timeHighlight: false,
-    unread: false,
-    isOnline: false,
-    checkStatus: 'double',
-    avatarImage: require('../assets/Mahasiswa/support.png'),
-    avatarBg: '#E0F2FE',
-    isSupportIcon: true,
-  },
-];
-
 export default function PesanMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Pesan');
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [chatLoading, setChatLoading] = useState(true);
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -159,16 +57,64 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
     }
   };
 
-  const filteredChats = CHAT_DATA.filter(
-    item =>
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.roleLabel.toLowerCase().includes(search.toLowerCase()) ||
-      item.message.toLowerCase().includes(search.toLowerCase()),
-  );
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await chatApi.conversations();
+        if (active) setConversations(result.data);
+      } catch (error) {
+        if (active) setConversations([]);
+      } finally {
+        if (active) setChatLoading(false);
+      }
+    };
+    load();
+    const interval = setInterval(load, 5000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
+
+  const filteredChats = conversations
+    .map((conversation: any): ChatItem => {
+      const participant = conversation.other_participant || {};
+      return {
+        id: String(conversation.conversation_id),
+        name: String(participant.name || participant.email || 'Pengguna'),
+        roleLabel: String(participant.role || 'Pengguna POLAR'),
+        message: String(
+          conversation.last_message?.text ||
+          (conversation.last_message?.attachment_url
+            ? 'Mengirim lampiran'
+            : 'Belum ada pesan'),
+        ),
+        time: conversation.last_message?.sent_at
+          ? new Date(String(conversation.last_message.sent_at)).toLocaleTimeString(
+            'id-ID',
+            { hour: '2-digit', minute: '2-digit' },
+          )
+          : '',
+        unread: Number(conversation.unread_count || 0) > 0,
+        isOnline: false,
+        checkStatus: null,
+        avatarText: String(participant.name || participant.email || 'P')
+          .slice(0, 2)
+          .toUpperCase(),
+        avatarBg: '#15344E',
+        avatarTextColor: '#FFFFFF',
+      };
+    })
+    .filter(item =>
+      `${item.name} ${item.roleLabel} ${item.message}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    );
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header Judul Pesan & Search */}
       <View style={styles.topSection}>
@@ -209,6 +155,7 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
             onPress={() =>
               navigation?.navigate('DetailChatMahasiswa', {
                 chatId: item.id,
+                conversationId: item.id,
                 title: item.name,
                 subtitle: item.roleLabel,
                 avatarImage: item.avatarImage,

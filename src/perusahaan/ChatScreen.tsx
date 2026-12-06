@@ -1,17 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Image,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
-  TextInput,
-  Image,
-  ScrollView,
 } from 'react-native';
 
-import PerusahaanNavbar from './PerusahaanNavbar';
+import { chatApi } from '../services/chat.api';
 import PerusahaanHeader from './PerusahaanHeader';
+import PerusahaanNavbar from './PerusahaanNavbar';
 
 /* ============================================================
    ASSETS
@@ -30,7 +31,7 @@ const avatarPutri = require('../assets/kandidat/avaPutriWulandari.png');
    DATA CHAT
 ============================================================ */
 
-const conversations = [
+const initialConversations = [
   {
     name: 'Bagus Pratama',
     avatar: avatarBagus,
@@ -86,7 +87,40 @@ const conversations = [
    CHAT SCREEN
 ============================================================ */
 
-const ChatScreen = ({navigation}: any) => {
+const ChatScreen = ({ navigation }: any) => {
+  const [conversations, setConversations] = useState<any[]>([]);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await chatApi.conversations();
+        if (active) setConversations(result.data.map((chat: any) => {
+          const participant = chat.other_participant || {};
+          return {
+            ...chat,
+            name: String(participant.name || participant.email || 'Pengguna'),
+            avatar: avatarBagus,
+            time: chat.last_message?.sent_at ? new Date(String(chat.last_message.sent_at)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '',
+            education: String(participant.role || 'Pengguna POLAR'),
+            tag: '',
+            position: String(participant.email || ''),
+            message: String(chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan')),
+            unread: Number(chat.unread_count || 0),
+            online: false,
+            verified: Boolean(participant.role),
+          };
+        }) as any);
+      } catch {
+        if (active) setConversations([]);
+      }
+    };
+    load();
+    const interval = setInterval(load, 5000);
+    return () => { active = false; clearInterval(interval); };
+  }, []);
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
@@ -145,6 +179,8 @@ const ChatScreen = ({navigation}: any) => {
               placeholder="Cari percakapan, nama mahasiswa, lowongan"
               placeholderTextColor="#7A8790"
               numberOfLines={1}
+              value={search}
+              onChangeText={setSearch}
             />
 
             <TouchableOpacity
@@ -233,9 +269,11 @@ const ChatScreen = ({navigation}: any) => {
                  * Chat lain tetap tidak berubah.
                  */
                 onPress={() => {
-                  if (item.name === 'Bagus Pratama') {
-                    navigation.navigate('ChatDetail');
-                  }
+                  navigation.navigate('ChatDetail', {
+                    conversationId: (item as any).conversation_id,
+                    title: item.name,
+                    subtitle: item.position,
+                  });
                 }}
               >
 

@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  Image,
   ScrollView,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Image,
+  View,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
+import { jobsApi } from '../services/jobs.api';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
@@ -19,6 +21,34 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('Semua');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Beranda');
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [applicationCounts, setApplicationCounts] = useState({ active: 0, total: 0, reviewing: 0 });
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([jobsApi.list('?limit=25'), applicationsApi.myApplications()])
+      .then(([jobResult, applicationResult]) => {
+        if (!active) return;
+        setJobs((jobResult.data || []).map((job: any) => ({
+          id: job.id,
+          title: job.title,
+          company: { name: job.company_name || 'Perusahaan' },
+          type: job.job_type || 'Lowongan',
+          schedule: job.category || 'Umum',
+          location: job.location || '-',
+          remote: false,
+          tags: [String(job.job_type || 'Lowongan')],
+          skills: typeof job.requirements === 'string' ? job.requirements.split(',').map((item: string) => item.trim()).filter(Boolean).slice(0, 5) : [],
+          postedAgo: job.created_at ? 'baru' : 'belum lama',
+          applicants: job.applications_count || 0,
+        })));
+        const apps = applicationResult.data || [];
+        const reviewing = apps.filter((app: any) => ['SUBMITTED', 'REVIEWING'].includes(String(app.status))).length;
+        setApplicationCounts({ active: apps.length, total: apps.length, reviewing });
+      })
+      .catch(() => { if (active) { setJobs([]); setApplicationCounts({ active: 0, total: 0, reviewing: 0 }); } });
+    return () => { active = false; };
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -49,7 +79,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
                 <Text style={styles.activePillText}>• Aktif</Text>
               </View>
             </View>
-            <Text style={styles.statusDesc}>3 Dalam Review / 10 total</Text>
+            <Text style={styles.statusDesc}>{applicationCounts.reviewing} Dalam Review / {applicationCounts.total} total</Text>
           </View>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
@@ -75,7 +105,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
                 styles.chipText,
                 activeFilter === 'Semua' && styles.chipTextActive,
               ]}>
-              Semua (25)
+              Semua ({jobs.length})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -94,57 +124,61 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
-        {/* Card Lowongan Contoh */}
-        <View style={styles.card}>
-          <View style={styles.badgeRow}>
-            <View style={styles.tagBlue}>
-              <Text style={styles.tagBlueText}>Magang / Internship</Text>
+        {/* Card Lowongan */}
+        {jobs.map((job, index) => (
+          <View key={job.id} style={styles.card}>
+            <View style={styles.badgeRow}>
+              {job.tags.includes('Magang') && (
+                <View style={styles.tagBlue}>
+                  <Text style={styles.tagBlueText}>Magang / Internship</Text>
+                </View>
+              )}
+              {job.tags.includes('Full-time') && (
+                <View style={styles.tagGray}>
+                  <Text style={styles.tagGrayText}>Magang / Full-time</Text>
+                </View>
+              )}
             </View>
-            <View style={styles.tagGray}>
-              <Text style={styles.tagGrayText}>Magang / Full-time</Text>
-            </View>
-          </View>
 
-          <View style={styles.jobHeader}>
-            <View style={styles.companyAvatar}>
-              <Text style={styles.companyAvatarText}>TI</Text>
+            <View style={styles.jobHeader}>
+              <View style={styles.companyAvatar}>
+                <Text style={styles.companyAvatarText}>{job.company.name.charAt(0)}</Text>
+              </View>
+              <View style={styles.jobMeta}>
+                <Text style={styles.jobTitle}>{job.title}</Text>
+                <Text style={styles.companyName}>
+                  {job.company.name} • {job.type} / {job.schedule}
+                </Text>
+              </View>
             </View>
-            <View style={styles.jobMeta}>
-              <Text style={styles.jobTitle}>Frontend Web Developer Intern</Text>
-              <Text style={styles.companyName}>
-                PT Telkom Indonesia (Persero) Tbk • Hybrid/...
-              </Text>
+
+            <View style={styles.locationRow}>
+              <Image
+                source={require('../assets/Mahasiswa/location.png')}
+                style={styles.locationIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.locationText}>{job.location} ({job.remote ? 'Remote' : 'On-site'})</Text>
             </View>
-          </View>
 
-          <View style={styles.locationRow}>
-            <Image
-              source={require('../assets/Mahasiswa/location.png')}
-              style={styles.locationIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.locationText}>Bandar Lampung (Hybrid)</Text>
-          </View>
-
-          <View style={styles.skillsRow}>
-            {['Desain UI', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'].map(
-              skill => (
+            <View style={styles.skillsRow}>
+              {job.skills.map((skill: string) => (
                 <View key={skill} style={styles.skillPill}>
                   <Text style={styles.skillPillText}>{skill}</Text>
                 </View>
-              ),
-            )}
-          </View>
+              ))}
+            </View>
 
-          <View style={styles.cardFooter}>
-            <Text style={styles.postedText}>Dibuka 2 Hari Lalu • 16 pelamar</Text>
-            <TouchableOpacity
-              style={styles.detailBtn}
-              onPress={() => navigation?.navigate('DetailLowonganMahasiswa')}>
-              <Text style={styles.detailBtnText}>Lihat Detail →</Text>
-            </TouchableOpacity>
+            <View style={styles.cardFooter}>
+              <Text style={styles.postedText}>Dibuka {job.postedAgo} • {job.applicants} pelamar</Text>
+              <TouchableOpacity
+                style={styles.detailBtn}
+                onPress={() => navigation?.navigate('DetailLowonganMahasiswa', { jobId: job.id })}>
+                <Text style={styles.detailBtnText}>Lihat Detail →</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        ))}
       </ScrollView>
 
       {/* Navbar Bawah */}

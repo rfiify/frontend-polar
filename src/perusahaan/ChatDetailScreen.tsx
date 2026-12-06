@@ -1,17 +1,20 @@
-import React from 'react';
+import { pick, types } from '@react-native-documents/picker';
+import React, { useEffect, useState } from 'react';
 import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
-  ScrollView,
-  Image,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 /* =========================================================
   ASSETS CHAT DETAIL
@@ -50,13 +53,62 @@ const iconSchedule =
   require('../assets/perusahaan/iconSchedule.png');
 
 
-const ChatDetailScreen = ({navigation}: any) => {
+const ChatDetailScreen = ({ navigation, route }: any) => {
+  const conversationId = route?.params?.conversationId ? String(route.params.conversationId) : null;
+  const [messages, setMessages] = useState<any[]>([]);
+  const [draft, setDraft] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
+  useEffect(() => {
+    profileApi.getAccount().then(result => setCurrentUserId(Number((result.data as any)?.id || 0) || null)).catch(() => null);
+  }, []);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await chatApi.messages(conversationId);
+        if (active) setMessages(result.data as any[]);
+        await chatApi.markRead(conversationId);
+      } catch { }
+    };
+    load();
+    const interval = setInterval(load, 3000);
+    return () => { active = false; clearInterval(interval); };
+  }, [conversationId]);
+
+  const sendMessage = async (attachment?: any) => {
+    if (!conversationId) return;
+    const text = draft.trim();
+    if (!text && !attachment) return;
+    try {
+      let body: any = { message: text };
+      if (attachment) {
+        const form = new FormData();
+        if (text) form.append('message', text);
+        form.append('attachment', { uri: attachment.uri, name: attachment.name || 'lampiran', type: attachment.type || 'application/octet-stream' } as any);
+        body = form;
+      }
+      const result = await chatApi.send(conversationId, body);
+      setMessages(prev => prev.some(item => item.id === result.data.id) ? prev : [...prev, result.data]);
+      setDraft('');
+    } catch { }
+  };
+
+  const pickAttachment = async () => {
+    try {
+      const results = await pick({ type: [types.pdf, types.images], allowMultiSelection: false, mode: 'import' });
+      const file = Array.isArray(results) ? results[0] : results;
+      if (file) await sendMessage(file);
+    } catch { }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#F7F9FC"
       />
 
       <KeyboardAvoidingView
@@ -465,6 +517,29 @@ const ChatDetailScreen = ({navigation}: any) => {
 
           </View>
 
+          {messages.map((msg: any) => {
+            const mine = currentUserId !== null && Number(msg.sender_id) === currentUserId;
+            const text = String(msg.message || msg.text || '');
+            const time = msg.sent_at ? new Date(String(msg.sent_at)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+            return mine ? (
+              <View key={String(msg.id)} style={styles.outgoingRow}>
+                <View style={styles.outgoingMessage}>
+                  {text ? <Text style={styles.outgoingText}>{text}</Text> : null}
+                  {msg.attachment_url ? <Text style={styles.outgoingText}>{String(msg.attachment_url)}</Text> : null}
+                  <Text style={styles.outgoingTime}>{time}</Text>
+                </View>
+              </View>
+            ) : (
+              <View key={String(msg.id)} style={styles.incomingRow}>
+                <View style={styles.incomingMessage}>
+                  {text ? <Text style={styles.messageText}>{text}</Text> : null}
+                  {msg.attachment_url ? <Text style={styles.messageText}>{String(msg.attachment_url)}</Text> : null}
+                  <Text style={styles.messageTime}>{time}</Text>
+                </View>
+              </View>
+            );
+          })}
+
         </ScrollView>
 
 
@@ -477,6 +552,7 @@ const ChatDetailScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.attachmentButton}
+            onPress={pickAttachment}
           >
 
             <Image
@@ -490,15 +566,19 @@ const ChatDetailScreen = ({navigation}: any) => {
 
           <TextInput
             style={styles.messageInput}
-            placeholder="Tulis pesan ke Bagus Pratama..."
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={route?.params?.title ? `Tulis pesan ke ${route.params.title}...` : 'Tulis pesan...'}
             placeholderTextColor="#8B969D"
             returnKeyType="send"
+            onSubmitEditing={() => sendMessage()}
           />
 
 
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.sendButton}
+            onPress={() => sendMessage()}
           >
 
             <Image

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
     Image,
-    ImageBackground,
     Platform,
     SafeAreaView,
     ScrollView,
@@ -10,31 +9,16 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
+import { ordersApi } from '../services/orders.api';
 import { profileApi } from '../services/profile.api';
 import { getKlienSession, KlienUser } from './authSession';
 import KlienBottomNav from './components/KlienBottomNav';
-import { klienService } from './klienService';
 
 const iconBell = require('../assets/iconBell.png');
 const iconProfile = require('../assets/iconProfile.png');
-
-const DUMMY_PORTFOLIO_IMAGES = {
-    rekamMedis:
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-    ecommerceKrakatau:
-        'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
-    portalPolinela:
-        'https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&w=1000&q=80',
-};
-
-const DUMMY_AVATARS = {
-    bagus:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-    siti:
-        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-};
 
 const CATEGORIES = ['Semua Kategori', 'Desain & UI/UX', 'Web & Mobile'];
 
@@ -70,6 +54,8 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
     const [profileName, setProfileName] = useState('');
     const [organizationLabel, setOrganizationLabel] = useState('Klien');
+    const [featuredTalents, setFeaturedTalents] = useState<any[]>([]);
+    const [activeProjects, setActiveProjects] = useState<any[]>([]);
 
     useEffect(() => {
         let mounted = true;
@@ -104,13 +90,30 @@ const DashboardKlien = ({ navigation, route }: Props) => {
         };
     }, [navigation, route.params]);
 
+    useEffect(() => {
+        let mounted = true;
+        Promise.all([gigsApi.list('?limit=6'), ordersApi.list()])
+            .then(([gigResult, orderResult]) => {
+                if (!mounted) return;
+                setFeaturedTalents((gigResult.data || []).map((gig: any) => ({
+                    id: gig.id,
+                    name: gig.student_name || 'Talenta Mahasiswa',
+                    major: gig.student_major || gig.category || '-',
+                    roleTag: gig.category || 'Freelancer',
+                    achievement: gig.status === 'active' ? 'Tersedia' : 'Tidak Aktif',
+                    rating: gig.average_rating || '0',
+                    reviewCount: gig.total_reviews || 0,
+                    skills: gig.category ? [gig.category] : ['Jasa Digital'],
+                    avatar: gig.profile_photo || null,
+                    portfolios: [],
+                })));
+                setActiveProjects((orderResult.data || []).filter((order: any) => String(order.status) !== 'COMPLETED'));
+            })
+            .catch(() => { if (mounted) { setFeaturedTalents([]); setActiveProjects([]); } });
+        return () => { mounted = false; };
+    }, []);
+
     const displayName = profileName || user.name || user.nama || user.fullName || user.email || 'Klien';
-
-    const activeProjects = klienService
-        .getProjects()
-        .filter((project) => project.status !== 'Selesai');
-
-    const featuredTalents = klienService.getTalents().slice(0, 2);
 
     if (checkingSession) {
         return (
@@ -228,7 +231,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                         <Text style={styles.sectionHeading}>Pesanan Aktif</Text>
                         <View style={styles.countBadge}>
                             <Text style={styles.countBadgeText}>
-                                {activeProjects.length || 2} Proyek
+                                {activeProjects.length} Proyek
                             </Text>
                         </View>
                     </View>
@@ -283,9 +286,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                                         {isWaitingEscrow ? '🎓' : '💼'}
                                     </Text>
                                     <Text style={styles.orderMetaText}>
-                                        {(isWaitingEscrow
-                                            ? 'Tim Lab RPL Polinela (3 Mahasiswa)'
-                                            : 'Bagus Pratama • D4 TRPL Smt 7')}
+                                        {String(project.student_name || project.student?.name || 'Mahasiswa')}
                                     </Text>
                                 </View>
 
@@ -296,7 +297,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                                             <Text style={styles.deadlineText}>
                                                 Tenggat:{' '}
                                                 <Text style={styles.deadlineBold}>
-                                                    {project.deadline || '2 Hari Lagi'}
+                                                    {project.deadline || 'Belum ditentukan'}
                                                 </Text>
                                             </Text>
                                         </View>
@@ -319,65 +320,10 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                         );
                     })
                 ) : (
-                    <>
-                        <View style={styles.orderCard}>
-                            <View style={styles.orderTopRow}>
-                                <Text style={styles.orderTitle}>
-                                    {'Desain UI/UX Mobile App Kopi\nKrakatau'}
-                                </Text>
-                                <View style={[styles.statusPill, styles.statusPillInfo]}>
-                                    <View style={[styles.statusDot, styles.statusDotInfo]} />
-                                    <Text style={[styles.statusPillText, styles.statusPillTextInfo]}>
-                                        Milestone 2/3
-                                    </Text>
-                                </View>
-                            </View>
-                            <View style={styles.orderMetaRow}>
-                                <Text style={styles.metaIcon}>💼</Text>
-                                <Text style={styles.orderMetaText}>
-                                    Bagus Pratama • D4 TRPL Smt 7
-                                </Text>
-                            </View>
-                            <View style={styles.orderBottomRow}>
-                                <View style={styles.deadlineGroup}>
-                                    <Text style={styles.deadlineIcon}>⏱</Text>
-                                    <Text style={styles.deadlineText}>
-                                        Tenggat: <Text style={styles.deadlineBold}>2 Hari Lagi</Text>
-                                    </Text>
-                                </View>
-                                <TouchableOpacity
-                                    style={styles.reviewButton}
-                                    activeOpacity={0.85}
-                                    onPress={() => navigation.navigate('KlienPesanan')}>
-                                    <Text style={styles.reviewButtonText}>💬 Review Milestone</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-
-                        <View style={styles.orderCard}>
-                            <View style={styles.orderTopRow}>
-                                <Text style={styles.orderTitle}>
-                                    {'Sistem Landing Page\nKatalog UMKM'}
-                                </Text>
-                                <View style={[styles.statusPill, styles.statusPillDanger]}>
-                                    <View style={[styles.statusDot, styles.statusDotDanger]} />
-                                    <Text
-                                        style={[
-                                            styles.statusPillText,
-                                            styles.statusPillTextDanger,
-                                        ]}>
-                                        Menunggu Escrow
-                                    </Text>
-                                </View>
-                            </View>
-                            <View style={styles.orderMetaRow}>
-                                <Text style={styles.metaIcon}>🎓</Text>
-                                <Text style={styles.orderMetaText}>
-                                    {'Tim Lab RPL Polinela (3\nMahasiswa)'}
-                                </Text>
-                            </View>
-                        </View>
-                    </>
+                    <View style={styles.orderCard}>
+                        <Text style={styles.orderTitle}>Belum ada pesanan aktif</Text>
+                        <Text style={styles.orderMetaText}>Pesanan baru akan muncul setelah dibuat melalui proyek atau tawaran.</Text>
+                    </View>
                 )}
 
                 {/* Talenta Mahasiswa Unggulan */}
@@ -398,49 +344,17 @@ const DashboardKlien = ({ navigation, route }: Props) => {
 
                 {featuredTalents.map((talent: any, idx: number) => {
                     const isFirst = idx === 0;
-                    const skills: string[] = talent.skills ||
-                        (isFirst
-                            ? ['React', 'Tailwind CSS', 'Flutter', 'Figma']
-                            : ['Figma Auto Layout', 'Design System', 'Prototyping']);
+                    const skills: string[] = Array.isArray(talent.skills) ? talent.skills : [];
 
-                    const portfolios: Array<{
-                        title: string;
-                        badgeRight?: string;
-                        imageUri: string;
-                    }> = isFirst
-                            ? [
-                                {
-                                    title: 'Sistem Rekam Medis',
-                                    imageUri:
-                                        typeof talent.portfolios?.[0]?.image === 'string'
-                                            ? talent.portfolios[0].image
-                                            : DUMMY_PORTFOLIO_IMAGES.rekamMedis,
-                                },
-                                {
-                                    title: 'E-Commerce Krakatau',
-                                    imageUri:
-                                        typeof talent.portfolios?.[1]?.image === 'string'
-                                            ? talent.portfolios[1].image
-                                            : DUMMY_PORTFOLIO_IMAGES.ecommerceKrakatau,
-                                },
-                            ]
-                            : [
-                                {
-                                    title: 'Redesain Portal Polinela (14 Screens)',
-                                    badgeRight: 'Lihat Behance',
-                                    imageUri:
-                                        typeof talent.portfolios?.[0]?.image === 'string'
-                                            ? talent.portfolios[0].image
-                                            : DUMMY_PORTFOLIO_IMAGES.portalPolinela,
-                                },
-                            ];
+                    const portfolios: Array<{ title: string; badgeRight?: string; imageUri: string }> =
+                        Array.isArray(talent.portfolios)
+                            ? talent.portfolios.filter((item: any) => typeof item?.image === 'string').map((item: any) => ({
+                                title: String(item.title || 'Portofolio'),
+                                imageUri: String(item.image),
+                            }))
+                            : [];
 
-                    const avatarUri =
-                        typeof talent.avatar === 'string'
-                            ? talent.avatar
-                            : isFirst
-                                ? DUMMY_AVATARS.bagus
-                                : DUMMY_AVATARS.siti;
+                    const avatarUri = typeof talent.avatar === 'string' ? talent.avatar : null;
 
                     return (
                         <View key={talent.id || idx} style={styles.talentCard}>
@@ -448,7 +362,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                             <View style={styles.talentHeaderRow}>
                                 <View style={styles.talentAvatarWrap}>
                                     <Image
-                                        source={{ uri: avatarUri }}
+                                        source={avatarUri ? { uri: avatarUri } : iconProfile}
                                         style={styles.talentAvatar}
                                         resizeMode="cover"
                                     />
@@ -458,42 +372,14 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                                 </View>
 
                                 <View style={styles.talentInfo}>
-                                    <Text style={styles.talentName}>
-                                        {talent.name || (isFirst ? 'Bagus Pratama' : 'Siti Rahmawati')}
-                                    </Text>
-                                    <Text style={styles.talentMajor}>
-                                        {talent.major ||
-                                            (isFirst
-                                                ? 'D4 TRPL • Smt 7 Polinela'
-                                                : 'D3 Manajemen Informatika • Smt 6')}
-                                    </Text>
+                                    <Text style={styles.talentName}>{talent.name || 'Talenta Mahasiswa'}</Text>
+                                    <Text style={styles.talentMajor}>{talent.major || '-'}</Text>
 
                                     <View style={styles.roleBadgesRow}>
                                         <View style={styles.primaryTag}>
-                                            <Text style={styles.primaryTagText}>
-                                                {talent.roleTag ||
-                                                    (isFirst
-                                                        ? 'Frontend & Mobile'
-                                                        : 'UI/UX & Brand Design')}
-                                            </Text>
-                                        </View>
-                                        <View style={styles.achievementTag}>
-                                            <Text style={styles.achievementTagText}>
-                                                {talent.achievement ||
-                                                    (isFirst ? '🏆 Juara 2 KMIPN' : 'Top Rated')}
-                                            </Text>
+                                            <Text style={styles.primaryTagText}>{talent.roleTag || 'Freelancer'}</Text>
                                         </View>
                                     </View>
-                                </View>
-
-                                <View style={styles.ratingBox}>
-                                    <Text style={styles.ratingStar}>★</Text>
-                                    <Text style={styles.ratingScore}>
-                                        {talent.rating || (isFirst ? '4.9' : '5.0')}
-                                    </Text>
-                                    <Text style={styles.ratingCount}>
-                                        ({talent.reviewCount || (isFirst ? 18 : 12)})
-                                    </Text>
                                 </View>
                             </View>
 
@@ -503,50 +389,6 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                                     <View key={skill} style={styles.skillChip}>
                                         <Text style={styles.skillChipText}>{skill}</Text>
                                     </View>
-                                ))}
-                            </View>
-
-                            {/* Portfolio Section */}
-                            <Text style={styles.portfolioLabel}>
-                                {isFirst ? 'Portofolio Terakhir:' : 'Portofolio Pilihan:'}
-                            </Text>
-
-                            <View style={styles.portfolioGrid}>
-                                {portfolios.map((item, pIdx) => (
-                                    <TouchableOpacity
-                                        key={item.title + pIdx}
-                                        activeOpacity={0.88}
-                                        style={[
-                                            styles.portfolioTile,
-                                            portfolios.length === 1 && styles.portfolioTileFull,
-                                        ]}
-                                        onPress={() =>
-                                            navigation.navigate('KlienDetailTalenta', {
-                                                id: talent.id,
-                                                portfolioTitle: item.title,
-                                            })
-                                        }>
-                                        <ImageBackground
-                                            source={{ uri: item.imageUri }}
-                                            style={styles.portfolioImage}
-                                            imageStyle={styles.portfolioImageRadius}
-                                            resizeMode="cover">
-                                            <View style={styles.portfolioOverlay}>
-                                                <Text
-                                                    numberOfLines={1}
-                                                    style={styles.portfolioCaption}>
-                                                    {item.title}
-                                                </Text>
-                                                {item.badgeRight && (
-                                                    <View style={styles.behanceChip}>
-                                                        <Text style={styles.behanceChipText}>
-                                                            {item.badgeRight}
-                                                        </Text>
-                                                    </View>
-                                                )}
-                                            </View>
-                                        </ImageBackground>
-                                    </TouchableOpacity>
                                 ))}
                             </View>
 
@@ -1035,61 +877,6 @@ const styles = StyleSheet.create({
         fontSize: 11.5,
         fontWeight: '600',
         color: COLORS.chipText,
-    },
-    portfolioLabel: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: COLORS.textSecondary,
-        marginTop: 12,
-        marginBottom: 8,
-    },
-    portfolioGrid: {
-        flexDirection: 'row',
-        gap: 10,
-    },
-    portfolioTile: {
-        flex: 1,
-        height: 98,
-        borderRadius: 12,
-        overflow: 'hidden',
-    },
-    portfolioTileFull: {
-        flex: 1,
-        height: 112,
-    },
-    portfolioImage: {
-        width: '100%',
-        height: '100%',
-        justifyContent: 'flex-end',
-    },
-    portfolioImageRadius: {
-        borderRadius: 12,
-    },
-    portfolioOverlay: {
-        backgroundColor: 'rgba(11, 27, 38, 0.45)',
-        paddingHorizontal: 9,
-        paddingVertical: 7,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 6,
-    },
-    portfolioCaption: {
-        flex: 1,
-        color: COLORS.white,
-        fontSize: 11,
-        fontWeight: '700',
-    },
-    behanceChip: {
-        backgroundColor: 'rgba(255, 255, 255, 0.22)',
-        borderRadius: 6,
-        paddingHorizontal: 7,
-        paddingVertical: 3,
-    },
-    behanceChipText: {
-        color: COLORS.white,
-        fontSize: 10,
-        fontWeight: '700',
     },
     talentActionsRow: {
         flexDirection: 'row',

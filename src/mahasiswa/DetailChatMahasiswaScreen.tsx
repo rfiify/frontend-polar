@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
+  Alert,
   Image,
-  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Platform,
-  StatusBar,
-  KeyboardAvoidingView,
-  Alert,
+  View,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -30,6 +32,12 @@ export default function DetailChatMahasiswaScreen({
 }: Props) {
   const [inputText, setInputText] = useState('');
   const [extraMessages, setExtraMessages] = useState<ExtraMessage[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
+  const conversationId = route?.params?.conversationId
+    ? String(route.params.conversationId)
+    : null;
+  const [messages, setMessages] = useState<any[]>([]);
 
   // Menangkap seluruh data profil dari PesanMahasiswaScreen / MulaiChatMahasiswaScreen
   const chatTitle = route?.params?.title || 'HRD Telkom Witel Lampu';
@@ -45,23 +53,55 @@ export default function DetailChatMahasiswaScreen({
 
   const myAvatarSource = require('../assets/kandidat/profile-rayhan.png');
 
-  const handleSend = () => {
+  useEffect(() => {
+    if (!conversationId) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await chatApi.messages(conversationId);
+        if (active) setMessages(result.data as any[]);
+        await chatApi.markRead(conversationId);
+      } catch (error) {
+        if (active)
+          Alert.alert(
+            'Chat',
+            error instanceof Error ? error.message : 'Gagal memuat pesan.',
+          );
+      }
+    };
+    load();
+    const interval = setInterval(load, 3000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [conversationId]);
+
+  useEffect(() => {
+    profileApi.getAccount()
+      .then(result => setCurrentUserId(Number((result.data as any)?.id || 0) || null))
+      .catch(() => setCurrentUserId(null));
+  }, []);
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    if (!conversationId) {
+      Alert.alert('Chat', 'Percakapan database belum tersedia untuk kontak ini.');
+      return;
+    }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    setExtraMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        text: trimmed,
-        time: `${hours}.${minutes} WIB`,
-      },
-    ]);
-    setInputText('');
+    try {
+      const result = await chatApi.send(conversationId, { message: trimmed });
+      setMessages(prev =>
+        prev.some(item => item.id === result.data.id)
+          ? prev
+          : [...prev, result.data],
+      );
+      setInputText('');
+    } catch (error) {
+      Alert.alert('Pesan Gagal', error instanceof Error ? error.message : 'Pesan gagal dikirim.');
+    }
   };
 
   // Helper render avatar kecil di sebelah kiri bubble pesan masuk
@@ -91,7 +131,7 @@ export default function DetailChatMahasiswaScreen({
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header Bar */}
       <View style={styles.topHeader}>
@@ -298,6 +338,32 @@ export default function DetailChatMahasiswaScreen({
             />
           </View>
         ))}
+
+        {/* Pesan dari Database */}
+        {messages.map(msg => {
+          const isMine = currentUserId !== null && Number(msg.sender_id) === currentUserId;
+          const text = String(msg.message || msg.text || '');
+          const time = msg.sent_at ? new Date(String(msg.sent_at)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+          if (isMine) {
+            return (
+              <View key={String(msg.id)} style={styles.outgoingRow}>
+                <View style={styles.outgoingCol}>
+                  <View style={styles.outgoingBubble}><Text style={styles.outgoingText}>{text}</Text></View>
+                  {time ? <View style={styles.outgoingTimeRow}><Text style={styles.outgoingTime}>{time}</Text></View> : null}
+                </View>
+              </View>
+            );
+          }
+          return (
+            <View key={String(msg.id)} style={styles.incomingRow}>
+              {renderIncomingSmallAvatar()}
+              <View style={styles.incomingCol}>
+                <View style={styles.incomingBubble}><Text style={styles.incomingText}>{text}</Text></View>
+                {time ? <Text style={styles.incomingTime}>{time}</Text> : null}
+              </View>
+            </View>
+          );
+        })}
       </ScrollView>
 
       {/* Input Bar Bawah */}

@@ -1,3 +1,4 @@
+import { pick, types } from '@react-native-documents/picker';
 import React, { useState } from 'react';
 import {
     Alert,
@@ -10,6 +11,9 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { reportsApi } from '../services/reports.api';
+import KlienBottomNav from './components/KlienBottomNav';
+import KlienHeader from './components/KlienHeader';
 // Lightweight glyph icons avoid unavailable optional vector-icon packages.
 const Feather = ({ name, size = 16, color = '#6E7D88', style }: any) => {
     const glyphs: Record<string, string> = {
@@ -17,13 +21,11 @@ const Feather = ({ name, size = 16, color = '#6E7D88', style }: any) => {
         'share-2': '◆', 'check-circle': '✓', shield: '◆', clock: '◷', 'file-text': '▤',
         paperclip: '⌇', 'refresh-cw': '↻', x: '×', search: '⌕', sliders: '≡',
     };
-    return <Text style={[{fontSize: size, color, lineHeight: size + 2}, style]}>{glyphs[name] || '•'}</Text>;
+    return <Text style={[{ fontSize: size, color, lineHeight: size + 2 }, style]}>{glyphs[name] || '•'}</Text>;
 };
 const MaterialCommunityIcons = ({ name, size = 16, color = '#6E7D88' }: any) => (
-    <Text style={{fontSize: size, color, lineHeight: size + 2}}>{name ? '•' : '•'}</Text>
+    <Text style={{ fontSize: size, color, lineHeight: size + 2 }}>{name ? '•' : '•'}</Text>
 );
-import KlienBottomNav from './components/KlienBottomNav';
-import KlienHeader from './components/KlienHeader';
 
 const COLORS = {
     navy: '#0B2B3F',
@@ -124,29 +126,50 @@ export default function KlienLaporanScreen({ navigation }: any) {
     const [chronology, setChronology] = useState(
         'Pekerjaan belum diserahkan hingga batas deadline milestone 2 (Figma Prototype), dan freelancer belum memberikan konfirmasi perbaikan revisi selama 4 hari kerja meskipun sudah dihubungi melalui chat Polinela maupun WhatsApp resmi.',
     );
-    const [attachments, setAttachments] = useState([
-        { id: '1', name: 'chat_screenshot_milestone2.png', meta: '1.8 MB • Siap dilampirkan' },
-        { id: '2', name: 'spk_kesepakatan_krakatau.pdf', meta: '2.4 MB • Siap dilampirkan' },
-    ]);
+    const [attachments, setAttachments] = useState<any[]>([]);
 
     const removeAttachment = (id: string) => {
         setAttachments((prev) => prev.filter((item) => item.id !== id));
     };
 
-    const handleAddDummyFile = () => {
-        const nextNum = attachments.length + 1;
-        setAttachments((prev) => [
-            ...prev,
-            {
+    const handleAddFile = async () => {
+        try {
+            if (attachments.length >= 5) {
+                Alert.alert('Batas Lampiran', 'Maksimal 5 lampiran dapat ditambahkan.');
+                return;
+            }
+            const results = await pick({
+                type: [types.pdf, types.images, types.zip],
+                allowMultiSelection: false,
+                mode: 'import',
+            });
+            const file = Array.isArray(results) ? results[0] : results;
+            if (!file) return;
+            if (file.size && file.size > 15 * 1024 * 1024) {
+                Alert.alert('Ukuran Terlampaui', 'Ukuran berkas maksimal 15 MB.');
+                return;
+            }
+            setAttachments(prev => [...prev, {
                 id: String(Date.now()),
-                name: `bukti_lampiran_${nextNum}.png`,
-                meta: '1.4 MB • Siap dilampirkan',
-            },
-        ]);
+                name: file.name || 'lampiran',
+                meta: `${file.size ? Math.max(1, Math.round(file.size / 1024 / 1024 * 10) / 10) : 0} MB • Siap dilampirkan`,
+                uri: file.uri,
+                type: file.type,
+            }]);
+        } catch (error: any) {
+            if (!String(error?.message || '').toLowerCase().includes('cancel')) {
+                Alert.alert('Gagal Memilih File', 'Tidak dapat membuka pemilih berkas.');
+            }
+        }
     };
 
-    const handleSubmitReport = () => {
-        setMode('status');
+    const handleSubmitReport = async () => {
+        try {
+            await reportsApi.create('Laporan Kendala Proyek', chronology);
+            setMode('status');
+        } catch (error: any) {
+            Alert.alert('Gagal Mengirim', error?.message || 'Laporan gagal dikirim ke server.');
+        }
     };
 
     if (mode === 'create') {
@@ -285,7 +308,7 @@ export default function KlienLaporanScreen({ navigation }: any) {
 
                         <TouchableOpacity
                             activeOpacity={0.85}
-                            onPress={handleAddDummyFile}
+                            onPress={handleAddFile}
                             style={s.dropzoneBox}>
                             <View style={s.uploadIconCircle}>
                                 <Feather name="upload-cloud" size={20} color={COLORS.blue} />
@@ -879,6 +902,7 @@ const s = StyleSheet.create({
         color: COLORS.textSecondary,
         lineHeight: 17,
         marginTop: 4,
+        marginBottom: 14,
     },
     mediationIconSquare: {
         width: 38,

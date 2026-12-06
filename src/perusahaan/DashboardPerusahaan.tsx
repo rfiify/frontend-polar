@@ -1,30 +1,18 @@
-import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useState } from 'react';
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
   Image,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
-/*
-|--------------------------------------------------------------------------
-| ASSETS
-|--------------------------------------------------------------------------
-| Semua file PNG diletakkan di:
-| src/assets/
-|
-| Kalau nama file PNG lu berbeda, tinggal ubah nama file di sini.
-|--------------------------------------------------------------------------
-*/
-
-const logoPolar = require('../assets/logoPolar.png');
-
-const iconBell = require('../assets/iconBell.png');
-const iconProfile = require('../assets/iconProfile.png');
+import PerusahaanHeader from './PerusahaanHeader';
+import PerusahaanNavbar from './PerusahaanNavbar';
 
 const iconCompany = require('../assets/perusahaan/iconCompany.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
@@ -38,13 +26,327 @@ const iconApplicant = require('../assets/perusahaan/iconApplicant.png');
 const iconClock = require('../assets/perusahaan/iconClock.png');
 const iconCheck = require('../assets/perusahaan/iconCheck.png');
 
-const navHome = require('../assets/navbar/navHome.png');
-const navJobs = require('../assets/navbar/navJobs.png');
-const navTalenta = require('../assets/navbar/navTalenta.png');
-const navChat = require('../assets/navbar/navChat.png');
-const navProfile = require('../assets/navbar/navProfile.png');
+const DashboardPerusahaan = ({ navigation }: any) => {
+  // ============================================================
+  // STATE
+  // ============================================================
 
-const DashboardPerusahaan = ({navigation}: any) => {
+  const [companyName, setCompanyName] = useState(
+    'PT Contoh Perusahaan',
+  );
+
+  // Statistik dari backend
+  const [totalJobs, setTotalJobs] = useState(0);
+  const [totalApplicants, setTotalApplicants] = useState(0);
+  const [pendingVerification, setPendingVerification] = useState(0);
+
+  // Notifikasi dari backend
+  const [notifications, setNotifications] = useState<any[]>([]);
+
+  // ============================================================
+  // HELPER ICON NOTIFIKASI
+  // ============================================================
+
+  const getNotificationIcon = (type: string) => {
+    const notificationType = String(type || '').toUpperCase();
+
+    // Notifikasi pelamar
+    if (
+      notificationType.includes('APPLICATION') ||
+      notificationType.includes('APPLICANT') ||
+      notificationType.includes('PELAMAR')
+    ) {
+      return iconApplicant;
+    }
+
+    // Notifikasi verifikasi
+    if (
+      notificationType.includes('VERIFICATION') ||
+      notificationType.includes('VERIFY') ||
+      notificationType.includes('VERIFIKASI')
+    ) {
+      return iconVerification;
+    }
+
+    // Notifikasi berhasil / sukses
+    if (
+      notificationType.includes('SUCCESS') ||
+      notificationType.includes('SUCCESSFUL') ||
+      notificationType.includes('APPROVED') ||
+      notificationType.includes('ACCEPTED') ||
+      notificationType.includes('BERHASIL')
+    ) {
+      return iconCheck;
+    }
+
+    // Notifikasi lowongan
+    if (
+      notificationType.includes('JOB') ||
+      notificationType.includes('LOWONGAN')
+    ) {
+      return iconBriefcase;
+    }
+
+    // Default
+    return iconApplicant;
+  };
+
+  // ============================================================
+  // HELPER WAKTU NOTIFIKASI
+  // ============================================================
+
+  const getTimeAgo = (dateString: string) => {
+    if (!dateString) {
+      return '';
+    }
+
+    const notificationDate = new Date(dateString);
+    const now = new Date();
+
+    const differenceInSeconds = Math.floor(
+      (now.getTime() - notificationDate.getTime()) / 1000,
+    );
+
+    if (differenceInSeconds < 0) {
+      return 'baru saja';
+    }
+
+    if (differenceInSeconds < 60) {
+      return 'baru saja';
+    }
+
+    const minutes = Math.floor(
+      differenceInSeconds / 60,
+    );
+
+    if (minutes < 60) {
+      return `${minutes} menit lalu`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) {
+      return `${hours} jam lalu`;
+    }
+
+    const days = Math.floor(hours / 24);
+
+    if (days < 7) {
+      return `${days} hari lalu`;
+    }
+
+    const weeks = Math.floor(days / 7);
+
+    if (weeks < 4) {
+      return `${weeks} minggu lalu`;
+    }
+
+    const months = Math.floor(days / 30);
+
+    if (months < 12) {
+      return `${months} bulan lalu`;
+    }
+
+    const years = Math.floor(days / 365);
+
+    return `${years} tahun lalu`;
+  };
+
+  // ============================================================
+  // AMBIL DATA PROFILE + STATISTIK + NOTIFIKASI
+  // ============================================================
+
+  useEffect(() => {
+    const loadDashboardData = async () => {
+      try {
+        const token = await AsyncStorage.getItem(
+          'accessToken',
+        );
+
+        if (!token) {
+          console.log(
+            'ACCESS TOKEN TIDAK DITEMUKAN',
+          );
+          return;
+        }
+
+        // ========================================================
+        // PROFILE PERUSAHAAN
+        // ========================================================
+
+        try {
+          const profileResponse = await fetch(
+            'https://api.vercel.app/me/profile',
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+            },
+          );
+
+          const profileResult =
+            await profileResponse.json();
+
+          console.log(
+            'PROFILE DASHBOARD:',
+            profileResult,
+          );
+
+          if (
+            profileResponse.ok &&
+            profileResult.success
+          ) {
+            if (profileResult.data?.company_name) {
+              setCompanyName(
+                profileResult.data.company_name,
+              );
+            }
+          } else {
+            console.log(
+              'GAGAL MENGAMBIL PROFILE:',
+              profileResult.message,
+            );
+          }
+        } catch (error) {
+          console.log(
+            'PROFILE DASHBOARD ERROR:',
+            error,
+          );
+        }
+
+        // ========================================================
+        // STATISTIK PERUSAHAAN
+        // ========================================================
+
+        try {
+          const statsResponse = await fetch(
+            'https://api.vercel.app/jobs/company/stats',
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+            },
+          );
+
+          const statsResult =
+            await statsResponse.json();
+
+          console.log(
+            'JOB STATS DASHBOARD:',
+            statsResult,
+          );
+
+          if (
+            !statsResponse.ok ||
+            !statsResult.success
+          ) {
+            console.log(
+              'GAGAL MENGAMBIL STATISTIK:',
+              statsResult.message,
+            );
+          } else {
+            setTotalJobs(
+              statsResult.data?.totalJobs ?? 0,
+            );
+
+            setTotalApplicants(
+              statsResult.data?.totalApplicants ?? 0,
+            );
+
+            setPendingVerification(
+              statsResult.data
+                ?.pendingVerification ?? 0,
+            );
+          }
+        } catch (error) {
+          console.log(
+            'JOB STATS DASHBOARD ERROR:',
+            error,
+          );
+        }
+
+        // ========================================================
+        // NOTIFIKASI TERBARU
+        // ========================================================
+
+        try {
+          const notificationResponse =
+            await fetch(
+              'https://api.vercel.app/me/notifications',
+              {
+                method: 'GET',
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json',
+                },
+              },
+            );
+
+          const notificationResult =
+            await notificationResponse.json();
+
+          console.log(
+            'NOTIFIKASI DASHBOARD:',
+            notificationResult,
+          );
+
+          if (
+            !notificationResponse.ok ||
+            !notificationResult.success
+          ) {
+            console.log(
+              'GAGAL MENGAMBIL NOTIFIKASI:',
+              notificationResult.message,
+            );
+
+            setNotifications([]);
+            return;
+          }
+
+          const notificationData =
+            Array.isArray(
+              notificationResult.data,
+            )
+              ? notificationResult.data
+              : [];
+
+          setNotifications(
+            notificationData.slice(0, 3),
+          );
+        } catch (error) {
+          console.log(
+            'NOTIFIKASI DASHBOARD ERROR:',
+            error,
+          );
+
+          setNotifications([]);
+        }
+      } catch (error) {
+        console.log(
+          'DASHBOARD DATA ERROR:',
+          error,
+        );
+      }
+    };
+
+    loadDashboardData();
+  }, []);
+
+  // ============================================================
+  // HITUNG APAKAH ADA NOTIFIKASI BELUM DIBACA
+  // ============================================================
+
+  const hasUnreadNotification =
+    notifications.some(
+      notification =>
+        notification?.is_read === false ||
+        notification?.is_read === 0,
+    );
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -57,71 +359,10 @@ const DashboardPerusahaan = ({navigation}: any) => {
           HEADER
       ========================================================= */}
 
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-
-          {/* LOGO POLAR */}
-          <Image
-            source={logoPolar}
-            style={styles.logoPolar}
-            resizeMode="contain"
-          />
-
-          <View style={styles.headerInfo}>
-
-            <View style={styles.polarRow}>
-
-              <Text style={styles.polarText}>
-                POLAR
-              </Text>
-
-              <View style={styles.mitraBadge}>
-                <Text style={styles.mitraText}>
-                  Mitra
-                </Text>
-              </View>
-
-            </View>
-
-            <Text style={styles.berandaText}>
-              Beranda
-            </Text>
-
-          </View>
-
-        </View>
-
-        {/* HEADER KANAN */}
-        <View style={styles.headerRight}>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.notificationButton}>
-
-            <Image
-              source={iconBell}
-              style={styles.bellImage}
-              resizeMode="contain"
-            />
-
-            <View style={styles.headerNotificationDot} />
-
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.profileButton}>
-
-            <Image
-              source={iconProfile}
-              style={styles.profileImage}
-              resizeMode="contain"
-            />
-
-          </TouchableOpacity>
-
-        </View>
-      </View>
+      <PerusahaanHeader
+        navigation={navigation}
+        title="Beranda"
+      />
 
       {/* =========================================================
           CONTENT
@@ -129,11 +370,9 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-
-        {/* =========================================================
-            WELCOME CARD
-        ========================================================= */}
+        contentContainerStyle={
+          styles.scrollContent
+        }>
 
         <View style={styles.welcomeCard}>
 
@@ -156,7 +395,7 @@ const DashboardPerusahaan = ({navigation}: any) => {
               <Text
                 numberOfLines={1}
                 style={styles.companyName}>
-                PT Contoh Perusahaan
+                {companyName}
               </Text>
 
               <Image
@@ -167,9 +406,11 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
             </View>
 
-            <View style={styles.recruitmentBadge}>
+            <View
+              style={styles.recruitmentBadge}>
 
-              <Text style={styles.recruitmentText}>
+              <Text
+                style={styles.recruitmentText}>
                 Mitra Rekrutmen Polinela
               </Text>
 
@@ -180,10 +421,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
           <View style={styles.activeDot} />
 
         </View>
-
-        {/* =========================================================
-            RINGKASAN REKRUTMEN
-        ========================================================= */}
 
         <View style={styles.sectionHeader}>
 
@@ -209,13 +446,8 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* =========================================================
-            STATISTIK
-        ========================================================= */}
-
         <View style={styles.statsRow}>
 
-          {/* LOWONGAN */}
           <View style={styles.statCard}>
 
             <View style={styles.statTop}>
@@ -237,7 +469,7 @@ const DashboardPerusahaan = ({navigation}: any) => {
             </View>
 
             <Text style={styles.statNumber}>
-              5
+              {totalJobs}
             </Text>
 
             <Text style={styles.statTitle}>
@@ -252,7 +484,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
           </View>
 
-          {/* TOTAL PELAMAR */}
           <View style={styles.statCard}>
 
             <View style={styles.statTop}>
@@ -274,7 +505,7 @@ const DashboardPerusahaan = ({navigation}: any) => {
             </View>
 
             <Text style={styles.statNumber}>
-              28
+              {totalApplicants}
             </Text>
 
             <Text style={styles.statTitle}>
@@ -288,10 +519,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
           </View>
 
         </View>
-
-        {/* =========================================================
-            PERLU DIVERIFIKASI
-        ========================================================= */}
 
         <TouchableOpacity
           activeOpacity={0.85}
@@ -311,8 +538,9 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
             <View style={styles.verificationTop}>
 
-              <Text style={styles.verificationNumber}>
-                8
+              <Text
+                style={styles.verificationNumber}>
+                {pendingVerification}
               </Text>
 
               <View style={styles.actionBadge}>
@@ -329,7 +557,8 @@ const DashboardPerusahaan = ({navigation}: any) => {
               Perlu Diverifikasi
             </Text>
 
-            <Text style={styles.verificationDescription}>
+            <Text
+              style={styles.verificationDescription}>
               Pelamar menunggu verifikasi & tinjauan
               {'\n'}
               dokumen
@@ -347,10 +576,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* =========================================================
-            MANAJEMEN LOWONGAN
-        ========================================================= */}
-
         <View style={styles.managementHeader}>
 
           <Text style={styles.managementTitle}>
@@ -363,16 +588,18 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* TAMBAH LOWONGAN */}
-
         <TouchableOpacity
           activeOpacity={0.85}
           style={styles.addJobButton}
-          onPress={() => navigation.navigate('TambahLowongan')}>
+          onPress={() =>
+            navigation.navigate(
+              'TambahLowongan',
+            )
+          }>
 
-          <Text style={styles.addJobIcon}>
-            ⊕
-          </Text>
+          <View style={styles.addJobIcon}>
+            <Text style={styles.addJobPlus}>+</Text>
+          </View>
 
           <Text style={styles.addJobText}>
             Tambah Lowongan Baru
@@ -380,11 +607,14 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* LIHAT SEMUA */}
-
         <TouchableOpacity
           activeOpacity={0.85}
-          style={styles.allJobsCard}>
+          style={styles.allJobsCard}
+          onPress={() =>
+            navigation.navigate(
+              'LowonganPerusahaan',
+            )
+          }>
 
           <View style={styles.allJobsIcon}>
 
@@ -402,7 +632,8 @@ const DashboardPerusahaan = ({navigation}: any) => {
               Lihat Semua Lowongan
             </Text>
 
-            <Text style={styles.allJobsDescription}>
+            <Text
+              style={styles.allJobsDescription}>
               Kelola dan pantau lowongan perusahaan
             </Text>
 
@@ -414,10 +645,6 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </TouchableOpacity>
 
-        {/* =========================================================
-            NOTIFIKASI
-        ========================================================= */}
-
         <View style={styles.notificationHeader}>
 
           <View style={styles.notificationTitleRow}>
@@ -426,11 +653,19 @@ const DashboardPerusahaan = ({navigation}: any) => {
               Notifikasi Terbaru
             </Text>
 
-            <View style={styles.titleDot} />
+            {hasUnreadNotification && (
+              <View style={styles.titleDot} />
+            )}
 
           </View>
 
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() =>
+              navigation.navigate(
+                'NotifikasiPerusahaan',
+              )
+            }>
 
             <Text style={styles.seeAll}>
               Lihat Semua
@@ -440,232 +675,164 @@ const DashboardPerusahaan = ({navigation}: any) => {
 
         </View>
 
-        {/* NOTIFIKASI 1 */}
+        {notifications.length > 0 ? (
+          notifications.map(
+            (notification, index) => {
+              const notificationMessage =
+                notification?.message ||
+                notification?.title ||
+                'Ada notifikasi baru.';
 
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={styles.notificationCard}>
+              const notificationTime =
+                getTimeAgo(
+                  notification?.created_at,
+                );
 
-          <View style={styles.notificationIcon}>
+              const notificationIcon =
+                getNotificationIcon(
+                  notification?.type,
+                );
 
-            <Image
-              source={iconApplicant}
-              style={styles.notificationImage}
-              resizeMode="contain"
-            />
+              const isUnread =
+                notification?.is_read ===
+                false ||
+                notification?.is_read === 0;
 
-          </View>
+              return (
+                <TouchableOpacity
+                  key={
+                    notification?.id ??
+                    `notification-${index}`
+                  }
+                  activeOpacity={0.85}
+                  style={
+                    styles.notificationCard
+                  }
+                  onPress={() =>
+                    navigation.navigate(
+                      'NotifikasiPerusahaan',
+                    )
+                  }>
 
-          <View style={styles.notificationContent}>
+                  <View
+                    style={
+                      styles.notificationIcon
+                    }>
 
-            <Text style={styles.notificationMessage}>
-              Pelamar baru untuk posisi Web
-              {'\n'}
-              Developer.
-            </Text>
+                    <Image
+                      source={notificationIcon}
+                      style={
+                        styles.notificationImage
+                      }
+                      resizeMode="contain"
+                    />
 
-            <View style={styles.timeRow}>
+                  </View>
+
+                  <View
+                    style={
+                      styles.notificationContent
+                    }>
+
+                    <Text
+                      style={
+                        styles.notificationMessage
+                      }
+                      numberOfLines={2}>
+
+                      {notificationMessage}
+
+                    </Text>
+
+                    <View
+                      style={styles.timeRow}>
+
+                      <Image
+                        source={iconClock}
+                        style={
+                          styles.timeImage
+                        }
+                        resizeMode="contain"
+                      />
+
+                      <Text
+                        style={styles.timeText}>
+
+                        {notificationTime}
+
+                      </Text>
+
+                    </View>
+
+                  </View>
+
+                  {isUnread && (
+                    <View
+                      style={
+                        styles.notificationDot
+                      }
+                    />
+                  )}
+
+                </TouchableOpacity>
+              );
+            },
+          )
+        ) : (
+          <View
+            style={styles.emptyNotificationCard}>
+
+            <View
+              style={
+                styles.emptyNotificationIcon
+              }>
 
               <Image
-                source={iconClock}
-                style={styles.timeImage}
+                source={iconCheck}
+                style={
+                  styles.emptyNotificationImage
+                }
                 resizeMode="contain"
               />
 
-              <Text style={styles.timeText}>
-                10 menit lalu
+            </View>
+
+            <View
+              style={
+                styles.emptyNotificationContent
+              }>
+
+              <Text
+                style={
+                  styles.emptyNotificationTitle
+                }>
+
+                Belum ada notifikasi
+
+              </Text>
+
+              <Text
+                style={
+                  styles.emptyNotificationDescription
+                }>
+
+                Notifikasi terbaru akan muncul di sini.
+
               </Text>
 
             </View>
 
           </View>
-
-          <View style={styles.notificationDot} />
-
-        </TouchableOpacity>
-
-        {/* NOTIFIKASI 2 */}
-
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={styles.notificationCard}>
-
-          <View style={styles.notificationIcon}>
-
-            <Image
-              source={iconVerification}
-              style={styles.notificationImage}
-              resizeMode="contain"
-            />
-
-          </View>
-
-          <View style={styles.notificationContent}>
-
-            <Text style={styles.notificationMessage}>
-              Ada 3 pelamar yang menunggu
-              {'\n'}
-              verifikasi.
-            </Text>
-
-            <View style={styles.timeRow}>
-
-              <Image
-                source={iconClock}
-                style={styles.timeImage}
-                resizeMode="contain"
-              />
-
-              <Text style={styles.timeText}>
-                45 menit lalu
-              </Text>
-
-            </View>
-
-          </View>
-
-          <View style={styles.notificationDot} />
-
-        </TouchableOpacity>
-
-        {/* NOTIFIKASI 3 */}
-
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={styles.notificationCard}>
-
-          <View style={styles.notificationIcon}>
-
-            <Image
-              source={iconCheck}
-              style={styles.notificationImage}
-              resizeMode="contain"
-            />
-
-          </View>
-
-          <View style={styles.notificationContent}>
-
-            <Text style={styles.notificationMessage}>
-              Lowongan UI/UX Designer berhasil
-              {'\n'}
-              dipublikasikan.
-            </Text>
-
-            <View style={styles.timeRow}>
-
-              <Image
-                source={iconClock}
-                style={styles.timeImage}
-                resizeMode="contain"
-              />
-
-              <Text style={styles.timeText}>
-                2 jam lalu
-              </Text>
-
-            </View>
-
-          </View>
-
-        </TouchableOpacity>
+        )}
 
         <View style={styles.bottomSpacer} />
 
       </ScrollView>
 
-      {/* =========================================================
-          BOTTOM NAVIGATION
-      ========================================================= */}
-
-      <View style={styles.bottomNavigation}>
-
-        {/* BERANDA */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.bottomItem}>
-
-          <Image
-            source={navHome}
-            style={styles.bottomImageActive}
-            resizeMode="contain"
-          />
-
-          <Text style={styles.bottomActiveText}>
-            Beranda
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* LOWONGAN */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.bottomItem}>
-
-          <Image
-            source={navJobs}
-            style={styles.bottomImage}
-            resizeMode="contain"
-          />
-
-          <Text style={styles.bottomText}>
-            Lowongan
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* TALENTA */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.bottomItem}>
-
-          <Image
-            source={navTalenta}
-            style={styles.bottomImage}
-            resizeMode="contain"
-          />
-
-          <Text style={styles.bottomText}>
-            Talenta
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* CHAT */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.bottomItem}>
-
-          <Image
-            source={navChat}
-            style={styles.bottomImage}
-            resizeMode="contain"
-          />
-
-          <Text style={styles.bottomText}>
-            Chat
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* PROFIL */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.bottomItem}>
-
-          <Image
-            source={navProfile}
-            style={styles.bottomImage}
-            resizeMode="contain"
-          />
-
-          <Text style={styles.bottomText}>
-            Profil
-          </Text>
-
-        </TouchableOpacity>
-
-      </View>
+      <PerusahaanNavbar
+        navigation={navigation}
+        activeScreen="DashboardPerusahaan"
+      />
 
     </SafeAreaView>
   );
@@ -675,138 +842,14 @@ export default DashboardPerusahaan;
 
 const styles = StyleSheet.create({
 
-  // =================================================
-  // SAFE AREA
-  // =================================================
-
   safeArea: {
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
 
-  // =================================================
-  // HEADER
-  // =================================================
-
-header: {
-  height: 108,
-  backgroundColor: '#F8FAFD',
-
-  flexDirection: 'row',
-  alignItems: 'flex-end',
-  justifyContent: 'space-between',
-
-  paddingHorizontal: 20,
-  paddingTop: 28,
-  paddingBottom: 14,
-
-  borderBottomWidth: 1,
-  borderBottomColor: '#EEF2F6',
-},
-
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  logoPolar: {
-    width: 43,
-    height: 43,
-  },
-
-  headerInfo: {
-    marginLeft: 9,
-  },
-
-  polarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  polarText: {
-    color: '#082F47',
-    fontSize: 21,
-    lineHeight: 23,
-    fontWeight: '800',
-  },
-
-  mitraBadge: {
-    marginLeft: 6,
-
-    backgroundColor: '#C6E2F8',
-
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-
-    borderRadius: 9,
-  },
-
-  mitraText: {
-    color: '#326B8A',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-
-  berandaText: {
-    color: '#555C61',
-    fontSize: 12,
-    marginTop: 2,
-  },
-
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  notificationButton: {
-    width: 38,
-    height: 40,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    marginRight: 7,
-  },
-
-  bellImage: {
-    width: 25,
-    height: 25,
-  },
-
-  headerNotificationDot: {
-    position: 'absolute',
-
-    width: 6,
-    height: 6,
-
-    borderRadius: 3,
-
-    backgroundColor: '#326B8A',
-
-    top: 4,
-    right: 2,
-  },
-
-  profileButton: {
-    width: 40,
-    height: 40,
-
-    borderRadius: 20,
-
-    backgroundColor: '#002D46',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  profileImage: {
-    width: 24,
-    height: 24,
-  },
-
-  // =================================================
+  // ============================================================
   // CONTENT
-  // =================================================
+  // ============================================================
 
   scrollContent: {
     paddingHorizontal: 18,
@@ -814,9 +857,9 @@ header: {
     paddingBottom: 18,
   },
 
-  // =================================================
-  // WELCOME
-  // =================================================
+  // ============================================================
+  // WELCOME CARD
+  // ============================================================
 
   welcomeCard: {
     minHeight: 112,
@@ -913,9 +956,9 @@ header: {
     marginLeft: 5,
   },
 
-  // =================================================
-  // RINGKASAN
-  // =================================================
+  // ============================================================
+  // RINGKASAN REKRUTMEN
+  // ============================================================
 
   sectionHeader: {
     marginTop: 27,
@@ -966,9 +1009,9 @@ header: {
     fontWeight: '600',
   },
 
-  // =================================================
-  // STATISTICS
-  // =================================================
+  // ============================================================
+  // STATISTIK
+  // ============================================================
 
   statsRow: {
     flexDirection: 'row',
@@ -1062,9 +1105,9 @@ header: {
     marginTop: 4,
   },
 
-  // =================================================
-  // VERIFICATION
-  // =================================================
+  // ============================================================
+  // VERIFIKASI
+  // ============================================================
 
   verificationCard: {
     minHeight: 123,
@@ -1171,9 +1214,9 @@ header: {
     fontWeight: '300',
   },
 
-  // =================================================
-  // MANAJEMEN
-  // =================================================
+  // ============================================================
+  // MANAJEMEN LOWONGAN
+  // ============================================================
 
   managementHeader: {
     flexDirection: 'row',
@@ -1215,12 +1258,21 @@ header: {
   },
 
   addJobIcon: {
-    color: '#FFFFFF',
-
-    fontSize: 28,
-    fontWeight: '300',
-
+    width: 20,
+    height: 20,
+    borderRadius: 9,
+    borderWidth: 1.8,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 8,
+  },
+
+  addJobPlus: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '400',
+    lineHeight: 14,
   },
 
   addJobText: {
@@ -1294,9 +1346,9 @@ header: {
     marginLeft: 7,
   },
 
-  // =================================================
+  // ============================================================
   // NOTIFIKASI
-  // =================================================
+  // ============================================================
 
   notificationHeader: {
     flexDirection: 'row',
@@ -1419,64 +1471,69 @@ header: {
     marginLeft: 6,
   },
 
-  bottomSpacer: {
-    height: 20,
-  },
+  // ============================================================
+  // EMPTY NOTIFICATION
+  // ============================================================
 
-  // =================================================
-  // BOTTOM NAVIGATION
-  // =================================================
+  emptyNotificationCard: {
+    minHeight: 78,
 
-  bottomNavigation: {
-    height: 67,
+    borderRadius: 13,
 
     backgroundColor: '#FFFFFF',
 
-    borderTopWidth: 1,
-    borderTopColor: '#EEF1F4',
+    borderWidth: 1,
+    borderColor: '#EEF1F4',
 
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
 
-    paddingHorizontal: 4,
+    paddingHorizontal: 12,
   },
 
-  bottomItem: {
-    flex: 1,
+  emptyNotificationIcon: {
+    width: 42,
+    height: 42,
+
+    borderRadius: 11,
+
+    backgroundColor: '#E5F2FC',
 
     alignItems: 'center',
     justifyContent: 'center',
-
-    height: 63,
   },
 
-  bottomImage: {
-    width: 23,
-    height: 23,
+  emptyNotificationImage: {
+    width: 22,
+    height: 22,
   },
 
-  bottomImageActive: {
-    width: 24,
-    height: 24,
+  emptyNotificationContent: {
+    flex: 1,
+    marginLeft: 10,
   },
 
-  bottomText: {
-    color: '#858C91',
+  emptyNotificationTitle: {
+    color: '#173F5B',
 
-    fontSize: 9,
-
-    marginTop: 3,
-  },
-
-  bottomActiveText: {
-    color: '#082F47',
-
-    fontSize: 9,
-
+    fontSize: 12,
     fontWeight: '700',
+  },
 
-    marginTop: 3,
+  emptyNotificationDescription: {
+    color: '#777E83',
+
+    fontSize: 10,
+
+    marginTop: 4,
+  },
+
+  // ============================================================
+  // BOTTOM
+  // ============================================================
+
+  bottomSpacer: {
+    height: 20,
   },
 
 });

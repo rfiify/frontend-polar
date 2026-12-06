@@ -38,16 +38,16 @@ import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';
 // ===============================
 // PERUSAHAAN
 // ===============================
-import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
-import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
-import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
-import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
-import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
-import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
-import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
 import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
-import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
+import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
+import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
 import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
+import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
+import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
+import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
+import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
+import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
+import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
 
 // ===============================
 // KLIEN

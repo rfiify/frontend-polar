@@ -17,6 +17,25 @@ type Props = {
   route?: any;
 };
 
+const COMPANY_LOGOS: Record<string, any> = {
+  telkom: require('../assets/kandidat/avatar-telkom.png'),
+
+};
+
+const resolveCompanyLogo = (application: any, companyName: string) => {
+  if (application?.logoSource) {
+    return application.logoSource;
+  }
+  const normalized = companyName.toLowerCase();
+  const matchedKey = Object.keys(COMPANY_LOGOS).find(key =>
+    normalized.includes(key),
+  );
+  if (matchedKey) {
+    return COMPANY_LOGOS[matchedKey];
+  }
+  return require('../assets/kandidat/avatar-telkom.png');
+};
+
 export default function DetailLamaranMahasiswaScreen({
   navigation,
   route,
@@ -27,9 +46,7 @@ export default function DetailLamaranMahasiswaScreen({
     application?.companyName || 'PT Telkom Indonesia (Persero) Tbk';
   const jobTitle =
     application?.jobTitle || 'Frontend Web Developer Intern';
-  const logoSource =
-    application?.logoSource ||
-    require('../assets/kandidat/avatar-telkom.png');
+  const logoSource = resolveCompanyLogo(application, companyName);
 
   const handleCopyReg = () => {
     Alert.alert(
@@ -42,7 +59,6 @@ export default function DetailLamaranMahasiswaScreen({
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* Top App Bar */}
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.backButton}
@@ -57,7 +73,6 @@ export default function DetailLamaranMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Banner Estimasi Respon HRD */}
         <View style={styles.estimateBanner}>
           <View style={styles.estimateDot} />
           <Text style={styles.estimateText}>
@@ -66,9 +81,7 @@ export default function DetailLamaranMahasiswaScreen({
           </Text>
         </View>
 
-        {/* ==================== CARD INFO LOWONGAN & SIAKAD ==================== */}
         <View style={styles.mainInfoCard}>
-          {/* Header Perusahaan + Posisi */}
           <View style={styles.companyHeaderRow}>
             <View style={styles.logoBox}>
               <Image
@@ -84,7 +97,11 @@ export default function DetailLamaranMahasiswaScreen({
                   {companyName}
                 </Text>
                 <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedCheck}>✓</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkg.png')}
+                    style={styles.verifiedCheckAsset}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
 
@@ -95,18 +112,25 @@ export default function DetailLamaranMahasiswaScreen({
             </View>
           </View>
 
-          {/* Box Sistem Kerja */}
           <View style={styles.innerGrayBox}>
-            <Text style={styles.innerBoxLabel}>🏢 Sistem Kerja</Text>
+            <View style={styles.innerLabelRow}>
+              <Image
+                source={require('../assets/Mahasiswa/grad-cap.png')}
+                style={styles.innerLabelAsset}
+                resizeMode="contain"
+              />
+              <Text style={styles.innerBoxLabel}>Sistem Kerja</Text>
+            </View>
             <Text style={styles.innerBoxValueBold}>
               Offline (Bandar{'\n'}Lampung)
             </Text>
           </View>
 
-          {/* Box No. Registrasi SIAKAD + Tombol Salin */}
           <View style={styles.innerRegBox}>
             <View style={styles.regLeft}>
-              <Text style={styles.innerBoxLabel}>No. Registrasi SIAKAD</Text>
+              <Text style={[styles.innerBoxLabel, { marginBottom: 4 }]}>
+                No. Registrasi SIAKAD
+              </Text>
               <Text style={styles.regCodeText}>#PLR-TLK-2025-8842</Text>
             </View>
 
@@ -114,24 +138,35 @@ export default function DetailLamaranMahasiswaScreen({
               style={styles.copyButton}
               activeOpacity={0.8}
               onPress={handleCopyReg}>
-              <Text style={styles.copyIcon}>❐</Text>
+              <Image
+                source={require('../assets/Mahasiswa/copy.png')}
+                style={styles.copyAsset}
+                resizeMode="contain"
+              />
               <Text style={styles.copyText}>Salin</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Footer Tanggal Diajukan */}
           <View style={styles.submittedFooterRow}>
+            <Image
+              source={require('../assets/Mahasiswa/calendar.png')}
+              style={styles.submittedCalendarAsset}
+              resizeMode="contain"
+            />
             <Text style={styles.submittedDateText}>
-              📅 Diajukan: 28 Okt 2024{' '}
+              Diajukan: 28 Okt 2024{' '}
               <Text style={styles.semesterBold}>Semester Ganjil 2024/2025</Text>
             </Text>
           </View>
         </View>
 
-        {/* ==================== SECTION: STATUS PERKEMBANGAN ==================== */}
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleLeft}>
-            <Text style={styles.sectionIcon}>🎯</Text>
+            <Image
+              source={require('../assets/Mahasiswa/refresh.png')}
+              style={styles.sectionHeaderAsset}
+              resizeMode="contain"
+            />
             <Text style={styles.sectionTitle}>Status Perkembangan</Text>
           </View>
 
@@ -140,13 +175,15 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
         </View>
 
-        {/* Card Timeline Status Perkembangan */}
         <View style={styles.timelineCard}>
-          {/* STEP 1: Lamaran Terkirim */}
           <View style={styles.timelineStepRow}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleNavySolid}>
-                <Text style={styles.circleWhiteIcon}>✓</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkb.png')}
+                  style={styles.circleWhiteAsset}
+                  resizeMode="contain"
+                />
               </View>
               <View style={styles.lineSolidNavy} />
             </View>
@@ -163,18 +200,26 @@ export default function DetailLamaranMahasiswaScreen({
               </Text>
 
               <View style={styles.siakadBadge}>
+                <Image
+                  source={require('../assets/Mahasiswa/tamengceklis.png')}
+                  style={styles.siakadBadgeAsset}
+                  resizeMode="contain"
+                />
                 <Text style={styles.siakadBadgeText}>
-                  🛡 Otorisasi SIAKAD Valid
+                  Otorisasi SIAKAD Valid
                 </Text>
               </View>
             </View>
           </View>
 
-          {/* STEP 2: Ditelaah oleh Talent Acquisition */}
           <View style={styles.timelineStepRow}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleNavySolid}>
-                <Text style={styles.circleWhiteIcon}>👁</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/eye-open.png')}
+                  style={styles.circleWhiteAsset}
+                  resizeMode="contain"
+                />
               </View>
               <View style={styles.lineSolidNavy} />
             </View>
@@ -196,12 +241,15 @@ export default function DetailLamaranMahasiswaScreen({
             </View>
           </View>
 
-          {/* STEP 3: Seleksi Teknis & Wawancara (Active Highlight Box) */}
           <View style={styles.timelineStepRow}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleActiveHalo}>
                 <View style={styles.circleActiveInner}>
-                  <Text style={styles.circleWhiteIcon}>⏳</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/clock.png')}
+                    style={styles.circleWhiteAsset}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
               <View style={styles.lineMutedGray} />
@@ -226,18 +274,28 @@ export default function DetailLamaranMahasiswaScreen({
                   Google{'\n'}Meet akan dikirimkan via notifikasi aplikasi POLAR.
                 </Text>
 
-                <Text style={styles.targetDecisionText}>
-                  📅 Target Keputusan: 04 Nov 2024
-                </Text>
+                <View style={styles.targetDateRow}>
+                  <Image
+                    source={require('../assets/Mahasiswa/calendar.png')}
+                    style={styles.targetDateAsset}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.targetDecisionText}>
+                    Target Keputusan: 04 Nov 2024
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
 
-          {/* STEP 4: Keputusan Akhir (Menunggu) */}
           <View style={[styles.timelineStepRow, { marginBottom: 0 }]}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleMutedGray}>
-                <Text style={styles.circleGrayIcon}>⚑</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/shield-check.png')}
+                  style={styles.circleGrayAsset}
+                  resizeMode="contain"
+                />
               </View>
             </View>
 
@@ -258,16 +316,18 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
         </View>
 
-        {/* ==================== SECTION: BERKAS LAMARAN TERLAMPIR ==================== */}
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleLeft}>
-            <Text style={styles.sectionIcon}>📁</Text>
+            <Image
+              source={require('../assets/Mahasiswa/document.png')}
+              style={styles.sectionHeaderAsset}
+              resizeMode="contain"
+            />
             <Text style={styles.sectionTitle}>Berkas Lamaran Terlampir</Text>
           </View>
           <Text style={styles.docCountText}>4 Dokumen</Text>
         </View>
 
-        {/* Dokumen 1: CV */}
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
@@ -275,7 +335,11 @@ export default function DetailLamaranMahasiswaScreen({
             Alert.alert('Pratinjau Dokumen', 'Membuka CV_Muhammad_Rayhan_2025.pdf')
           }>
           <View style={styles.iconBoxPdf}>
-            <Text style={styles.iconBoxEmoji}>📄</Text>
+            <Image
+              source={require('../assets/Mahasiswa/document.png')}
+              style={[styles.attachmentLeadAsset, { tintColor: '#DC2626' }]}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
@@ -285,10 +349,13 @@ export default function DetailLamaranMahasiswaScreen({
               2.4 MB • Terverifikasi Akademik TRPL
             </Text>
           </View>
-          <Text style={styles.attachmentActionIcon}>↗</Text>
+          <Image
+            source={require('../assets/Mahasiswa/external-link.png')}
+            style={styles.attachmentTrailingAsset}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
-        {/* Dokumen 2: 3 Proyek Unggulan */}
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
@@ -299,7 +366,11 @@ export default function DetailLamaranMahasiswaScreen({
             )
           }>
           <View style={styles.iconBoxBlue}>
-            <Text style={styles.iconBoxEmoji}>📱</Text>
+            <Image
+              source={require('../assets/Mahasiswa/phone.png')}
+              style={[styles.attachmentLeadAsset, { tintColor: '#0284C7' }]}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
@@ -309,10 +380,9 @@ export default function DetailLamaranMahasiswaScreen({
               Smart Farming IoT, Portal Alumni, AgroGatew
             </Text>
           </View>
-          <Text style={styles.attachmentActionIcon}>›</Text>
+          <Text style={styles.attachmentActionChevron}>›</Text>
         </TouchableOpacity>
 
-        {/* Dokumen 3: GitHub & Portfolio */}
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
@@ -328,10 +398,13 @@ export default function DetailLamaranMahasiswaScreen({
               18 Repositori Publik • Aktivitas Aktif
             </Text>
           </View>
-          <Text style={styles.attachmentActionIcon}>🔗</Text>
+          <Image
+            source={require('../assets/Mahasiswa/link.png')}
+            style={styles.attachmentTrailingAsset}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
-        {/* Dokumen 4: Surat Rekomendasi */}
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
@@ -342,7 +415,11 @@ export default function DetailLamaranMahasiswaScreen({
             )
           }>
           <View style={styles.iconBoxGray}>
-            <Text style={styles.iconBoxEmoji}>📋</Text>
+            <Image
+              source={require('../assets/Mahasiswa/pdf.png')}
+              style={[styles.attachmentLeadAsset, { tintColor: '#475569' }]}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
@@ -352,10 +429,13 @@ export default function DetailLamaranMahasiswaScreen({
               Ditandatangani Kaprodi TRPL Polinela
             </Text>
           </View>
-          <Text style={styles.attachmentActionIcon}>↗</Text>
+          <Image
+            source={require('../assets/Mahasiswa/external-link.png')}
+            style={styles.attachmentTrailingAsset}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
-        {/* ==================== FOOTER CARD PROFIL MAHASISWA ==================== */}
         <View style={styles.profileFooterCard}>
           <View style={styles.rpAvatarCircle}>
             <Text style={styles.rpAvatarText}>RP</Text>
@@ -368,7 +448,11 @@ export default function DetailLamaranMahasiswaScreen({
             </Text>
           </View>
 
-          <Text style={styles.gradCapIcon}>🎓</Text>
+          <Image
+            source={require('../assets/Mahasiswa/grad-cap.png')}
+            style={styles.gradCapAsset}
+            resizeMode="contain"
+          />
         </View>
       </ScrollView>
     </View>
@@ -381,7 +465,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
 
-  // TOP BAR
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -413,7 +496,6 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
   },
 
-  // BANNER ESTIMASI RESPON HRD
   estimateBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -442,7 +524,6 @@ const styles = StyleSheet.create({
     color: '#0F2942',
   },
 
-  // MAIN INFO CARD
   mainInfoCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -495,10 +576,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheck: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 8.5,
-    color: '#FFFFFF',
+  verifiedCheckAsset: {
+    width: 8,
+    height: 8,
+    tintColor: '#FFFFFF',
   },
   jobTitleText: {
     fontFamily: 'Inter-Bold',
@@ -513,18 +594,27 @@ const styles = StyleSheet.create({
     lineHeight: 15.5,
   },
 
-  // INNER BOXES
   innerGrayBox: {
     backgroundColor: '#F4F8FC',
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
   },
+  innerLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 4,
+  },
+  innerLabelAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#64748B',
+  },
   innerBoxLabel: {
     fontFamily: 'Inter-Regular',
     fontSize: 10.5,
     color: '#64748B',
-    marginBottom: 4,
   },
   innerBoxValueBold: {
     fontFamily: 'Inter-Bold',
@@ -561,9 +651,10 @@ const styles = StyleSheet.create({
     borderColor: '#D6E6F4',
     gap: 5,
   },
-  copyIcon: {
-    fontSize: 12,
-    color: '#1D4E6E',
+  copyAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#1D4E6E',
   },
   copyText: {
     fontFamily: 'Inter-SemiBold',
@@ -571,21 +662,29 @@ const styles = StyleSheet.create({
     color: '#0F2942',
   },
   submittedFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
     paddingTop: 10,
+    gap: 6,
+  },
+  submittedCalendarAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#64748B',
   },
   submittedDateText: {
     fontFamily: 'Inter-Regular',
     fontSize: 11,
     color: '#64748B',
+    flex: 1,
   },
   semesterBold: {
     fontFamily: 'Inter-Bold',
     color: '#1D4E6E',
   },
 
-  // SECTION HEADERS
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -597,8 +696,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
   },
-  sectionIcon: {
-    fontSize: 15,
+  sectionHeaderAsset: {
+    width: 16,
+    height: 16,
+    tintColor: '#0A2942',
   },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
@@ -617,7 +718,6 @@ const styles = StyleSheet.create({
     color: '#1D4E6E',
   },
 
-  // TIMELINE CARD
   timelineCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -643,10 +743,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleWhiteIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#FFFFFF',
+  circleWhiteAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#FFFFFF',
   },
   lineSolidNavy: {
     flex: 1,
@@ -686,9 +786,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleGrayIcon: {
-    fontSize: 11,
-    color: '#94A3B8',
+  circleGrayAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#94A3B8',
   },
 
   timelineRightCol: {
@@ -722,11 +823,19 @@ const styles = StyleSheet.create({
   },
   siakadBadge: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#EDF5FC',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     marginTop: 8,
+    gap: 5,
+  },
+  siakadBadgeAsset: {
+    width: 11,
+    height: 11,
+    tintColor: '#1D4E6E',
   },
   siakadBadgeText: {
     fontFamily: 'Inter-SemiBold',
@@ -734,7 +843,6 @@ const styles = StyleSheet.create({
     color: '#1D4E6E',
   },
 
-  // STEP 3 ACTIVE BOX
   activeStepBox: {
     backgroundColor: '#EDF5FC',
     borderRadius: 14,
@@ -773,13 +881,22 @@ const styles = StyleSheet.create({
     lineHeight: 17.5,
     marginBottom: 8,
   },
+  targetDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  targetDateAsset: {
+    width: 12,
+    height: 12,
+    tintColor: '#1D4E6E',
+  },
   targetDecisionText: {
     fontFamily: 'Inter-SemiBold',
     fontSize: 11,
     color: '#1D4E6E',
   },
 
-  // STEP 4 MUTED
   stepTitleMuted: {
     fontFamily: 'Inter-Bold',
     fontSize: 13.5,
@@ -801,7 +918,6 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
 
-  // BERKAS LAMARAN TERLAMPIR
   docCountText: {
     fontFamily: 'Inter-Regular',
     fontSize: 11.5,
@@ -850,8 +966,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconBoxEmoji: {
-    fontSize: 16,
+  attachmentLeadAsset: {
+    width: 17,
+    height: 17,
   },
   iconCodeText: {
     fontFamily: 'Inter-Bold',
@@ -872,13 +989,17 @@ const styles = StyleSheet.create({
     color: '#64748B',
     marginTop: 2,
   },
-  attachmentActionIcon: {
+  attachmentTrailingAsset: {
+    width: 15,
+    height: 15,
+    tintColor: '#64748B',
+  },
+  attachmentActionChevron: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 18,
     color: '#64748B',
   },
 
-  // FOOTER PROFILE CARD
   profileFooterCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -918,7 +1039,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
     lineHeight: 15,
   },
-  gradCapIcon: {
-    fontSize: 18,
+  gradCapAsset: {
+    width: 20,
+    height: 20,
+    tintColor: '#0A2942',
   },
 });

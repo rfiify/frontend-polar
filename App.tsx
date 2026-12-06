@@ -38,16 +38,16 @@ import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';
 // ===============================
 // PERUSAHAAN
 // ===============================
-import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
-import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
 import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
-import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
 import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
-import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
-import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
-import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
 import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
+import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
+import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
 import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
+import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
+import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
+import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
+import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
 
 // ===============================
 // KLIEN
@@ -234,6 +234,115 @@ function AuthenticatedApp() {
         <Stack.Screen
           name="DetailLamaranMahasiswa"
           component={DetailLamaranMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+
+        <Stack.Screen
+          name="StatusEscrowMahasiswa"
+          component={StatusEscrowMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="BuktiResiMahasiswa"
+          component={BuktiResiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="PortfolioOverviewMahasiswa"
+          component={PortfolioOverviewMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="TambahPortofolioMahasiswa"
+          component={TambahPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="EditPortofolioMahasiswa"
+          component={EditPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="StatusPengajuanPortofolioMahasiswa"
+          component={StatusPengajuanPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="DetailPortofolioMahasiswa"
+          component={DetailPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="HapusPortofolioMahasiswa"
+          component={HapusPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="BagikanPortofolioMahasiswa"
+          component={BagikanPortofolioMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="MBankingEWalletMahasiswa"
+          component={MBankingEWalletMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="TambahMetodePembayaranMahasiswa"
+          component={TambahMetodePembayaranMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="InformasiPribadiAkademikMahasiswa"
+          component={InformasiPribadiAkademikMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="NotifikasiMahasiswa"
+          component={NotifikasiMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="PenawaranProyekMahasiswa"
+          component={PenawaranProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="ChatPenawaranProyekMahasiswa"
+          component={ChatPenawaranProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="TolakPenawaranProyekMahasiswa"
+          component={TolakPenawaranProyekMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="PusatBantuanMahasiswa"
+          component={PusatBantuanMahasiswaScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="LiveChatHelpdeskMahasiswa"
+          component={LiveChatHelpdeskMahasiswaScreen}
           options={{ headerShown: false }}
         />
 

@@ -1,134 +1,165 @@
 import React, { useState } from 'react';
 import {
+  Alert,
+  Image,
+  ImageSourcePropType,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
-  View,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
+  View,
 } from 'react-native';
+
+const ASSETS: Record<string, ImageSourcePropType> = {
+  iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
+  iconBuilding: require('../assets/loginPerusahaan/iconBuilding.png'),
+  iconResetLock: require('../assets/loginPerusahaan/iconResetLock.png'),
+  iconShieldCheck: require('../assets/loginPerusahaan/iconShieldCheck.png'),
+  iconMail: require('../assets/loginPerusahaan/iconMail.png'),
+  iconInfo: require('../assets/loginPerusahaan/iconInfoCircle.png'),
+  iconArrowRight: require('../assets/loginPerusahaan/iconArrowRight.png'),
+};
+
+const COLORS = {
+  background: '#F4F7FA',
+  white: '#FFFFFF',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  textMuted: '#8FA0AC',
+  border: '#E6EEF4',
+  inputBg: '#EEF5FB',
+  inputBorder: '#DCEAF5',
+  badgeBg: '#E3EFF8',
+  badgeText: '#1D5F8A',
+  heroOuter: '#EBF4FA',
+  heroInner: '#DCEBF6',
+};
 
 type Props = {
   navigation: any;
-};
-
-// Component for clear, recognizable bold arrows
-const BoldArrow = ({ direction = 'left', color = '#062D47', size = 20 }: { direction?: 'left' | 'right', color?: string, size?: number }) => {
-  const isRight = direction === 'right';
-  return (
-    <View style={[styles.arrowContainer, { width: size, height: size }, isRight && { transform: [{ rotate: '180deg' }] }]}>
-      <View style={[styles.arrowLine, { backgroundColor: color, width: size * 0.8, height: size * 0.12 }]} />
-      <View style={[styles.arrowHeadTop, { borderColor: color, borderTopWidth: size * 0.12, borderLeftWidth: size * 0.12, width: size * 0.35, height: size * 0.35, top: size * 0.28, left: size * 0.08 }]} />
-      <View style={[styles.arrowHeadBottom, { borderColor: color, borderBottomWidth: size * 0.12, borderLeftWidth: size * 0.12, width: size * 0.35, height: size * 0.35, bottom: size * 0.3, left: size * 0.1 }]} />
-    </View>
-  );
 };
 
 export default function LupaPasswordPerusahaan({ navigation }: Props) {
   const [email, setEmail] = useState('');
 
   const handleContinue = () => {
-    if (!email.trim()) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      Alert.alert(
+        'Email Kosong',
+        'Silakan masukkan email resmi perusahaan terlebih dahulu.',
+      );
       return;
     }
 
     navigation.navigate('VerifikasiOTPPerusahaan', {
-      email: email.trim(),
+      email: cleanEmail,
     });
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.white}
+        translucent={false}
+      />
+
+      {/* Top Header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          activeOpacity={0.75}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => navigation.goBack()}>
+          <Image
+            source={ASSETS.iconBack}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.headerTitle}>Lupa Kata Sandi</Text>
+      </View>
+
       <KeyboardAvoidingView
         style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
-        {/* HEADER */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <TouchableOpacity
-              style={styles.backButton}
-              activeOpacity={0.7}
-              onPress={() => navigation.goBack()}>
-              <BoldArrow direction="left" color="#062D47" size={26} />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Lupa Kata Sandi</Text>
-          </View>
-
-          <TouchableOpacity style={styles.profileIconCircle}>
-            <View style={styles.profileIconInner}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
-            </View>
-          </TouchableOpacity>
-        </View>
-
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContainer}
           keyboardShouldPersistTaps="handled">
-
           <View style={styles.content}>
-            {/* BADGE PEMULIHAN */}
+            {/* Top Badge */}
             <View style={styles.topBadge}>
-              <Text style={styles.topBadgeIcon}>🏢</Text>
+              <Image
+                source={ASSETS.iconBuilding}
+                style={styles.topBadgeIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.topBadgeText}>PEMULIHAN AKUN PERUSAHAAN</Text>
             </View>
 
-            {/* ILLUSTRATION (Custom Reset Lock) */}
+            {/* Center Lock Illustration */}
             <View style={styles.illustrationContainer}>
-              <View style={styles.circleOuterest}>
-                <View style={styles.circleOuter}>
-                  <View style={styles.circleInner}>
-                    <View style={styles.lockIllustration}>
-                      {/* Circular Reset Arrow Arc */}
-                      <View style={styles.resetCircle}>
-                        <View style={styles.resetArrowHead} />
-                      </View>
-                      {/* Central Lock Icon */}
-                      <View style={styles.lockIconBox}>
-                        <View style={styles.lockShackleSmall} />
-                        <View style={styles.lockBaseSmall} />
-                      </View>
-                    </View>
-                  </View>
-                  {/* Shield Check Badge */}
-                  <View style={styles.shieldBadgeOuter}>
-                    <View style={styles.shieldIconBox}>
-                      <View style={styles.shieldShape} />
-                      <Text style={styles.shieldCheckText}>✓</Text>
-                    </View>
-                  </View>
+              <View style={styles.circleOuter}>
+                <View style={styles.circleInner}>
+                  <Image
+                    source={ASSETS.iconResetLock}
+                    style={styles.resetLockImage}
+                    resizeMode="contain"
+                  />
+                </View>
+
+                <View style={styles.shieldBadge}>
+                  <Image
+                    source={ASSETS.iconShieldCheck}
+                    style={styles.shieldBadgeIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
             </View>
 
-            {/* TEXT TITLES */}
+            {/* Title & Subtitle */}
             <Text style={styles.title}>Lupa Kata Sandi?</Text>
             <Text style={styles.subtitle}>
-              Masukkan email resmi perusahaan yang terdaftar. Kami akan mengirimkan instruksi dan kode verifikasi pemulihan sandi.
+              Masukkan email resmi perusahaan yang terdaftar. Kami akan
+              mengirimkan instruksi dan kode verifikasi pemulihan sandi.
             </Text>
 
-            {/* FORM CARD */}
+            {/* Form Card */}
             <View style={styles.card}>
               <View style={styles.labelRow}>
                 <Text style={styles.label}>Email Resmi Perusahaan</Text>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() =>
+                    Alert.alert(
+                      'Domain Resmi',
+                      'Gunakan alamat email domain perusahaan atau instansi yang terdaftar pada akun mitra.',
+                    )
+                  }>
                   <Text style={styles.domainText}>Domain Resmi</Text>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.inputWrapper}>
-                <Text style={styles.inputIconText}>✉</Text>
+                <Image
+                  source={ASSETS.iconMail}
+                  style={styles.inputIconImg}
+                  resizeMode="contain"
+                />
                 <TextInput
                   style={styles.input}
                   placeholder="hrd@perusahaan.co.id"
-                  placeholderTextColor="#8A9BAA"
+                  placeholderTextColor={COLORS.textMuted}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -138,44 +169,58 @@ export default function LupaPasswordPerusahaan({ navigation }: Props) {
               </View>
 
               <View style={styles.helperRow}>
-                <View style={styles.infoIconCircle}>
-                   <Text style={styles.infoText}>i</Text>
-                </View>
+                <Image
+                  source={ASSETS.iconInfo}
+                  style={styles.helperIconImg}
+                  resizeMode="contain"
+                />
                 <Text style={styles.helperText}>
-                  Kode OTP atau tautan pemulihan akan dikirimkan ke email resmi terdaftar.
+                  Kode OTP atau tautan pemulihan akan dikirimkan ke email resmi
+                  terdaftar.
                 </Text>
               </View>
 
               <TouchableOpacity
                 style={styles.submitBtn}
-                activeOpacity={0.8}
+                activeOpacity={0.82}
                 onPress={handleContinue}>
-                <View style={styles.submitBtnInner}>
-                  <Text style={styles.submitBtnText}>Kirim Kode Verifikasi</Text>
-                  <View style={{ marginLeft: 10 }}>
-                    <BoldArrow direction="right" color="#FFFFFF" size={18} />
-                  </View>
-                </View>
+                <Text style={styles.submitBtnText}>Kirim Kode Verifikasi</Text>
+                <Image
+                  source={ASSETS.iconArrowRight}
+                  style={styles.submitArrowImg}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
             </View>
 
-            {/* FOOTER ACTIONS */}
+            {/* Back to Login */}
             <View style={styles.footerActions}>
-              <Text style={styles.rememberText}>Sudah ingat kata sandi akun?</Text>
+              <Text style={styles.rememberText}>
+                Sudah ingat kata sandi akun?
+              </Text>
               <TouchableOpacity
-                activeOpacity={0.7}
+                activeOpacity={0.75}
                 style={styles.backLoginRow}
                 onPress={() => navigation.goBack()}>
-                <BoldArrow direction="left" color="#286184" size={18} />
+                <Image
+                  source={ASSETS.iconBack}
+                  style={styles.backLoginIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.backLoginText}>Masuk Kembali</Text>
               </TouchableOpacity>
             </View>
 
-            {/* SECURITY BADGE */}
+            {/* Security Pill */}
             <View style={styles.securityBadge}>
-               <Text style={styles.securityBadgeText}>
-                 🏢 Mitra Industri Polinela • Enkripsi SSL 256-Bit
-               </Text>
+              <Image
+                source={ASSETS.iconBuilding}
+                style={styles.securityIconImg}
+                resizeMode="contain"
+              />
+              <Text style={styles.securityBadgeText}>
+                Mitra Industri Polinela • Enkripsi SSL 256-Bit
+              </Text>
             </View>
           </View>
         </ScrollView>
@@ -187,247 +232,143 @@ export default function LupaPasswordPerusahaan({ navigation }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.background,
   },
   keyboard: {
     flex: 1,
   },
   scrollContainer: {
     flexGrow: 1,
-    paddingBottom: 40,
-    backgroundColor: '#F8FAFC',
+    paddingBottom: 34,
+    backgroundColor: COLORS.background,
   },
+
   header: {
-    height: Platform.OS === 'android' ? 70 + (StatusBar.currentHeight || 0) : 100,
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 14,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 40,
-    backgroundColor: '#FFFFFF',
+    justifyContent: 'flex-start',
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderBottomColor: COLORS.border,
   },
   backButton: {
-    width: 40,
-    height: 40,
+    width: 34,
+    height: 34,
     justifyContent: 'center',
     alignItems: 'flex-start',
+    marginRight: 8,
   },
-  arrowContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  arrowLine: {
-    borderRadius: 1.5,
-  },
-  arrowHeadTop: {
-    position: 'absolute',
-    transform: [{ rotate: '-45deg' }],
-    borderTopLeftRadius: 2,
-  },
-  arrowHeadBottom: {
-    position: 'absolute',
-    transform: [{ rotate: '45deg' }],
-    borderBottomLeftRadius: 2,
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
   },
   headerTitle: {
-    color: '#062D47',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 5,
+    color: COLORS.navy,
+    fontSize: 19,
+    fontWeight: '800',
   },
-  profileIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#062D47',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  profileIconInner: {
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  profileHead: {
-    width: 11,
-    height: 11,
-    borderRadius: 5.5,
-    backgroundColor: '#FFF',
-  },
-  profileBody: {
-    width: 22,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
-    marginTop: 1,
-  },
+
   content: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingHorizontal: 16,
+    paddingTop: 18,
     alignItems: 'center',
   },
+
   topBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E1EEF6',
-    borderRadius: 20,
+    backgroundColor: COLORS.badgeBg,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    gap: 6,
     marginBottom: 20,
   },
   topBadgeIcon: {
-    fontSize: 12,
-    marginRight: 6,
-    color: '#286184',
+    width: 13,
+    height: 13,
+    tintColor: COLORS.badgeText,
   },
   topBadgeText: {
-    color: '#286184',
-    fontSize: 10,
+    color: COLORS.badgeText,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
+
   illustrationContainer: {
-    marginBottom: 30,
-    marginTop: 10,
-  },
-  circleOuterest: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: '#F1F8FF',
-    justifyContent: 'center',
+    marginBottom: 18,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   circleOuter: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: '#EBF4FA',
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    backgroundColor: COLORS.heroOuter,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   circleInner: {
     width: 82,
     height: 82,
     borderRadius: 41,
-    backgroundColor: '#D1E8F7',
+    backgroundColor: COLORS.heroInner,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  lockIllustration: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resetCircle: {
+  resetLockImage: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    borderWidth: 3.5,
-    borderColor: '#062D47',
-    borderTopColor: 'transparent',
-    transform: [{ rotate: '45deg' }],
+    tintColor: COLORS.navyDeep,
   },
-  resetArrowHead: {
-    width: 0,
-    height: 0,
-    backgroundColor: 'transparent',
-    borderStyle: 'solid',
-    borderLeftWidth: 5,
-    borderRightWidth: 5,
-    borderBottomWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: '#062D47',
+  shieldBadge: {
     position: 'absolute',
-    top: -4,
-    left: 4,
-    transform: [{ rotate: '-135deg' }],
-  },
-  lockIconBox: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockShackleSmall: {
-    width: 11,
-    height: 10,
-    borderWidth: 2,
-    borderColor: '#062D47',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    marginBottom: -1,
-  },
-  lockBaseSmall: {
-    width: 17,
-    height: 12,
-    backgroundColor: '#062D47',
-    borderRadius: 2,
-  },
-  shieldBadgeOuter: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#062D47',
-    borderWidth: 3.5,
-    borderColor: '#F8FAFC',
+    bottom: 2,
+    right: 2,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.navyDeep,
+    borderWidth: 3,
+    borderColor: COLORS.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  shieldIconBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shieldShape: {
+  shieldBadgeIcon: {
     width: 16,
-    height: 22,
-    borderWidth: 1.5,
-    borderColor: '#FFF',
-    borderBottomLeftRadius: 9,
-    borderBottomRightRadius: 9,
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-    position: 'absolute',
+    height: 16,
+    tintColor: COLORS.white,
   },
-  shieldCheckText: {
-    color: '#FFF',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
+
   title: {
-    color: '#062D47',
-    fontSize: 32,
-    fontWeight: 'bold',
+    color: COLORS.navy,
+    fontSize: 30,
+    fontWeight: '900',
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
-    color: '#596771',
+    color: COLORS.textSecondary,
     fontSize: 14,
-    lineHeight: 22,
+    lineHeight: 21,
     textAlign: 'center',
-    marginBottom: 24,
-    paddingHorizontal: 10,
+    marginBottom: 22,
+    paddingHorizontal: 8,
   },
+
   card: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   labelRow: {
     flexDirection: 'row',
@@ -436,106 +377,125 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   label: {
-    color: '#062D47',
+    color: COLORS.navy,
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '800',
   },
   domainText: {
-    color: '#286184',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: COLORS.badgeText,
+    fontSize: 12.5,
+    fontWeight: '700',
   },
+
   inputWrapper: {
-    height: 56,
-    backgroundColor: '#EDF4FB',
+    height: 50,
+    backgroundColor: COLORS.inputBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
     borderRadius: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
-  inputIconText: {
-    color: '#8A9BAA',
-    fontSize: 20,
-    marginRight: 12,
+  inputIconImg: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.textSecondary,
   },
   input: {
     flex: 1,
-    color: '#062D47',
-    fontSize: 15,
+    color: COLORS.navy,
+    fontSize: 14,
+    fontWeight: '500',
+    paddingVertical: 0,
   },
+
   helperRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: 12,
-    marginBottom: 24,
+    marginTop: 10,
+    marginBottom: 18,
+    gap: 7,
   },
-  infoIconCircle: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1.2,
-    borderColor: '#062D47',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
+  helperIconImg: {
+    width: 14,
+    height: 14,
     marginTop: 2,
-  },
-  infoText: {
-    fontSize: 10,
-    color: '#062D47',
-    fontWeight: 'bold',
+    tintColor: COLORS.textMuted,
   },
   helperText: {
     flex: 1,
-    color: '#596771',
+    color: COLORS.textSecondary,
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 17,
   },
+
   submitBtn: {
-    height: 56,
+    height: 50,
     borderRadius: 12,
-    backgroundColor: '#062D47',
+    backgroundColor: COLORS.navyDeep,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  submitBtnInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    gap: 8,
   },
   submitBtnText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: COLORS.white,
+    fontSize: 15.5,
+    fontWeight: '800',
   },
+  submitArrowImg: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.white,
+  },
+
   footerActions: {
     alignItems: 'center',
-    marginTop: 32,
+    marginTop: 24,
   },
   rememberText: {
-    color: '#596771',
-    fontSize: 14,
-    marginBottom: 10,
+    color: COLORS.textSecondary,
+    fontSize: 13.5,
+    marginBottom: 8,
   },
   backLoginRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+  },
+  backLoginIcon: {
+    width: 16,
+    height: 16,
+    tintColor: COLORS.badgeText,
   },
   backLoginText: {
-    color: '#286184',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginLeft: 8,
+    color: COLORS.badgeText,
+    fontSize: 15,
+    fontWeight: '800',
   },
+
   securityBadge: {
-    backgroundColor: '#EBF4FA',
-    borderRadius: 12,
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.heroOuter,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 14,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    marginTop: 32,
+    marginTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  securityIconImg: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.textSecondary,
   },
   securityBadgeText: {
-    color: '#596771',
-    fontSize: 11,
+    color: COLORS.textSecondary,
+    fontSize: 12,
     fontWeight: '600',
   },
 });

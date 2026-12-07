@@ -957,7 +957,7 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.bgPage,
   },
   headerWrapper: {
-    paddingTop: Platform.OS === 'android' ? 44 : 14,
+    paddingTop: Platform.OS === 'android' ? 0 : 16,
     backgroundColor: COLORS.white,
   },
   plainTopBar: {

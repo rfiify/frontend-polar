@@ -69,6 +69,8 @@ import KlienKonfirmasiPencairanScreen from './src/klien/KlienKonfirmasiPencairan
 import KlienDanaDirilisScreen from './src/klien/KlienDanaDirilisScreen';
 import KlienBeriUlasanScreen from './src/klien/KlienBeriUlasanScreen';
 import KlienRevisiTerkirimScreen from './src/klien/KlienRevisiTerkirimScreen';
+import KlienTambahRekeningScreen from './src/klien/KlienTambahRekeningScreen';
+import KlienEditInformasiScreen from './src/klien/KlienEditInformasiScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -379,6 +381,16 @@ export default function App() {
           name="KlienRevisiTerkirim"
           component={KlienRevisiTerkirimScreen}
         />
+
+        <Stack.Screen
+                  name="KlienTambahRekening"
+                  component={KlienTambahRekeningScreen}
+                />
+
+        <Stack.Screen
+                  name="KlienEditInformasi"
+                  component={KlienEditInformasiScreen}
+                />
       </Stack.Navigator>
     </NavigationContainer>
   );

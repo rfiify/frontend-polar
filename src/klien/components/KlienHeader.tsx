@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,10 @@ const iconBell = require('../../assets/klien/header/iconBell.png');
 const iconProfile = require('../../assets/klien/header/iconProfile.png');
 const logoPolar = require('../../assets/klien/header/logoPolar.png');
 
-const topInset =
-  Platform.OS === 'android'
-    ? StatusBar.currentHeight || 0
-    : 0;
+const statusBarHeight =
+  Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 12;
+const extraTopOffset = Platform.OS === 'android' ? 20 : 10;
+const topInset = statusBarHeight + extraTopOffset;
 
 export default function KlienHeader({
   navigation,
@@ -74,9 +74,7 @@ export default function KlienHeader({
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.notificationButton}
-            onPress={() =>
-              navigation.navigate('KlienNotifikasi')
-            }>
+            onPress={() => navigation.navigate('KlienNotifikasi')}>
             <Image
               source={iconBell}
               style={styles.notificationIcon}
@@ -91,9 +89,7 @@ export default function KlienHeader({
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.profileButton}
-            onPress={() =>
-              navigation.navigate('KlienProfil')
-            }>
+            onPress={() => navigation.navigate('KlienProfil')}>
             <View style={styles.profileCircle}>
               <Image
                 source={iconProfile}
@@ -114,8 +110,9 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    height: 78 + topInset,
+    minHeight: 74 + topInset,
     paddingTop: topInset,
+    paddingBottom: 12,
     paddingHorizontal: 20,
     backgroundColor: '#F7F9FC',
     flexDirection: 'row',

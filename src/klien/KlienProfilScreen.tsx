@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -45,6 +45,37 @@ const ASSETS: Record<string, ImageSourcePropType> = {
   logoutDoorIcon: require('../assets/klien/akun/iconLogoutDoor.png'),
 };
 
+type WithdrawalAccount = {
+  id: string;
+  providerId?: string;
+  providerName: string;
+  providerType?: string;
+  accountNumber: string;
+  holderName: string;
+  isPrimary: boolean;
+};
+
+const INITIAL_ACCOUNTS: WithdrawalAccount[] = [
+  {
+    id: 'bca-main',
+    providerId: 'bca',
+    providerName: 'Bank BCA',
+    providerType: 'Bank',
+    accountNumber: '**** 8291',
+    holderName: 'Hendrawan Prasetyo',
+    isPrimary: true,
+  },
+  {
+    id: 'gopay-biz',
+    providerId: 'gopay',
+    providerName: 'GoPay Bisnis',
+    providerType: 'E-Wallet',
+    accountNumber: '0812-7389-2101',
+    holderName: 'Hendrawan Prasetyo, S.T.',
+    isPrimary: false,
+  },
+];
+
 const COLORS = {
   navy: '#0B2B3F',
   navyDeep: '#092A40',
@@ -68,8 +99,43 @@ type Props = {
   route?: any;
 };
 
-export default function KlienProfilScreen({ navigation }: Props) {
+export default function KlienProfilScreen({ navigation, route }: Props) {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState<boolean>(true);
+  const [accounts, setAccounts] = useState<WithdrawalAccount[]>(INITIAL_ACCOUNTS);
+
+  const upsertAccount = (incoming: WithdrawalAccount) => {
+    if (!incoming?.accountNumber) return;
+
+    setAccounts(prev => {
+      const exists = prev.some(item => item.id === incoming.id);
+      if (exists) return prev;
+
+      const updatedBase = incoming.isPrimary
+        ? prev.map(item => ({ ...item, isPrimary: false }))
+        : prev;
+
+      return incoming.isPrimary
+        ? [incoming, ...updatedBase]
+        : [...updatedBase, incoming];
+    });
+  };
+
+  useEffect(() => {
+    const addedAccount = route?.params?.addedAccount as
+      | WithdrawalAccount
+      | undefined;
+    if (addedAccount) {
+      upsertAccount(addedAccount);
+      navigation?.setParams?.({ addedAccount: undefined });
+    }
+  }, [route?.params?.addedAccount, navigation]);
+
+  const getAccountLogo = (account: WithdrawalAccount): ImageSourcePropType => {
+    const key = (account.providerId || account.providerName).toLowerCase();
+    if (key.includes('gopay')) return ASSETS.logoGopay;
+    if (key.includes('bca')) return ASSETS.logoBca;
+    return ASSETS.walletIcon;
+  };
 
   const handleChangePhoto = () => {
     Alert.alert(
@@ -79,24 +145,23 @@ export default function KlienProfilScreen({ navigation }: Props) {
   };
 
   const handleAddWithdrawalAccount = () => {
-    Alert.alert(
-      'Tambah Rekening / E-Wallet',
-      'Tambahkan rekening bank atau e-wallet baru untuk pencairan/penarikan.',
-    );
+    navigation?.navigate?.('KlienTambahRekening', {
+      defaultHolderName: 'Hendrawan Prasetyo, S.T.',
+      onSaved: (newAccount: WithdrawalAccount) => {
+        upsertAccount(newAccount);
+      },
+    });
   };
 
-  const handleMoreGopay = () => {
+  const handleMoreAccount = (account: WithdrawalAccount) => {
     Alert.alert(
-      'Opsi GoPay Bisnis',
-      '0812-7389-2101 • Jadikan metode utama atau hapus.',
+      `Opsi ${account.providerName}`,
+      `${account.accountNumber} • Jadikan metode utama atau hapus.`,
     );
   };
 
   const handleEditProfileInfo = () => {
-    Alert.alert(
-      'Edit Informasi UMKM',
-      'Perbarui nama lengkap, nama usaha, email bisnis, nomor WhatsApp, atau alamat.',
-    );
+    navigation?.navigate?.('KlienEditInformasi');
   };
 
   const handleOpenHelpdesk = () => {
@@ -265,61 +330,55 @@ export default function KlienProfilScreen({ navigation }: Props) {
             </TouchableOpacity>
           </View>
 
-          {/* Bank BCA Utama */}
-          <View style={s.accountTile}>
-            <View style={s.bankLogoBox}>
-              <Image
-                source={ASSETS.logoBca}
-                style={s.bankLogoImg}
-                resizeMode="contain"
-              />
-            </View>
+          {accounts.map(account => {
+            const isBcaMain = account.id === 'bca-main';
+            const subtitle = isBcaMain
+              ? `${account.accountNumber} • a.n ${account.holderName}`
+              : account.accountNumber;
 
-            <View style={s.accountInfoCol}>
-              <View style={s.bankTitleRow}>
-                <Text style={s.accountName}>Bank BCA</Text>
-                <View style={s.utamaPill}>
-                  <Text style={s.utamaPillText}>Utama</Text>
+            return (
+              <View key={account.id} style={s.accountTile}>
+                <View style={s.bankLogoBox}>
+                  <Image
+                    source={getAccountLogo(account)}
+                    style={s.bankLogoImg}
+                    resizeMode="contain"
+                  />
                 </View>
+
+                <View style={s.accountInfoCol}>
+                  <View style={s.bankTitleRow}>
+                    <Text style={s.accountName}>{account.providerName}</Text>
+                    {account.isPrimary && (
+                      <View style={s.utamaPill}>
+                        <Text style={s.utamaPillText}>Utama</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={s.accountSub}>{subtitle}</Text>
+                </View>
+
+                {account.isPrimary ? (
+                  <Image
+                    source={ASSETS.checkCircleOutline}
+                    style={s.checkOutlineIcon}
+                    resizeMode="contain"
+                  />
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={() => handleMoreAccount(account)}
+                    style={s.moreDotsBtn}>
+                    <Image
+                      source={ASSETS.moreDotsVertical}
+                      style={s.moreDotsIcon}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
-              <Text style={s.accountSub}>
-                **** 8291 • a.n Hendrawan Prasetyo
-              </Text>
-            </View>
-
-            <Image
-              source={ASSETS.checkCircleOutline}
-              style={s.checkOutlineIcon}
-              resizeMode="contain"
-            />
-          </View>
-
-          {/* GoPay Bisnis */}
-          <View style={s.accountTile}>
-            <View style={s.bankLogoBox}>
-              <Image
-                source={ASSETS.logoGopay}
-                style={s.bankLogoImg}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={s.accountInfoCol}>
-              <Text style={s.accountName}>GoPay Bisnis</Text>
-              <Text style={s.accountSub}>0812-7389-2101</Text>
-            </View>
-
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={handleMoreGopay}
-              style={s.moreDotsBtn}>
-              <Image
-                source={ASSETS.moreDotsVertical}
-                style={s.moreDotsIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </View>
+            );
+          })}
         </View>
 
         {/* Informasi Pribadi & Kontak UMKM */}
@@ -589,7 +648,7 @@ const s = StyleSheet.create({
   },
 
   headerWrapper: {
-    paddingTop: Platform.OS === 'android' ? 40 : 12,
+    paddingTop: Platform.OS === 'android' ? 0 : 16,
     paddingBottom: 4,
     backgroundColor: '#F7F9FC',
   },

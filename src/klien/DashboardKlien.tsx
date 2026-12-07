@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
   },
 
   headerWrapper: {
-    paddingTop: Platform.OS === 'android' ? 48 : 16,
+    paddingTop: Platform.OS === 'android' ? 0 : 16,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,

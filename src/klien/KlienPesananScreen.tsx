@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPage,
   },
   headerWrapper: {
-    paddingTop: Platform.OS === 'android' ? 48 : 16,
+    paddingTop: Platform.OS === 'android' ? 0 : 16,
     backgroundColor: COLORS.white,
   },
   scrollContent: {

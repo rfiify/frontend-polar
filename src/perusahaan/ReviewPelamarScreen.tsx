@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Image,
   SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
-  Image,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 /* ============================================================
   ASSETS
@@ -16,7 +17,7 @@ import {
 
 const iconApplicant = require('../assets/perusahaan/iconApplicant.png');
 const iconVerificationn = require('../assets/perusahaan/iconVerificationn.png');
-const iconProfile = require('../assets/perusahaan/iconProfile.png');
+const iconProfile = require('../assets/iconProfile.png');
 const iconChat = require('../assets/perusahaan/iconChat.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 
@@ -60,14 +61,48 @@ const candidates = [
   COMPONENT
 ============================================================ */
 
-const ReviewPelamarScreen = ({navigation}: any) => {
+const ReviewPelamarScreen = ({ navigation, route }: any) => {
+  const jobId = route?.params?.jobId;
+  const [candidates, setCandidates] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadApplicants = async () => {
+    if (!jobId) {
+      setError('Pilih lowongan terlebih dahulu.');
+      setLoading(false);
+      return;
+    }
+    try {
+      setLoading(true);
+      setError(null);
+      const result = await applicationsApi.jobApplications(jobId);
+      setCandidates(
+        (result.data || []).map((app: any) => ({
+          id: app.id,
+          name: app.student_name || app.name || 'Mahasiswa POLAR',
+          major: app.student_major || app.major || '-',
+          semester:
+            app.student_semester ? `Semester ${app.student_semester}` : '-',
+          photo: app.profile_photo ? { uri: app.profile_photo } : fotoBagus,
+          status: app.status,
+        })),
+      );
+    } catch (err: any) {
+      setCandidates([]);
+      setError(err?.message || 'Gagal memuat pelamar.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadApplicants();
+  }, [jobId]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F8FAFD"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
         {/* ====================================================
@@ -95,7 +130,6 @@ const ReviewPelamarScreen = ({navigation}: any) => {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
-
           {/* ==================================================
               LOWONGAN AKTIF
           ================================================== */}
@@ -126,7 +160,7 @@ const ReviewPelamarScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.totalNumber}>
-                  14 Pelamar
+                  {candidates.length} Pelamar
                 </Text>
               </View>
             </View>
@@ -147,9 +181,7 @@ const ReviewPelamarScreen = ({navigation}: any) => {
               </Text>
 
               <View style={styles.filterNumber}>
-                <Text style={styles.filterNumberText}>
-                  14
-                </Text>
+                <Text style={styles.filterNumberText}>{candidates.length}</Text>
               </View>
             </TouchableOpacity>
 
@@ -161,9 +193,7 @@ const ReviewPelamarScreen = ({navigation}: any) => {
               </Text>
 
               <View style={styles.verificationNumber}>
-                <Text style={styles.verificationNumberText}>
-                  4
-                </Text>
+                <Text style={styles.verificationNumberText}>{candidates.filter(c => ['SUBMITTED', 'REVIEWING'].includes(String(c.status))).length}</Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -194,9 +224,18 @@ const ReviewPelamarScreen = ({navigation}: any) => {
               LIST KANDIDAT
           ================================================== */}
 
-          {candidates.map(candidate => (
+          {loading ? (
+            <Text style={styles.emptyCandidateText}>Memuat pelamar...</Text>
+          ) : error ? (
+            <View>
+              <Text style={styles.emptyCandidateText}>{error}</Text>
+              <TouchableOpacity style={styles.verifyButton} onPress={loadApplicants}><Text style={styles.verifyButtonText}>Coba Lagi</Text></TouchableOpacity>
+            </View>
+          ) : candidates.length === 0 ? (
+            <Text style={styles.emptyCandidateText}>Belum ada pelamar.</Text>
+          ) : candidates.map(candidate => (
             <View
-              key={candidate.name}
+              key={String(candidate.id)}
               style={styles.candidateCard}>
 
               {/* INFO KANDIDAT */}
@@ -760,6 +799,46 @@ const styles = StyleSheet.create({
   chatIcon: {
     width: 19,
     height: 19,
+  },
+
+  /* ==========================================================
+     LOADING & ERROR
+  ========================================================== */
+
+  loadingText: {
+    textAlign: 'center',
+
+    color: '#58646C',
+
+    fontSize: 14,
+
+    lineHeight: 18,
+
+    marginTop: 20,
+  },
+
+  errorText: {
+    textAlign: 'center',
+
+    color: '#C8282E',
+
+    fontSize: 14,
+
+    lineHeight: 18,
+
+    marginTop: 20,
+  },
+
+  emptyCandidateText: {
+    textAlign: 'center',
+
+    color: '#58646C',
+
+    fontSize: 14,
+
+    lineHeight: 18,
+
+    marginTop: 20,
   },
 });
 

@@ -1,7 +1,6 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
-  Alert,
   Image,
   Modal,
   Platform,
@@ -12,7 +11,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
 /* ============================================================
@@ -40,8 +39,6 @@ export default function VerifikasiOTPRegistrasiKlien({
 }: Props) {
   const email =
     route?.params?.email || 'klien@bisnis.com';
-  const demoMode = route?.params?.demoMode === true;
-  const demoOtpCode = route?.params?.otpCode || '123456';
 
   const [otp, setOtp] = useState([
     '',
@@ -169,14 +166,6 @@ export default function VerifikasiOTPRegistrasiKlien({
     const code = otp.join('');
 
     if (code.length !== 6) {
-      return;
-    }
-
-    if (demoMode && code !== demoOtpCode) {
-      Alert.alert(
-        'Kode OTP Demo Salah',
-        `Gunakan kode demo ${demoOtpCode}.`,
-      );
       return;
     }
 
@@ -458,14 +447,6 @@ export default function VerifikasiOTPRegistrasiKlien({
               VERIFY BUTTON
           ================================================== */}
 
-          {demoMode && (
-            <View style={styles.demoHint}>
-              <Text style={styles.demoHintText}>
-                DEMO MODE • Kode OTP: 123456
-              </Text>
-            </View>
-          )}
-
           <TouchableOpacity
             style={styles.verifyButton}
             activeOpacity={0.85}
@@ -613,24 +594,14 @@ export default function VerifikasiOTPRegistrasiKlien({
               activeOpacity={0.85}
               onPress={() => {
                 setShowSuccess(false);
-
-                if (demoMode) {
-                  navigation.reset({
-                    index: 0,
-                    routes: [{name: 'DashboardKlien'}],
-                  });
-                } else {
-                  navigation.navigate('LoginKlien');
-                }
+                navigation.navigate('LoginKlien');
               }}>
 
               <Text
                 style={
                   styles.successButtonText
                 }>
-                {demoMode
-                  ? 'Masuk ke Dashboard Demo'
-                  : 'Lanjutkan ke Halaman Login'}
+                Lanjutkan ke Halaman Login
               </Text>
 
               <Image
@@ -1028,21 +999,6 @@ const styles = StyleSheet.create({
   /* ==========================================================
      VERIFY BUTTON
   ========================================================== */
-
-  demoHint: {
-    alignSelf: 'center',
-    backgroundColor: '#EDF4FA',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    marginBottom: 10,
-  },
-
-  demoHintText: {
-    color: '#286184',
-    fontSize: 11,
-    fontWeight: '800',
-  },
 
   verifyButton: {
     width: '100%',

@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAuth } from '../auth/AuthContext';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginMahasiswa/logoPolar.png'),
@@ -52,8 +53,9 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!trimmedEmail) {
@@ -76,10 +78,17 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      await login(trimmedEmail, password, 'student');
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'BerandaMahasiswa' }],
+      });
+    } catch (error: any) {
+      Alert.alert('Login Gagal', error?.message || 'Tidak dapat masuk ke akun mahasiswa.');
+    } finally {
       setLoading(false);
-      navigation.navigate('DashboardMahasiswa');
-    }, 300);
+    }
   };
 
   const handleForgotPassword = () => {

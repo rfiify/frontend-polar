@@ -1,14 +1,17 @@
 import React from 'react';
 import {
-  SafeAreaView,
-  StatusBar,
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
+  Alert,
   Image,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+import { useAuth } from '../auth/AuthContext';
 
 import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
@@ -43,13 +46,41 @@ const icon2FA = require('../assets/perusahaan/icon2FA.png');
 // LOGOUT
 const iconLogout = require('../assets/perusahaan/iconLogout.png');
 
-const ProfilePerusahaan = ({navigation}: any) => {
+const ProfilePerusahaan = ({ navigation }: any) => {
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Keluar dari Akun',
+      'Apakah Anda yakin ingin keluar dari akun mitra?',
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Keluar',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await logout();
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'RoleSelection' }],
+              });
+            } catch (error) {
+              Alert.alert(
+                'Logout Gagal',
+                error instanceof Error ? error.message : 'Sesi tidak dapat diakhiri.',
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#F7F9FC"
-        translucent={true}
         hidden={false}
       />
 
@@ -445,6 +476,7 @@ const ProfilePerusahaan = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.logoutCard}
+            onPress={handleLogout}
           >
 
             <Image

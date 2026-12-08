@@ -1,14 +1,16 @@
-import React, {useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
-  ScrollView,
-  StyleSheet,
-  StatusBar,
+  View,
 } from 'react-native';
+
+import { gigsApi } from '../services/gigs.api';
 
 import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
@@ -120,7 +122,7 @@ const Chip = ({
 // SCREEN TALENTA
 // =====================================================
 
-const Talenta = ({navigation}: any) => {
+const Talenta = ({ navigation }: any) => {
   const [search, setSearch] = useState('');
   const [filterOpen, setFilterOpen] = useState(true);
 
@@ -137,6 +139,10 @@ const Talenta = ({navigation}: any) => {
     useState(['Remote']);
 
   const [applied, setApplied] = useState(true);
+
+  const [talents, setTalents] = useState<any[]>([]);
+  const [talentsLoading, setTalentsLoading] = useState(true);
+  const [talentsError, setTalentsError] = useState<string | null>(null);
 
   const toggleItem = (
     item: string,
@@ -158,12 +164,12 @@ const Talenta = ({navigation}: any) => {
     setSearch('');
   };
 
-  const filteredCandidates = kandidatData.filter(item => {
+  const filteredCandidates = talents.filter(item => {
     const keyword = search.toLowerCase();
 
     const matchSearch =
       item.nama.toLowerCase().includes(keyword) ||
-      item.skills.some(skill =>
+      item.skills.some((skill: string) =>
         skill.toLowerCase().includes(keyword),
       ) ||
       item.jurusan.toLowerCase().includes(keyword);
@@ -171,10 +177,10 @@ const Talenta = ({navigation}: any) => {
     const matchSkills =
       !applied ||
       selectedSkills.length === 0 ||
-      item.skills.some(skill => {
+      item.skills.some((skill: string) => {
         const normalized = skill.toLowerCase();
 
-        return selectedSkills.some(selected => {
+        return selectedSkills.some((selected: string) => {
           if (selected === 'UI/UX Design') {
             return normalized === 'figma';
           }
@@ -347,13 +353,41 @@ const Talenta = ({navigation}: any) => {
     </View>
   );
 
+  const loadTalents = async () => {
+    try {
+      setTalentsLoading(true);
+      setTalentsError(null);
+      const result = await gigsApi.list('?limit=50');
+      setTalents((result.data || []).map((gig: any) => ({
+        id: String(gig.id),
+        nama: gig.student_name || 'Mahasiswa POLAR',
+        foto: gig.profile_photo ? { uri: gig.profile_photo } : avaBagusPratama,
+        jurusan: gig.student_major || gig.category || '-',
+        semester: '-',
+        badge: gig.category || 'Talenta Mahasiswa',
+        status: gig.status === 'active' ? 'Tersedia' : 'Tidak tersedia',
+        ipk: '-',
+        skills: [gig.category || 'Jasa Digital'],
+        portfolio: gig.title || '-',
+        rating: String(gig.average_rating || '0'),
+        proyek: `${gig.total_reviews || 0} ulasan`,
+        lokasi: '-',
+      })));
+    } catch (error: any) {
+      setTalents([]);
+      setTalentsError(error?.message || 'Gagal memuat talenta.');
+    } finally {
+      setTalentsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTalents();
+  }, []);
+
   return (
     <View style={styles.container}>
-      <StatusBar
-        translucent={false}
-        backgroundColor="#F8FAFD"
-        barStyle="dark-content"
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* HEADER SAMA SEPERTI HALAMAN CHAT */}
       <PerusahaanHeader
@@ -648,16 +682,19 @@ const Talenta = ({navigation}: any) => {
             </Text>
 
             <View style={styles.resultCount}>
-              <Text style={styles.resultCountText}>
-                48
-              </Text>
+              <Text style={styles.resultCountText}>{talents.length}</Text>
             </View>
           </View>
 
-          {filteredCandidates.length > 0 ? (
-            filteredCandidates.map(item =>
-              renderCandidate(item),
-            )
+          {talentsLoading ? (
+            <View style={styles.emptyResult}><Text style={styles.emptyText}>Memuat talenta...</Text></View>
+          ) : talentsError ? (
+            <View style={styles.emptyResult}>
+              <Text style={styles.emptyText}>{talentsError}</Text>
+              <TouchableOpacity onPress={loadTalents} style={styles.applyButton}><Text style={styles.applyButtonText}>Coba Lagi</Text></TouchableOpacity>
+            </View>
+          ) : filteredCandidates.length > 0 ? (
+            filteredCandidates.map(item => renderCandidate(item))
           ) : (
             <View style={styles.emptyResult}>
               <Text style={styles.emptyText}>

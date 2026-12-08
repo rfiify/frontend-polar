@@ -1,15 +1,15 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  StatusBar,
   Image,
-  TextInput,
-  Switch,
   SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 // ============================================================
@@ -23,7 +23,7 @@ const iconCompany = require('../assets/perusahaan/editLowongan/iconCompany.png')
 const iconClose = require('../assets/perusahaan/editLowongan/iconClose.png');
 
 // SECTION
-const iconInfo = require('../assets/perusahaan/editLowongan/iconInfo.png');
+const iconInfo = require('../assets/perusahaan/editLowongan/iconinfo.png');
 const iconLocation = require('../assets/perusahaan/editLowongan/iconLocation.png');
 const iconSkill = require('../assets/perusahaan/editLowongan/iconSkill.png');
 const iconDescription = require('../assets/perusahaan/editLowongan/iconDescription.png');
@@ -62,7 +62,7 @@ type Props = {
   route?: any;
 };
 
-const EditLowonganScreen = ({navigation, route}: Props) => {
+const EditLowonganScreen = ({ navigation, route }: Props) => {
   // ==========================================================
   // STATE
   // ==========================================================
@@ -344,7 +344,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={[
                   styles.workChip,
                   selectedWorkSystem === 'Offline' &&
-                    styles.workChipActive,
+                  styles.workChipActive,
                 ]}>
 
                 <Image
@@ -352,7 +352,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.workIcon,
                     selectedWorkSystem === 'Offline' &&
-                      styles.activeIcon,
+                    styles.activeIcon,
                   ]}
                   resizeMode="contain"
                 />
@@ -361,7 +361,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.workText,
                     selectedWorkSystem === 'Offline' &&
-                      styles.workTextActive,
+                    styles.workTextActive,
                   ]}>
                   Offline
                 </Text>
@@ -373,7 +373,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={[
                   styles.workChip,
                   selectedWorkSystem === 'Online' &&
-                    styles.workChipActive,
+                  styles.workChipActive,
                 ]}>
 
                 <Image
@@ -381,7 +381,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.workIcon,
                     selectedWorkSystem === 'Online' &&
-                      styles.activeIcon,
+                    styles.activeIcon,
                   ]}
                   resizeMode="contain"
                 />
@@ -390,7 +390,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.workText,
                     selectedWorkSystem === 'Online' &&
-                      styles.workTextActive,
+                    styles.workTextActive,
                   ]}>
                   Online
                 </Text>
@@ -427,7 +427,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={[
                   styles.locationChip,
                   selectedLocation === 'Kantor Perusahaan' &&
-                    styles.locationChipActive,
+                  styles.locationChipActive,
                 ]}>
 
                 <Image
@@ -435,7 +435,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.locationIcon,
                     selectedLocation === 'Kantor Perusahaan' &&
-                      styles.activeIcon,
+                    styles.activeIcon,
                   ]}
                   resizeMode="contain"
                 />
@@ -444,7 +444,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.locationText,
                     selectedLocation === 'Kantor Perusahaan' &&
-                      styles.locationTextActive,
+                    styles.locationTextActive,
                   ]}>
                   Kantor Perusahaan
                 </Text>
@@ -458,7 +458,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={[
                   styles.locationChip,
                   selectedLocation === 'Penuh Daring / Remote' &&
-                    styles.locationChipActive,
+                  styles.locationChipActive,
                 ]}>
 
                 <Image
@@ -466,7 +466,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.locationIcon,
                     selectedLocation === 'Penuh Daring / Remote' &&
-                      styles.activeIcon,
+                    styles.activeIcon,
                   ]}
                   resizeMode="contain"
                 />
@@ -475,7 +475,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   style={[
                     styles.locationText,
                     selectedLocation === 'Penuh Daring / Remote' &&
-                      styles.locationTextActive,
+                    styles.locationTextActive,
                   ]}>
                   Penuh Daring / Remote
                 </Text>

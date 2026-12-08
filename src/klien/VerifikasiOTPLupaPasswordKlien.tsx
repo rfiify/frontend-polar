@@ -44,10 +44,10 @@ export default function VerifikasiOTPLupaPasswordKlien({
   navigation,
   route,
 }: any) {
-  const email = route?.params?.email || 'mitra.umkm@bisnis.co.id';
+  const email = route?.params?.email || '';
 
-  const [otp, setOtp] = useState(['8', '4', '0', '', '', '']);
-  const [seconds, setSeconds] = useState(55);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [seconds, setSeconds] = useState(60);
 
   const inputRefs = useRef<Array<TextInput | null>>([]);
 

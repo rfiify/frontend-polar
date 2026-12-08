@@ -15,8 +15,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { api } from '../services/apiClient';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /* =================================================
    ASSETS PERUSAHAAN
@@ -130,423 +130,92 @@ const TambahLowonganScreen = ({ navigation }: any) => {
      GET DATA PERUSAHAAN
      ================================================= */
 
-  useEffect(() => {
-    loadCompanyData();
-  }, []);
-
-
   const loadCompanyData = async () => {
     try {
       setLoadingCompany(true);
-
-      const token = await AsyncStorage.getItem(
-        'accessToken',
-      );
-
-      if (!token) {
-        setCompanyName('Perusahaan');
-
-        return;
-      }
-
-      const response = await fetch(
-        'https://polar-frontend.vercel.app/api/me/profile',
-        {
-          method: 'GET',
-
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      const result = await response.json();
-
-      console.log(
-        'GET /me/profile response:',
-        result,
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          result?.message ||
-          'Gagal mengambil data perusahaan.',
-        );
-      }
-
-      /*
-       * Backend bisa mengembalikan:
-       *
-       * {
-       *   success: true,
-       *   data: {...}
-       * }
-       *
-       * atau langsung:
-       *
-       * {
-       *   company_name: '...'
-       * }
-       */
-
-      const profile =
-        result?.data || result;
-
-      /*
-       * Nama perusahaan
-       */
-      const name =
-        profile?.company_name ||
-        profile?.companyName ||
-        profile?.name;
-
-      if (name) {
-        setCompanyName(name);
-      }
-
-      /*
-       * ID perusahaan
-       */
-      const id =
-        profile?.company_id ||
-        profile?.companyId ||
-        profile?.id;
-
-      if (id) {
-        setCompanyId(String(id));
-      }
-    } catch (error: any) {
-      console.error(
-        'Error load company data:',
-        error,
-      );
-
-      /*
-       * Kalau gagal mengambil data,
-       * jangan bikin screen crash.
-       */
-      setCompanyName('Perusahaan');
-      setCompanyId('IND');
+      const result = await api.get<any>('/me/profile', { auth: true });
+      const profile = result?.data || {};
+      setCompanyName(profile.company_name || profile.name || '');
+      setCompanyId(profile.id ? String(profile.id) : '');
+    } catch {
+      setCompanyName('');
+      setCompanyId('');
     } finally {
       setLoadingCompany(false);
     }
   };
 
+  useEffect(() => {
+    loadCompanyData();
+  }, []);
 
-  /* =================================================
-     CATEGORY
-     ================================================= */
-
-  const categories = [
-    {
-      name: 'Teknologi Informasi & Software',
-      icon: iconTech,
-    },
-    {
-      name: 'Desain & Kreatif',
-      icon: iconDesign,
-    },
-    {
-      name: 'Teknik & Manufaktur',
-      icon: iconManufacturing,
-    },
-    {
-      name: 'Agribisnis & Pertanian',
-      icon: iconAgriculture,
-    },
-    {
-      name: 'Akuntansi & Keuangan',
-      icon: iconFinance,
-    },
-  ];
-
-
-  /* =================================================
-     TAG
-     ================================================= */
-
-  const addTag = () => {
-    const newTag = tagInput.trim();
-
-    if (!newTag) {
-      return;
-    }
-
-    if (!tags.includes(newTag)) {
-      setTags([...tags, newTag]);
-    }
-
-    setTagInput('');
-  };
-
-  const removeTag = (tag: string) => {
-    setTags(tags.filter(item => item !== tag));
-  };
-
-
-  /* =================================================
-     HELPER
-     ================================================= */
-
-  const parseMoney = (value: string) => {
-    const digits = value.replace(/[^\d]/g, '');
-
-    if (!digits) {
-      return null;
-    }
-
-    return Number(digits);
-  };
-
-
-  const parseDeadline = (value: string) => {
-    const trimmed = value.trim();
-
-    /*
-     * Kalau user langsung memasukkan:
-     * 2026-11-30
-     */
-    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-      return trimmed;
-    }
-
-    const months: Record<string, string> = {
-      Januari: '01',
-      Februari: '02',
-      Maret: '03',
-      April: '04',
-      Mei: '05',
-      Juni: '06',
-      Juli: '07',
-      Agustus: '08',
-      September: '09',
-      Oktober: '10',
-      November: '11',
-      Desember: '12',
-    };
-
-    const parts = trimmed.split(/\s+/);
-
-    if (parts.length === 3) {
-      const day = parts[0].padStart(2, '0');
-      const month = months[parts[1]];
-      const year = parts[2];
-
-      if (
-        month &&
-        /^\d{4}$/.test(year) &&
-        /^\d{1,2}$/.test(parts[0])
-      ) {
-        return `${year}-${month}-${day}`;
-      }
-    }
-
-    return null;
-  };
-
-
-  /* =================================================
-     SUBMIT LOWONGAN
-     ================================================= */
 
   const handlePublishJob = async () => {
-    if (isSubmitting) {
+    if (!jobTitle.trim()) {
+      Alert.alert('Validasi', 'Judul posisi wajib diisi.');
       return;
     }
-
-    const cleanTitle = jobTitle.trim();
-    const cleanDescription = description.trim();
-    const cleanRequirements = requirements.trim();
-    const cleanLocation = location.trim();
-
-    if (!cleanTitle) {
-      Alert.alert(
-        'Data belum lengkap',
-        'Judul posisi wajib diisi.',
-      );
-      return;
-    }
-
-    if (!cleanDescription) {
-      Alert.alert(
-        'Data belum lengkap',
-        'Deskripsi pekerjaan wajib diisi.',
-      );
-      return;
-    }
-
-    if (!cleanRequirements) {
-      Alert.alert(
-        'Data belum lengkap',
-        'Persyaratan mahasiswa wajib diisi.',
-      );
-      return;
-    }
-
-    if (!cleanLocation) {
-      Alert.alert(
-        'Data belum lengkap',
-        'Kota / alamat penempatan wajib diisi.',
-      );
-      return;
-    }
-
-    const deadlineValue = parseDeadline(deadline);
-
-    if (!deadlineValue) {
-      Alert.alert(
-        'Format tanggal salah',
-        'Gunakan format DD MMMM YYYY.\nContoh: 30 November 2026',
-      );
-      return;
-    }
-
-    const salaryMinValue = parseMoney(salaryMin);
-    const salaryMaxValue = parseMoney(salaryMax);
-
-    if (
-      salaryMinValue === null ||
-      salaryMaxValue === null
-    ) {
-      Alert.alert(
-        'Gaji belum lengkap',
-        'Masukkan nominal gaji minimum dan maksimum.',
-      );
-      return;
-    }
-
-    if (salaryMinValue > salaryMaxValue) {
-      Alert.alert(
-        'Rentang gaji salah',
-        'Gaji minimum tidak boleh lebih besar dari gaji maksimum.',
-      );
+    if (!description.trim()) {
+      Alert.alert('Validasi', 'Deskripsi lowongan wajib diisi.');
       return;
     }
 
     try {
       setIsSubmitting(true);
+      const salaryMinValue = Number(String(salaryMin).replace(/[^0-9]/g, '')) || null;
+      const salaryMaxValue = Number(String(salaryMax).replace(/[^0-9]/g, '')) || null;
 
-      const token = await AsyncStorage.getItem(
-        'accessToken',
-      );
+      const months: Record<string, string> = {
+        Januari: '01', Februari: '02', Maret: '03', April: '04', Mei: '05', Juni: '06',
+        Juli: '07', Agustus: '08', September: '09', Oktober: '10', November: '11', Desember: '12',
+      };
+      let deadlineValue = deadline.trim();
+      const parts = deadlineValue.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+      if (parts && months[parts[2]]) deadlineValue = `${parts[3]}-${months[parts[2]]}-${parts[1].padStart(2, '0')}`;
 
-      if (!token) {
-        Alert.alert(
-          'Sesi habis',
-          'Token login tidak ditemukan. Silakan login kembali.',
-        );
-        return;
-      }
-
-      /*
-       * TAGS SENGAJA BELUM DIKIRIM.
-       *
-       * Nanti setelah teman lo menambahkan kolom
-       * tags di Supabase, tinggal kita tambahkan:
-       *
-       * tags: tags,
-       */
-
-      const response = await fetch(
-        'https://polar-frontend.vercel.app/api/jobs',
-        {
-          method: 'POST',
-
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-
-          body: JSON.stringify({
-            title: cleanTitle,
-
-            description: cleanDescription,
-
-            requirements: cleanRequirements,
-
-            /*
-             * Backend menerima job_type.
-             * Contoh:
-             * Offline
-             * Online
-             */
-            job_type: workSystem,
-
-            salary_min: salaryMinValue,
-
-            salary_max: salaryMaxValue,
-
-            location: cleanLocation,
-
-            deadline: deadlineValue,
-
-            category: selectedCategory,
-
-            /*
-             * Untuk sementara default MEDIUM.
-             * Nanti kalau UI difficulty sudah dibuat,
-             * tinggal dibuat dynamic.
-             */
-            difficulty: 'MEDIUM',
-
-            /*
-             * Switch publish:
-             * ON  -> published
-             * OFF -> draft
-             */
-            status: publishDirectly
-              ? 'published'
-              : 'draft',
-          }),
-        },
-      );
-
-      const result = await response.json();
-
-      console.log(
-        'POST /jobs response:',
-        result,
-      );
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message ||
-          'Gagal membuat lowongan.',
-        );
-      }
+      await api.post<any>('/jobs', {
+        title: jobTitle.trim(),
+        description: description.trim(),
+        requirements: requirements.trim(),
+        job_type: workSystem,
+        salary_min: salaryMinValue,
+        salary_max: salaryMaxValue,
+        location: location.trim(),
+        deadline: deadlineValue,
+        category: selectedCategory,
+        difficulty: 'MEDIUM',
+        status: publishDirectly ? 'published' : 'draft',
+      }, { auth: true });
 
       Alert.alert(
         'Berhasil',
-        publishDirectly
-          ? 'Lowongan berhasil dipublikasikan.'
-          : 'Lowongan berhasil disimpan sebagai draft.',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.navigate(
-                'LowonganBerhasil',
-              );
-            },
-          },
-        ],
+        publishDirectly ? 'Lowongan berhasil dipublikasikan.' : 'Lowongan berhasil disimpan sebagai draft.',
+        [{ text: 'OK', onPress: () => navigation.navigate('LowonganBerhasil') }],
       );
     } catch (error: any) {
-      console.error(
-        'Error publish job:',
-        error,
-      );
-
-      Alert.alert(
-        'Gagal',
-        error?.message ||
-        'Tidak dapat terhubung ke server.',
-      );
+      Alert.alert('Gagal', error?.message || 'Tidak dapat membuat lowongan.');
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const addTag = () => {
+    const value = tagInput.trim();
+    if (value && !tags.includes(value)) setTags(prev => [...prev, value]);
+    setTagInput('');
+  };
+
+  const removeTag = (tag: string) => {
+    setTags(prev => prev.filter(item => item !== tag));
+  };
+
+  const categories = [
+    { name: 'Teknologi Informasi & Software', icon: iconTech },
+    { name: 'Desain & Kreatif', icon: iconDesign },
+    { name: 'Manufaktur & Rekayasa', icon: iconManufacturing },
+    { name: 'Pertanian & Agribisnis', icon: iconAgriculture },
+    { name: 'Keuangan & Administrasi', icon: iconFinance },
+  ];
 
 
   return (
@@ -554,8 +223,6 @@ const TambahLowonganScreen = ({ navigation }: any) => {
 
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#F8FAFD"
-        translucent={false}
       />
 
 

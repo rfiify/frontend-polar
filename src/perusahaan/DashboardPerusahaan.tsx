@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   SafeAreaView,
   ScrollView,
@@ -10,6 +10,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+import { api } from '../services/apiClient';
 
 import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
@@ -31,9 +33,9 @@ const DashboardPerusahaan = ({ navigation }: any) => {
   // STATE
   // ============================================================
 
-  const [companyName, setCompanyName] = useState(
-    'PT Contoh Perusahaan',
-  );
+  const [companyName, setCompanyName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   // Statistik dari backend
   const [totalJobs, setTotalJobs] = useState(0);
@@ -156,183 +158,34 @@ const DashboardPerusahaan = ({ navigation }: any) => {
   // AMBIL DATA PROFILE + STATISTIK + NOTIFIKASI
   // ============================================================
 
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      setDashboardError(null);
+
+      const [profileResult, jobsResult, notificationsResult] = await Promise.all([
+        api.get<any>('/me/profile', { auth: true }),
+        api.get<any>('/companies/me/jobs', { auth: true }),
+        api.get<any>('/notifications?limit=3', { auth: true }),
+      ]);
+
+      const company = profileResult?.data;
+      setCompanyName(company?.company_name || '');
+
+      const jobs = Array.isArray(jobsResult?.data) ? jobsResult.data : [];
+      setTotalJobs(jobs.length);
+      setTotalApplicants(jobs.reduce((sum: number, job: any) => sum + Number(job.total_applicants || 0), 0));
+      setPendingVerification(company?.status_verification === 'PENDING' ? jobs.length : 0);
+      setNotifications(Array.isArray(notificationsResult?.data) ? notificationsResult.data.slice(0, 3) : []);
+    } catch (error: any) {
+      setDashboardError(error?.message || 'Gagal memuat data dashboard.');
+      setNotifications([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        const token = await AsyncStorage.getItem(
-          'accessToken',
-        );
-
-        if (!token) {
-          console.log(
-            'ACCESS TOKEN TIDAK DITEMUKAN',
-          );
-          return;
-        }
-
-        // ========================================================
-        // PROFILE PERUSAHAAN
-        // ========================================================
-
-        try {
-          const profileResponse = await fetch(
-            'https://api.vercel.app/me/profile',
-            {
-              method: 'GET',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              },
-            },
-          );
-
-          const profileResult =
-            await profileResponse.json();
-
-          console.log(
-            'PROFILE DASHBOARD:',
-            profileResult,
-          );
-
-          if (
-            profileResponse.ok &&
-            profileResult.success
-          ) {
-            if (profileResult.data?.company_name) {
-              setCompanyName(
-                profileResult.data.company_name,
-              );
-            }
-          } else {
-            console.log(
-              'GAGAL MENGAMBIL PROFILE:',
-              profileResult.message,
-            );
-          }
-        } catch (error) {
-          console.log(
-            'PROFILE DASHBOARD ERROR:',
-            error,
-          );
-        }
-
-        // ========================================================
-        // STATISTIK PERUSAHAAN
-        // ========================================================
-
-        try {
-          const statsResponse = await fetch(
-            'https://api.vercel.app/jobs/company/stats',
-            {
-              method: 'GET',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              },
-            },
-          );
-
-          const statsResult =
-            await statsResponse.json();
-
-          console.log(
-            'JOB STATS DASHBOARD:',
-            statsResult,
-          );
-
-          if (
-            !statsResponse.ok ||
-            !statsResult.success
-          ) {
-            console.log(
-              'GAGAL MENGAMBIL STATISTIK:',
-              statsResult.message,
-            );
-          } else {
-            setTotalJobs(
-              statsResult.data?.totalJobs ?? 0,
-            );
-
-            setTotalApplicants(
-              statsResult.data?.totalApplicants ?? 0,
-            );
-
-            setPendingVerification(
-              statsResult.data
-                ?.pendingVerification ?? 0,
-            );
-          }
-        } catch (error) {
-          console.log(
-            'JOB STATS DASHBOARD ERROR:',
-            error,
-          );
-        }
-
-        // ========================================================
-        // NOTIFIKASI TERBARU
-        // ========================================================
-
-        try {
-          const notificationResponse =
-            await fetch(
-              'https://api.vercel.app/me/notifications',
-              {
-                method: 'GET',
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  'Content-Type': 'application/json',
-                },
-              },
-            );
-
-          const notificationResult =
-            await notificationResponse.json();
-
-          console.log(
-            'NOTIFIKASI DASHBOARD:',
-            notificationResult,
-          );
-
-          if (
-            !notificationResponse.ok ||
-            !notificationResult.success
-          ) {
-            console.log(
-              'GAGAL MENGAMBIL NOTIFIKASI:',
-              notificationResult.message,
-            );
-
-            setNotifications([]);
-            return;
-          }
-
-          const notificationData =
-            Array.isArray(
-              notificationResult.data,
-            )
-              ? notificationResult.data
-              : [];
-
-          setNotifications(
-            notificationData.slice(0, 3),
-          );
-        } catch (error) {
-          console.log(
-            'NOTIFIKASI DASHBOARD ERROR:',
-            error,
-          );
-
-          setNotifications([]);
-        }
-      } catch (error) {
-        console.log(
-          'DASHBOARD DATA ERROR:',
-          error,
-        );
-      }
-    };
-
     loadDashboardData();
   }, []);
 
@@ -347,13 +200,50 @@ const DashboardPerusahaan = ({ navigation }: any) => {
         notification?.is_read === 0,
     );
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar
+          barStyle="dark-content"
+        />
+
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator
+            size="large"
+            color="#00585A"
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (dashboardError) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar
+          barStyle="dark-content"
+        />
+
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorMessage}>
+            {dashboardError}
+          </Text>
+
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={loadDashboardData}>
+            <Text style={styles.retryButtonText}>
+              Coba Lagi
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F8FAFD"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* =========================================================
           HEADER
@@ -1534,6 +1424,55 @@ const styles = StyleSheet.create({
 
   bottomSpacer: {
     height: 20,
+  },
+
+  // ============================================================
+  // LOADING & ERROR STATES
+  // ============================================================
+
+  loaderContainer: {
+    flex: 1,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  errorContainer: {
+    flex: 1,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingHorizontal: 20,
+  },
+
+  errorMessage: {
+    color: '#D80000',
+
+    fontSize: 16,
+    fontWeight: '500',
+
+    marginBottom: 15,
+  },
+
+  retryButton: {
+    height: 45,
+
+    borderRadius: 10,
+
+    backgroundColor: '#00585A',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingHorizontal: 20,
+  },
+
+  retryButtonText: {
+    color: '#FFFFFF',
+
+    fontSize: 16,
+    fontWeight: '700',
   },
 
 });

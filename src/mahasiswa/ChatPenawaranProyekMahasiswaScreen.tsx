@@ -1,16 +1,16 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Platform,
-  StatusBar,
-  KeyboardAvoidingView,
   Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 type Props = {
@@ -33,8 +33,8 @@ export default function ChatPenawaranProyekMahasiswaScreen({
   const offer = route?.params?.offer;
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const senderName = offer?.senderName || 'Bpk. Fajar Setiawan';
-  const organization = offer?.subtitle || 'Koperasi Kopi Tanggamus';
+  const senderName = offer?.senderName || 'Pengirim penawaran';
+  const organization = offer?.subtitle || '';
   const initialQuote =
     offer?.messageQuote ||
     '“Selamat siang Dek Rayhan, kami tertarik dengan sistem monitoring panen yang pernah Anda buat. Bisakah bantu kami buat landing page katalog ekspor kopi?”';

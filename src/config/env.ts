@@ -1,6 +1,7 @@
-import { POLAR_API_BASE_URL } from '@env';
-import { Platform } from 'react-native';
+import { API_BASE_URL as ENV_API_BASE_URL, POLAR_API_BASE_URL } from '@env';
 
-const emulatorFallback = 'https://backend-polar.vercel.app';
+const productionFallback = 'https://backend-polar.vercel.app';
 
-export const API_BASE_URL = (POLAR_API_BASE_URL || emulatorFallback).replace(/\/$/, '');
+export const API_BASE_URL = (
+    ENV_API_BASE_URL || POLAR_API_BASE_URL || productionFallback
+).replace(/\/$/, '');

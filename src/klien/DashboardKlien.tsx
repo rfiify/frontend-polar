@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
 import { getKlienSession, KlienUser } from './authSession';
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
@@ -112,6 +113,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
   const [checkingSession, setCheckingSession] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
+  const [featuredTalents, setFeaturedTalents] = useState<any[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -136,8 +138,62 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     };
   }, [navigation, route.params]);
 
+  useEffect(() => {
+    let mounted = true;
+
+    gigsApi.talents()
+      .then(async response => {
+        const students = (response.data || []).slice(0, 3);
+        const enriched = await Promise.all(
+          students.map(async (student: any) => {
+            try {
+              const detail = await gigsApi.talentDetail(student.id);
+              const data = detail.data as any;
+              return {
+                id: data.id,
+                userId: data.user_id,
+                name: data.name,
+                major: data.major || data.title || 'Program studi belum diisi',
+                roleTag: data.title || 'Talenta Mahasiswa',
+                achievement: `${data.completed_projects || 0} proyek selesai`,
+                rating: Number(data.average_rating || 0).toFixed(1),
+                reviewCount: Number(data.total_reviews || 0),
+                skills: data.title ? [data.title] : ['Keahlian belum diisi'],
+                avatar: data.profile_photo || null,
+                portfolios: (data.portfolios || []).slice(0, 2).map((portfolio: any) => ({
+                  title: portfolio.title,
+                  image: portfolio.file_url,
+                })),
+              };
+            } catch {
+              return {
+                id: student.id,
+                userId: student.user_id,
+                name: student.name,
+                major: student.major || student.title || 'Program studi belum diisi',
+                roleTag: student.title || 'Talenta Mahasiswa',
+                achievement: `${student.completed_projects || 0} proyek selesai`,
+                rating: Number(student.average_rating || 0).toFixed(1),
+                reviewCount: Number(student.total_reviews || 0),
+                skills: student.title ? [student.title] : ['Keahlian belum diisi'],
+                avatar: student.profile_photo || null,
+                portfolios: [],
+              };
+            }
+          }),
+        );
+
+        if (mounted) setFeaturedTalents(enriched);
+      })
+      .catch(() => {
+        if (mounted) setFeaturedTalents([]);
+      });
+
+    return () => { mounted = false; };
+  }, []);
+
   const displayName =
-    user.name || user.nama || user.fullName || user.email || 'Pak Hendrawan';
+    user.name || user.nama || user.fullName || user.email || 'Pengguna';
 
   const organizationLabel =
     'Mitra Industri UMKM Kopi Krakatau • Polinela Hub';
@@ -147,44 +203,10 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     .filter(project => project.status !== 'Selesai');
 
   const rawTalents = klienService.getTalents() || [];
-  const featuredTalents =
-    rawTalents.length > 0
-      ? rawTalents.slice(0, 3)
-      : [
-          {
-            id: 'bagus-pratama',
-            name: 'Bagus Pratama',
-            major: 'D4 TRPL • Smt 7 Polinela',
-            roleTag: 'Frontend & Mobile',
-            achievement: 'Juara 2 KMIPN',
-            rating: '4.9',
-            reviewCount: 18,
-            skills: ['React', 'Tailwind CSS', 'Flutter', 'Figma'],
-          },
-          {
-            id: 'siti-rahmawati',
-            name: 'Siti Rahmawati',
-            major: 'D3 Manajemen Informatika • Smt 6',
-            roleTag: 'UI/UX & Brand Design',
-            achievement: 'Top Rated',
-            rating: '5.0',
-            reviewCount: 12,
-            skills: ['Figma Auto Layout', 'Design System', 'Prototyping'],
-          },
-          {
-            id: 'ahmad-fauzan',
-            name: 'Ahmad Fauzan',
-            major: 'D4 Rekayasa Komputer • Smt 8',
-            roleTag: 'IoT & Embedded System',
-            rating: '4.85',
-            reviewCount: 9,
-            skills: ['ESP32 / Arduino', 'MQTT Broker', 'LoRaWAN'],
-            highlightCard: {
-              title: 'Smart Greenhouse Polinela',
-              subtitle: 'Sensor Suhu, Kelembaban Tanah & Pompa Otomatis',
-            },
-          },
-        ];
+
+  useEffect(() => {
+    setFeaturedTalents(rawTalents);
+  }, [rawTalents]);
 
   if (checkingSession) {
     return (
@@ -200,8 +222,6 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
       />
 
       <View style={styles.headerWrapper}>
@@ -407,84 +427,26 @@ const DashboardKlien = ({ navigation, route }: Props) => {
           </TouchableOpacity>
         </View>
 
+        {featuredTalents.length === 0 && (
+          <View style={styles.emptyTalentCard}>
+            <Text style={styles.emptyTalentText}>Belum ada talenta mahasiswa terdaftar.</Text>
+          </View>
+        )}
+
         {featuredTalents.map((talent: any, idx: number) => {
-          const isFirst = idx === 0;
-          const isSecond = idx === 1;
-          const isInitialsCard =
-            idx >= 2 ||
-            (!talent.avatar &&
-              (talent.name?.toLowerCase().includes('fauzan') ||
-                talent.major?.toLowerCase().includes('komputer')));
-
-          const talentName =
-            talent.name ||
-            (isFirst
-              ? 'Bagus Pratama'
-              : isSecond
-                ? 'Siti Rahmawati'
-                : 'Ahmad Fauzan');
-
-          const skills: string[] =
-            talent.skills ||
-            (isFirst
-              ? ['React', 'Tailwind CSS', 'Flutter', 'Figma']
-              : isSecond
-                ? ['Figma Auto Layout', 'Design System', 'Prototyping']
-                : ['ESP32 / Arduino', 'MQTT Broker', 'LoRaWAN']);
-
-          const portfolios: Array<{
-            title: string;
-            badgeRight?: string;
-            imageSource: ImageSourcePropType;
-          }> = isFirst
-            ? [
-                {
-                  title: 'Sistem Rekam Medis',
-                  imageSource: resolveImageSource(
-                    talent.portfolios?.[0]?.image,
-                    DASHBOARD_ASSETS.portfolioRekamMedis,
-                    DUMMY_PORTFOLIO_IMAGES.rekamMedis,
-                  ),
-                },
-                {
-                  title: 'E-Commerce Krakatau',
-                  imageSource: resolveImageSource(
-                    talent.portfolios?.[1]?.image,
-                    DASHBOARD_ASSETS.portfolioEcommerceKrakatau,
-                    DUMMY_PORTFOLIO_IMAGES.ecommerceKrakatau,
-                  ),
-                },
-              ]
-            : isSecond
-              ? [
-                  {
-                    title: 'Redesain Portal Polinela (14 Screens)',
-                    badgeRight: 'Lihat Behance',
-                    imageSource: resolveImageSource(
-                      talent.portfolios?.[0]?.image,
-                      DASHBOARD_ASSETS.portfolioPortalPolinela,
-                      DUMMY_PORTFOLIO_IMAGES.portalPolinela,
-                    ),
-                  },
-                ]
-              : [];
-
-          const avatarSource = resolveImageSource(
-            talent.avatar,
-            isFirst
-              ? DASHBOARD_ASSETS.avatarBagus
-              : DASHBOARD_ASSETS.avatarSiti,
-            isFirst ? DUMMY_AVATARS.bagus : DUMMY_AVATARS.siti,
-          );
-
-          const highlightInfo =
-            talent.highlightCard ||
-            (isInitialsCard
-              ? {
-                  title: 'Smart Greenhouse Polinela',
-                  subtitle: 'Sensor Suhu, Kelembaban Tanah & Pompa Otomatis',
-                }
-              : null);
+          const talentName = talent.name || 'Nama mahasiswa belum diisi';
+          const skills: string[] = Array.isArray(talent.skills) ? talent.skills : [];
+          const portfolios: Array<{ title: string; imageSource: ImageSourcePropType }> =
+            (talent.portfolios || []).map((portfolio: any) => ({
+              title: portfolio.title || 'Portofolio Mahasiswa',
+              imageSource: typeof portfolio.image === 'string'
+                ? { uri: portfolio.image }
+                : ICONS.profile,
+            }));
+          const avatarSource = typeof talent.avatar === 'string'
+            ? { uri: talent.avatar }
+            : ICONS.profile;
+          const isInitialsCard = !talent.avatar;
 
           return (
             <View key={talent.id || idx} style={styles.talentCard}>
@@ -515,27 +477,17 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                 <View style={styles.talentInfo}>
                   <Text style={styles.talentName}>{talentName}</Text>
                   <Text style={styles.talentMajor}>
-                    {talent.major ||
-                      (isFirst
-                        ? 'D4 TRPL • Smt 7 Polinela'
-                        : isSecond
-                          ? 'D3 Manajemen Informatika • Smt 6'
-                          : 'D4 Rekayasa Komputer • Smt 8')}
+                    {talent.major || 'Program studi belum diisi'}
                   </Text>
 
                   <View style={styles.roleBadgesRow}>
                     <View style={styles.primaryTag}>
                       <Text style={styles.primaryTagText}>
-                        {talent.roleTag ||
-                          (isFirst
-                            ? 'Frontend & Mobile'
-                            : isSecond
-                              ? 'UI/UX & Brand Design'
-                              : 'IoT & Embedded System')}
+                        {talent.roleTag || 'Talenta Mahasiswa'}
                       </Text>
                     </View>
 
-                    {!isInitialsCard && (
+                    {talent.achievement ? (
                       <View style={styles.achievementTag}>
                         <Image
                           source={ICONS.trophy}
@@ -543,11 +495,10 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                           resizeMode="contain"
                         />
                         <Text style={styles.achievementTagText}>
-                          {talent.achievement ||
-                            (isFirst ? 'Juara 2 KMIPN' : 'Top Rated')}
+                          {talent.achievement}
                         </Text>
                       </View>
-                    )}
+                    ) : null}
                   </View>
                 </View>
 
@@ -558,14 +509,10 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                     resizeMode="contain"
                   />
                   <Text style={styles.ratingScore}>
-                    {talent.rating ||
-                      (isFirst ? '4.9' : isSecond ? '5.0' : '4.85')}
+                    {talent.rating || '0.0'}
                   </Text>
                   <Text style={styles.ratingCount}>
-                    (
-                    {talent.reviewCount ||
-                      (isFirst ? 18 : isSecond ? 12 : 9)}
-                    )
+                    ({talent.reviewCount || 0})
                   </Text>
                 </View>
               </View>
@@ -578,74 +525,41 @@ const DashboardKlien = ({ navigation, route }: Props) => {
                 ))}
               </View>
 
-              {highlightInfo ? (
-                <TouchableOpacity
-                  activeOpacity={0.88}
-                  style={styles.iotHighlightBox}
-                  onPress={() =>
-                    navigation.navigate('KlienDetailTalenta', {
-                      id: talent.id,
-                      portfolioTitle: highlightInfo.title,
-                    })
-                  }>
-                  <View style={styles.iotSignalIconBox}>
-                    <Text style={styles.iotSignalIconText}>((•))</Text>
-                  </View>
-                  <View style={styles.iotHighlightTextCol}>
-                    <Text style={styles.iotHighlightTitle}>
-                      {highlightInfo.title}
-                    </Text>
-                    <Text style={styles.iotHighlightSubtitle}>
-                      {highlightInfo.subtitle}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <>
-                  <Text style={styles.portfolioLabel}>
-                    {isFirst ? 'Portofolio Terakhir:' : 'Portofolio Pilihan:'}
-                  </Text>
+              <View style={styles.portfolioLabel}>
+                <Text>Portofolio Pilihan:</Text>
+              </View>
 
-                  <View style={styles.portfolioGrid}>
-                    {portfolios.map((item, pIdx) => (
-                      <TouchableOpacity
-                        key={item.title + pIdx}
-                        activeOpacity={0.88}
-                        style={[
-                          styles.portfolioTile,
-                          portfolios.length === 1 && styles.portfolioTileFull,
-                        ]}
-                        onPress={() =>
-                          navigation.navigate('KlienDetailTalenta', {
-                            id: talent.id,
-                            portfolioTitle: item.title,
-                          })
-                        }>
-                        <ImageBackground
-                          source={item.imageSource}
-                          style={styles.portfolioImage}
-                          imageStyle={styles.portfolioImageRadius}
-                          resizeMode="cover">
-                          <View style={styles.portfolioOverlay}>
-                            <Text
-                              numberOfLines={1}
-                              style={styles.portfolioCaption}>
-                              {item.title}
-                            </Text>
-                            {item.badgeRight && (
-                              <View style={styles.behanceChip}>
-                                <Text style={styles.behanceChipText}>
-                                  {item.badgeRight}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
-                        </ImageBackground>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </>
-              )}
+              <View style={styles.portfolioGrid}>
+                {portfolios.map((item, pIdx) => (
+                  <TouchableOpacity
+                    key={item.title + pIdx}
+                    activeOpacity={0.88}
+                    style={[
+                      styles.portfolioTile,
+                      portfolios.length === 1 && styles.portfolioTileFull,
+                    ]}
+                    onPress={() =>
+                      navigation.navigate('KlienDetailTalenta', {
+                        id: talent.id,
+                        portfolioTitle: item.title,
+                      })
+                    }>
+                    <ImageBackground
+                      source={item.imageSource}
+                      style={styles.portfolioImage}
+                      imageStyle={styles.portfolioImageRadius}
+                      resizeMode="cover">
+                      <View style={styles.portfolioOverlay}>
+                        <Text
+                          numberOfLines={1}
+                          style={styles.portfolioCaption}>
+                          {item.title}
+                        </Text>
+                      </View>
+                    </ImageBackground>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
               <View style={styles.talentActionsRow}>
                 <TouchableOpacity
@@ -1119,41 +1033,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.chipText,
   },
-  iotHighlightBox: {
-    marginTop: 12,
-    backgroundColor: '#F1F7FC',
-    borderRadius: 12,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  iotSignalIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: COLORS.blueBadgeBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iotSignalIconText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.blue,
-  },
-  iotHighlightTextCol: {
-    flex: 1,
-  },
-  iotHighlightTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  iotHighlightSubtitle: {
-    fontSize: 11.5,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-  },
   portfolioLabel: {
     fontSize: 12,
     fontWeight: '700',
@@ -1240,5 +1119,20 @@ const styles = StyleSheet.create({
   },
   bottomSpacer: {
     height: 12,
+  },
+  emptyTalentCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 15,
+    marginBottom: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyTalentText: {
+    fontSize: 14,
+    color: COLORS.textMuted,
+    textAlign: 'center',
   },
 });

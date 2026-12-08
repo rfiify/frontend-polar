@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import {
+  errorCodes,
+  isErrorWithCode,
+  pick,
+  types,
+} from '@react-native-documents/picker';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -13,13 +19,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {
-  pick,
-  types,
-  isErrorWithCode,
-  errorCodes,
-} from '@react-native-documents/picker';
-import { klienService } from './klienService';
+import { gigsApi } from '../services/gigs.api';
+import { ordersApi } from '../services/orders.api';
 
 const avatars: ImageSourcePropType[] = [
   require('../assets/kandidat/bagusPratama.png'),
@@ -67,18 +68,14 @@ const getFileTypeLabel = (fileName: string): string => {
 };
 
 export default function TawarkanProyekScreen({ navigation, route }: any) {
-  const talents = klienService.getTalents() || [];
   const talentId = route?.params?.talentId;
-  const talent = talents.find(item => item.id === talentId) ||
-    talents[0] || {
-      id: '1',
-      name: 'Bagus Pratama',
-      major: 'D4 Teknologi Rekayasa Perangkat Lunak',
-      semester: 7,
-      rating: 4.9,
-    };
-  const talentIndex = talents.findIndex(item => item.id === talent.id);
-
+  const gigId = route?.params?.gigId;
+  const [talent, setTalent] = useState<any>({
+    id: talentId,
+    name: 'Memuat mahasiswa...',
+    major: 'Memuat profil...',
+    average_rating: 0,
+  });
   const [title, setTitle] = useState(
     'Pembuatan Fitur Checkout & Integrasi Midtrans untuk Marketplace UMKM Krakatau',
   );
@@ -93,8 +90,22 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
     typeLabel: 'PDF Document',
   });
 
-  const reviewCount = (talent as any).reviewCount || 18;
-  const semesterBadge = `Smt ${talent.semester || 7} Polinela`;
+  useEffect(() => {
+    if (!talentId) return;
+    gigsApi.talentDetail(talentId)
+      .then(response => {
+        if (response.data) {
+          setTalent(response.data);
+          const gigs = Array.isArray(response.data.gigs) ? response.data.gigs as any[] : [];
+          const activeGig = gigs.find((gig: any) => gig.status === 'active');
+          if (activeGig) setTitle(activeGig.title);
+        }
+      })
+      .catch(() => undefined);
+  }, [talentId]);
+
+  const reviewCount = Number(talent.total_reviews || 0);
+  const semesterBadge = talent.major || talent.title || 'Profil mahasiswa belum lengkap';
 
   const handlePickDocument = async () => {
     try {
@@ -124,7 +135,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
     }
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!title.trim() || !deadline.trim() || !description.trim()) {
       Alert.alert(
         'Form belum lengkap',
@@ -132,13 +143,30 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
       );
       return;
     }
-    navigation.navigate('PenawaranBerhasil', {
-      talentId: talent.id,
-      projectTitle: title,
-      budget: 'Rp 4.500.000',
-      deadline,
-      attachmentName: attachment?.name || '',
-    });
+
+    const selectedGigId = Number(gigId || (talent.gigs || []).find((gig: any) => gig.status === 'active')?.id);
+    if (!selectedGigId) {
+      Alert.alert('Jasa Belum Tersedia', 'Mahasiswa ini belum memiliki gig aktif untuk ditawarkan pesanan.');
+      return;
+    }
+
+    try {
+      const response = await ordersApi.create({
+        gig_id: selectedGigId,
+        requirements: `${title}\nKategori: ${category}\nTenggat: ${deadline}\n\n${description}`,
+      });
+      const budget = response.data?.total_price || (talent.gigs || []).find((gig: any) => gig.id === selectedGigId)?.price;
+      navigation.navigate('PenawaranBerhasil', {
+        talentId: talent.id,
+        projectTitle: title,
+        budget: budget ? `Rp ${Number(budget).toLocaleString('id-ID')}` : '-',
+        deadline,
+        attachmentName: attachment?.name || '',
+        orderId: response.data?.id,
+      });
+    } catch (error: any) {
+      Alert.alert('Gagal Membuat Pesanan', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
   };
 
   const handleToggleCategory = () => {
@@ -151,7 +179,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -175,7 +203,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
           <View style={styles.profileTopRow}>
             <View style={styles.avatarWrapper}>
               <Image
-                source={avatars[talentIndex >= 0 ? talentIndex : 0]}
+                source={talent.profile_photo ? { uri: talent.profile_photo } : avatars[0]}
                 style={styles.avatar}
                 resizeMode="cover"
               />
@@ -208,7 +236,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
                   style={styles.starIcon}
                   resizeMode="contain"
                 />
-                <Text style={styles.ratingScore}>{talent.rating}</Text>
+                <Text style={styles.ratingScore}>{Number(talent.average_rating || 0).toFixed(1)}</Text>
                 <Text style={styles.reviewCountText}>
                   ({reviewCount} ulasan terverifikasi)
                 </Text>

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { authService, PolarRole } from '../services/authService';
 import { AuthSession, AuthUser, clearAuthSession, getAuthSession } from './sessionStorage';
@@ -44,9 +45,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return result.user;
         },
         logout: async () => {
-            await authService.logout();
-            await clearAuthSession();
-            setSession(null);
+            try {
+                await authService.logout();
+            } catch {
+                // Logout lokal tetap berhasil meskipun endpoint logout tidak dapat dijangkau.
+            } finally {
+                await clearAuthSession();
+                await Promise.all([
+                    AsyncStorage.removeItem('accessToken'),
+                    AsyncStorage.removeItem('refreshToken'),
+                ]);
+                setSession(null);
+            }
         },
     }), [initializing, session]);
 

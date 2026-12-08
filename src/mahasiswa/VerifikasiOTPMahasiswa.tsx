@@ -22,7 +22,6 @@ export default function VerifikasiOTPMahasiswa({
   route,
 }: Props) {
   const email = route?.params?.email || '';
-  const otpPreview = route?.params?.otpPreview || '';
 
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,9 +49,8 @@ export default function VerifikasiOTPMahasiswa({
   const handleResendOTP = async () => {
     try {
       setResending(true);
-      const result = await authService.resendOtp(email.trim());
-      const preview = (result as any)?.data?.otp_preview;
-      Alert.alert('OTP berhasil dikirim', preview ? `Kode testing: ${preview}` : 'Kode OTP baru telah dikirim.');
+      await authService.resendOtp(email.trim());
+      Alert.alert('OTP berhasil dikirim', 'Kode OTP baru telah dikirim ke email Anda.');
     } catch (error: any) {
       Alert.alert('Gagal mengirim OTP', error?.message || 'Tidak dapat terhubung ke backend.');
     } finally {
@@ -136,24 +134,6 @@ export default function VerifikasiOTPMahasiswa({
               textAlign="center"
               autoFocus
             />
-
-            {/* OTP TESTING */}
-
-            {otpPreview ? (
-              <View style={styles.previewBox}>
-                <Text style={styles.previewTitle}>
-                  OTP TESTING
-                </Text>
-
-                <Text style={styles.previewCode}>
-                  {otpPreview}
-                </Text>
-
-                <Text style={styles.previewInfo}>
-                  Gunakan kode ini untuk pengujian.
-                </Text>
-              </View>
-            ) : null}
 
             {/* VERIFY */}
 
@@ -333,43 +313,6 @@ const styles = StyleSheet.create({
     color: '#173F5B',
 
     paddingHorizontal: 15,
-  },
-
-  /* OTP PREVIEW */
-
-  previewBox: {
-    marginTop: 15,
-    paddingVertical: 12,
-    paddingHorizontal: 15,
-
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#C8DCEB',
-
-    backgroundColor: '#EDF6FC',
-
-    alignItems: 'center',
-  },
-
-  previewTitle: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#71879B',
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-
-  previewCode: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#173F5B',
-    letterSpacing: 5,
-  },
-
-  previewInfo: {
-    fontSize: 9,
-    color: '#8296A8',
-    marginTop: 3,
   },
 
   /* BUTTON */

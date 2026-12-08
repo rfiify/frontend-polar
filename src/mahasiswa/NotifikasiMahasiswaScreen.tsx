@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
+  ActivityIndicator,
   Alert,
+  Image,
   ImageSourcePropType,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { notificationsApi } from '../services/notifications.api';
 
 type Props = {
   navigation?: any;
@@ -35,169 +37,45 @@ type NotificationItem = {
   bodyParts: { text: string; bold?: boolean; italic?: boolean; red?: boolean }[];
 };
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: '1',
-    section: 'HARI INI',
-    category: 'pesanan',
-    badgeText: 'Status Pesanan • Revisi',
-    badgeVariant: 'red',
-    timeLabel: '15 mnt lalu',
-    title: 'Permintaan Revisi Milestone 3',
-    iconSource: require('../assets/Mahasiswa/edit-doc.png'),
-    iconBg: '#EBF4FA',
-    iconTint: '#0A2942',
-    unread: true,
-    bodyParts: [
-      { text: 'Klien ' },
-      { text: 'Hendra Wijaya', bold: true },
-      { text: ' (CV Agro Lampung Mandiri) meminta revisi untuk proyek ' },
-      { text: 'Revamp Landing Page.', italic: true },
-    ],
-  },
-  {
-    id: '2',
-    section: 'HARI INI',
-    category: 'lowongan',
-    badgeText: 'Status Lamaran • Wawancara',
-    badgeVariant: 'blue',
-    timeLabel: '1 jam lalu',
-    title: 'Lamaran Diterima: Tahap Wawancara',
-    iconSource: require('../assets/Mahasiswa/vidio.png'),
-    iconBg: '#E0F2FE',
-    iconTint: '#0284C7',
-    unread: false,
-    scheduleNote: 'Jumat, 25 Okt 2024 • 14:00 WIB via Google Meet',
-    bodyParts: [
-      { text: 'PT Bukalapak Mitra Hub', bold: true },
-      { text: ' mengundang Anda untuk sesi wawancara daring untuk posisi ' },
-      { text: 'UI/UX & Product Design Intern.', bold: true },
-    ],
-  },
-  {
-    id: '3',
-    section: 'HARI INI',
-    category: 'pesanan',
-    badgeText: 'Deadline Mendesak',
-    badgeVariant: 'red',
-    timeLabel: '3 jam lalu',
-    title: 'Peringatan Deadline: Sisa 2 Hari 14 Jam',
-    iconSource: require('../assets/Mahasiswa/clock.png'),
-    iconBg: '#FEE2E2',
-    iconTint: '#DC2626',
-    unread: true,
-    bodyParts: [
-      { text: 'Batas akhir pengiriman revisi ' },
-      { text: 'Milestone 3', bold: true },
-      { text: ' sebelum ' },
-      { text: '31 Okt 2024, 23:59 WIB', bold: true, red: true },
-      { text: ' agar escrow tidak otomatis dibatalkan.' },
-    ],
-  },
-  {
-    id: '4',
-    section: 'KEMARIN',
-    category: 'pesanan',
-    badgeText: 'Status Pesanan • Berjalan',
-    badgeVariant: 'cyan',
-    timeLabel: 'Kemarin, 18:40',
-    title: 'Milestone 2 Telah Disetujui & Masuk Tahap Berjalan',
-    iconSource: require('../assets/Mahasiswa/refresh.png'),
-    iconBg: '#EBF4FA',
-    iconTint: '#0284C7',
-    unread: false,
-    bodyParts: [
-      { text: 'Proyek ' },
-      { text: '“Desain Mobile App POS”', bold: true },
-      {
-        text: ' sedang berlangsung. Anda kini dapat melanjutkan pengerjaan Milestone 3 (Desain Final & Prototyping).',
-      },
-    ],
-  },
-  {
-    id: '5',
-    section: 'KEMARIN',
-    category: 'lowongan',
-    badgeText: 'Lowongan Baru',
-    badgeVariant: 'blue',
-    timeLabel: 'Kemarin, 11:15',
-    title: 'Lowongan Baru Cocok 94%: Junior Frontend Engineer',
-    iconSource: require('../assets/Mahasiswa/briefcase.png'),
-    iconBg: '#EBF4FA',
-    iconTint: '#0A2942',
-    unread: false,
-    bodyParts: [
-      { text: 'Rekomendasi kemitraan Polinela di ' },
-      { text: 'PT Indosat Ooredoo', bold: true },
-      { text: ' sesuai dengan profil kompetensi MBKM Anda.' },
-    ],
-  },
-  {
-    id: '6',
-    section: 'KEMARIN',
-    category: 'pesanan',
-    badgeText: 'Pesan Masuk',
-    badgeVariant: 'blue',
-    timeLabel: 'Kemarin, 09:20',
-    title: 'Pesan Baru dari CV Agro Lampung Mandiri',
-    iconSource: require('../assets/Mahasiswa/mail.png'),
-    iconBg: '#EBF4FA',
-    iconTint: '#0A2942',
-    unread: false,
-    bodyParts: [
-      { text: 'Hendra Wijaya', bold: true },
-      { text: ' mengirim pesan: ' },
-      {
-        text: '“Pagi, saya sudah mengunggah aset font dan guideline warna di drive...”',
-        italic: true,
-      },
-    ],
-  },
-  {
-    id: '7',
-    section: 'SEBELUMNYA',
-    category: 'pesanan',
-    badgeText: 'Status Pesanan • Selesai',
-    badgeVariant: 'teal',
-    timeLabel: '22 Okt 2024',
-    title: 'Pesanan Selesai & Escrow Rp 850.000 Dicairkan',
-    iconSource: require('../assets/Mahasiswa/checkg.png'),
-    iconBg: '#E0F2FE',
-    iconTint: '#0369A1',
-    unread: false,
-    bodyParts: [
-      { text: 'Proyek ' },
-      { text: '“Landing Page & Katalog Produk Kopi Robusta”', bold: true },
-      { text: ' selesai tuntas. Dana telah ditransfer ke Saldo POLAR.' },
-    ],
-  },
-  {
-    id: '8',
-    section: 'SEBELUMNYA',
-    category: 'sistem',
-    badgeText: 'Info Sistem',
-    badgeVariant: 'navy',
-    timeLabel: '20 Okt 2024',
-    title: 'Pemeliharaan Sistem & Pembaruan Fitur SKPI',
-    iconSource: require('../assets/Mahasiswa/server.png'),
-    iconBg: '#0A2942',
-    iconTint: '#FFFFFF',
-    unread: false,
-    bodyParts: [
-      {
-        text: 'Layanan verifikasi portofolio Polinela telah diperbarui dengan integrasi QR Code sertifikat otomatis. Tidak ada gangguan pada transaksi escrow yang sedang aktif.',
-      },
-    ],
-  },
-];
-
 export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<'semua' | 'pesanan' | 'lowongan'>(
     'semua',
   );
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadNotifications = async () => {
+    try {
+      setLoading(true);
+      setLoadError(null);
+      const result = await notificationsApi.list();
+      const mapped = (result.data || []).map((item: any, index: number): NotificationItem => ({
+        id: String(item.id ?? index),
+        section: 'HARI INI',
+        category: String(item.type || '').toLowerCase().includes('job') ? 'lowongan' : 'pesanan',
+        badgeText: String(item.type || 'Aktivitas'),
+        badgeVariant: item.is_read ? 'navy' : 'cyan',
+        timeLabel: item.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '',
+        title: String(item.title || 'Notifikasi'),
+        iconSource: require('../assets/Mahasiswa/mail.png'),
+        iconBg: '#EBF4FA',
+        iconTint: '#0A2942',
+        unread: !item.is_read,
+        bodyParts: [{ text: String(item.message || '') }],
+      }));
+      setNotifications(mapped);
+    } catch (error: any) {
+      setNotifications([]);
+      setLoadError(error?.message || 'Gagal memuat notifikasi.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+  }, []);
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
@@ -213,11 +91,9 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   ];
 
   const handlePressNotif = (target: NotificationItem) => {
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === target.id ? { ...item, unread: false } : item,
-      ),
-    );
+    notificationsApi.markRead(target.id).then(() => {
+      setNotifications(prev => prev.map(item => item.id === target.id ? { ...item, unread: false } : item));
+    }).catch(() => undefined);
     Alert.alert(target.title, target.bodyParts.map(p => p.text).join(''));
   };
 
@@ -260,6 +136,245 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
         };
     }
   };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+        <View style={styles.topHeader}>
+          <TouchableOpacity
+            style={styles.backButton}
+            activeOpacity={0.75}
+            onPress={() => navigation?.goBack()}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+          <Text style={styles.topHeaderTitle}>NOTIFIKASI</Text>
+        </View>
+
+        <View style={styles.tabsWrapper}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsScrollContent}>
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'semua' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('semua')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'semua' && styles.tabLabelTextActive,
+                ]}>
+                Semua
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'semua' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'semua' && styles.tabCountTextActive,
+                  ]}>
+                  8
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'pesanan' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('pesanan')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'pesanan' && styles.tabLabelTextActive,
+                ]}>
+                Status Pesanan
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'pesanan' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'pesanan' && styles.tabCountTextActive,
+                  ]}>
+                  3
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'lowongan' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('lowongan')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'lowongan' && styles.tabLabelTextActive,
+                ]}>
+                Lowongan
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'lowongan' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'lowongan' && styles.tabCountTextActive,
+                  ]}>
+                  1
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#2563EB" />
+          <Text style={styles.loadingText}>Memuat notifikasi...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+        <View style={styles.topHeader}>
+          <TouchableOpacity
+            style={styles.backButton}
+            activeOpacity={0.75}
+            onPress={() => navigation?.goBack()}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+          <Text style={styles.topHeaderTitle}>NOTIFIKASI</Text>
+        </View>
+
+        <View style={styles.tabsWrapper}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabsScrollContent}>
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'semua' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('semua')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'semua' && styles.tabLabelTextActive,
+                ]}>
+                Semua
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'semua' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'semua' && styles.tabCountTextActive,
+                  ]}>
+                  8
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'pesanan' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('pesanan')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'pesanan' && styles.tabLabelTextActive,
+                ]}>
+                Status Pesanan
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'pesanan' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'pesanan' && styles.tabCountTextActive,
+                  ]}>
+                  3
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.tabPill,
+                activeTab === 'lowongan' && styles.tabPillActive,
+              ]}
+              activeOpacity={0.8}
+              onPress={() => setActiveTab('lowongan')}>
+              <Text
+                style={[
+                  styles.tabLabelText,
+                  activeTab === 'lowongan' && styles.tabLabelTextActive,
+                ]}>
+                Lowongan
+              </Text>
+              <View
+                style={[
+                  styles.tabCountBadge,
+                  activeTab === 'lowongan' && styles.tabCountBadgeActive,
+                ]}>
+                <Text
+                  style={[
+                    styles.tabCountText,
+                    activeTab === 'lowongan' && styles.tabCountTextActive,
+                  ]}>
+                  1
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{loadError}</Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            activeOpacity={0.8}
+            onPress={loadNotifications}>
+            <Text style={styles.retryButtonText}>Coba Lagi</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -744,5 +859,49 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     color: '#1E293B',
     flex: 1,
+  },
+
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingImage: {
+    width: 80,
+    height: 80,
+    marginBottom: 12,
+  },
+  loadingText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#64748B',
+  },
+
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  errorText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#DC2626',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#1E3A8A',
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 2,
+  },
+  retryButtonText: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 14,
+    color: '#FFFFFF',
   },
 });

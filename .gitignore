@@ -78,3 +78,7 @@ yarn-error.log
 .env
 .env.local
 .env.*.local
+
+# Ignore local release signing properties and the generated keystore
+*.keystore
+key.properties

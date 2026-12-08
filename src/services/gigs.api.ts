@@ -4,6 +4,8 @@ export type Gig = Record<string, string | number | boolean | null | undefined>;
 export type PaginatedGig = { success: boolean; page: number; limit: number; total: number; totalPages: number; data: Gig[] };
 
 export const gigsApi = {
+    talents: (query = '') => api.get<{ success: boolean; total: number; data: Gig[] }>(`/gigs/talents${query}`, { auth: false }),
+    talentDetail: (id: string | number) => api.get<{ success: boolean; data: Gig }>(`/gigs/talents/${id}`, { auth: false }),
     list: (query = '') => api.get<PaginatedGig>(`/gigs${query}`, { auth: false }),
     detail: (id: string | number) => api.get<{ success: boolean; data: Gig }>(`/gigs/${id}`, { auth: false }),
     create: (body: Record<string, string | number>) => api.post<{ success: boolean; data: Gig }>('/gigs', body, { auth: true }),

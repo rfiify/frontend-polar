@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   Image,
@@ -13,12 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
-import {
-  KlienUser,
-  loginDemoKlien,
-  saveKlienSession,
-} from './authSession';
+import { useAuth } from '../auth/AuthContext';
 
 /* ============================================================
    ASSETS
@@ -50,7 +45,8 @@ type Props = {
   navigation: any;
 };
 
-export default function LoginKlienScreen({navigation}: Props) {
+export default function LoginKlienScreen({ navigation }: Props) {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -66,78 +62,13 @@ export default function LoginKlienScreen({navigation}: Props) {
     try {
       setLoading(true);
 
-      if (email.trim().toLowerCase() === 'klien@demo.com') {
-        await loginDemoKlien(email, password);
-
-        navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-          email: 'klien@demo.com',
-          demoMode: true,
-          otpCode: '123456',
-        });
-
-        return;
-      }
-
-      const response = await fetch(
-        'http://10.0.2.2:5000/auth/login',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-            password,
-          }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        Alert.alert(
-          'Login Gagal',
-          data.message || 'Email atau kata sandi salah.',
-        );
-        return;
-      }
-
-      const token =
-        data.token ||
-        data.accessToken ||
-        data.access_token ||
-        data.data?.token ||
-        '';
-
-      const rawUser =
-        data.user ||
-        data.data?.user ||
-        data.data ||
-        {};
-
-      const userData: KlienUser = {
-        id: rawUser.id,
-        email: rawUser.email || email.trim(),
-        name:
-          rawUser.name ||
-          rawUser.nama ||
-          rawUser.fullName ||
-          rawUser.username,
-        nama: rawUser.nama,
-        fullName: rawUser.fullName,
-        role: rawUser.role,
-      };
-
-      await saveKlienSession(token, userData);
+      await login(email.trim(), password, 'client');
 
       navigation.reset({
         index: 0,
         routes: [
           {
             name: 'DashboardKlien',
-            params: {
-              user: userData,
-            },
           },
         ],
       });
@@ -153,41 +84,12 @@ export default function LoginKlienScreen({navigation}: Props) {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setEmail('klien@demo.com');
-    setPassword('klien123');
-
-    try {
-      setLoading(true);
-
-      await loginDemoKlien(
-        'klien@demo.com',
-        'klien123',
-      );
-
-      navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-        email: 'klien@demo.com',
-        demoMode: true,
-        otpCode: '123456',
-      });
-    } catch (error) {
-      Alert.alert(
-        'Login Gagal',
-        error instanceof Error
-          ? error.message
-          : 'Gagal login demo.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />
 
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={
           Platform.OS === 'ios'
             ? 'padding'
@@ -353,7 +255,7 @@ export default function LoginKlienScreen({navigation}: Props) {
                   style={[
                     styles.checkbox,
                     rememberMe &&
-                      styles.checkboxChecked,
+                    styles.checkboxChecked,
                   ]}>
 
                   {rememberMe && (
@@ -388,7 +290,7 @@ export default function LoginKlienScreen({navigation}: Props) {
               style={[
                 styles.loginButton,
                 loading &&
-                  styles.loginButtonDisabled,
+                styles.loginButtonDisabled,
               ]}
               activeOpacity={0.8}
               onPress={handleLogin}
@@ -411,85 +313,6 @@ export default function LoginKlienScreen({navigation}: Props) {
               </View>
 
             </TouchableOpacity>
-
-            {/* DEMO ACCOUNT */}
-            <View style={styles.demoCard}>
-
-              <View style={styles.demoBadgeRow}>
-                <View style={styles.demoBadge}>
-                  <Text style={styles.demoBadgeText}>
-                    DEMO MODE
-                  </Text>
-                </View>
-
-                <Text style={styles.demoHintText}>
-                  Akun uji aplikasi
-                </Text>
-              </View>
-
-              <View style={styles.demoCredentialRow}>
-
-                <View style={styles.demoCredential}>
-                  <Text
-                    style={
-                      styles.demoCredentialLabel
-                    }>
-                    Email
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.demoCredentialValue
-                    }>
-                    klien@demo.com
-                  </Text>
-                </View>
-
-                <View style={styles.demoCredential}>
-                  <Text
-                    style={
-                      styles.demoCredentialLabel
-                    }>
-                    Kata sandi
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.demoCredentialValue
-                    }>
-                    klien123
-                  </Text>
-                </View>
-
-              </View>
-
-              <TouchableOpacity
-                style={[
-                  styles.demoButton,
-                  loading &&
-                    styles.loginButtonDisabled,
-                ]}
-                activeOpacity={0.85}
-                onPress={handleDemoLogin}
-                disabled={loading}>
-
-                <Text style={styles.demoButtonText}>
-                  {loading
-                    ? 'Memproses...'
-                    : 'Masuk ke Mode Demo'}
-                </Text>
-
-                {!loading && (
-                  <Image
-                    source={iconArrowRight}
-                    style={styles.demoButtonArrow}
-                    resizeMode="contain"
-                  />
-                )}
-
-              </TouchableOpacity>
-
-            </View>
 
             {/* OR SEPARATOR */}
             <View style={styles.orRow}>
@@ -877,115 +700,6 @@ const styles = StyleSheet.create({
   },
 
   /* ============================================================
-     DEMO
-  ============================================================ */
-
-  demoCard: {
-    marginTop: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#CFE3D7',
-    backgroundColor: '#F5FBF7',
-    padding: 12,
-  },
-
-  demoBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  demoBadge: {
-    backgroundColor: '#DFF3E6',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-
-  demoBadgeText: {
-    color: '#2C7A4B',
-    fontSize: 9,
-    fontWeight: '800',
-  },
-
-  demoHintText: {
-    color: '#7A8B82',
-    fontSize: 11,
-  },
-
-  demoCredentialRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 10,
-  },
-
-  demoCredential: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E4ECE7',
-    paddingHorizontal: 9,
-    paddingVertical: 7,
-  },
-
-  demoCredentialLabel: {
-    color: '#8A9BAA',
-    fontSize: 9,
-  },
-
-  demoCredentialValue: {
-    color: COLORS.navy,
-    fontSize: 11,
-    fontWeight: '800',
-    marginTop: 3,
-  },
-
-  demoButton: {
-    height: 44,
-    borderRadius: 9,
-    backgroundColor: '#2E8B57',
-    marginTop: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  demoButtonText: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-
-  demoButtonArrow: {
-    width: 18,
-    height: 18,
-    marginLeft: 8,
-  },
-
-  /* ============================================================
-     OR
-  ============================================================ */
-
-  orRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-
-  orLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#E2E8F0',
-  },
-
-  orText: {
-    marginHorizontal: 12,
-    color: '#8A9BAA',
-    fontSize: 14,
-  },
-
-  /* ============================================================
      GOOGLE
   ============================================================ */
 
@@ -1027,6 +741,24 @@ const styles = StyleSheet.create({
     color: COLORS.navy,
     fontSize: 16,
     fontWeight: 'bold',
+  },
+
+  orRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 24,
+  },
+
+  orLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.border,
+  },
+
+  orText: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    marginHorizontal: 12,
   },
 
   /* ============================================================

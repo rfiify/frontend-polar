@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Platform,
-  StatusBar,
   Modal,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 type Props = {
@@ -62,7 +62,7 @@ export default function TolakPenawaranProyekMahasiswaScreen({
 }: Props) {
   const offer = route?.params?.offer;
 
-  const senderName = offer?.senderName || 'Bpk. Fajar S';
+  const senderName = offer?.senderName || '';
   const organization = offer?.subtitle || 'Koperasi Kopi Tanggamus';
   const budgetText =
     offer?.metaPillText || 'Budget: Rp 4.500.000 • Durasi 3 minggu';

@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
 import { klienService } from './klienService';
@@ -74,27 +75,27 @@ const COLORS = {
 
 type ChatMessageItem =
   | {
-      id: string;
-      type: 'incoming_text';
-      senderName: string;
-      senderRole: string;
-      text: string;
-      time: string;
-    }
+    id: string;
+    type: 'incoming_text';
+    senderName: string;
+    senderRole: string;
+    text: string;
+    time: string;
+  }
   | {
-      id: string;
-      type: 'incoming_file';
-      fileName: string;
-      fileExt: string;
-      fileMeta: string;
-    }
+    id: string;
+    type: 'incoming_file';
+    fileName: string;
+    fileExt: string;
+    fileMeta: string;
+  }
   | {
-      id: string;
-      type: 'outgoing_text';
-      text: string;
-      time: string;
-      read?: boolean;
-    };
+    id: string;
+    type: 'outgoing_text';
+    text: string;
+    time: string;
+    read?: boolean;
+  };
 
 const INITIAL_MESSAGES: ChatMessageItem[] = [
   {
@@ -161,7 +162,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
     return matchesQuery && matchesFilter;
   });
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     const trimmed = draft.trim();
     if (!trimmed) return;
 
@@ -180,9 +181,19 @@ export default function KlienChatScreen({ navigation, route }: any) {
     setMessages(prev => [...prev, newMsg]);
     setDraft('');
 
+    try {
+      const recipientId = route?.params?.recipientId;
+      if (recipientId) {
+        const conversation = await chatApi.createConversation(recipientId);
+        await chatApi.send(conversation.conversation_id, { message: trimmed });
+      }
+    } catch (error: any) {
+      Alert.alert('Pesan belum terkirim', error?.message || 'Tidak dapat terhubung ke backend.');
+    }
+
     setTimeout(() => {
       listRef.current?.scrollToEnd({ animated: true });
-    }, 80);
+    }, 50);
   };
 
   const handleReviewMilestone = () => {

@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
+  ImageSourcePropType,
+  Linking,
+  Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -8,10 +11,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Platform,
-  ImageSourcePropType,
 } from 'react-native';
-import { klienService } from './klienService';
+import { gigsApi } from '../services/gigs.api';
 
 const avatars: ImageSourcePropType[] = [
   require('../assets/kandidat/bagusPratama.png'),
@@ -94,9 +95,42 @@ const DEFAULT_PORTFOLIOS: PortfolioCardItem[] = [
 ];
 
 export default function KlienDetailTalentaScreen({ navigation, route }: any) {
-  const talent = klienService.getTalent(route.params?.id);
+  const [talent, setTalent] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
-  if (!talent) {
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    setNotFound(false);
+
+    gigsApi.talentDetail(route.params?.id)
+      .then(response => {
+        if (!mounted) return;
+        setTalent(response.data || null);
+        setNotFound(!response.data);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setTalent(null);
+        setNotFound(true);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => { mounted = false; };
+  }, [route.params?.id]);
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <Text style={styles.notFound}>Memuat detail talenta...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!talent || notFound) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <Text style={styles.notFound}>Talenta tidak ditemukan</Text>
@@ -104,19 +138,18 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
     );
   }
 
-  const index = klienService.getTalents().findIndex(item => item.id === talent.id);
-  const avatarSource = avatars[index >= 0 ? index : 0];
+  const avatarSource = talent.profile_photo
+    ? { uri: talent.profile_photo }
+    : avatars[0];
 
-  const nimText = (talent as any).nim || '21753042';
-  const prodiSemesterText =
-    (talent as any).shortAcademic ||
-    `D4 TRPL Smt ${talent.semester || 7} Polinela`;
-  const reviewCount = (talent as any).reviewCount || 18;
-  const onTimeText = (talent as any).onTimeRate || '100% Tepat Waktu';
+  const nimText = talent.student_number || '-';
+  const prodiSemesterText = talent.major || talent.title || 'Program studi belum diisi';
+  const reviewCount = Number(talent.total_reviews || 0);
+  const onTimeText = `${talent.completed_projects || 0} proyek selesai`;
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -138,7 +171,7 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
             <View
               style={[
                 styles.onlineStatusDot,
-                !talent.available && styles.offlineStatusDot,
+                !(talent.gigs || []).some((gig: any) => gig.status === 'active') && styles.offlineStatusDot,
               ]}
             />
           </View>
@@ -164,7 +197,7 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
 
             <View style={styles.ratingRow}>
               <Image source={ICONS.star} style={styles.starIcon} resizeMode="contain" />
-              <Text style={styles.ratingScore}>{talent.rating}</Text>
+              <Text style={styles.ratingScore}>{Number(talent.average_rating || 0).toFixed(1)}</Text>
               <Text style={styles.reviewCountText}>({reviewCount} ulasan mitra)</Text>
               <Text style={styles.bulletDot}>•</Text>
             </View>
@@ -182,58 +215,43 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
           <Text style={styles.sectionHeaderTitle}>Portofolio Terverifikasi TEFA</Text>
         </View>
 
-        {DEFAULT_PORTFOLIOS.map(item => (
-          <View key={item.id} style={styles.portfolioCard}>
+        {(talent.portfolios || []).map((item: any) => (
+          <TouchableOpacity
+            key={item.id}
+            style={styles.portfolioCard}
+            activeOpacity={0.85}
+            onPress={() => {
+              if (item.project_url) Linking.openURL(item.project_url);
+            }}>
             <View style={styles.bannerWrapper}>
-              <Image
-                source={item.bannerImage}
-                style={styles.bannerImage}
-                resizeMode="cover"
-              />
-              <View
-                style={[
-                  styles.bannerBadge,
-                  item.badgeVariant === 'dark'
-                    ? styles.bannerBadgeDark
-                    : styles.bannerBadgeLight,
-                ]}>
-                <Image
-                  source={item.badgeIcon}
-                  style={[
-                    styles.bannerBadgeIcon,
-                    item.badgeVariant === 'dark'
-                      ? styles.bannerBadgeIconLight
-                      : styles.bannerBadgeIconDark,
-                  ]}
-                  resizeMode="contain"
-                />
-                <Text
-                  style={[
-                    styles.bannerBadgeText,
-                    item.badgeVariant === 'dark'
-                      ? styles.bannerBadgeTextLight
-                      : styles.bannerBadgeTextDark,
-                  ]}>
-                  {item.badgeText}
-                </Text>
+              {item.file_url ? (
+                <Image source={{ uri: item.file_url }} style={styles.bannerImage} resizeMode="cover" />
+              ) : (
+                <View style={[styles.bannerImage, { backgroundColor: '#DCEAF5', alignItems: 'center', justifyContent: 'center' }]}>
+                  <Text style={styles.stackPillText}>Portofolio Mahasiswa</Text>
+                </View>
+              )}
+              <View style={[styles.bannerBadge, styles.bannerBadgeDark]}>
+                <Text style={[styles.bannerBadgeText, styles.bannerBadgeTextLight]}>LIHAT PORTOFOLIO</Text>
               </View>
             </View>
 
             <View style={styles.portfolioTitleRow}>
               <Text style={styles.portfolioTitle}>{item.title}</Text>
-              <View style={styles.stackPill}>
-                <Text style={styles.stackPillText}>{item.stackLabel}</Text>
-              </View>
             </View>
 
-            <Text style={styles.portfolioDesc}>{item.description}</Text>
+            <Text style={styles.portfolioDesc}>{item.description || 'Belum ada deskripsi portofolio.'}</Text>
 
             <View style={styles.portfolioFooterRow}>
-              <Text style={styles.roleText}>{item.role}</Text>
-              <Text style={styles.mitraStatusText}>{item.verificationLabel}</Text>
+              <Text style={styles.roleText}>Mahasiswa Terverifikasi</Text>
+              {item.project_url ? <Text style={styles.mitraStatusText}>Buka tautan proyek</Text> : null}
             </View>
-          </View>
+          </TouchableOpacity>
         ))}
+
+        {(talent.portfolios || []).length === 0 && (
+          <View style={styles.portfolioCard}><Text style={styles.portfolioDesc}>Belum ada portofolio yang dipublikasikan.</Text></View>
+        )}
 
         <View style={{ height: 18 }} />
       </ScrollView>
@@ -242,7 +260,7 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
         <TouchableOpacity
           style={styles.chatButton}
           activeOpacity={0.85}
-          onPress={() => navigation.navigate('KlienChat', { talentId: talent.id })}>
+          onPress={() => navigation.navigate('KlienChat', { talentId: talent.id, recipientId: talent.user_id, freelancerName: talent.name, freelancerRole: talent.title || talent.major })}>
           <Image source={ICONS.chat} style={styles.chatIcon} resizeMode="contain" />
           <Text style={styles.chatButtonText}>Chat</Text>
         </TouchableOpacity>
@@ -250,7 +268,7 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
         <TouchableOpacity
           style={styles.offerButton}
           activeOpacity={0.88}
-          onPress={() => navigation.navigate('TawarkanProyek', { talentId: talent.id })}>
+          onPress={() => navigation.navigate('TawarkanProyek', { talentId: talent.id, recipientId: talent.user_id, gigId: (talent.gigs || []).find((gig: any) => gig.status === 'active')?.id })}>
           <Image source={ICONS.send} style={styles.offerIcon} resizeMode="contain" />
           <Text style={styles.offerButtonText}>Tawarkan Proyek</Text>
         </TouchableOpacity>

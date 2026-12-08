@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Platform,
-  StatusBar,
-  KeyboardAvoidingView,
+  View,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
 
 type Props = {
   navigation?: any;
@@ -71,38 +72,71 @@ export default function ChatProyekMahasiswaScreen({
   route,
 }: Props) {
   const [inputText, setInputText] = useState('');
-  const [todayMessages, setTodayMessages] = useState<MessageItem[]>(
-    INITIAL_MESSAGES_HARI_INI,
-  );
+  const [todayMessages, setTodayMessages] = useState<MessageItem[]>([]);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [messageError, setMessageError] = useState<string | null>(null);
+  const conversationId = route?.params?.conversationId;
 
-  const clientName = route?.params?.clientName || 'Bpk. Hendra S.';
-  const clientOrg = route?.params?.clientOrg || 'Dispar Kab. Pesa';
+  const loadMessages = async () => {
+    if (!conversationId) {
+      setTodayMessages([]);
+      setMessageError(null);
+      return;
+    }
+    try {
+      setLoadingMessages(true);
+      setMessageError(null);
+      const result = await chatApi.messages(conversationId);
+      setTodayMessages(
+        (result.data || []).map((message: any, index: number) => ({
+          id: String(message.id ?? index),
+          sender: message.is_mine ? 'me' : 'client',
+          text: String(message.text || message.message || ''),
+          time: message.sent_at
+            ? new Date(message.sent_at).toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+            : '',
+        })),
+      );
+    } catch (error: any) {
+      setTodayMessages([]);
+      setMessageError(error?.message || 'Gagal memuat pesan.');
+    } finally {
+      setLoadingMessages(false);
+    }
+  };
 
-  const handleSend = () => {
+  React.useEffect(() => {
+    loadMessages();
+  }, [conversationId]);
+
+  const clientName = route?.params?.clientName || 'Klien';
+  const clientOrg = route?.params?.clientOrg || '';
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    if (!conversationId) {
+      setMessageError('Percakapan belum tersedia.');
+      return;
+    }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    setTodayMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        sender: 'me',
-        text: trimmed,
-        time: `${hours}:${minutes}`,
-      },
-    ]);
-    setInputText('');
+    try {
+      await chatApi.send(conversationId, { message: trimmed });
+      setInputText('');
+      await loadMessages();
+    } catch (error: any) {
+      setMessageError(error?.message || 'Gagal mengirim pesan.');
+    }
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header Bar */}
       <View style={styles.topHeader}>
@@ -181,68 +215,6 @@ export default function ChatProyekMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.chatScrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Divider Tanggal: Kemarin, 27 Oktober */}
-        <View style={styles.datePillWrapper}>
-          <View style={styles.datePill}>
-            <Text style={styles.datePillText}>Kemarin, 27 Oktober</Text>
-          </View>
-        </View>
-
-        {/* Daftar Pesan Kemarin */}
-        {INITIAL_MESSAGES_KEMARIN.map(msg =>
-          msg.sender === 'client' ? (
-            <View key={msg.id} style={styles.clientMsgRow}>
-              <View style={styles.clientSmallAvatarCol}>
-                {msg.showAvatar ? (
-                  <View style={styles.clientSmallAvatar}>
-                    <Image
-                      source={require('../assets/Mahasiswa/office.png')}
-                      style={styles.clientSmallAvatarAsset}
-                      resizeMode="contain"
-                    />
-                  </View>
-                ) : (
-                  <View style={styles.clientAvatarSpacer} />
-                )}
-              </View>
-
-              <View style={styles.clientBubble}>
-                <Text style={styles.clientBubbleText}>{msg.text}</Text>
-                <Text style={styles.clientTimeText}>{msg.time}</Text>
-              </View>
-            </View>
-          ) : (
-            <View key={msg.id} style={styles.myMsgWrapper}>
-              <View style={styles.myBubble}>
-                <Text style={styles.myBubbleText}>
-                  {'      '}
-                  {msg.text}
-                </Text>
-              </View>
-              <View style={styles.myTimesCol}>
-                <View style={styles.myTimeRow}>
-                  <Text style={styles.myTimeText}>{msg.time}</Text>
-                  <Image
-                    source={require('../assets/Mahasiswa/double-check.png')}
-                    style={styles.doubleCheckAsset}
-                    resizeMode="contain"
-                  />
-                </View>
-                {msg.extraTime ? (
-                  <View style={styles.myTimeRow}>
-                    <Text style={styles.myTimeText}>{msg.extraTime}</Text>
-                    <Image
-                      source={require('../assets/Mahasiswa/double-check.png')}
-                      style={styles.doubleCheckAsset}
-                      resizeMode="contain"
-                    />
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          ),
-        )}
-
         {/* Divider Tanggal: Hari Ini */}
         <View style={styles.datePillWrapper}>
           <View style={styles.datePill}>
@@ -294,6 +266,18 @@ export default function ChatProyekMahasiswaScreen({
             </View>
           ),
         )}
+
+        {/* Daftar Pesan Percakapan */}
+        {loadingMessages ? (
+          <Text style={styles.helperText}>Memuat pesan...</Text>
+        ) : messageError ? (
+          <View>
+            <Text style={styles.helperText}>{messageError}</Text>
+            <TouchableOpacity onPress={loadMessages} style={styles.sendButton}><Text style={styles.sendIcon}>↻</Text></TouchableOpacity>
+          </View>
+        ) : todayMessages.length === 0 ? (
+          <Text style={styles.helperText}>Belum ada pesan dalam percakapan ini.</Text>
+        ) : null}
       </ScrollView>
 
       {/* Input Bar Bawah */}
@@ -634,5 +618,21 @@ const styles = StyleSheet.create({
     width: 17,
     height: 17,
     tintColor: '#FFFFFF',
+  },
+  helperText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 12,
+    color: '#64748B',
+    textAlign: 'center',
+    paddingVertical: 20,
+  },
+  sendButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+  },
+  sendIcon: {
+    fontSize: 16,
+    color: '#0A2942',
   },
 });

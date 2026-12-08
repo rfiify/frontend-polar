@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   ImageSourcePropType,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 type Props = {
@@ -84,7 +84,7 @@ const INITIAL_OFFERS: OfferItem[] = [
 ];
 
 export default function PenawaranProyekMahasiswaScreen({ navigation }: Props) {
-  const [offers] = useState<OfferItem[]>(INITIAL_OFFERS);
+  const [offers] = useState<OfferItem[]>([]);
 
   const handleReject = (item: OfferItem) => {
     navigation?.navigate('TolakPenawaranProyekMahasiswa', { offer: item });

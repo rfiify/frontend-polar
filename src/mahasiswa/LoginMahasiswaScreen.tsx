@@ -1,555 +1,541 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  View,
+  Alert,
+  Image,
+  ImageSourcePropType,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Alert,
-  StatusBar,
+  View,
 } from 'react-native';
 
+const ASSETS: Record<string, ImageSourcePropType> = {
+  logoPolar: require('../assets/loginMahasiswa/logoPolar.png'),
+  iconBack: require('../assets/loginMahasiswa/iconArrowBack.png'),
+  iconGraduation: require('../assets/loginMahasiswa/iconGraduation.png'),
+  iconMail: require('../assets/loginMahasiswa/iconMail.png'),
+  iconInfo: require('../assets/loginMahasiswa/iconInfoCircle.png'),
+  iconLock: require('../assets/loginMahasiswa/iconLock.png'),
+  iconEyeOpen: require('../assets/loginMahasiswa/iconEyeOpen.png'),
+  iconEyeOff: require('../assets/loginMahasiswa/iconEyeOff.png'),
+  iconCheck: require('../assets/loginMahasiswa/iconCheck.png'),
+  iconArrowRight: require('../assets/loginMahasiswa/iconArrowRight.png'),
+};
+
 const COLORS = {
-  background: '#F8FAFC',
+  background: '#F4F7FA',
   white: '#FFFFFF',
-  navy: '#062D47',
-  text: '#062D47',
-  textSecondary: '#596771',
-  border: '#F0F4F8',
-  blueSoft: '#EBF4FA',
-  accentBlue: '#286184',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  textMuted: '#8FA0AC',
+  border: '#E6EEF4',
+  inputBg: '#EEF5FB',
+  inputBorder: '#DCEAF5',
+  badgeBg: '#E3EFF8',
+  badgeText: '#1D5F8A',
 };
 
 type Props = {
   navigation: any;
 };
 
-export default function LoginMahasiswaScreen({navigation}: Props) {
+const LoginMahasiswaScreen = ({ navigation }: Props) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert('Login Gagal', 'Email dan kata sandi wajib diisi.');
+  const handleLogin = () => {
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (!trimmedEmail) {
+      Alert.alert('Email Kosong', 'Silakan masukkan email kampus Anda.');
       return;
     }
 
-    try {
-      setLoading(true);
-      const response = await fetch('http://10.0.2.2:5000/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim() + '@polinela.ac.id',
-          password: password,
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert('Login Gagal', data.message || 'Email atau kata sandi salah.');
-        return;
-      }
-
-      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!');
-    } catch (error) {
-      Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
-    } finally {
-      setLoading(false);
+    if (!trimmedEmail.endsWith('@polinela.ac.id')) {
+      Alert.alert(
+        'Email Tidak Valid',
+        'Gunakan email resmi institusi kampus (@polinela.ac.id).',
+      );
+      return;
     }
+
+    if (!password) {
+      Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
+      return;
+    }
+
+    setLoading(true);
+
+    setTimeout(() => {
+      setLoading(false);
+      navigation.navigate('DashboardMahasiswa');
+    }, 300);
+  };
+
+  const handleForgotPassword = () => {
+    navigation.navigate('LupaPasswordMahasiswa');
+  };
+
+  const handleRegister = () => {
+    navigation.navigate('RegisterMahasiswa');
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.white}
+        translucent={false}
+      />
+
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={styles.keyboard}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
-        {/* HEADER */}
+        {/* Top Header */}
         <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={styles.backButton}
-              activeOpacity={0.7}>
-              <Text style={styles.backText}>←</Text>
-            </TouchableOpacity>
-
-            <View style={styles.logoContainer}>
-              <View style={styles.logoBox}>
-                <Text style={styles.logoP}>P</Text>
-              </View>
-              <Text style={styles.logoText}>POLAR</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity style={styles.profileCircle} activeOpacity={0.8}>
-            <View style={styles.profileIconInner}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
-            </View>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+            activeOpacity={0.75}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Image
+              source={ASSETS.iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
+
+          <View style={styles.logoRow}>
+            <Image
+              source={ASSETS.logoPolar}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.logoText}>POLAR</Text>
+          </View>
         </View>
 
         <ScrollView
-          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-
-          {/* TITLE SECTION */}
-          <View style={styles.titleContainer}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>🎓 Mahasiswa Polinela</Text>
-            </View>
-
-            <Text style={styles.title}>Login Mahasiswa</Text>
-            <Text style={styles.subtitle}>
-              Selamat datang kembali! Masuk untuk melanjutkan perjalananmu bersama POLAR.
-            </Text>
+          contentContainerStyle={styles.container}>
+          {/* Badge */}
+          <View style={styles.badge}>
+            <Image
+              source={ASSETS.iconGraduation}
+              style={styles.badgeIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.badgeText}>Mahasiswa Polinela</Text>
           </View>
 
-          {/* LOGIN CARD */}
-          <View style={styles.card}>
-            {/* EMAIL */}
-            <View style={styles.labelRow}>
-              <Text style={styles.label}>Email Kampus</Text>
-              <Text style={styles.domainText}>@polinela.ac.id</Text>
+          {/* Title & Subtitle */}
+          <Text style={styles.title}>Login Mahasiswa</Text>
+          <Text style={styles.subtitle}>
+            Selamat datang kembali! Masuk untuk melanjutkan perjalananmu
+            bersama POLAR.
+          </Text>
+
+          {/* Form Card */}
+          <View style={styles.loginCard}>
+            {/* Email Kampus */}
+            <View style={styles.emailLabelRow}>
+              <Text style={styles.labelNoMargin}>Email Kampus</Text>
+              <Text style={styles.domainHint}>@polinela.ac.id</Text>
             </View>
 
             <View style={styles.inputWrapper}>
-              <Text style={styles.inputIconText}>✉</Text>
+              <Image
+                source={ASSETS.iconMail}
+                style={styles.inputIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
-                placeholder="Masukkan email kampus"
-                placeholderTextColor="#8A9BAA"
                 value={email}
                 onChangeText={setEmail}
+                placeholder="Masukkan email kampus"
+                placeholderTextColor={COLORS.textMuted}
+                keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                editable={!loading}
               />
             </View>
 
-            <View style={styles.infoRow}>
-              <View style={styles.infoCircle}>
-                <Text style={styles.infoI}>i</Text>
-              </View>
+            <View style={styles.helperRow}>
+              <Image
+                source={ASSETS.iconInfo}
+                style={styles.helperIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.helperText}>
                 Gunakan alamat email resmi institusi kampus Anda.
               </Text>
             </View>
 
-            {/* PASSWORD */}
-            <Text style={[styles.label, {marginTop: 15}]}>Kata Sandi</Text>
+            {/* Kata Sandi */}
+            <Text style={[styles.label, styles.passwordLabel]}>Kata Sandi</Text>
             <View style={styles.inputWrapper}>
-              {/* Monochrome Lock Icon */}
-              <View style={styles.lockIconContainer}>
-                <View style={styles.lockShackle} />
-                <View style={styles.lockBase} />
-              </View>
+              <Image
+                source={ASSETS.iconLock}
+                style={styles.inputIcon}
+                resizeMode="contain"
+              />
               <TextInput
                 style={styles.input}
-                placeholder="Masukkan kata sandi"
-                placeholderTextColor="#8A9BAA"
                 value={password}
                 onChangeText={setPassword}
+                placeholder="Masukkan kata sandi"
+                placeholderTextColor={COLORS.textMuted}
                 secureTextEntry={!showPassword}
+                editable={!loading}
               />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
-                <View style={styles.eyeIconContainer}>
-                   <View style={styles.eyeOuter}>
-                      <View style={styles.eyeInner} />
-                   </View>
-                   {!showPassword && <View style={styles.eyeSlash} />}
-                </View>
+              <TouchableOpacity
+                style={styles.eyeButton}
+                onPress={() => setShowPassword(prev => !prev)}
+                activeOpacity={0.75}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Image
+                  source={
+                    showPassword ? ASSETS.iconEyeOff : ASSETS.iconEyeOpen
+                  }
+                  style={styles.eyeIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
             </View>
 
-            {/* REMEMBER + FORGOT */}
+            {/* Options Row */}
             <View style={styles.optionsRow}>
               <TouchableOpacity
-                style={styles.rememberContainer}
-                onPress={() => setRememberMe(!rememberMe)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-                  {rememberMe && <Text style={styles.checkMark}>✓</Text>}
+                style={styles.rememberRow}
+                onPress={() => setRememberMe(prev => !prev)}
+                activeOpacity={0.75}>
+                <View
+                  style={[
+                    styles.checkbox,
+                    rememberMe && styles.checkboxChecked,
+                  ]}>
+                  {rememberMe && (
+                    <Image
+                      source={ASSETS.iconCheck}
+                      style={styles.checkMarkIcon}
+                      resizeMode="contain"
+                    />
+                  )}
                 </View>
                 <Text style={styles.rememberText}>Ingat saya</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => navigation.navigate('LupaPasswordMahasiswa')}>
+                onPress={handleForgotPassword}
+                activeOpacity={0.75}>
                 <Text style={styles.forgotText}>Lupa kata sandi?</Text>
               </TouchableOpacity>
             </View>
 
-            {/* LOGIN BUTTON */}
+            {/* Login Button */}
             <TouchableOpacity
-              style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-              activeOpacity={0.8}
+              style={[
+                styles.loginButton,
+                loading && styles.loginButtonDisabled,
+              ]}
               onPress={handleLogin}
-              disabled={loading}>
-              <View style={styles.buttonContent}>
-                <Text style={styles.loginButtonText}>
-                  {loading ? 'Memproses...' : 'Masuk'}
-                </Text>
-                {!loading && <Text style={styles.loginArrow}>→</Text>}
-              </View>
+              disabled={loading}
+              activeOpacity={0.82}>
+              <Text style={styles.loginButtonText}>
+                {loading ? 'Memproses...' : 'Masuk'}
+              </Text>
+              {!loading && (
+                <Image
+                  source={ASSETS.iconArrowRight}
+                  style={styles.loginArrowIcon}
+                  resizeMode="contain"
+                />
+              )}
             </TouchableOpacity>
           </View>
 
-          {/* REGISTER */}
-          <View style={styles.registerContainer}>
-            <Text style={styles.registerText}>Belum punya akun?</Text>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => navigation.navigate('RegisterMahasiswa')}>
+          {/* Register Link */}
+          <View style={styles.registerRow}>
+            <Text style={styles.registerText}>Belum punya akun? </Text>
+            <TouchableOpacity onPress={handleRegister} activeOpacity={0.75}>
               <Text style={styles.registerLink}>Daftar sekarang</Text>
             </TouchableOpacity>
           </View>
-
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
+  },
+  keyboard: {
+    flex: 1,
   },
   container: {
     flexGrow: 1,
-    paddingBottom: 40,
-    backgroundColor: COLORS.background,
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 28,
   },
+
   header: {
-    height: Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 40,
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 14,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderBottomColor: COLORS.border,
   },
   backButton: {
-    height: 40,
+    width: 32,
+    height: 34,
     justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
+    alignItems: 'flex-start',
+    marginRight: 8,
   },
-  backText: {
-    fontSize: 36,
-    color: '#062D47',
-    fontWeight: 'bold',
-    includeFontPadding: false,
-    textAlignVertical: 'center',
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
   },
-  logoContainer: {
+  logoRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
-  logoBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: COLORS.navy,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  logoP: {
-    color: COLORS.white,
-    fontSize: 20,
-    fontWeight: 'bold',
+  logoImage: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
   },
   logoText: {
     color: COLORS.navy,
-    fontSize: 22,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontSize: 20.5,
+    fontWeight: '900',
+    letterSpacing: 0.3,
   },
-  profileCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.navy,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  profileIconInner: {
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  profileHead: {
-    width: 11,
-    height: 11,
-    borderRadius: 5.5,
-    backgroundColor: '#FFF',
-  },
-  profileBody: {
-    width: 22,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#FFF',
-    marginTop: 1,
-  },
-  titleContainer: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 20,
-  },
+
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EBF4FA',
-    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.badgeBg,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    gap: 6,
     marginBottom: 12,
   },
-  badgeText: {
-    color: '#286184',
-    fontSize: 12,
-    fontWeight: 'bold',
+  badgeIcon: {
+    width: 15,
+    height: 15,
+    tintColor: COLORS.badgeText,
   },
+  badgeText: {
+    color: COLORS.badgeText,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+
   title: {
     color: COLORS.navy,
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    fontSize: 28,
+    fontWeight: '900',
+    marginBottom: 6,
   },
   subtitle: {
     color: COLORS.textSecondary,
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 20,
   },
-  card: {
-    marginHorizontal: 24,
+
+  loginCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  labelRow: {
+  emailLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+  },
+  labelNoMargin: {
+    color: COLORS.navy,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  domainHint: {
+    color: COLORS.badgeText,
+    fontSize: 12.5,
+    fontWeight: '700',
   },
   label: {
     color: COLORS.navy,
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '800',
+    marginBottom: 8,
   },
-  domainText: {
-    color: '#286184',
-    fontSize: 12,
-    fontWeight: 'bold',
+  passwordLabel: {
+    marginTop: 16,
   },
   inputWrapper: {
-    height: 56,
-    backgroundColor: '#EDF4FB',
-    borderRadius: 12,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.inputBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    gap: 10,
   },
-  inputIconText: {
-    fontSize: 20,
-    color: '#8A9BAA',
-    marginRight: 12,
-  },
-  lockIconContainer: {
-    width: 20,
-    height: 20,
-    marginRight: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockShackle: {
-    width: 10,
-    height: 8,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    marginBottom: -1,
-  },
-  lockBase: {
-    width: 16,
-    height: 11,
-    backgroundColor: '#8A9BAA',
-    borderRadius: 2,
+  inputIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.textSecondary,
   },
   input: {
     flex: 1,
+    height: 48,
     color: COLORS.navy,
-    fontSize: 15,
+    fontSize: 14,
+    fontWeight: '500',
+    paddingVertical: 0,
   },
-  eyeBtn: {
-    padding: 5,
-  },
-  eyeIconContainer: {
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeOuter: {
-    width: 20,
-    height: 12,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#8A9BAA',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#8A9BAA',
-  },
-  eyeSlash: {
-    position: 'absolute',
-    width: 2,
-    height: 20,
-    backgroundColor: '#8A9BAA',
-    transform: [{rotate: '45deg'}],
-  },
-  infoRow: {
+
+  helperRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 10,
+    alignItems: 'flex-start',
+    marginTop: 8,
+    gap: 6,
   },
-  infoCircle: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#8A9BAA',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 6,
-  },
-  infoI: {
-    fontSize: 10,
-    color: '#8A9BAA',
-    fontWeight: 'bold',
+  helperIcon: {
+    width: 14,
+    height: 14,
+    marginTop: 1,
+    tintColor: COLORS.badgeText,
   },
   helperText: {
-    color: '#8A9BAA',
-    fontSize: 12,
     flex: 1,
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
   },
+
+  eyeButton: {
+    padding: 4,
+  },
+  eyeIcon: {
+    width: 19,
+    height: 19,
+    tintColor: COLORS.textSecondary,
+  },
+
   optionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 15,
-    marginBottom: 24,
+    marginTop: 16,
+    marginBottom: 20,
   },
-  rememberContainer: {
+  rememberRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
   checkbox: {
     width: 20,
     height: 20,
+    borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    borderRadius: 4,
-    marginRight: 10,
-    backgroundColor: '#FFF',
+    borderColor: COLORS.inputBorder,
+    backgroundColor: COLORS.inputBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkboxChecked: {
-    borderColor: COLORS.navy,
+    backgroundColor: COLORS.navyDeep,
+    borderColor: COLORS.navyDeep,
   },
-  checkMark: {
-    color: COLORS.navy,
-    fontSize: 14,
-    fontWeight: 'bold',
+  checkMarkIcon: {
+    width: 12,
+    height: 12,
+    tintColor: COLORS.white,
   },
   rememberText: {
     color: COLORS.textSecondary,
-    fontSize: 14,
+    fontSize: 13,
+    fontWeight: '500',
   },
   forgotText: {
-    color: '#286184',
-    fontSize: 14,
-    fontWeight: 'bold',
+    color: COLORS.badgeText,
+    fontSize: 13,
+    fontWeight: '800',
   },
+
   loginButton: {
-    height: 56,
+    height: 50,
     borderRadius: 12,
-    backgroundColor: COLORS.navy,
+    backgroundColor: COLORS.navyDeep,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 8,
   },
   loginButtonDisabled: {
-    opacity: 0.7,
-  },
-  buttonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    opacity: 0.65,
   },
   loginButtonText: {
     color: COLORS.white,
-    fontSize: 16,
-    fontWeight: 'bold',
-    includeFontPadding: false,
-    textAlignVertical: 'center',
+    fontSize: 15.5,
+    fontWeight: '800',
   },
-  loginArrow: {
-    color: COLORS.white,
-    fontSize: 26,
-    marginLeft: 10,
-    fontWeight: 'bold',
-    includeFontPadding: false,
-    textAlignVertical: 'center',
+  loginArrowIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.white,
   },
-  registerContainer: {
-    marginTop: 32,
+
+  registerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 22,
   },
   registerText: {
     color: COLORS.textSecondary,
-    fontSize: 15,
+    fontSize: 13.5,
   },
   registerLink: {
     color: COLORS.navy,
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginLeft: 5,
+    fontSize: 13.5,
+    fontWeight: '900',
     textDecorationLine: 'underline',
   },
 });
+
+export default LoginMahasiswaScreen;

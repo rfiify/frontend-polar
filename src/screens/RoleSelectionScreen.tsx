@@ -1,52 +1,49 @@
 import React from 'react';
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
-  ScrollView,
-  Platform,
   Image,
   ImageSourcePropType,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
-const COLORS = {
-  background: '#F8FAFC',
-  white: '#FFFFFF',
-  navy: '#062D47',
-  text: '#062D47',
-  textSecondary: '#596771',
-  border: '#F0F4F8',
-  blueSoft: '#EBF4FA',
-  cyanSoft: '#E6F7F7',
-  accentBlue: '#286184',
-  stepBadgeBg: '#D1E8F7',
-  stepBadgeText: '#286184',
+const ASSETS: Record<string, ImageSourcePropType> = {
+  logoPolar: require('../assets/role/logoPolar.png'),
+  iconMahasiswa: require('../assets/role/iconMahasiswa.png'),
+  iconClient: require('../assets/role/iconClient.png'),
+  iconPerusahaan: require('../assets/role/iconPerusahaan.png'),
+  iconChevronRight: require('../assets/role/iconChevronRight.png'),
 };
 
-
-// =====================================================
-// IMPORT GAMBAR DARI ASSETS
-// =====================================================
-
-const logoPolar = require('../assets/logoPolar.png');
-
-const iconMahasiswa = require('../assets/role/iconMahasiswa.png');
-const iconClient = require('../assets/role/iconClient.png');
-const iconPerusahaan = require('../assets/role/iconPerusahaan.png');
-
-
-// =====================================================
-// ROLE CARD
-// =====================================================
+const COLORS = {
+  background: '#F4F7FA',
+  white: '#FFFFFF',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  border: '#E6EEF4',
+  welcomeBg: '#EEF5FB',
+  welcomeBorder: '#DCEAF5',
+  blueSoft: '#E3EFF8',
+  cyanSoft: '#DFF2F2',
+  accentBlue: '#1D5F8A',
+  accentCyan: '#1A7377',
+  stepBadgeBg: '#D8ECFA',
+  stepBadgeText: '#1D5F8A',
+  chevronTint: '#4A697E',
+};
 
 type RoleCardProps = {
   title: string;
   description: string;
   icon: ImageSourcePropType;
   iconBackground: string;
+  iconTint: string;
   onPress: () => void;
 };
 
@@ -55,666 +52,311 @@ const RoleCard = ({
   description,
   icon,
   iconBackground,
+  iconTint,
   onPress,
 }: RoleCardProps) => {
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.82}
       style={styles.roleCard}
       onPress={onPress}>
-
-      {/* ICON */}
       <View
         style={[
           styles.roleIconContainer,
-          {
-            backgroundColor: iconBackground,
-          },
+          { backgroundColor: iconBackground },
         ]}>
-
         <Image
           source={icon}
-          style={styles.roleIconImage}
+          style={[styles.roleIconImage, { tintColor: iconTint }]}
           resizeMode="contain"
         />
-
       </View>
 
-
-      {/* CONTENT */}
       <View style={styles.roleContent}>
-
-        <Text style={styles.roleName}>
-          {title}
-        </Text>
-
-        <Text
-          style={styles.roleDescription}
-          numberOfLines={2}>
+        <Text style={styles.roleName}>{title}</Text>
+        <Text style={styles.roleDescription} numberOfLines={2}>
           {description}
         </Text>
-
       </View>
 
-
-      {/* ARROW */}
       <View style={styles.arrowCircle}>
-
-        <View style={styles.arrowIcon}>
-          <View style={styles.arrowLine1} />
-          <View style={styles.arrowLine2} />
-        </View>
-
+        <Image
+          source={ASSETS.iconChevronRight}
+          style={styles.arrowImage}
+          resizeMode="contain"
+        />
       </View>
-
     </TouchableOpacity>
   );
 };
 
-
-// =====================================================
-// SCREEN
-// =====================================================
-
-export default function RoleSelectionScreen({navigation}: any) {
-
-  // =========================
-  // MAHASISWA
-  // =========================
-
+export default function RoleSelectionScreen({ navigation }: any) {
   const handleMahasiswa = () => {
     navigation.navigate('LoginMahasiswa');
   };
-
-
-  // =========================
-  // CLIENT
-  // =========================
 
   const handleClient = () => {
     navigation.navigate('LoginKlien');
   };
 
-
-  // =========================
-  // PERUSAHAAN
-  // =========================
-
   const handlePerusahaan = () => {
     navigation.navigate('LoginPerusahaan');
   };
 
-
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
         backgroundColor={COLORS.white}
+        translucent={false}
       />
 
-
-      {/* ================= HEADER ================= */}
-
+      {/* Top Header */}
       <View style={styles.header}>
-
-        {/* LOGO + TEXT POLAR */}
         <View style={styles.logoContainer}>
           <Image
-            source={logoPolar}
+            source={ASSETS.logoPolar}
             style={styles.logoImage}
             resizeMode="contain"
           />
-
-          <Text style={styles.logoText}>
-            POLAR
-          </Text>
+          <Text style={styles.logoText}>POLAR</Text>
         </View>
 
-
-        {/* PORTAL */}
         <View style={styles.portalContainer}>
-
           <View style={styles.portalDot} />
-
-          <Text style={styles.portalText}>
-            PORTAL
-          </Text>
-
+          <Text style={styles.portalText}>PORTAL</Text>
         </View>
-
       </View>
 
-
-      {/* ================= CONTENT ================= */}
-
+      {/* Main Scroll Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
-
-
-        {/* ================= WELCOME ================= */}
-
+        {/* Welcome Card */}
         <View style={styles.welcomeCard}>
-
-          <Text style={styles.welcomeTitle}>
-            Selamat Datang di POLAR
-          </Text>
-
+          <Text style={styles.welcomeTitle}>Selamat Datang di POLAR</Text>
           <Text style={styles.welcomeDescription}>
-            Platform freelance dan peluang kerja untuk menghubungkan
-            mahasiswa bertalenta dengan ekosistem profesional masa depan.
+            Platform freelance dan peluang kerja untuk menghubungkan mahasiswa
+            bertalenta dengan ekosistem profesional masa depan.
           </Text>
-
         </View>
 
-
-        {/* ================= ROLE HEADER ================= */}
-
+        {/* Role Section Header */}
         <View style={styles.roleHeader}>
-
-          <Text style={styles.roleTitle}>
-            Masuk Sebagai
-          </Text>
-
+          <Text style={styles.roleTitle}>Masuk Sebagai</Text>
           <View style={styles.stepBadge}>
-
-            <Text style={styles.stepText}>
-              Langkah 1/2
-            </Text>
-
+            <Text style={styles.stepText}>Langkah 1/2</Text>
           </View>
-
         </View>
-
 
         <Text style={styles.roleSubtitle}>
           Pilih jenis akun yang ingin kamu gunakan untuk melanjutkan sesi.
         </Text>
 
-
-        {/* ================= ROLE LIST ================= */}
-
+        {/* Role Cards */}
         <View style={styles.roleList}>
-
-
-          {/* ================= MAHASISWA ================= */}
-
           <RoleCard
             title="Mahasiswa"
             description="Temukan peluang kerja proyek, bangun portofolio, dan tawarkan keahlian."
-            icon={iconMahasiswa}
-            iconBackground="#EBF4FA"
+            icon={ASSETS.iconMahasiswa}
+            iconBackground={COLORS.blueSoft}
+            iconTint={COLORS.accentBlue}
             onPress={handleMahasiswa}
           />
-
-
-          {/* ================= CLIENT ================= */}
 
           <RoleCard
             title="Client"
             description="Temukan mahasiswa dengan keahlian yang terkurasi untuk proyek."
-            icon={iconClient}
-            iconBackground="#E6F7F7"
+            icon={ASSETS.iconClient}
+            iconBackground={COLORS.cyanSoft}
+            iconTint={COLORS.accentCyan}
             onPress={handleClient}
           />
-
-
-          {/* ================= PERUSAHAAN ================= */}
 
           <RoleCard
             title="Perusahaan"
             description="Akses talenta vokasi siap industri untuk kebutuhan magang dan rekrutmen."
-            icon={iconPerusahaan}
-            iconBackground="#EBF4FA"
+            icon={ASSETS.iconPerusahaan}
+            iconBackground={COLORS.blueSoft}
+            iconTint={COLORS.accentBlue}
             onPress={handlePerusahaan}
           />
-
         </View>
-
-
-        {/* ================= FOOTER ================= */}
-
-        <View style={styles.helpContainer}>
-
-          <Text style={styles.helpText}>
-            Butuh bantuan memilih peran? Pelajari panduan akun
-          </Text>
-
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.helpLinkContainer}>
-
-            <Text style={styles.helpLink}>
-              POLAR
-            </Text>
-
-          </TouchableOpacity>
-
-        </View>
-
       </ScrollView>
-
     </SafeAreaView>
   );
 }
 
-
-// =====================================================
-// STYLES
-// =====================================================
-
 const styles = StyleSheet.create({
-
-  // =====================================================
-  // MAIN
-  // =====================================================
-
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
 
-  scrollContent: {
-    paddingBottom: 40,
-    backgroundColor: COLORS.background,
-    flexGrow: 1,
-  },
-
-
-  // =====================================================
-  // HEADER
-  // =====================================================
-
-  // DITURUNKAN SEDIKIT AGAR TIDAK NABRAK STATUS BAR / JAM
   header: {
-    height:
-      Platform.OS === 'android'
-        ? 94 + (StatusBar.currentHeight || 0)
-        : 120,
-
-    paddingHorizontal: 20,
-
-    paddingTop:
-      Platform.OS === 'android'
-        ? (StatusBar.currentHeight || 0) + 20
-        : 45,
-
-    paddingBottom: 14,
-
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 15,
+    paddingHorizontal: 18,
     flexDirection: 'row',
-
-    alignItems: 'flex-end',
-
+    alignItems: 'center',
     justifyContent: 'space-between',
-
     backgroundColor: COLORS.white,
-
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
 
-
-  // =====================================================
-  // LOGO
-  // =====================================================
-
   logoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 10,
+    gap: 10,
   },
-
   logoImage: {
-    width: 36,
-    height: 36,
-    marginRight: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
-
   logoText: {
     color: COLORS.navy,
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 20,
+    fontWeight: '800',
     letterSpacing: 0.2,
   },
-
-
-  // =====================================================
-  // PORTAL
-  // =====================================================
 
   portalContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
-
   portalDot: {
     width: 8,
     height: 8,
-
     borderRadius: 4,
-
-    backgroundColor: COLORS.navy,
-
-    marginRight: 6,
+    backgroundColor: COLORS.navyDeep,
   },
-
   portalText: {
     color: COLORS.textSecondary,
-    fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.6,
   },
 
-
-  // =====================================================
-  // WELCOME
-  // =====================================================
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 34,
+    backgroundColor: COLORS.background,
+    flexGrow: 1,
+  },
 
   welcomeCard: {
-    margin: 20,
-
-    padding: 24,
-
-    borderRadius: 16,
-
-    backgroundColor: COLORS.white,
-
+    padding: 22,
+    borderRadius: 18,
+    backgroundColor: COLORS.welcomeBg,
     borderWidth: 1,
-    borderColor: '#EBF2F7',
-
-    shadowColor: '#000',
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.05,
-
-    shadowRadius: 10,
-
-    elevation: 2,
+    borderColor: COLORS.welcomeBorder,
   },
-
   welcomeTitle: {
     color: COLORS.navy,
-
     fontSize: 28,
-
-    fontWeight: 'bold',
-
+    fontWeight: '800',
+    lineHeight: 35,
     marginBottom: 10,
   },
-
   welcomeDescription: {
     color: COLORS.textSecondary,
-
-    fontSize: 14,
-
+    fontSize: 15,
     lineHeight: 22,
+    fontWeight: '500',
   },
-
-
-  // =====================================================
-  // ROLE HEADER
-  // =====================================================
 
   roleHeader: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
     justifyContent: 'space-between',
-
-    paddingHorizontal: 20,
-
-    marginTop: 10,
+    marginTop: 22,
   },
-
   roleTitle: {
     color: COLORS.navy,
-
     fontSize: 20,
-
-    fontWeight: 'bold',
+    fontWeight: '800',
   },
-
   stepBadge: {
     backgroundColor: COLORS.stepBadgeBg,
-
-    borderRadius: 8,
-
-    paddingHorizontal: 12,
-
-    paddingVertical: 6,
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
-
   stepText: {
     color: COLORS.stepBadgeText,
-
-    fontSize: 11,
-
-    fontWeight: 'bold',
+    fontSize: 12.5,
+    fontWeight: '700',
   },
 
   roleSubtitle: {
-    paddingHorizontal: 20,
-
-    marginTop: 8,
-
+    marginTop: 6,
     color: COLORS.textSecondary,
-
-    fontSize: 13,
-
+    fontSize: 14,
     lineHeight: 20,
   },
 
-
-  // =====================================================
-  // ROLE LIST
-  // =====================================================
-
   roleList: {
-    paddingHorizontal: 20,
-
-    marginTop: 20,
+    marginTop: 14,
+    gap: 12,
   },
-
-
-  // =====================================================
-  // ROLE CARD
-  // =====================================================
 
   roleCard: {
-    height: 100,
-
+    minHeight: 96,
     backgroundColor: COLORS.white,
-
     borderRadius: 16,
-
-    paddingHorizontal: 16,
-
+    paddingHorizontal: 14,
+    paddingVertical: 15,
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    marginBottom: 12,
-
     borderWidth: 1,
-
     borderColor: COLORS.border,
-
-    shadowColor: '#000',
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.03,
-
-    shadowRadius: 8,
-
-    elevation: 1,
   },
-
-
-  // =====================================================
-  // ROLE ICON
-  // =====================================================
 
   roleIconContainer: {
     width: 56,
     height: 56,
-
-    borderRadius: 12,
-
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-
-    marginRight: 16,
+    marginRight: 14,
   },
-
   roleIconImage: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
   },
-
-
-  // =====================================================
-  // ROLE CONTENT
-  // =====================================================
 
   roleContent: {
     flex: 1,
   },
-
   roleName: {
     color: COLORS.navy,
-
     fontSize: 18,
-
-    fontWeight: 'bold',
-
+    fontWeight: '800',
     marginBottom: 4,
   },
-
   roleDescription: {
     color: COLORS.textSecondary,
-
-    fontSize: 12,
-
-    lineHeight: 18,
+    fontSize: 13.5,
+    lineHeight: 19.5,
   },
-
-
-  // =====================================================
-  // ARROW
-  // =====================================================
 
   arrowCircle: {
-    width: 32,
-    height: 32,
-
-    borderRadius: 16,
-
-    backgroundColor: COLORS.blueSoft,
-
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
-
     marginLeft: 10,
   },
-
-  arrowIcon: {
-    width: 10,
-    height: 10,
-
-    justifyContent: 'center',
-    alignItems: 'center',
+  arrowImage: {
+    width: 16,
+    height: 16,
+    tintColor: COLORS.chevronTint,
   },
-
-  arrowLine1: {
-    width: 8,
-    height: 2,
-
-    backgroundColor: '#55748A',
-
-    transform: [
-      {
-        rotate: '45deg',
-      },
-    ],
-
-    position: 'absolute',
-
-    top: 2,
-    right: 0,
-
-    borderRadius: 1,
-  },
-
-  arrowLine2: {
-    width: 8,
-    height: 2,
-
-    backgroundColor: '#55748A',
-
-    transform: [
-      {
-        rotate: '-45deg',
-      },
-    ],
-
-    position: 'absolute',
-
-    bottom: 2,
-    right: 0,
-
-    borderRadius: 1,
-  },
-
-
-  // =====================================================
-  // FOOTER
-  // =====================================================
-
-  helpContainer: {
-    alignItems: 'center',
-
-    marginTop: 20,
-
-    paddingHorizontal: 40,
-
-    marginBottom: 20,
-  },
-
-  helpText: {
-    color: COLORS.accentBlue,
-
-    fontSize: 13,
-
-    textAlign: 'center',
-
-    fontWeight: 'bold',
-
-    lineHeight: 20,
-  },
-
-  helpLinkContainer: {
-    marginTop: 2,
-  },
-
-  helpLink: {
-    color: COLORS.accentBlue,
-
-    fontSize: 13,
-
-    fontWeight: 'bold',
-
-    textDecorationLine: 'underline',
-  },
-
 });

@@ -1,15 +1,44 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Image,
+  ImageSourcePropType,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { authService } from '../services/authService';
+
+const ASSETS: Record<string, ImageSourcePropType> = {
+  logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
+  iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
+  iconUser: require('../assets/loginPerusahaan/iconUser.png'),
+  iconMail: require('../assets/loginPerusahaan/iconMail.png'),
+  iconLock: require('../assets/loginPerusahaan/iconLock.png'),
+  iconResetLock: require('../assets/loginPerusahaan/iconResetLock.png'),
+  iconEyeOpen: require('../assets/loginPerusahaan/iconEyeOpen.png'),
+  iconEyeOff: require('../assets/loginPerusahaan/iconEyeOff.png'),
+  iconInfo: require('../assets/loginPerusahaan/iconInfoCircle.png'),
+  iconCheck: require('../assets/loginPerusahaan/iconCheck.png'),
+};
+
+const COLORS = {
+  background: '#F4F7FA',
+  white: '#FFFFFF',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  textMuted: '#8FA0AC',
+  border: '#E6EEF4',
+  inputBg: '#EEF5FB',
+  inputBorder: '#DCEAF5',
+};
 
 type Props = {
   navigation: any;
@@ -22,928 +51,483 @@ const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
   const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showKonfirmasiPassword, setShowKonfirmasiPassword] =
-    useState(false);
-
+  const [showKonfirmasiPassword, setShowKonfirmasiPassword] = useState(false);
   const [setuju, setSetuju] = useState(false);
 
-  const handleDaftar = async () => {
-    if (!nama.trim()) return Alert.alert('Nama Kosong', 'Silakan masukkan nama penanggung jawab.');
-    if (!email.trim()) return Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
-    if (!password) return Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
-    if (password.length < 8) return Alert.alert('Password Terlalu Pendek', 'Kata sandi minimal 8 karakter.');
-    if (password !== konfirmasiPassword) return Alert.alert('Password Tidak Sama', 'Konfirmasi password harus sama.');
-    if (!setuju) return Alert.alert('Persetujuan Diperlukan', 'Silakan menyetujui ketentuan layanan.');
-
-    try {
-      await authService.register({
-        email: email.trim(),
-        password,
-        role: 'company',
-        company_name: nama.trim(),
-        name: nama.trim(),
-      });
-      navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', { email: email.trim() });
-    } catch (error: any) {
-      Alert.alert('Registrasi gagal', error?.message || 'Tidak dapat terhubung ke backend.');
+  const handleDaftar = () => {
+    if (!nama.trim()) {
+      Alert.alert('Nama Kosong', 'Silakan masukkan nama penanggung jawab.');
+      return;
     }
+
+    if (!email.trim()) {
+      Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
+      return;
+    }
+
+    if (!password) {
+      Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
+      return;
+    }
+
+    if (password.length < 8) {
+      Alert.alert('Password Terlalu Pendek', 'Kata sandi minimal 8 karakter.');
+      return;
+    }
+
+    if (password !== konfirmasiPassword) {
+      Alert.alert(
+        'Password Tidak Sama',
+        'Konfirmasi password harus sama dengan password.',
+      );
+      return;
+    }
+
+    if (!setuju) {
+      Alert.alert(
+        'Persetujuan Diperlukan',
+        'Silakan menyetujui ketentuan layanan POLAR.',
+      );
+      return;
+    }
+
+    // Sementara UI/navigation saja — nanti disambungkan ke endpoint registrasi backend
+    navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
+      email: email.trim(),
+    });
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled">
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.white}
+        translucent={false}
+      />
 
-        {/* ================================================= */}
-        {/* HEADER */}
-        {/* ================================================= */}
-
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Top Header */}
         <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Image
+              source={ASSETS.iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
 
-          <View style={styles.headerLeft}>
-
-            {/* BACK */}
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              activeOpacity={0.7}>
-              <Text style={styles.backArrow}>‹</Text>
-            </TouchableOpacity>
-
-            {/* LOGO POLAR */}
-            <View style={styles.logoRow}>
-
-              {/* KOTAK LOGO P */}
-              <View style={styles.logoBox}>
-                <Text style={styles.logoP}>P</Text>
-              </View>
-
-              <Text style={styles.logoText}>
-                POLAR
-              </Text>
-
-            </View>
-
+          <View style={styles.logoRow}>
+            <Image
+              source={ASSETS.logoPolar}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.logoText}>POLAR</Text>
           </View>
-
         </View>
 
-        {/* ================================================= */}
-        {/* CONTENT */}
-        {/* ================================================= */}
-
-        <View style={styles.content}>
-
-          {/* TITLE */}
-          <Text style={styles.title}>
-            Daftar Akun Perusahaan
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Buat akun perusahaan untuk bergabung dengan
-          </Text>
-
-          <Text style={styles.subtitle}>
-            POLAR.
-          </Text>
-
-          {/* ================================================= */}
-          {/* FORM CARD */}
-          {/* ================================================= */}
-
-          <View style={styles.formCard}>
-
-            {/* ================= NAMA ================= */}
-
-            <Text style={styles.label}>
-              Nama Penanggung Jawab
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.content}>
+            {/* Title & Subtitle */}
+            <Text style={styles.title}>Daftar Akun Perusahaan</Text>
+            <Text style={styles.subtitle}>
+              Buat akun perusahaan untuk bergabung dengan POLAR.
             </Text>
 
-            <View style={styles.inputWrapper}>
-
-              {/* ICON ORANG */}
-              <View style={styles.personIcon}>
-                <View style={styles.personHead} />
-                <View style={styles.personBody} />
+            {/* Form Card */}
+            <View style={styles.formCard}>
+              {/* Nama Penanggung Jawab */}
+              <Text style={styles.label}>Nama Penanggung Jawab</Text>
+              <View style={styles.inputWrapper}>
+                <Image
+                  source={ASSETS.iconUser}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
+                <TextInput
+                  style={styles.input}
+                  value={nama}
+                  onChangeText={setNama}
+                  placeholder="Masukkan nama lengkap"
+                  placeholderTextColor={COLORS.textMuted}
+                  autoCapitalize="words"
+                />
               </View>
 
-              <TextInput
-                style={styles.input}
-                value={nama}
-                onChangeText={setNama}
-                placeholder="Masukkan nama lengkap"
-                placeholderTextColor="#7D8B98"
-                autoCapitalize="words"
-              />
-
-            </View>
-
-            {/* ================= EMAIL ================= */}
-
-            <Text style={styles.label}>
-              Email Perusahaan
-            </Text>
-
-            <View style={styles.inputWrapper}>
-
-              {/* ICON EMAIL */}
-              <View style={styles.mailIcon}>
-                <View style={styles.mailBox}>
-                  <View style={styles.mailLeft} />
-                  <View style={styles.mailRight} />
-                </View>
+              {/* Email Perusahaan */}
+              <Text style={styles.label}>Email Perusahaan</Text>
+              <View style={styles.inputWrapper}>
+                <Image
+                  source={ASSETS.iconMail}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="nama@perusahaan.com"
+                  placeholderTextColor={COLORS.textMuted}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
               </View>
 
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                placeholder="nama@perusahaan.com"
-                placeholderTextColor="#7D8B98"
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-
-            </View>
-
-            {/* ================= PASSWORD ================= */}
-
-            <Text style={styles.label}>
-              Password
-            </Text>
-
-            <View style={styles.inputWrapper}>
-
-              {/* ICON GEMBOK */}
-              <View style={styles.lockIcon}>
-                <View style={styles.lockShackle} />
-
-                <View style={styles.lockBody}>
-                  <View style={styles.lockKeyhole} />
-                </View>
+              {/* Password */}
+              <Text style={styles.label}>Password</Text>
+              <View style={styles.inputWrapper}>
+                <Image
+                  source={ASSETS.iconLock}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
+                <TextInput
+                  style={styles.input}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Buat kata sandi"
+                  placeholderTextColor={COLORS.textMuted}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity
+                  style={styles.eyeButton}
+                  onPress={() => setShowPassword(prev => !prev)}
+                  activeOpacity={0.75}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <Image
+                    source={
+                      showPassword ? ASSETS.iconEyeOff : ASSETS.iconEyeOpen
+                    }
+                    style={styles.eyeIcon}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
               </View>
 
-              <TextInput
-                style={styles.input}
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Buat kata sandi"
-                placeholderTextColor="#7D8B98"
-                secureTextEntry={!showPassword}
-              />
-
-              {/* EYE */}
-              <TouchableOpacity
-                style={styles.eyeButton}
-                onPress={() =>
-                  setShowPassword(!showPassword)
-                }
-                activeOpacity={0.7}>
-
-                <View style={styles.eyeIcon}>
-                  <View style={styles.eyePupil} />
-
-                  {!showPassword && (
-                    <View style={styles.eyeSlash} />
-                  )}
-                </View>
-
-              </TouchableOpacity>
-
-            </View>
-
-            {/* PASSWORD HELPER */}
-            <View style={styles.helperRow}>
-
-              <Text style={styles.helperIcon}>
-                ⓘ
-              </Text>
-
-              <Text style={styles.helperText}>
-                Gunakan kata sandi yang kuat dan mudah Anda ingat.
-              </Text>
-
-            </View>
-
-            {/* ================= KONFIRMASI ================= */}
-
-            <Text style={styles.label}>
-              Konfirmasi Password
-            </Text>
-
-            <View style={styles.inputWrapper}>
-
-              {/* ICON GEMBOK */}
-              <View style={styles.lockIcon}>
-                <View style={styles.lockShackle} />
-
-                <View style={styles.lockBody}>
-                  <View style={styles.lockKeyhole} />
-                </View>
-              </View>
-
-              <TextInput
-                style={styles.input}
-                value={konfirmasiPassword}
-                onChangeText={setKonfirmasiPassword}
-                placeholder="Masukkan ulang kata sandi"
-                placeholderTextColor="#7D8B98"
-                secureTextEntry={!showKonfirmasiPassword}
-              />
-
-              {/* EYE */}
-              <TouchableOpacity
-                style={styles.eyeButton}
-                onPress={() =>
-                  setShowKonfirmasiPassword(
-                    !showKonfirmasiPassword,
-                  )
-                }
-                activeOpacity={0.7}>
-
-                <View style={styles.eyeIcon}>
-                  <View style={styles.eyePupil} />
-
-                  {!showKonfirmasiPassword && (
-                    <View style={styles.eyeSlash} />
-                  )}
-                </View>
-
-              </TouchableOpacity>
-
-            </View>
-
-          </View>
-
-          {/* ================================================= */}
-          {/* AGREEMENT */}
-          {/* ================================================= */}
-
-          <TouchableOpacity
-            style={styles.agreementRow}
-            onPress={() => setSetuju(!setuju)}
-            activeOpacity={0.7}>
-
-            <View
-              style={[
-                styles.checkbox,
-                setuju && styles.checkboxChecked,
-              ]}>
-
-              {setuju && (
-                <Text style={styles.checkMark}>
-                  ✓
+              {/* Password Helper */}
+              <View style={styles.helperRow}>
+                <Image
+                  source={ASSETS.iconInfo}
+                  style={styles.helperIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.helperText}>
+                  Gunakan kata sandi yang kuat dan mudah Anda ingat.
                 </Text>
-              )}
+              </View>
 
+              {/* Konfirmasi Password */}
+              <Text style={styles.label}>Konfirmasi Password</Text>
+              <View style={styles.inputWrapper}>
+                <Image
+                  source={ASSETS.iconResetLock}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
+                <TextInput
+                  style={styles.input}
+                  value={konfirmasiPassword}
+                  onChangeText={setKonfirmasiPassword}
+                  placeholder="Masukkan ulang kata sandi"
+                  placeholderTextColor={COLORS.textMuted}
+                  secureTextEntry={!showKonfirmasiPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity
+                  style={styles.eyeButton}
+                  onPress={() => setShowKonfirmasiPassword(prev => !prev)}
+                  activeOpacity={0.75}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <Image
+                    source={
+                      showKonfirmasiPassword
+                        ? ASSETS.iconEyeOff
+                        : ASSETS.iconEyeOpen
+                    }
+                    style={styles.eyeIcon}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
 
-            <Text style={styles.agreementText}>
-              Saya menyetujui{' '}
-              <Text style={styles.boldText}>
-                Ketentuan Layanan POLAR
-              </Text>{' '}
-              serta{' '}
-              <Text style={styles.boldText}>
-                kebijakan privasi
-              </Text>{' '}
-              data mitra vokasi Polinela.
-            </Text>
-
-          </TouchableOpacity>
-
-          {/* ================================================= */}
-          {/* BUTTON */}
-          {/* ================================================= */}
-
-          <TouchableOpacity
-            style={styles.registerButton}
-            onPress={handleDaftar}
-            activeOpacity={0.8}>
-
-            <Text style={styles.registerButtonText}>
-              Daftar Sekarang
-            </Text>
-
-          </TouchableOpacity>
-
-          {/* ================================================= */}
-          {/* LOGIN */}
-          {/* ================================================= */}
-
-          <View style={styles.loginRow}>
-
-            <Text style={styles.loginText}>
-              Sudah memiliki akun?{' '}
-            </Text>
-
+            {/* Agreement */}
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('LoginPerusahaan')
-              }
-              activeOpacity={0.7}>
+              style={styles.agreementRow}
+              onPress={() => setSetuju(prev => !prev)}
+              activeOpacity={0.75}>
+              <View
+                style={[
+                  styles.checkbox,
+                  setuju && styles.checkboxChecked,
+                ]}>
+                {setuju && (
+                  <Image
+                    source={ASSETS.iconCheck}
+                    style={styles.checkMarkIcon}
+                    resizeMode="contain"
+                  />
+                )}
+              </View>
 
-              <Text style={styles.loginLink}>
-                Masuk
+              <Text style={styles.agreementText}>
+                Saya menyetujui{' '}
+                <Text style={styles.boldText}>Ketentuan Layanan POLAR</Text>{' '}
+                serta <Text style={styles.boldText}>kebijakan privasi</Text>{' '}
+                data mitra vokasi Polinela.
               </Text>
-
             </TouchableOpacity>
 
-          </View>
+            {/* Register Button */}
+            <TouchableOpacity
+              style={styles.registerButton}
+              onPress={handleDaftar}
+              activeOpacity={0.82}>
+              <Text style={styles.registerButtonText}>Daftar Sekarang</Text>
+            </TouchableOpacity>
 
-        </View>
-      </ScrollView>
+            {/* Login Link */}
+            <View style={styles.loginRow}>
+              <Text style={styles.loginText}>Sudah memiliki akun? </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('LoginPerusahaan')}
+                activeOpacity={0.75}>
+                <Text style={styles.loginLink}>Masuk</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-
-  /* ================================================= */
-  /* SCREEN */
-  /* ================================================= */
-
   safeArea: {
     flex: 1,
-    backgroundColor: '#F3F7FC',
+    backgroundColor: COLORS.background,
   },
-
+  keyboard: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },
-
   container: {
     flexGrow: 1,
-    paddingBottom: 35,
+    paddingBottom: 34,
   },
-
-  /* ================================================= */
-  /* HEADER */
-  /* ================================================= */
 
   header: {
-    height: 92,
-
-    backgroundColor: '#FFFFFF',
-
-    borderBottomWidth: 1,
-    borderBottomColor: '#E1E7ED',
-
-    justifyContent: 'flex-end',
-
-    paddingHorizontal: 25,
-
-    /*
-     * Dibuat lebih turun supaya tidak menempel
-     * dengan jam/status bar.
-     */
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
     paddingBottom: 14,
-    paddingTop: 30,
-  },
-
-  headerLeft: {
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-start',
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
-
-  /* ================================================= */
-  /* BACK */
-  /* ================================================= */
-
   backButton: {
     width: 32,
-    height: 38,
-
+    height: 34,
     justifyContent: 'center',
     alignItems: 'flex-start',
-
-    marginRight: 12,
+    marginRight: 8,
   },
-
-  backArrow: {
-    fontSize: 36,
-
-    lineHeight: 38,
-
-    color: '#062D47',
-
-    fontWeight: '300',
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
   },
-
-  /* ================================================= */
-  /* LOGO */
-  /* ================================================= */
-
   logoRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
-
-  logoBox: {
-    width: 29,
-    height: 29,
-
-    borderRadius: 8,
-
-    backgroundColor: '#063C59',
-
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    marginRight: 7,
+  logoImage: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
   },
-
-  logoP: {
-    color: '#FFFFFF',
-
-    fontSize: 18,
-
-    fontWeight: '900',
-
-    lineHeight: 21,
-  },
-
   logoText: {
-    color: '#062D47',
-
-    fontSize: 20,
-
-    fontWeight: '800',
-
+    color: COLORS.navy,
+    fontSize: 20.5,
+    fontWeight: '900',
     letterSpacing: 0.3,
   },
 
-  /* ================================================= */
-  /* CONTENT */
-  /* ================================================= */
-
   content: {
-    paddingHorizontal: 25,
-
-    paddingTop: 15,
+    paddingHorizontal: 16,
+    paddingTop: 18,
   },
-
   title: {
-    fontSize: 23,
-
-    lineHeight: 29,
-
-    fontWeight: '800',
-
-    color: '#092C43',
-
-    marginBottom: 3,
-  },
-
-  subtitle: {
-    fontSize: 13,
-
-    lineHeight: 19,
-
-    color: '#53616D',
-  },
-
-  /* ================================================= */
-  /* FORM */
-  /* ================================================= */
-
-  formCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingHorizontal: 13,
-    paddingTop: 15,
-    paddingBottom: 12,
-    marginTop: 14,
-  },
-
-
-  label: {
-    fontSize: 12.5,
-
-    lineHeight: 17,
-
-    fontWeight: '700',
-
-    color: '#092C43',
-
+    fontSize: 28,
+    lineHeight: 35,
+    fontWeight: '900',
+    color: COLORS.navy,
     marginBottom: 6,
   },
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: COLORS.textSecondary,
+    marginBottom: 18,
+  },
 
-  /* ================================================= */
-  /* INPUT */
-  /* ================================================= */
-
+  formCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  label: {
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: '800',
+    color: COLORS.navy,
+    marginBottom: 8,
+  },
   inputWrapper: {
-    height: 40,
-
-    backgroundColor: '#E4EFFB',
-
-    borderRadius: 8,
-
+    height: 50,
+    backgroundColor: COLORS.inputBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 12,
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    paddingHorizontal: 12,
-
+    paddingHorizontal: 13,
+    gap: 10,
     marginBottom: 12,
   },
-
+  inputIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.textSecondary,
+  },
   input: {
     flex: 1,
-
-    height: 40,
-
+    height: 48,
     paddingVertical: 0,
-
-    marginLeft: 9,
-
-    fontSize: 13,
-
-    color: '#092C43',
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.navy,
   },
-
-  /* ================================================= */
-  /* PERSON ICON */
-  /* ================================================= */
-
-  personIcon: {
-    width: 18,
-    height: 20,
-
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  personHead: {
-    width: 7,
-    height: 7,
-
-    borderWidth: 1.4,
-
-    borderColor: '#4B5965',
-
-    borderRadius: 4,
-
-    marginBottom: 2,
-  },
-
-  personBody: {
-    width: 13,
-    height: 8,
-
-    borderWidth: 1.4,
-
-    borderColor: '#4B5965',
-
-    borderTopLeftRadius: 8,
-
-    borderTopRightRadius: 8,
-
-    borderBottomWidth: 0,
-  },
-
-  /* ================================================= */
-  /* EMAIL ICON */
-  /* ================================================= */
-
-  mailIcon: {
-    width: 18,
-    height: 18,
-
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  mailBox: {
-    width: 17,
-    height: 12,
-
-    borderWidth: 1.4,
-
-    borderColor: '#4B5965',
-
-    borderRadius: 2,
-
-    position: 'relative',
-
-    overflow: 'hidden',
-  },
-
-  mailLeft: {
-    position: 'absolute',
-
-    width: 10,
-    height: 1.3,
-
-    backgroundColor: '#4B5965',
-
-    top: 3,
-
-    left: -1,
-
-    transform: [
-      {
-        rotate: '32deg',
-      },
-    ],
-  },
-
-  mailRight: {
-    position: 'absolute',
-
-    width: 10,
-    height: 1.3,
-
-    backgroundColor: '#4B5965',
-
-    top: 3,
-
-    right: -1,
-
-    transform: [
-      {
-        rotate: '-32deg',
-      },
-    ],
-  },
-
-  /* ================================================= */
-  /* LOCK ICON */
-  /* ================================================= */
-
-  lockIcon: {
-    width: 18,
-    height: 20,
-
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    position: 'relative',
-  },
-
-  lockShackle: {
-    position: 'absolute',
-
-    width: 10,
-    height: 9,
-
-    borderWidth: 1.5,
-
-    borderColor: '#4B5965',
-
-    borderBottomWidth: 0,
-
-    borderTopLeftRadius: 6,
-
-    borderTopRightRadius: 6,
-
-    top: 0,
-  },
-
-  lockBody: {
-    position: 'absolute',
-
-    width: 15,
-    height: 11,
-
-    backgroundColor: '#4B5965',
-
-    borderRadius: 2,
-
-    bottom: 1,
-
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  lockKeyhole: {
-    width: 3,
-    height: 5,
-
-    backgroundColor: '#FFFFFF',
-
-    borderRadius: 2,
-  },
-
-  /* ================================================= */
-  /* EYE */
-  /* ================================================= */
 
   eyeButton: {
-    width: 30,
-    height: 35,
-
+    width: 32,
+    height: 32,
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   eyeIcon: {
-    width: 20,
-    height: 13,
-
-    borderWidth: 1.5,
-
-    borderColor: '#53616D',
-
-    borderRadius: 12,
-
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    position: 'relative',
+    width: 19,
+    height: 19,
+    tintColor: COLORS.textSecondary,
   },
-
-  eyePupil: {
-    width: 5,
-    height: 5,
-
-    borderRadius: 3,
-
-    backgroundColor: '#53616D',
-  },
-
-  eyeSlash: {
-    position: 'absolute',
-
-    width: 23,
-    height: 1.5,
-
-    backgroundColor: '#53616D',
-
-    transform: [
-      {
-        rotate: '45deg',
-      },
-    ],
-  },
-
-  /* ================================================= */
-  /* HELPER */
-  /* ================================================= */
 
   helperRow: {
     flexDirection: 'row',
-
-    alignItems: 'center',
-
-    marginTop: -5,
-
-    marginBottom: 13,
+    alignItems: 'flex-start',
+    marginTop: -4,
+    marginBottom: 14,
+    gap: 6,
   },
-
   helperIcon: {
-    fontSize: 11,
-
-    color: '#53616D',
-
-    marginRight: 4,
+    width: 14,
+    height: 14,
+    marginTop: 1,
+    tintColor: COLORS.textMuted,
   },
-
   helperText: {
     flex: 1,
-
-    fontSize: 10.5,
-
-    lineHeight: 15,
-
-    color: '#53616D',
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.textSecondary,
   },
-
-  /* ================================================= */
-  /* CHECKBOX */
-  /* ================================================= */
 
   agreementRow: {
     flexDirection: 'row',
-
     alignItems: 'flex-start',
-
-    marginTop: 13,
-
+    marginTop: 16,
     paddingHorizontal: 2,
+    gap: 10,
   },
-
   checkbox: {
-    width: 14,
-    height: 14,
-
-    borderWidth: 1,
-
-    borderColor: '#87939D',
-
-    borderRadius: 2,
-
-    backgroundColor: '#FFFFFF',
-
-    marginRight: 7,
-
+    width: 20,
+    height: 20,
+    borderWidth: 1.5,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 6,
+    backgroundColor: COLORS.white,
     marginTop: 1,
-
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   checkboxChecked: {
-    backgroundColor: '#063C59',
-
-    borderColor: '#063C59',
+    backgroundColor: COLORS.navyDeep,
+    borderColor: COLORS.navyDeep,
   },
-
-  checkMark: {
-    color: '#FFFFFF',
-
-    fontSize: 10,
-
-    fontWeight: '800',
-
-    lineHeight: 12,
+  checkMarkIcon: {
+    width: 12,
+    height: 12,
+    tintColor: COLORS.white,
   },
-
   agreementText: {
     flex: 1,
-
-    fontSize: 10.5,
-
-    lineHeight: 15,
-
-    color: '#53616D',
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: COLORS.textSecondary,
   },
-
   boldText: {
-    color: '#063C59',
-
+    color: COLORS.navy,
     fontWeight: '800',
   },
-
-  /* ================================================= */
-  /* BUTTON */
-  /* ================================================= */
 
   registerButton: {
-    height: 40,
-
-    backgroundColor: '#003B59',
-
-    borderRadius: 8,
-
-    marginTop: 14,
-
+    height: 50,
+    backgroundColor: COLORS.navyDeep,
+    borderRadius: 12,
+    marginTop: 18,
     justifyContent: 'center',
-
     alignItems: 'center',
-
-    elevation: 3,
-
-    shadowColor: '#000',
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.15,
-
-    shadowRadius: 3,
   },
-
   registerButtonText: {
-    color: '#FFFFFF',
-
-    fontSize: 13,
-
+    color: COLORS.white,
+    fontSize: 15.5,
     fontWeight: '800',
   },
-
-  /* ================================================= */
-  /* LOGIN */
-  /* ================================================= */
 
   loginRow: {
     flexDirection: 'row',
-
     justifyContent: 'center',
-
     alignItems: 'center',
-
-    marginTop: 12,
+    marginTop: 16,
   },
-
   loginText: {
-    fontSize: 12,
-
-    color: '#53616D',
+    fontSize: 13,
+    color: COLORS.textSecondary,
   },
-
   loginLink: {
-    fontSize: 12,
-
-    color: '#063C59',
-
-    fontWeight: '800',
+    fontSize: 13,
+    color: COLORS.navy,
+    fontWeight: '900',
   },
 });
 

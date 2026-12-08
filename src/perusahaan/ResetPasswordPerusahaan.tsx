@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
+  ImageSourcePropType,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -15,1388 +15,1026 @@ import {
   View,
 } from 'react-native';
 
-import { authService } from '../services/authService';
+const ASSETS: Record<string, ImageSourcePropType> = {
+  iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
+  iconBuilding: require('../assets/loginPerusahaan/iconBuilding.png'),
+  iconShieldLock: require('../assets/loginPerusahaan/iconShieldCheck.png'),
+  iconKey: require('../assets/loginPerusahaan/iconKey.png'),
+  iconLock: require('../assets/loginPerusahaan/iconLock.png'),
+  iconEyeOpen: require('../assets/loginPerusahaan/iconEyeOpen.png'),
+  iconEyeOff: require('../assets/loginPerusahaan/iconEyeOff.png'),
+  iconCheck: require('../assets/loginPerusahaan/iconCheck.png'),
+  iconInfo: require('../assets/loginPerusahaan/iconInfoCircle.png'),
+  iconArrowRight: require('../assets/loginPerusahaan/iconArrowRight.png'),
+  iconShieldCheck: require('../assets/loginPerusahaan/iconShieldCheck.png'),
+  iconGear: require('../assets/loginPerusahaan/iconGear.png'),
+};
 
-import logo from '../assets/logo.png';
+const COLORS = {
+  background: '#F4F7FA',
+  white: '#FFFFFF',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  textMuted: '#8FA0AC',
+  border: '#E6EEF4',
+  inputBg: '#EEF5FB',
+  inputBorder: '#DCEAF5',
+  badgeBg: '#E3EFF8',
+  badgeText: '#1D5F8A',
+  heroBg: '#EBF4FA',
+  heroBorder: '#DCEAF5',
+  success: '#168A6B',
+  successSoft: '#E2F5EE',
+};
 
 type Props = {
   navigation: any;
-  route?: any;
 };
 
-/* ============================================================
-   ICON LOCK
-   Gembok hitam putih untuk label
-============================================================ */
-
-const LockIcon = () => {
-  return (
-    <View style={styles.lockIcon}>
-      <View style={styles.lockShackle} />
-      <View style={styles.lockBody}>
-        <View style={styles.lockKeyhole} />
-      </View>
-    </View>
-  );
-};
-
-/* ============================================================
-   ICON EYE
-   Mata untuk show / hide password
-============================================================ */
-
-const EyeIcon = ({ visible }: { visible: boolean }) => {
-  return (
-    <View style={styles.eyeIcon}>
-      <View style={styles.eyeShape}>
-        <View style={styles.eyePupil} />
-      </View>
-
-      {!visible && <View style={styles.eyeSlash} />}
-    </View>
-  );
-};
-
-export default function ResetPasswordPerusahaan({
-  navigation,
-  route,
-}: Props) {
+export default function ResetPasswordPerusahaan({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
-
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  /* ============================================================
-     PASSWORD VALIDATION
-  ============================================================ */
-
   const hasMinLength = password.length >= 8;
-
   const hasUppercase = /[A-Z]/.test(password);
-
   const hasLowercase = /[a-z]/.test(password);
-
   const hasNumber = /[0-9]/.test(password);
-
   const hasSymbol = /[^A-Za-z0-9]/.test(password);
 
+  const hasMixedCaseAndNumber = hasUppercase && hasLowercase && hasNumber;
+
   const passwordStrong =
-    hasMinLength &&
-    hasUppercase &&
-    hasLowercase &&
-    hasNumber &&
-    hasSymbol;
+    hasMinLength && hasMixedCaseAndNumber && hasSymbol;
 
   const passwordMatch =
     password.length > 0 &&
     confirmPassword.length > 0 &&
     password === confirmPassword;
 
-  /* ============================================================
-     PASSWORD STRENGTH
-  ============================================================ */
-
   const strengthLevel = passwordStrong
     ? 3
     : password.length >= 4
-      ? 2
-      : password.length >= 1
-        ? 1
-        : 0;
+    ? 2
+    : password.length >= 1
+    ? 1
+    : 0;
 
-  /* ============================================================
-     SAVE PASSWORD
-     UI ONLY - BELUM TERHUBUNG BACKEND
-  ============================================================ */
-
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!password || !confirmPassword) {
-      Alert.alert('Password kosong', 'Isi password baru dan konfirmasi.');
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Silakan isi kata sandi baru dan konfirmasi kata sandi.',
+      );
       return;
     }
+
     if (!passwordStrong) {
-      Alert.alert('Password belum kuat', 'Gunakan huruf besar, kecil, angka, dan simbol.');
+      Alert.alert(
+        'Kata Sandi Belum Kuat',
+        'Pastikan kata sandi memenuhi semua kriteria keamanan.',
+      );
       return;
     }
+
     if (!passwordMatch) {
-      Alert.alert('Password tidak sama', 'Konfirmasi password harus sama.');
+      Alert.alert(
+        'Kata Sandi Tidak Sama',
+        'Konfirmasi kata sandi harus sama persis dengan kata sandi baru.',
+      );
       return;
     }
 
-    const email = route?.params?.email || '';
-    const otp = route?.params?.otp || '';
-    if (!email || !otp) {
-      Alert.alert('Sesi reset tidak lengkap', 'Ulangi proses lupa kata sandi.');
-      return;
-    }
-
-    try {
-      await authService.resetPassword(email, otp, password);
-      setShowSuccess(true);
-    } catch (error: any) {
-      Alert.alert('Gagal memperbarui password', error?.message || 'Tidak dapat terhubung ke backend.');
-    }
+    // UI sementara — nanti disambungkan ke endpoint reset password backend
+    setShowSuccess(true);
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F4F8FC"
-        translucent={false}
-      />
+    <View style={styles.rootContainer}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar
+          barStyle="dark-content"
+          backgroundColor={COLORS.white}
+          translucent={false}
+        />
 
-      <KeyboardAvoidingView
-        style={styles.keyboard}
-        behavior={
-          Platform.OS === 'ios'
-            ? 'padding'
-            : undefined
-        }
-      >
-        <ScrollView
-          contentContainerStyle={styles.container}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+        {/* Top Header */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <TouchableOpacity
+              style={styles.backButton}
+              activeOpacity={0.75}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={() => navigation.goBack()}>
+              <Image
+                source={ASSETS.iconBack}
+                style={styles.backIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Buat Kata Sandi Baru</Text>
+          </View>
+        </View>
 
-          {/* ==================================================
-              HEADER
-          ================================================== */}
+        <KeyboardAvoidingView
+          style={styles.keyboard}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            <View style={styles.content}>
+              {/* Top Badge */}
+              <View style={styles.badge}>
+                <Image
+                  source={ASSETS.iconBuilding}
+                  style={styles.badgeIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.badgeText}>
+                  PEMULIHAN KREDENSIAL PERUSAHAAN
+                </Text>
+              </View>
 
-          <View style={styles.header}>
+              {/* Hero Shield & Key Illustration */}
+              <View style={styles.heroWrapper}>
+                <View style={styles.heroBox}>
+                  <Image
+                    source={ASSETS.iconShieldLock}
+                    style={styles.heroIcon}
+                    resizeMode="contain"
+                  />
+                </View>
 
-            <View style={styles.headerLeft}>
+                <View style={styles.heroKeyBadge}>
+                  <Image
+                    source={ASSETS.iconKey}
+                    style={styles.heroKeyIcon}
+                    resizeMode="contain"
+                  />
+                </View>
+              </View>
 
+              {/* Title & Subtitle */}
+              <Text style={styles.title}>Buat Kata Sandi Baru</Text>
+              <Text style={styles.subtitle}>
+                Buat kata sandi baru yang kuat untuk melindungi akun dan akses
+                data kemitraan industri perusahaan Anda.
+              </Text>
+
+              {/* Form Card */}
+              <View style={styles.card}>
+                {/* Kata Sandi Baru */}
+                <View style={styles.labelRow}>
+                  <Image
+                    source={ASSETS.iconLock}
+                    style={styles.labelIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.label}>Kata Sandi Baru</Text>
+                </View>
+
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Masukkan kata sandi baru"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <TouchableOpacity
+                    style={styles.eyeButton}
+                    activeOpacity={0.75}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    onPress={() => setShowPassword(prev => !prev)}>
+                    <Image
+                      source={
+                        showPassword ? ASSETS.iconEyeOff : ASSETS.iconEyeOpen
+                      }
+                      style={styles.eyeIcon}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Strength Header */}
+                <View style={styles.strengthHeader}>
+                  <Text style={styles.strengthLabel}>Tingkat Kekuatan</Text>
+                  <View style={styles.strengthStatusRow}>
+                    <View
+                      style={[
+                        styles.strengthDot,
+                        {
+                          backgroundColor: passwordStrong
+                            ? COLORS.success
+                            : COLORS.textMuted,
+                        },
+                      ]}
+                    />
+                    <Text
+                      style={[
+                        styles.strengthValue,
+                        passwordStrong ? styles.strong : styles.weak,
+                      ]}>
+                      {passwordStrong ? 'Sangat Kuat' : 'Belum Kuat'}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Strength Bars */}
+                <View style={styles.strengthBars}>
+                  <View
+                    style={[
+                      styles.strengthBar,
+                      strengthLevel >= 1 && {
+                        backgroundColor: passwordStrong
+                          ? COLORS.success
+                          : COLORS.badgeText,
+                      },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.strengthBar,
+                      strengthLevel >= 2 && {
+                        backgroundColor: passwordStrong
+                          ? COLORS.success
+                          : COLORS.badgeText,
+                      },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.strengthBar,
+                      strengthLevel >= 3 && {
+                        backgroundColor: COLORS.success,
+                      },
+                    ]}
+                  />
+                </View>
+
+                {/* Password Requirements */}
+                <View style={styles.requirements}>
+                  <View style={styles.requirementRow}>
+                    <View
+                      style={[
+                        styles.reqBadge,
+                        hasMinLength && styles.reqBadgePassed,
+                      ]}>
+                      <Image
+                        source={ASSETS.iconCheck}
+                        style={[
+                          styles.reqCheckIcon,
+                          {
+                            tintColor: hasMinLength
+                              ? COLORS.white
+                              : COLORS.textMuted,
+                          },
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.requirement,
+                        hasMinLength && styles.requirementPassed,
+                      ]}>
+                      Minimal 8 karakter
+                    </Text>
+                  </View>
+
+                  <View style={styles.requirementRow}>
+                    <View
+                      style={[
+                        styles.reqBadge,
+                        hasMixedCaseAndNumber && styles.reqBadgePassed,
+                      ]}>
+                      <Image
+                        source={ASSETS.iconCheck}
+                        style={[
+                          styles.reqCheckIcon,
+                          {
+                            tintColor: hasMixedCaseAndNumber
+                              ? COLORS.white
+                              : COLORS.textMuted,
+                          },
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.requirement,
+                        hasMixedCaseAndNumber && styles.requirementPassed,
+                      ]}>
+                      Kombinasi huruf kapital, huruf kecil & angka
+                    </Text>
+                  </View>
+
+                  <View style={styles.requirementRow}>
+                    <View
+                      style={[
+                        styles.reqBadge,
+                        hasSymbol && styles.reqBadgePassed,
+                      ]}>
+                      <Image
+                        source={ASSETS.iconCheck}
+                        style={[
+                          styles.reqCheckIcon,
+                          {
+                            tintColor: hasSymbol
+                              ? COLORS.white
+                              : COLORS.textMuted,
+                          },
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.requirement,
+                        hasSymbol && styles.requirementPassed,
+                      ]}>
+                      Mengandung minimal 1 simbol khusus (!@#$%^&*)
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Konfirmasi Kata Sandi Baru */}
+                <View style={styles.labelRow}>
+                  <Image
+                    source={ASSETS.iconShieldCheck}
+                    style={styles.labelIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.label}>Konfirmasi Kata Sandi Baru</Text>
+                </View>
+
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Masukkan kembali kata sandi"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    secureTextEntry={!showConfirmPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <TouchableOpacity
+                    style={styles.eyeButton}
+                    activeOpacity={0.75}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    onPress={() => setShowConfirmPassword(prev => !prev)}>
+                    <Image
+                      source={
+                        showConfirmPassword
+                          ? ASSETS.iconEyeOff
+                          : ASSETS.iconEyeOpen
+                      }
+                      style={styles.eyeIcon}
+                      resizeMode="contain"
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.confirmRow}>
+                  <Image
+                    source={ASSETS.iconInfo}
+                    style={[
+                      styles.confirmInfoIcon,
+                      {
+                        tintColor: passwordMatch
+                          ? COLORS.success
+                          : COLORS.textMuted,
+                      },
+                    ]}
+                    resizeMode="contain"
+                  />
+                  <Text
+                    style={[
+                      styles.confirmInfo,
+                      passwordMatch && styles.confirmSuccess,
+                    ]}>
+                    Pastikan kedua kata sandi terisi dengan benar dan sama
+                    persis.
+                  </Text>
+                </View>
+              </View>
+
+              {/* Save Button */}
               <TouchableOpacity
-                style={styles.backButton}
-                activeOpacity={0.7}
-                onPress={() => navigation.goBack()}
-              >
-                <Text style={styles.backText}>
-                  ‹
+                style={[
+                  styles.saveButton,
+                  (!password ||
+                    !confirmPassword ||
+                    !passwordStrong ||
+                    !passwordMatch) &&
+                    styles.saveDisabled,
+                ]}
+                activeOpacity={0.82}
+                onPress={handleSave}>
+                <Text style={styles.saveText}>Simpan Kata Sandi Baru</Text>
+                <Image
+                  source={ASSETS.iconArrowRight}
+                  style={styles.saveArrowIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+
+              {/* Cancel */}
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => navigation.navigate('LoginPerusahaan')}
+                style={styles.cancelButton}>
+                <Image
+                  source={ASSETS.iconBack}
+                  style={styles.cancelIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.cancelText}>
+                  Batal & Kembali ke Login
                 </Text>
               </TouchableOpacity>
 
-              <Text style={styles.headerTitle}>
-                Buat Kata Sandi Baru
-              </Text>
-
-            </View>
-
-            <View style={styles.headerIcon}>
-              <Text style={styles.headerIconText}>
-                ▦
-              </Text>
-            </View>
-
-          </View>
-
-
-          {/* ==================================================
-              CONTENT
-          ================================================== */}
-
-          <View style={styles.content}>
-
-            {/* ==================================================
-                BADGE
-            ================================================== */}
-
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>
-                ▦ PEMULIHAN KREDENSIAL PERUSAHAAN
-              </Text>
-            </View>
-
-
-            {/* ==================================================
-                LOGO ATAS
-            ================================================== */}
-
-            <View style={styles.passwordLogoContainer}>
-
-              <Image
-                source={logo}
-                style={styles.passwordLogo}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            {/* ==================================================
-                TITLE
-            ================================================== */}
-
-            <Text style={styles.title}>
-              Buat Kata Sandi Baru
-            </Text>
-
-
-            {/* ==================================================
-                SUBTITLE
-            ================================================== */}
-
-            <Text style={styles.subtitle}>
-              Buat kata sandi baru yang kuat untuk melindungi akun
-              {'\n'}
-              dan akses data kemitraan industri perusahaan Anda.
-            </Text>
-
-
-            {/* ==================================================
-                FORM CARD
-            ================================================== */}
-
-            <View style={styles.card}>
-
-              {/* ==================================================
-                  KATA SANDI BARU
-              ================================================== */}
-
-              <View style={styles.labelRow}>
-
-                {/* Gembok hanya di sini */}
-                <LockIcon />
-
-                <Text style={styles.label}>
-                  Kata Sandi Baru
-                </Text>
-
-              </View>
-
-
-              {/* ==================================================
-                  INPUT PASSWORD
-              ================================================== */}
-
-              <View style={styles.inputWrapper}>
-
-                <TextInput
-                  style={styles.input}
-                  placeholder="Masukkan kata sandi baru"
-                  placeholderTextColor="#8A9AAA"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
+              {/* Footer */}
+              <View style={styles.footerBadge}>
+                <Image
+                  source={ASSETS.iconShieldCheck}
+                  style={styles.footerIcon}
+                  resizeMode="contain"
                 />
-
-                {/* Tombol mata */}
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    setShowPassword(!showPassword)
-                  }
-                >
-                  <EyeIcon visible={showPassword} />
-                </TouchableOpacity>
-
-              </View>
-
-
-              {/* ==================================================
-                  STRENGTH HEADER
-              ================================================== */}
-
-              <View style={styles.strengthHeader}>
-
-                <Text style={styles.strengthLabel}>
-                  Tingkat Kekuatan
+                <Text style={styles.footerText}>
+                  Enkripsi SSL 256-Bit • Portal Industri Resmi POLINELA
                 </Text>
-
-                <Text
-                  style={[
-                    styles.strengthValue,
-                    passwordStrong
-                      ? styles.strong
-                      : styles.weak,
-                  ]}
-                >
-                  ●{' '}
-                  {passwordStrong
-                    ? 'Sangat Kuat'
-                    : 'Belum Kuat'}
-                </Text>
-
               </View>
-
-
-              {/* ==================================================
-                  STRENGTH BARS
-              ================================================== */}
-
-              <View style={styles.strengthBars}>
-
-                <View
-                  style={[
-                    styles.strengthBar,
-                    strengthLevel >= 1 &&
-                    styles.strengthActive,
-                  ]}
-                />
-
-                <View
-                  style={[
-                    styles.strengthBar,
-                    strengthLevel >= 2 &&
-                    styles.strengthActive,
-                  ]}
-                />
-
-                <View
-                  style={[
-                    styles.strengthBar,
-                    strengthLevel >= 3 &&
-                    styles.strengthActive,
-                  ]}
-                />
-
-              </View>
-
-
-              {/* ==================================================
-                  PASSWORD REQUIREMENTS
-              ================================================== */}
-
-              <View style={styles.requirements}>
-
-                <Text
-                  style={[
-                    styles.requirement,
-                    hasMinLength &&
-                    styles.requirementPassed,
-                  ]}
-                >
-                  {hasMinLength ? '●' : '○'} Minimal 8 karakter
-                </Text>
-
-                <Text
-                  style={[
-                    styles.requirement,
-                    hasUppercase &&
-                    hasLowercase &&
-                    hasNumber &&
-                    styles.requirementPassed,
-                  ]}
-                >
-                  {hasUppercase &&
-                    hasLowercase &&
-                    hasNumber
-                    ? '●'
-                    : '○'}{' '}
-                  Kombinasi huruf kapital, huruf kecil & angka
-                </Text>
-
-                <Text
-                  style={[
-                    styles.requirement,
-                    hasSymbol &&
-                    styles.requirementPassed,
-                  ]}
-                >
-                  {hasSymbol ? '●' : '○'} Mengandung minimal 1 simbol
-                  khusus (!@#$%^&*)
-                </Text>
-
-              </View>
-
-
-              {/* ==================================================
-                  KONFIRMASI PASSWORD
-              ================================================== */}
-
-              <View style={styles.labelRow}>
-
-                <LockIcon />
-
-                <Text style={styles.label}>
-                  Konfirmasi Kata Sandi Baru
-                </Text>
-
-              </View>
-
-
-              {/* ==================================================
-                  INPUT CONFIRM PASSWORD
-              ================================================== */}
-
-              <View style={styles.inputWrapper}>
-
-                <TextInput
-                  style={styles.input}
-                  placeholder="Masukkan kembali kata sandi"
-                  placeholderTextColor="#8A9AAA"
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry={!showConfirmPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                {/* Tombol mata */}
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    setShowConfirmPassword(
-                      !showConfirmPassword,
-                    )
-                  }
-                >
-                  <EyeIcon
-                    visible={showConfirmPassword}
-                  />
-                </TouchableOpacity>
-
-              </View>
-
-
-              {/* ==================================================
-                  CONFIRM INFO
-              ================================================== */}
-
-              <Text
-                style={[
-                  styles.confirmInfo,
-                  passwordMatch &&
-                  styles.confirmSuccess,
-                ]}
-              >
-                ⓘ Pastikan kedua kata sandi terisi dengan benar dan
-                {' '}
-                sama persis.
-              </Text>
-
             </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
 
-
-            {/* ==================================================
-                SAVE BUTTON
-            ================================================== */}
-
-            <TouchableOpacity
-              style={[
-                styles.saveButton,
-                (!password ||
-                  !confirmPassword ||
-                  !passwordStrong ||
-                  !passwordMatch) &&
-                styles.saveDisabled,
-              ]}
-              activeOpacity={0.8}
-              onPress={handleSave}
-            >
-
-              <Text style={styles.saveText}>
-                Simpan Kata Sandi Baru
-              </Text>
-
-              <Text style={styles.saveArrow}>
-                →
-              </Text>
-
-            </TouchableOpacity>
-
-
-            {/* ==================================================
-                CANCEL
-            ================================================== */}
-
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() =>
-                navigation.navigate(
-                  'LoginPerusahaan',
-                )
-              }
-              style={styles.cancelButton}
-            >
-
-              <Text style={styles.cancelText}>
-                ← Batal & Kembali ke Login
-              </Text>
-
-            </TouchableOpacity>
-
-
-            {/* ==================================================
-                FOOTER
-            ================================================== */}
-
-            <View style={styles.footerBadge}>
-
-              <Text style={styles.footerText}>
-                ✿ Enkripsi SSL 256-Bit • Portal Industri Resmi
-                POLINELA
-              </Text>
-
-            </View>
-
-          </View>
-
-        </ScrollView>
-
-      </KeyboardAvoidingView>
-
-
-      {/* ========================================================
-          SUCCESS MODAL
-      ======================================================== */}
-
-      <Modal
-        transparent
-        visible={showSuccess}
-        animationType="fade"
-        onRequestClose={() =>
-          setShowSuccess(false)
-        }
-      >
-
+      {/* Fullscreen Success Overlay */}
+      {showSuccess && (
         <View style={styles.modalOverlay}>
-
           <View style={styles.modalCard}>
-
-            {/* SUCCESS ICON */}
-
-            <View style={styles.successIconWrapper}>
-
-              <View style={styles.successCircle}>
-
-                <Text style={styles.successCheck}>
-                  ✓
-                </Text>
-
+            <View style={styles.successIconOuter}>
+              <View style={styles.successIconInner}>
+                <Image
+                  source={ASSETS.iconCheck}
+                  style={styles.checkIconImg}
+                  resizeMode="contain"
+                />
               </View>
 
-              <View style={styles.successBadge}>
-
-                <Text style={styles.successBadgeText}>
-                  ✓
-                </Text>
-
+              <View style={styles.successSmallBadge}>
+                <Image
+                  source={ASSETS.iconGear}
+                  style={styles.smallBadgeIconImg}
+                  resizeMode="contain"
+                />
               </View>
-
             </View>
-
-
-            {/* TITLE */}
 
             <Text style={styles.modalTitle}>
-              Kata Sandi Berhasil
-              {'\n'}
-              Disimpan!
+              Kata Sandi Berhasil{'\n'}Disimpan!
             </Text>
-
-
-            {/* DESCRIPTION */}
 
             <Text style={styles.modalDescription}>
-              Kata sandi akun perusahaan Anda telah
-              {'\n'}
-              berhasil diperbarui. Silakan gunakan kata
-              {'\n'}
-              sandi baru untuk masuk ke portal
-              {'\n'}
-              industri POLAR.
+              Kata sandi akun perusahaan Anda telah berhasil diperbarui. Silakan
+              gunakan kata sandi baru untuk masuk ke portal industri POLAR.
             </Text>
-
-
-            {/* LOGIN BUTTON */}
 
             <TouchableOpacity
               style={styles.modalButton}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
               onPress={() => {
-
                 setShowSuccess(false);
-
-                navigation.navigate(
-                  'LoginPerusahaan',
-                );
-
-              }}
-            >
-
+                navigation.navigate('LoginPerusahaan');
+              }}>
               <Text style={styles.modalButtonText}>
                 Masuk ke Akun Perusahaan
               </Text>
-
-              <Text style={styles.modalArrow}>
-                →
-              </Text>
-
+              <Image
+                source={ASSETS.iconArrowRight}
+                style={styles.modalArrowIcon}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
 
-
-            {/* MODAL FOOTER */}
-
-            <Text style={styles.modalFooter}>
-              ♧ Sesi Masuk Terenkripsi SSL 256-Bit • POLINELA
-            </Text>
-
+            <View style={styles.modalSecurityRow}>
+              <Image
+                source={ASSETS.iconShieldCheck}
+                style={styles.modalSecurityIconImg}
+                resizeMode="contain"
+              />
+              <Text style={styles.modalFooter}>
+                Sesi Masuk Terenkripsi SSL 256-Bit • POLINELA
+              </Text>
+            </View>
           </View>
-
         </View>
-
-      </Modal>
-
-    </SafeAreaView>
+      )}
+    </View>
   );
 }
 
-
-/* =============================================================
-   STYLES
-============================================================= */
-
 const styles = StyleSheet.create({
-
-  /* ============================================================
-     SAFE AREA
-  ============================================================ */
-
+  rootContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F8FC',
+    backgroundColor: COLORS.background,
   },
-
   keyboard: {
     flex: 1,
   },
-
   container: {
     flexGrow: 1,
-    paddingBottom: 35,
+    paddingBottom: 36,
   },
-
-
-  /* ============================================================
-     HEADER
-  ============================================================ */
 
   header: {
-    height: 102,
-
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 14,
     paddingHorizontal: 18,
-    paddingTop: 28,
-
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-
+    justifyContent: 'flex-start',
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#E4EBF1',
+    borderBottomColor: COLORS.border,
   },
-
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-
-    transform: [
-      {
-        translateY: 7,
-      },
-    ],
+    flex: 1,
   },
-
   backButton: {
-    width: 40,
-    height: 42,
-
-    justifyContent: 'center',
+    width: 34,
+    height: 34,
     alignItems: 'flex-start',
-
-    marginRight: 5,
-  },
-
-  backText: {
-    color: '#062D47',
-
-    fontSize: 38,
-    lineHeight: 42,
-
-    fontWeight: '300',
-
-    marginTop: -3,
-  },
-
-  headerTitle: {
-    color: '#062D47',
-
-    fontSize: 18,
-    fontWeight: '800',
-  },
-
-  headerIcon: {
-    width: 38,
-    height: 38,
-
-    borderRadius: 9,
-
-    backgroundColor: '#DCEEFF',
-
     justifyContent: 'center',
-    alignItems: 'center',
-
-    transform: [
-      {
-        translateY: 7,
-      },
-    ],
+    marginRight: 8,
   },
-
-  headerIconText: {
-    color: '#286083',
-
-    fontSize: 20,
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
+  },
+  headerTitle: {
+    color: COLORS.navy,
+    fontSize: 19,
     fontWeight: '800',
   },
-
-
-  /* ============================================================
-     CONTENT
-  ============================================================ */
 
   content: {
-    paddingHorizontal: 18,
-    paddingTop: 19,
-
+    paddingHorizontal: 16,
+    paddingTop: 18,
     alignItems: 'center',
   },
-
-
-  /* ============================================================
-     BADGE
-  ============================================================ */
 
   badge: {
-    backgroundColor: '#DDEEFF',
-
-    borderRadius: 17,
-
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.badgeBg,
+    borderRadius: 16,
     paddingHorizontal: 13,
-    paddingVertical: 7,
-
-    marginBottom: 15,
+    paddingVertical: 6,
+    gap: 6,
+    marginBottom: 18,
   },
-
+  badgeIcon: {
+    width: 13,
+    height: 13,
+    tintColor: COLORS.badgeText,
+  },
   badgeText: {
-    color: '#286083',
-
-    fontSize: 10,
-
+    color: COLORS.badgeText,
+    fontSize: 11,
     fontWeight: '800',
-
-    letterSpacing: 0.15,
+    letterSpacing: 0.3,
   },
 
-
-  /* ============================================================
-     PASSWORD LOGO ATAS
-  ============================================================ */
-
-  passwordLogoContainer: {
-    width: 92,
-    height: 92,
-
+  heroWrapper: {
+    width: 82,
+    height: 82,
     alignItems: 'center',
     justifyContent: 'center',
-
-    marginBottom: 12,
+    marginBottom: 14,
+    position: 'relative',
   },
-
-  passwordLogo: {
-    width: 92,
-    height: 92,
+  heroBox: {
+    width: 74,
+    height: 74,
+    borderRadius: 20,
+    backgroundColor: COLORS.heroBg,
+    borderWidth: 1,
+    borderColor: COLORS.heroBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-
-
-  /* ============================================================
-     TITLE
-  ============================================================ */
+  heroIcon: {
+    width: 34,
+    height: 34,
+    tintColor: COLORS.navyDeep,
+  },
+  heroKeyBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.navyDeep,
+    borderWidth: 2.5,
+    borderColor: COLORS.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroKeyIcon: {
+    width: 13,
+    height: 13,
+    tintColor: COLORS.white,
+  },
 
   title: {
-    color: '#062D47',
-
-    fontSize: 27,
-
-    fontWeight: '800',
-
+    color: COLORS.navy,
+    fontSize: 28,
+    lineHeight: 35,
+    fontWeight: '900',
     textAlign: 'center',
-
     marginBottom: 6,
   },
-
   subtitle: {
-    color: '#5F6F7D',
-
-    fontSize: 12,
-
-    lineHeight: 18,
-
+    color: COLORS.textSecondary,
+    fontSize: 13.5,
+    lineHeight: 20,
     textAlign: 'center',
-
-    marginBottom: 17,
+    marginBottom: 18,
+    paddingHorizontal: 8,
   },
-
-
-  /* ============================================================
-     FORM CARD
-  ============================================================ */
 
   card: {
     width: '100%',
-
-    backgroundColor: '#FFFFFF',
-
-    borderRadius: 13,
-
-    paddingHorizontal: 14,
-    paddingVertical: 15,
-
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    padding: 18,
     borderWidth: 1,
-    borderColor: '#E4EBF1',
+    borderColor: COLORS.border,
   },
-
-
-  /* ============================================================
-     LABEL + LOCK
-  ============================================================ */
 
   labelRow: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    marginBottom: 7,
+    gap: 7,
+    marginBottom: 8,
   },
-
-  label: {
-    color: '#173247',
-
-    fontSize: 13,
-
-    fontWeight: '800',
-
-    marginLeft: 7,
-  },
-
-
-  /* ============================================================
-     LOCK ICON
-     Hitam putih, hanya di samping label
-  ============================================================ */
-
-  lockIcon: {
+  labelIcon: {
     width: 16,
-    height: 18,
-
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-
-    position: 'relative',
+    height: 16,
+    tintColor: COLORS.navy,
   },
-
-  lockShackle: {
-    position: 'absolute',
-
-    top: 0,
-
-    width: 9,
-    height: 9,
-
-    borderWidth: 2,
-    borderColor: '#062D47',
-
-    borderBottomWidth: 0,
-
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
+  label: {
+    color: COLORS.navy,
+    fontSize: 14,
+    fontWeight: '800',
   },
-
-  lockBody: {
-    width: 14,
-    height: 11,
-
-    backgroundColor: '#062D47',
-
-    borderRadius: 2,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  lockKeyhole: {
-    width: 3,
-    height: 5,
-
-    borderRadius: 2,
-
-    backgroundColor: '#FFFFFF',
-  },
-
-
-  /* ============================================================
-     INPUT
-  ============================================================ */
 
   inputWrapper: {
-    height: 46,
-
-    borderRadius: 9,
-
-    backgroundColor: '#E6F1FF',
-
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: COLORS.inputBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    paddingLeft: 11,
-    paddingRight: 4,
-
-    marginBottom: 10,
+    paddingLeft: 14,
+    paddingRight: 8,
+    marginBottom: 12,
   },
-
   input: {
     flex: 1,
-
-    color: '#173247',
-
-    fontSize: 13,
-
+    color: COLORS.navy,
+    fontSize: 14,
     fontWeight: '500',
-
     paddingVertical: 0,
   },
 
-
-  /* ============================================================
-     EYE BUTTON
-  ============================================================ */
-
   eyeButton: {
-    width: 38,
-    height: 38,
-
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   eyeIcon: {
-    width: 23,
-    height: 18,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    position: 'relative',
+    width: 19,
+    height: 19,
+    tintColor: COLORS.textSecondary,
   },
-
-  eyeShape: {
-    width: 21,
-    height: 13,
-
-    borderWidth: 1.8,
-    borderColor: '#6E7D88',
-
-    borderRadius: 14,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  eyePupil: {
-    width: 5,
-    height: 5,
-
-    borderRadius: 3,
-
-    backgroundColor: '#6E7D88',
-  },
-
-  eyeSlash: {
-    position: 'absolute',
-
-    width: 25,
-    height: 2,
-
-    backgroundColor: '#6E7D88',
-
-    transform: [
-      {
-        rotate: '-40deg',
-      },
-    ],
-  },
-
-
-  /* ============================================================
-     STRENGTH
-  ============================================================ */
 
   strengthHeader: {
     flexDirection: 'row',
-
     justifyContent: 'space-between',
-
     alignItems: 'center',
-
-    marginBottom: 6,
+    marginBottom: 7,
   },
-
   strengthLabel: {
-    color: '#53616E',
-
-    fontSize: 10,
-
+    color: COLORS.textSecondary,
+    fontSize: 12,
     fontWeight: '600',
   },
-
+  strengthStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  strengthDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
   strengthValue: {
-    fontSize: 10,
-
+    fontSize: 12,
     fontWeight: '800',
   },
-
   strong: {
-    color: '#008C82',
+    color: COLORS.success,
   },
-
   weak: {
-    color: '#8A9AAA',
+    color: COLORS.textMuted,
   },
 
   strengthBars: {
     flexDirection: 'row',
-
-    marginBottom: 8,
+    gap: 6,
+    marginBottom: 12,
   },
-
   strengthBar: {
     flex: 1,
-
     height: 5,
-
     borderRadius: 3,
-
-    backgroundColor: '#D9E3EA',
-
-    marginHorizontal: 2,
+    backgroundColor: COLORS.inputBg,
   },
-
-  strengthActive: {
-    backgroundColor: '#286A8F',
-  },
-
-
-  /* ============================================================
-     REQUIREMENTS
-  ============================================================ */
 
   requirements: {
-    backgroundColor: '#E8F3FF',
-
-    borderRadius: 8,
-
-    paddingHorizontal: 9,
-    paddingVertical: 8,
-
-    marginBottom: 15,
+    backgroundColor: COLORS.inputBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
+    marginBottom: 16,
   },
-
-  requirement: {
-    color: '#173247',
-
-    fontSize: 10,
-
-    lineHeight: 19,
-  },
-
-  requirementPassed: {
-    color: '#173247',
-  },
-
-
-  /* ============================================================
-     CONFIRM INFO
-  ============================================================ */
-
-  confirmInfo: {
-    color: '#6E7A83',
-
-    fontSize: 10,
-
-    lineHeight: 15,
-
-    marginTop: 1,
-  },
-
-  confirmSuccess: {
-    color: '#286A8F',
-  },
-
-
-  /* ============================================================
-     SAVE BUTTON
-  ============================================================ */
-
-  saveButton: {
-    width: '100%',
-
-    height: 49,
-
-    borderRadius: 10,
-
-    backgroundColor: '#063452',
-
-    marginTop: 14,
-
+  requirementRow: {
     flexDirection: 'row',
-
+    alignItems: 'center',
+    gap: 8,
+  },
+  reqBadge: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
     alignItems: 'center',
     justifyContent: 'center',
-
-    elevation: 3,
   },
-
-  saveDisabled: {
-    opacity: 0.55,
+  reqBadgePassed: {
+    backgroundColor: COLORS.success,
+    borderColor: COLORS.success,
   },
-
-  saveText: {
-    color: '#FFFFFF',
-
-    fontSize: 13,
-
-    fontWeight: '800',
+  reqCheckIcon: {
+    width: 10,
+    height: 10,
   },
-
-  saveArrow: {
-    color: '#FFFFFF',
-
-    fontSize: 20,
-
-    marginLeft: 8,
-  },
-
-
-  /* ============================================================
-     CANCEL
-  ============================================================ */
-
-  cancelButton: {
-    marginTop: 14,
-
-    marginBottom: 15,
-  },
-
-  cancelText: {
-    color: '#286A8F',
-
+  requirement: {
+    flex: 1,
+    color: COLORS.textSecondary,
     fontSize: 12,
-
-    fontWeight: '700',
+    lineHeight: 17,
   },
-
-
-  /* ============================================================
-     FOOTER
-  ============================================================ */
-
-  footerBadge: {
-    backgroundColor: '#E1F0FC',
-
-    borderRadius: 16,
-
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-  },
-
-  footerText: {
-    color: '#60727E',
-
-    fontSize: 9,
-
+  requirementPassed: {
+    color: COLORS.navy,
     fontWeight: '600',
   },
 
+  confirmRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 2,
+  },
+  confirmInfoIcon: {
+    width: 14,
+    height: 14,
+    marginTop: 2,
+  },
+  confirmInfo: {
+    flex: 1,
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  confirmSuccess: {
+    color: COLORS.success,
+    fontWeight: '600',
+  },
 
-  /* ============================================================
-     SUCCESS MODAL
-  ============================================================ */
+  saveButton: {
+    width: '100%',
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: COLORS.navyDeep,
+    marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  saveDisabled: {
+    opacity: 0.55,
+  },
+  saveText: {
+    color: COLORS.white,
+    fontSize: 15.5,
+    fontWeight: '800',
+  },
+  saveArrowIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.white,
+  },
+
+  cancelButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 16,
+    marginBottom: 16,
+  },
+  cancelIcon: {
+    width: 15,
+    height: 15,
+    tintColor: COLORS.badgeText,
+  },
+  cancelText: {
+    color: COLORS.badgeText,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+
+  footerBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.heroBg,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 7,
+  },
+  footerIcon: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.textSecondary,
+  },
+  footerText: {
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
 
   modalOverlay: {
-    flex: 1,
-
-    backgroundColor: 'rgba(6, 45, 71, 0.45)',
-
-    justifyContent: 'center',
-
-    alignItems: 'center',
-
-    paddingHorizontal: 22,
-  },
-
-  modalCard: {
-    width: '100%',
-
-    maxWidth: 335,
-
-    backgroundColor: '#FFFFFF',
-
-    borderRadius: 18,
-
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-
-    alignItems: 'center',
-  },
-
-  successIconWrapper: {
-    width: 68,
-    height: 68,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    position: 'relative',
-
-    marginBottom: 12,
-  },
-
-  successCircle: {
-    width: 62,
-    height: 62,
-
-    borderRadius: 31,
-
-    backgroundColor: '#DCEEFF',
-
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  successCheck: {
-    width: 48,
-    height: 48,
-
-    borderRadius: 24,
-
-    backgroundColor: '#063452',
-
-    color: '#FFFFFF',
-
-    textAlign: 'center',
-
-    lineHeight: 48,
-
-    fontSize: 26,
-
-    fontWeight: '800',
-  },
-
-  successBadge: {
     position: 'absolute',
-
+    top: 0,
+    left: 0,
     right: 0,
     bottom: 0,
-
-    width: 21,
-    height: 21,
-
-    borderRadius: 11,
-
-    backgroundColor: '#286A8F',
-
-    borderWidth: 2,
-
-    borderColor: '#FFFFFF',
-
+    zIndex: 999,
+    elevation: 999,
+    backgroundColor: 'rgba(8, 42, 66, 0.56)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+  },
+  modalCard: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    borderRadius: 24,
+    paddingHorizontal: 22,
+    paddingTop: 28,
+    paddingBottom: 22,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    elevation: 20,
+  },
+  successIconOuter: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: COLORS.heroBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
+    position: 'relative',
+  },
+  successIconInner: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: COLORS.navyDeep,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  successBadgeText: {
-    color: '#FFFFFF',
-
-    fontSize: 10,
-
-    fontWeight: '800',
+  checkIconImg: {
+    width: 28,
+    height: 28,
+    tintColor: COLORS.white,
   },
-
+  successSmallBadge: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.badgeText,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2.5,
+    borderColor: COLORS.white,
+  },
+  smallBadgeIconImg: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.white,
+  },
   modalTitle: {
-    color: '#062D47',
-
+    color: COLORS.navy,
     fontSize: 22,
-
-    lineHeight: 27,
-
-    fontWeight: '800',
-
+    lineHeight: 28,
+    fontWeight: '900',
     textAlign: 'center',
-
     marginBottom: 10,
   },
-
   modalDescription: {
-    color: '#5F6F7D',
-
-    fontSize: 12,
-
-    lineHeight: 19,
-
+    color: COLORS.textSecondary,
+    fontSize: 13.5,
+    lineHeight: 20.5,
     textAlign: 'center',
-
-    marginBottom: 18,
+    marginBottom: 22,
+    paddingHorizontal: 4,
   },
-
   modalButton: {
     width: '100%',
-
-    height: 49,
-
-    borderRadius: 10,
-
-    backgroundColor: '#063452',
-
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: COLORS.navyDeep,
     flexDirection: 'row',
-
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
+    marginBottom: 14,
   },
-
   modalButtonText: {
-    color: '#FFFFFF',
-
-    fontSize: 12,
-
+    color: COLORS.white,
+    fontSize: 15,
     fontWeight: '800',
   },
-
-  modalArrow: {
-    color: '#FFFFFF',
-
-    fontSize: 19,
-
-    marginLeft: 7,
+  modalArrowIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.white,
   },
-
+  modalSecurityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  modalSecurityIconImg: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.textMuted,
+  },
   modalFooter: {
-    color: '#8A969E',
-
-    fontSize: 8.5,
-
-    marginTop: 12,
-
+    color: COLORS.textMuted,
+    fontSize: 12,
+    fontWeight: '500',
     textAlign: 'center',
   },
-
 });

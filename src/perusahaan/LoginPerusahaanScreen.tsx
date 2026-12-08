@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Image,
+  ImageSourcePropType,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -12,58 +14,71 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useAuth } from '../auth/AuthContext';
+
+const ASSETS: Record<string, ImageSourcePropType> = {
+  logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
+  iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
+  iconBuilding: require('../assets/loginPerusahaan/iconBuilding.png'),
+  iconMail: require('../assets/loginPerusahaan/iconMail.png'),
+  iconInfo: require('../assets/loginPerusahaan/iconInfoCircle.png'),
+  iconLock: require('../assets/loginPerusahaan/iconLock.png'),
+  iconEyeOpen: require('../assets/loginPerusahaan/iconEyeOpen.png'),
+  iconEyeOff: require('../assets/loginPerusahaan/iconEyeOff.png'),
+  iconCheck: require('../assets/loginPerusahaan/iconCheck.png'),
+  iconShieldCheck: require('../assets/loginPerusahaan/iconShieldCheck.png'),
+  iconArrowRight: require('../assets/loginPerusahaan/iconArrowRight.png'),
+};
+
+const COLORS = {
+  background: '#F4F7FA',
+  white: '#FFFFFF',
+  navy: '#082A42',
+  navyDeep: '#062D47',
+  textSecondary: '#586975',
+  textMuted: '#8FA0AC',
+  border: '#E6EEF4',
+  inputBg: '#EEF5FB',
+  inputBorder: '#DCEAF5',
+  badgeBg: '#E3EFF8',
+  badgeText: '#1D5F8A',
+  footerBg: '#EEF5FB',
+  footerBorder: '#DCEAF5',
+};
 
 type Props = {
   navigation: any;
 };
 
 const LoginPerusahaanScreen = ({ navigation }: Props) => {
-  const { login } = useAuth();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
+  const handleLogin = () => {
     if (!email.trim()) {
       Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
       return;
     }
+
     if (!password) {
       Alert.alert('Password Kosong', 'Silakan masukkan kata sandi.');
       return;
     }
 
-    try {
-      setLoading(true);
-      const user = await login(email.trim(), password, 'company');
-      if (user.role !== 'company') {
-        Alert.alert('Peran Tidak Sesuai', 'Akun ini bukan akun perusahaan.');
-        return;
-      }
-      navigation.reset({ index: 0, routes: [{ name: 'DashboardPerusahaan' }] });
-    } catch (error) {
-      Alert.alert('Login Gagal', error instanceof Error ? error.message : 'Tidak dapat terhubung ke server.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    setLoading(true);
 
-  // ============================================================
-  // LUPA PASSWORD
-  // ============================================================
+    // Dummy login sementara (belum tersambung ke backend/API)
+    setTimeout(() => {
+      setLoading(false);
+      navigation.navigate('DashboardPerusahaan');
+    }, 300);
+  };
 
   const handleForgotPassword = () => {
     navigation.navigate('LupaPasswordPerusahaan');
   };
-
-  // ============================================================
-  // REGISTER
-  // ============================================================
 
   const handleRegister = () => {
     navigation.navigate('RegistrasiPerusahaan');
@@ -71,1022 +86,489 @@ const LoginPerusahaanScreen = ({ navigation }: Props) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
-        backgroundColor="#FFFFFF"
+        backgroundColor={COLORS.white}
         translucent={false}
       />
 
       <KeyboardAvoidingView
         style={styles.keyboard}
-        behavior={
-          Platform.OS === 'ios'
-            ? 'padding'
-            : undefined
-        }
-      >
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Top Header */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+            activeOpacity={0.75}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Image
+              source={ASSETS.iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+
+          <View style={styles.logoRow}>
+            <Image
+              source={ASSETS.logoPolar}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.logoText}>POLAR</Text>
+          </View>
+        </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.container}
-        >
-
-          {/* ==================================================
-              HEADER
-          ================================================== */}
-
-          <View style={styles.header}>
-
-            {/* BACK */}
-
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={styles.backButton}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.backText}>
-                ‹
-              </Text>
-            </TouchableOpacity>
-
-
-            {/* LOGO POLAR */}
-
-            <View style={styles.logoRow}>
-
-              <View style={styles.logoBox}>
-                <Text style={styles.logoP}>
-                  P
-                </Text>
-              </View>
-
-              <Text style={styles.logoText}>
-                POLAR
-              </Text>
-
-            </View>
-
-
-            {/* HEADER RIGHT */}
-
-            <View style={styles.headerRight}>
-
-              <TouchableOpacity
-                style={styles.helpCircle}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.helpText}>
-                  ?
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.profileCircle}
-                activeOpacity={0.7}
-              >
-                <View style={styles.profileHead} />
-
-                <View style={styles.profileBody} />
-              </TouchableOpacity>
-
-            </View>
-
+          contentContainerStyle={styles.container}>
+          {/* Badge */}
+          <View style={styles.badge}>
+            <Image
+              source={ASSETS.iconBuilding}
+              style={styles.badgeIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.badgeText}>Mitra Perusahaan / Instansi</Text>
           </View>
 
+          {/* Title & Subtitle */}
+          <Text style={styles.title}>Login Perusahaan</Text>
+          <Text style={styles.subtitle}>
+            Selamat datang kembali! Masuk untuk mengelola lowongan magang,
+            rekrutmen kerja, dan kolaborasi talenta vokasi POLAR.
+          </Text>
 
-          {/* ==================================================
-              CONTENT
-          ================================================== */}
-
-          <View style={styles.content}>
-
-            {/* BADGE */}
-
-            <View style={styles.badge}>
-
-              <Text style={styles.badgeIcon}>
-                🏢
-              </Text>
-
-              <Text style={styles.badgeText}>
-                Mitra Perusahaan / Instansi
-              </Text>
-
+          {/* Form Card */}
+          <View style={styles.loginCard}>
+            {/* Email Perusahaan */}
+            <Text style={styles.label}>Email Perusahaan</Text>
+            <View style={styles.inputWrapper}>
+              <Image
+                source={ASSETS.iconMail}
+                style={styles.inputIcon}
+                resizeMode="contain"
+              />
+              <TextInput
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="nama@perusahaan.com"
+                placeholderTextColor={COLORS.textMuted}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!loading}
+              />
             </View>
 
-
-            {/* TITLE */}
-
-            <Text style={styles.title}>
-              Login Perusahaan
-            </Text>
-
-
-            {/* SUBTITLE */}
-
-            <Text style={styles.subtitle}>
-              Selamat datang kembali! Masuk untuk
-              mengelola lowongan magang, rekrutmen
-              kerja, dan kolaborasi talenta vokasi
-              POLAR.
-            </Text>
-
-
-            {/* ==================================================
-                LOGIN CARD
-            ================================================== */}
-
-            <View style={styles.loginCard}>
-
-              {/* EMAIL */}
-
-              <Text style={styles.label}>
-                Email Perusahaan
+            <View style={styles.helperRow}>
+              <Image
+                source={ASSETS.iconInfo}
+                style={styles.helperIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.helperText}>
+                Gunakan email perusahaan resmi yang telah terdaftar.
               </Text>
+            </View>
 
-              <View style={styles.inputWrapper}>
-
-                <Text style={styles.inputIcon}>
-                  ✉
-                </Text>
-
-                <TextInput
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="nama@perusahaan.com"
-                  placeholderTextColor="#8A9BAA"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
+            {/* Kata Sandi */}
+            <Text style={[styles.label, styles.passwordLabel]}>Kata Sandi</Text>
+            <View style={styles.inputWrapper}>
+              <Image
+                source={ASSETS.iconLock}
+                style={styles.inputIcon}
+                resizeMode="contain"
+              />
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Masukkan kata sandi"
+                placeholderTextColor={COLORS.textMuted}
+                secureTextEntry={!showPassword}
+                editable={!loading}
+              />
+              <TouchableOpacity
+                style={styles.eyeButton}
+                onPress={() => setShowPassword(prev => !prev)}
+                activeOpacity={0.75}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Image
+                  source={
+                    showPassword ? ASSETS.iconEyeOff : ASSETS.iconEyeOpen
+                  }
+                  style={styles.eyeIcon}
+                  resizeMode="contain"
                 />
+              </TouchableOpacity>
+            </View>
 
-              </View>
-
-
-              {/* EMAIL INFO */}
-
-              <View style={styles.helperRow}>
-
-                <Text style={styles.helperIcon}>
-                  ⓘ
-                </Text>
-
-                <Text style={styles.helperText}>
-                  Gunakan email perusahaan resmi
-                  yang telah terdaftar.
-                </Text>
-
-              </View>
-
-
-              {/* PASSWORD */}
-
-              <Text
-                style={[
-                  styles.label,
-                  {
-                    marginTop: 12,
-                  },
-                ]}
-              >
-                Kata Sandi
-              </Text>
-
-              <View style={styles.inputWrapper}>
-
-                {/* LOCK */}
-
-                <View style={styles.lockContainer}>
-
-                  <View style={styles.lockShackle} />
-
-                  <View style={styles.lockBody} />
-
+            {/* Options Row */}
+            <View style={styles.optionsRow}>
+              <TouchableOpacity
+                style={styles.rememberRow}
+                onPress={() => setRememberMe(prev => !prev)}
+                activeOpacity={0.75}>
+                <View
+                  style={[
+                    styles.checkbox,
+                    rememberMe && styles.checkboxChecked,
+                  ]}>
+                  {rememberMe && (
+                    <Image
+                      source={ASSETS.iconCheck}
+                      style={styles.checkMarkIcon}
+                      resizeMode="contain"
+                    />
+                  )}
                 </View>
-
-
-                <TextInput
-                  style={styles.input}
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Masukkan kata sandi"
-                  placeholderTextColor="#8A9BAA"
-                  secureTextEntry={!showPassword}
-                />
-
-
-                {/* EYE */}
-
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() =>
-                    setShowPassword(!showPassword)
-                  }
-                  activeOpacity={0.7}
-                >
-
-                  <View style={styles.eye}>
-
-                    <View style={styles.eyeOuter}>
-
-                      <View style={styles.eyeInner} />
-
-                    </View>
-
-                    {!showPassword && (
-                      <View style={styles.eyeSlash} />
-                    )}
-
-                  </View>
-
-                </TouchableOpacity>
-
-              </View>
-
-
-              {/* ==================================================
-                  OPTIONS
-              ================================================== */}
-
-              <View style={styles.optionsRow}>
-
-                {/* INGAT SAYA */}
-
-                <TouchableOpacity
-                  style={styles.rememberRow}
-                  onPress={() =>
-                    setRememberMe(!rememberMe)
-                  }
-                  activeOpacity={0.7}
-                >
-
-                  <View
-                    style={[
-                      styles.checkbox,
-                      rememberMe &&
-                      styles.checkboxChecked,
-                    ]}
-                  >
-
-                    {rememberMe && (
-                      <Text style={styles.checkMark}>
-                        ✓
-                      </Text>
-                    )}
-
-                  </View>
-
-                  <Text style={styles.rememberText}>
-                    Ingat saya
-                  </Text>
-
-                </TouchableOpacity>
-
-
-                {/* LUPA PASSWORD */}
-
-                <TouchableOpacity
-                  onPress={handleForgotPassword}
-                  activeOpacity={0.7}
-                >
-
-                  <Text style={styles.forgotText}>
-                    Lupa kata sandi?
-                  </Text>
-
-                </TouchableOpacity>
-
-              </View>
-
-
-              {/* ==================================================
-                  LOGIN BUTTON
-              ================================================== */}
-
-              <TouchableOpacity
-                style={[
-                  styles.loginButton,
-                  loading &&
-                  styles.loginButtonDisabled,
-                ]}
-                onPress={handleLogin}
-                disabled={loading}
-                activeOpacity={0.8}
-              >
-
-                <Text style={styles.loginButtonText}>
-                  {loading
-                    ? 'Memproses...'
-                    : 'Masuk'}
-                </Text>
-
-                {!loading && (
-                  <Text style={styles.loginArrow}>
-                    →
-                  </Text>
-                )}
-
+                <Text style={styles.rememberText}>Ingat saya</Text>
               </TouchableOpacity>
 
+              <TouchableOpacity
+                onPress={handleForgotPassword}
+                activeOpacity={0.75}>
+                <Text style={styles.forgotText}>Lupa kata sandi?</Text>
+              </TouchableOpacity>
             </View>
 
-
-            {/* ==================================================
-                REGISTER
-            ================================================== */}
-
-            <View style={styles.registerRow}>
-
-              <Text style={styles.registerText}>
-                Belum punya akun mitra?{' '}
+            {/* Login Button */}
+            <TouchableOpacity
+              style={[
+                styles.loginButton,
+                loading && styles.loginButtonDisabled,
+              ]}
+              onPress={handleLogin}
+              disabled={loading}
+              activeOpacity={0.82}>
+              <Text style={styles.loginButtonText}>
+                {loading ? 'Memproses...' : 'Masuk'}
               </Text>
-
-              <TouchableOpacity
-                onPress={handleRegister}
-                activeOpacity={0.7}
-              >
-
-                <Text style={styles.registerLink}>
-                  Daftar sekarang
-                </Text>
-
-              </TouchableOpacity>
-
-            </View>
-
-
-            {/* ==================================================
-                FOOTER
-            ================================================== */}
-
-            <View style={styles.footerCard}>
-
-              <View style={styles.footerIcon}>
-
-                <Text style={styles.footerCheck}>
-                  ✓
-                </Text>
-
-              </View>
-
-              <View style={styles.footerContent}>
-
-                <Text style={styles.footerTitle}>
-                  Portal Kemitraan Resmi
-                </Text>
-
-                <Text style={styles.footerText}>
-                  Dikelola dan diverifikasi oleh
-                  Bagian Kerjasama & Pusat Karier
-                  Politeknik Negeri Lampung
-                  (POLINELA).
-                </Text>
-
-              </View>
-
-            </View>
-
+              {!loading && (
+                <Image
+                  source={ASSETS.iconArrowRight}
+                  style={styles.loginArrowIcon}
+                  resizeMode="contain"
+                />
+              )}
+            </TouchableOpacity>
           </View>
 
+          {/* Register Link */}
+          <View style={styles.registerRow}>
+            <Text style={styles.registerText}>Belum punya akun mitra? </Text>
+            <TouchableOpacity onPress={handleRegister} activeOpacity={0.75}>
+              <Text style={styles.registerLink}>Daftar sekarang</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Official Portal Footer */}
+          <View style={styles.footerCard}>
+            <View style={styles.footerIconBox}>
+              <Image
+                source={ASSETS.iconShieldCheck}
+                style={styles.footerIconImg}
+                resizeMode="contain"
+              />
+            </View>
+
+            <View style={styles.footerContent}>
+              <Text style={styles.footerTitle}>Portal Kemitraan Resmi</Text>
+              <Text style={styles.footerText}>
+                Dikelola dan diverifikasi oleh Bagian Kerjasama & Pusat Karier
+                Politeknik Negeri Lampung (POLINELA).
+              </Text>
+            </View>
+          </View>
         </ScrollView>
-
       </KeyboardAvoidingView>
-
     </SafeAreaView>
   );
 };
 
-
-/* ================================================================
-   STYLES
-================================================================ */
-
 const styles = StyleSheet.create({
-
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.background,
   },
-
   keyboard: {
     flex: 1,
   },
-
   container: {
     flexGrow: 1,
-    paddingBottom: 25,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 28,
   },
-
-
-  /* ==============================================================
-     HEADER
-  ============================================================== */
 
   header: {
-    height: 102,
-
-    paddingHorizontal: 20,
-    paddingTop: 30,
-    paddingBottom: 12,
-
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 14,
+    paddingHorizontal: 18,
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-
-    backgroundColor: '#FFFFFF',
-
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#E7EDF2',
+    borderBottomColor: COLORS.border,
   },
-
   backButton: {
-    width: 42,
-    height: 38,
-
+    width: 32,
+    height: 34,
     justifyContent: 'center',
     alignItems: 'flex-start',
-
-    marginBottom: 1,
+    marginRight: 8,
   },
-
-  backText: {
-    color: '#062D47',
-
-    fontSize: 40,
-    lineHeight: 42,
-
-    fontWeight: '300',
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
   },
-
   logoRow: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    marginBottom: 2,
+    gap: 10,
   },
-
-  logoBox: {
-    width: 30,
-    height: 30,
-
-    borderRadius: 8,
-
-    backgroundColor: '#062D47',
-
-    justifyContent: 'center',
-    alignItems: 'center',
+  logoImage: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
   },
-
-  logoP: {
-    color: '#FFFFFF',
-
-    fontSize: 19,
-
-    fontWeight: '900',
-  },
-
   logoText: {
-    marginLeft: 7,
-
-    color: '#062D47',
-
-    fontSize: 20,
-
+    color: COLORS.navy,
+    fontSize: 20.5,
     fontWeight: '900',
-
-    letterSpacing: 0.4,
-  },
-
-  headerRight: {
-    flexDirection: 'row',
-
-    alignItems: 'center',
-
-    marginBottom: 1,
-  },
-
-  helpCircle: {
-    width: 27,
-    height: 27,
-
-    borderRadius: 14,
-
-    borderWidth: 1.5,
-    borderColor: '#8A9BAA',
-
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    marginRight: 10,
-  },
-
-  helpText: {
-    color: '#687B89',
-
-    fontSize: 15,
-
-    fontWeight: '800',
-  },
-
-  profileCircle: {
-    width: 35,
-    height: 35,
-
-    borderRadius: 18,
-
-    backgroundColor: '#062D47',
-
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    overflow: 'hidden',
-  },
-
-  profileHead: {
-    width: 9,
-    height: 9,
-
-    borderRadius: 5,
-
-    backgroundColor: '#FFFFFF',
-
-    marginBottom: 2,
-  },
-
-  profileBody: {
-    width: 17,
-    height: 9,
-
-    borderRadius: 6,
-
-    backgroundColor: '#FFFFFF',
-  },
-
-
-  /* ==============================================================
-     CONTENT
-  ============================================================== */
-
-  content: {
-    paddingHorizontal: 20,
-
-    paddingTop: 18,
+    letterSpacing: 0.3,
   },
 
   badge: {
     alignSelf: 'flex-start',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    backgroundColor: '#E5F3FC',
-
-    borderRadius: 18,
-
-    paddingHorizontal: 11,
+    backgroundColor: COLORS.badgeBg,
+    borderRadius: 16,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-
+    gap: 6,
     marginBottom: 12,
   },
-
   badgeIcon: {
-    fontSize: 13,
-
-    marginRight: 6,
+    width: 14,
+    height: 14,
+    tintColor: COLORS.badgeText,
   },
-
   badgeText: {
-    color: '#286184',
-
-    fontSize: 11,
-
+    color: COLORS.badgeText,
+    fontSize: 12,
     fontWeight: '700',
   },
 
   title: {
-    color: '#062D47',
-
-    fontSize: 25,
-
+    color: COLORS.navy,
+    fontSize: 28,
     fontWeight: '900',
-
     marginBottom: 6,
   },
-
   subtitle: {
-    color: '#596771',
-
-    fontSize: 13,
-
-    lineHeight: 19,
-
-    marginBottom: 17,
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 18,
   },
-
-
-  /* ==============================================================
-     LOGIN CARD
-  ============================================================== */
 
   loginCard: {
-    backgroundColor: '#FFFFFF',
-
+    backgroundColor: COLORS.white,
     borderRadius: 18,
-
     padding: 18,
-
     borderWidth: 1,
-
-    borderColor: '#E4EBF1',
+    borderColor: COLORS.border,
   },
-
   label: {
-    color: '#062D47',
-
+    color: COLORS.navy,
     fontSize: 14,
-
     fontWeight: '800',
-
     marginBottom: 8,
   },
-
+  passwordLabel: {
+    marginTop: 14,
+  },
   inputWrapper: {
-    height: 51,
-
+    height: 50,
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    backgroundColor: '#F4F8FC',
-
+    backgroundColor: COLORS.inputBg,
     borderWidth: 1,
-
-    borderColor: '#E2EAF0',
-
-    borderRadius: 11,
-
+    borderColor: COLORS.inputBorder,
+    borderRadius: 12,
     paddingHorizontal: 13,
+    gap: 10,
   },
-
   inputIcon: {
-    color: '#7B8D9A',
-
-    fontSize: 18,
-
-    width: 25,
-
-    marginRight: 7,
+    width: 17,
+    height: 17,
+    tintColor: COLORS.textSecondary,
   },
-
   input: {
     flex: 1,
-
-    height: 50,
-
-    color: '#062D47',
-
+    height: 48,
+    color: COLORS.navy,
     fontSize: 14,
+    fontWeight: '500',
+    paddingVertical: 0,
   },
-
-
-  /* ==============================================================
-     HELPER
-  ============================================================== */
 
   helperRow: {
     flexDirection: 'row',
-
     alignItems: 'flex-start',
-
     marginTop: 7,
+    gap: 6,
   },
-
   helperIcon: {
-    color: '#8A9BAA',
-
-    fontSize: 13,
-
-    marginRight: 5,
+    width: 14,
+    height: 14,
+    marginTop: 1,
+    tintColor: COLORS.textMuted,
   },
-
   helperText: {
     flex: 1,
-
-    color: '#8A9BAA',
-
-    fontSize: 10.5,
-
-    lineHeight: 15,
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
   },
-
-
-  /* ==============================================================
-     LOCK
-  ============================================================== */
-
-  lockContainer: {
-    width: 22,
-    height: 22,
-
-    justifyContent: 'center',
-
-    alignItems: 'center',
-
-    marginRight: 6,
-  },
-
-  lockShackle: {
-    width: 10,
-    height: 8,
-
-    borderWidth: 1.8,
-
-    borderColor: '#7B8D9A',
-
-    borderBottomWidth: 0,
-
-    borderTopLeftRadius: 5,
-
-    borderTopRightRadius: 5,
-  },
-
-  lockBody: {
-    width: 16,
-    height: 11,
-
-    backgroundColor: '#7B8D9A',
-
-    borderRadius: 2,
-  },
-
-
-  /* ==============================================================
-     EYE
-  ============================================================== */
 
   eyeButton: {
-    padding: 5,
+    padding: 4,
   },
-
-  eye: {
-    width: 25,
+  eyeIcon: {
+    width: 19,
     height: 19,
-
-    justifyContent: 'center',
-
-    alignItems: 'center',
+    tintColor: COLORS.textSecondary,
   },
-
-  eyeOuter: {
-    width: 20,
-    height: 12,
-
-    borderWidth: 1.8,
-
-    borderColor: '#7B8D9A',
-
-    borderRadius: 10,
-
-    justifyContent: 'center',
-
-    alignItems: 'center',
-  },
-
-  eyeInner: {
-    width: 5,
-    height: 5,
-
-    borderRadius: 3,
-
-    backgroundColor: '#7B8D9A',
-  },
-
-  eyeSlash: {
-    position: 'absolute',
-
-    width: 2,
-    height: 22,
-
-    backgroundColor: '#7B8D9A',
-
-    transform: [
-      {
-        rotate: '45deg',
-      },
-    ],
-  },
-
-
-  /* ==============================================================
-     OPTIONS
-  ============================================================== */
 
   optionsRow: {
     flexDirection: 'row',
-
     justifyContent: 'space-between',
-
     alignItems: 'center',
-
-    marginTop: 15,
-
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 18,
   },
-
   rememberRow: {
     flexDirection: 'row',
-
     alignItems: 'center',
+    gap: 8,
   },
-
   checkbox: {
-    width: 19,
-    height: 19,
-
-    borderRadius: 5,
-
+    width: 20,
+    height: 20,
+    borderRadius: 6,
     borderWidth: 1.5,
-
-    borderColor: '#8A9BAA',
-
+    borderColor: COLORS.inputBorder,
+    backgroundColor: COLORS.inputBg,
     justifyContent: 'center',
-
     alignItems: 'center',
-
-    marginRight: 8,
   },
-
   checkboxChecked: {
-    backgroundColor: '#062D47',
-
-    borderColor: '#062D47',
+    backgroundColor: COLORS.navyDeep,
+    borderColor: COLORS.navyDeep,
   },
-
-  checkMark: {
-    color: '#FFFFFF',
-
-    fontSize: 12,
-
-    fontWeight: '900',
+  checkMarkIcon: {
+    width: 12,
+    height: 12,
+    tintColor: COLORS.white,
   },
-
   rememberText: {
-    color: '#596771',
-
-    fontSize: 12,
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    fontWeight: '500',
   },
-
   forgotText: {
-    color: '#286184',
-
-    fontSize: 12,
-
+    color: COLORS.badgeText,
+    fontSize: 13,
     fontWeight: '800',
   },
 
-
-  /* ==============================================================
-     LOGIN BUTTON
-  ============================================================== */
-
   loginButton: {
-    height: 51,
-
-    borderRadius: 11,
-
-    backgroundColor: '#062D47',
-
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: COLORS.navyDeep,
     flexDirection: 'row',
-
     justifyContent: 'center',
-
     alignItems: 'center',
+    gap: 8,
   },
-
   loginButtonDisabled: {
     opacity: 0.65,
   },
-
   loginButtonText: {
-    color: '#FFFFFF',
-
-    fontSize: 16,
-
+    color: COLORS.white,
+    fontSize: 15.5,
     fontWeight: '800',
   },
-
-  loginArrow: {
-    color: '#FFFFFF',
-
-    fontSize: 22,
-
-    fontWeight: '900',
-
-    marginLeft: 9,
+  loginArrowIcon: {
+    width: 17,
+    height: 17,
+    tintColor: COLORS.white,
   },
-
-
-  /* ==============================================================
-     REGISTER
-  ============================================================== */
 
   registerRow: {
     flexDirection: 'row',
-
     justifyContent: 'center',
-
     alignItems: 'center',
-
-    marginTop: 17,
-
-    marginBottom: 17,
+    marginTop: 18,
+    marginBottom: 18,
   },
-
   registerText: {
-    color: '#596771',
-
-    fontSize: 12,
+    color: COLORS.textSecondary,
+    fontSize: 13,
   },
-
   registerLink: {
-    color: '#062D47',
-
-    fontSize: 12,
-
+    color: COLORS.navy,
+    fontSize: 13,
     fontWeight: '900',
   },
-
-
-  /* ==============================================================
-     FOOTER
-  ============================================================== */
 
   footerCard: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    backgroundColor: '#EBF4FA',
-
+    backgroundColor: COLORS.footerBg,
     borderRadius: 16,
-
+    borderWidth: 1,
+    borderColor: COLORS.footerBorder,
     padding: 14,
+    gap: 12,
   },
-
-  footerIcon: {
+  footerIconBox: {
     width: 42,
     height: 42,
-
     borderRadius: 21,
-
-    backgroundColor: '#FFFFFF',
-
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-
-    borderColor: '#D2E4F0',
-
+    borderColor: COLORS.inputBorder,
     justifyContent: 'center',
-
     alignItems: 'center',
-
-    marginRight: 12,
   },
-
-  footerCheck: {
-    color: '#062D47',
-
-    fontSize: 19,
-
-    fontWeight: '900',
+  footerIconImg: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.navy,
   },
-
   footerContent: {
     flex: 1,
   },
-
   footerTitle: {
-    color: '#062D47',
-
-    fontSize: 13,
-
-    fontWeight: '900',
-
+    color: COLORS.navy,
+    fontSize: 13.5,
+    fontWeight: '800',
     marginBottom: 3,
   },
-
   footerText: {
-    color: '#596771',
-
-    fontSize: 10.5,
-
-    lineHeight: 15,
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
   },
-
 });
 
 export default LoginPerusahaanScreen;

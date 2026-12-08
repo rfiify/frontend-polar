@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import {
   Alert,
+  Image,
   Modal,
   Platform,
   SafeAreaView,
@@ -13,7 +14,20 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { authService } from '../services/authService';
+
+/* ============================================================
+   ASSETS
+============================================================ */
+
+const iconBack = require('../assets/klien/loginKlien/iconBack.png');
+const iconClient = require('../assets/klien/loginKlien/iconClient.png');
+const iconVerifikasi = require('../assets/klien/loginKlien/iconVerifikasi.png');
+const iconEmail = require('../assets/klien/loginKlien/iconEmail.png');
+const iconHourglass = require('../assets/klien/loginKlien/iconHourglass.png');
+const iconArrowRight = require('../assets/klien/loginKlien/iconArrowRight.png');
+const iconResend = require('../assets/klien/loginKlien/iconResend.png');
+const iconSecurity = require('../assets/klien/loginKlien/iconSecurity.png');
+const iconSuccess = require('../assets/klien/loginKlien/iconSuccess.png');
 
 type Props = {
   navigation: any;
@@ -24,7 +38,10 @@ export default function VerifikasiOTPRegistrasiKlien({
   navigation,
   route,
 }: Props) {
-  const email = route?.params?.email || '';
+  const email =
+    route?.params?.email || 'klien@bisnis.com';
+  const demoMode = route?.params?.demoMode === true;
+  const demoOtpCode = route?.params?.otpCode || '123456';
 
   const [otp, setOtp] = useState([
     '',
@@ -148,35 +165,47 @@ export default function VerifikasiOTPRegistrasiKlien({
      VERIFY OTP
   ============================================================ */
 
-  const handleVerify = async () => {
+  const handleVerify = () => {
     const code = otp.join('');
+
     if (code.length !== 6) {
-      Alert.alert('Kode OTP Belum Lengkap', 'Silakan masukkan 6 digit kode OTP.');
       return;
     }
-    try {
-      await authService.verifyOtp(email, code);
-      setShowSuccess(true);
-    } catch (error: any) {
-      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
+
+    if (demoMode && code !== demoOtpCode) {
+      Alert.alert(
+        'Kode OTP Demo Salah',
+        `Gunakan kode demo ${demoOtpCode}.`,
+      );
+      return;
     }
+
+    setShowSuccess(true);
   };
 
   /* ============================================================
      RESEND OTP
   ============================================================ */
 
-  const handleResend = async () => {
-    if (seconds > 0) return;
-    try {
-      await authService.resendOtp(email);
-      setOtp(['', '', '', '', '', '']);
-      setSeconds(299);
-      setTimeout(() => inputRefs.current[0]?.focus(), 100);
-      Alert.alert('OTP dikirim ulang', 'Kode OTP baru telah dikirim ke email Anda.');
-    } catch (error: any) {
-      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
+  const handleResend = () => {
+    if (seconds > 0) {
+      return;
     }
+
+    setOtp([
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    setSeconds(299);
+
+    setTimeout(() => {
+      inputRefs.current[0]?.focus();
+    }, 100);
   };
 
   return (
@@ -204,9 +233,11 @@ export default function VerifikasiOTPRegistrasiKlien({
               navigation.goBack()
             }>
 
-            <Text style={styles.backArrow}>
-              ←
-            </Text>
+            <Image
+              source={iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
 
           </TouchableOpacity>
 
@@ -217,15 +248,11 @@ export default function VerifikasiOTPRegistrasiKlien({
           <View
             style={styles.headerClientBadge}>
 
-            <View
-              style={styles.headerClientIcon}>
-              <Text
-                style={
-                  styles.headerClientIconText
-                }>
-                ▣
-              </Text>
-            </View>
+            <Image
+              source={iconClient}
+              style={styles.headerClientIcon}
+              resizeMode="contain"
+            />
 
             <Text
               style={styles.headerClientText}>
@@ -271,55 +298,11 @@ export default function VerifikasiOTPRegistrasiKlien({
 
           <View style={styles.mainIconArea}>
 
-            <View style={styles.mainIconGlow}>
-
-              <View style={styles.envelopeIcon}>
-
-                <View
-                  style={
-                    styles.envelopeDiagonalLeft
-                  }
-                />
-
-                <View
-                  style={
-                    styles.envelopeDiagonalRight
-                  }
-                />
-
-                <View
-                  style={
-                    styles.envelopeCheckContainer
-                  }>
-
-                  <Text
-                    style={
-                      styles.envelopeCheck
-                    }>
-                    ✓
-                  </Text>
-
-                </View>
-
-              </View>
-
-            </View>
-
-            {/* SHIELD */}
-
-            <View style={styles.shieldBadge}>
-
-              <Text
-                style={styles.shieldSymbol}>
-                ♢
-              </Text>
-
-              <Text
-                style={styles.shieldCheck}>
-                ✓
-              </Text>
-
-            </View>
+            <Image
+              source={iconVerifikasi}
+              style={styles.mainVerificationIcon}
+              resizeMode="contain"
+            />
 
           </View>
 
@@ -345,9 +328,11 @@ export default function VerifikasiOTPRegistrasiKlien({
 
             <View style={styles.emailIconBox}>
 
-              <Text style={styles.emailIcon}>
-                ▤
-              </Text>
+              <Image
+                source={iconEmail}
+                style={styles.emailIcon}
+                resizeMode="contain"
+              />
 
             </View>
 
@@ -367,9 +352,11 @@ export default function VerifikasiOTPRegistrasiKlien({
 
             <View style={styles.timerBadge}>
 
-              <Text style={styles.timerIcon}>
-                ◷
-              </Text>
+              <Image
+                source={iconHourglass}
+                style={styles.timerIcon}
+                resizeMode="contain"
+              />
 
               <Text style={styles.timerText}>
                 {formatTime()}
@@ -454,9 +441,11 @@ export default function VerifikasiOTPRegistrasiKlien({
 
           <View style={styles.securityRow}>
 
-            <Text style={styles.securityIcon}>
-              ♢
-            </Text>
+            <Image
+              source={iconSecurity}
+              style={styles.securityIcon}
+              resizeMode="contain"
+            />
 
             <Text style={styles.securityText}>
               Jangan bagikan kode verifikasi ini
@@ -469,6 +458,14 @@ export default function VerifikasiOTPRegistrasiKlien({
               VERIFY BUTTON
           ================================================== */}
 
+          {demoMode && (
+            <View style={styles.demoHint}>
+              <Text style={styles.demoHintText}>
+                DEMO MODE • Kode OTP: 123456
+              </Text>
+            </View>
+          )}
+
           <TouchableOpacity
             style={styles.verifyButton}
             activeOpacity={0.85}
@@ -479,10 +476,11 @@ export default function VerifikasiOTPRegistrasiKlien({
               Verifikasi & Selesai
             </Text>
 
-            <Text
-              style={styles.verifyButtonArrow}>
-              →
-            </Text>
+            <Image
+              source={iconArrowRight}
+              style={styles.verifyButtonArrow}
+              resizeMode="contain"
+            />
 
           </TouchableOpacity>
 
@@ -509,14 +507,24 @@ export default function VerifikasiOTPRegistrasiKlien({
               disabled={seconds > 0}
               onPress={handleResend}>
 
-              <Text
-                style={[
-                  styles.resendLink,
-                  seconds > 0 &&
-                  styles.resendDisabled,
-                ]}>
-                Kirim Ulang Sekarang
-              </Text>
+              <View style={styles.resendLinkContainer}>
+
+                <Image
+                  source={iconResend}
+                  style={styles.resendIcon}
+                  resizeMode="contain"
+                />
+
+                <Text
+                  style={[
+                    styles.resendLink,
+                    seconds > 0 &&
+                    styles.resendDisabled,
+                  ]}>
+                  Kirim Ulang Sekarang
+                </Text>
+
+              </View>
 
             </TouchableOpacity>
 
@@ -527,6 +535,12 @@ export default function VerifikasiOTPRegistrasiKlien({
           ================================================== */}
 
           <View style={styles.footer}>
+
+            <Image
+              source={iconSecurity}
+              style={styles.footerIcon}
+              resizeMode="contain"
+            />
 
             <Text style={styles.footerText}>
               Data terenkripsi & transaksi terlindungi Escrow POLAR •
@@ -563,40 +577,11 @@ export default function VerifikasiOTPRegistrasiKlien({
             <View
               style={styles.successIconArea}>
 
-              <View
-                style={
-                  styles.successIconCircle
-                }>
-
-                <View
-                  style={
-                    styles.successInnerCircle
-                  }>
-
-                  <Text
-                    style={
-                      styles.successCheck
-                    }>
-                    ✓
-                  </Text>
-
-                </View>
-
-              </View>
-
-              <View
-                style={
-                  styles.successClientBadge
-                }>
-
-                <Text
-                  style={
-                    styles.successClientIcon
-                  }>
-                  ▣
-                </Text>
-
-              </View>
+              <Image
+                source={iconSuccess}
+                style={styles.successIcon}
+                resizeMode="contain"
+              />
 
             </View>
 
@@ -628,22 +613,31 @@ export default function VerifikasiOTPRegistrasiKlien({
               activeOpacity={0.85}
               onPress={() => {
                 setShowSuccess(false);
-                navigation.navigate('LoginKlien');
+
+                if (demoMode) {
+                  navigation.reset({
+                    index: 0,
+                    routes: [{name: 'DashboardKlien'}],
+                  });
+                } else {
+                  navigation.navigate('LoginKlien');
+                }
               }}>
 
               <Text
                 style={
                   styles.successButtonText
                 }>
-                Lanjutkan ke Halaman Login
+                {demoMode
+                  ? 'Masuk ke Dashboard Demo'
+                  : 'Lanjutkan ke Halaman Login'}
               </Text>
 
-              <Text
-                style={
-                  styles.successButtonArrow
-                }>
-                →
-              </Text>
+              <Image
+                source={iconArrowRight}
+                style={styles.successButtonArrow}
+                resizeMode="contain"
+              />
 
             </TouchableOpacity>
 
@@ -652,12 +646,11 @@ export default function VerifikasiOTPRegistrasiKlien({
             <View
               style={styles.successFooter}>
 
-              <Text
-                style={
-                  styles.successFooterIcon
-                }>
-                ♙
-              </Text>
+              <Image
+                source={iconSecurity}
+                style={styles.successFooterIcon}
+                resizeMode="contain"
+              />
 
               <Text
                 style={
@@ -713,10 +706,6 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 17,
 
-    /*
-      Header diturunkan agar tidak terlalu dekat
-      dengan jam/status bar.
-    */
     paddingTop:
       Platform.OS === 'android'
         ? 25
@@ -724,8 +713,6 @@ const styles = StyleSheet.create({
 
     paddingBottom: 14,
   },
-
-  /* PANAH KEMBALI */
 
   backButton: {
     width: 46,
@@ -735,31 +722,15 @@ const styles = StyleSheet.create({
     marginBottom: 1,
   },
 
-  backArrow: {
-    color: '#102E43',
-
-    /*
-      Dibesarkan + ditebalkan
-      sesuai permintaan.
-    */
-    fontSize: 34,
-    fontWeight: '900',
-
-    lineHeight: 38,
-
-    includeFontPadding: false,
+  backIcon: {
+    width: 22,
+    height: 22,
   },
 
   headerTitle: {
     color: '#102D40',
-
-    /*
-      Sedikit lebih besar
-      dari sebelumnya.
-    */
     fontSize: 20,
     fontWeight: '900',
-
     marginLeft: 2,
     marginBottom: 3,
   },
@@ -782,19 +753,9 @@ const styles = StyleSheet.create({
   },
 
   headerClientIcon: {
-    width: 18,
-    height: 18,
-
-    alignItems: 'center',
-    justifyContent: 'center',
-
+    width: 17,
+    height: 17,
     marginRight: 5,
-  },
-
-  headerClientIconText: {
-    color: '#39728F',
-    fontSize: 14,
-    fontWeight: '900',
   },
 
   headerClientText: {
@@ -845,19 +806,14 @@ const styles = StyleSheet.create({
 
   topBadgeText: {
     color: '#326C8B',
-
     fontSize: 11,
-
     fontWeight: '900',
   },
 
   topBadgeSeparator: {
     color: '#326C8B',
-
     fontSize: 12,
-
     marginHorizontal: 6,
-
     fontWeight: '900',
   },
 
@@ -875,128 +831,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  mainIconGlow: {
-    width: 83,
-    height: 83,
-
-    borderRadius: 26,
-
-    backgroundColor: '#EAF5FF',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  envelopeIcon: {
-    width: 37,
-    height: 29,
-
-    borderWidth: 3,
-
-    borderColor: '#153F5B',
-
-    borderRadius: 4,
-
-    position: 'relative',
-  },
-
-  envelopeDiagonalLeft: {
-    position: 'absolute',
-
-    left: 1,
-    top: 4,
-
-    width: 21,
-    height: 3,
-
-    backgroundColor: '#153F5B',
-
-    transform: [
-      {
-        rotate: '30deg',
-      },
-    ],
-  },
-
-  envelopeDiagonalRight: {
-    position: 'absolute',
-
-    right: 1,
-    top: 4,
-
-    width: 21,
-    height: 3,
-
-    backgroundColor: '#153F5B',
-
-    transform: [
-      {
-        rotate: '-30deg',
-      },
-    ],
-  },
-
-  envelopeCheckContainer: {
-    position: 'absolute',
-
-    right: -9,
-    bottom: -10,
-
-    width: 23,
-    height: 23,
-
-    borderRadius: 12,
-
-    backgroundColor: '#EAF5FF',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  envelopeCheck: {
-    color: '#153F5B',
-
-    fontSize: 20,
-
-    fontWeight: '900',
-  },
-
-  shieldBadge: {
-    position: 'absolute',
-
-    right: 0,
-    bottom: 4,
-
-    width: 36,
-    height: 36,
-
-    borderRadius: 18,
-
-    backgroundColor: '#062F4A',
-
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  shieldSymbol: {
-    color: '#FFFFFF',
-
-    fontSize: 14,
-
-    position: 'absolute',
-  },
-
-  shieldCheck: {
-    color: '#FFFFFF',
-
-    fontSize: 8,
-
-    fontWeight: '900',
-
-    marginTop: 1,
+  mainVerificationIcon: {
+    width: 105,
+    height: 105,
   },
 
   /* ==========================================================
@@ -1005,33 +842,18 @@ const styles = StyleSheet.create({
 
   title: {
     color: '#08283D',
-
-    /*
-      Sedikit diperbesar.
-    */
     fontSize: 31,
-
     fontWeight: '900',
-
     letterSpacing: -0.8,
-
     textAlign: 'center',
-
     marginTop: 0,
   },
 
   description: {
     color: '#5B626A',
-
-    /*
-      Diperbesar sedikit.
-    */
     fontSize: 16,
-
     lineHeight: 22,
-
     textAlign: 'center',
-
     marginTop: 5,
   },
 
@@ -1073,34 +895,25 @@ const styles = StyleSheet.create({
   },
 
   emailIcon: {
-    color: '#19445F',
-
-    fontSize: 24,
-
-    fontWeight: '900',
+    width: 23,
+    height: 23,
   },
 
   emailInfo: {
     flex: 1,
-
     marginLeft: 9,
   },
 
   emailLabel: {
     color: '#616970',
-
     fontSize: 12,
-
     fontWeight: '800',
   },
 
   emailValue: {
     color: '#142F43',
-
     fontSize: 16,
-
     fontWeight: '900',
-
     marginTop: 1,
   },
 
@@ -1119,18 +932,14 @@ const styles = StyleSheet.create({
   },
 
   timerIcon: {
-    color: '#39718F',
-
-    fontSize: 17,
-
+    width: 17,
+    height: 17,
     marginRight: 4,
   },
 
   timerText: {
     color: '#39718F',
-
     fontSize: 14,
-
     fontWeight: '900',
   },
 
@@ -1170,7 +979,6 @@ const styles = StyleSheet.create({
 
   otpBoxActive: {
     borderColor: '#173F5A',
-
     borderWidth: 2,
   },
 
@@ -1206,25 +1014,20 @@ const styles = StyleSheet.create({
   },
 
   securityIcon: {
-    color: '#2B6B8A',
-
-    fontSize: 16,
-
+    width: 16,
+    height: 16,
     marginRight: 4,
   },
 
   securityText: {
     color: '#555D65',
-
     fontSize: 13,
-
     fontWeight: '600',
   },
 
   /* ==========================================================
      VERIFY BUTTON
   ========================================================== */
-
 
   demoHint: {
     alignSelf: 'center',
@@ -1234,11 +1037,13 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     marginBottom: 10,
   },
+
   demoHintText: {
     color: '#286184',
     fontSize: 11,
     fontWeight: '800',
   },
+
   verifyButton: {
     width: '100%',
 
@@ -1272,22 +1077,14 @@ const styles = StyleSheet.create({
 
   verifyButtonText: {
     color: '#FFFFFF',
-
     fontSize: 16,
-
     fontWeight: '900',
   },
 
   verifyButtonArrow: {
-    color: '#FFFFFF',
-
-    fontSize: 25,
-
+    width: 20,
+    height: 20,
     marginLeft: 8,
-
-    marginTop: -2,
-
-    fontWeight: '800',
   },
 
   /* ==========================================================
@@ -1296,13 +1093,9 @@ const styles = StyleSheet.create({
 
   stepText: {
     color: '#555D66',
-
     fontSize: 13,
-
     fontWeight: '700',
-
     marginTop: 16,
-
     textAlign: 'center',
   },
 
@@ -1322,18 +1115,25 @@ const styles = StyleSheet.create({
 
   resendLabel: {
     color: '#6B7077',
-
     fontSize: 14,
+  },
+
+  resendLinkContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 6,
+  },
+
+  resendIcon: {
+    width: 17,
+    height: 17,
+    marginRight: 5,
   },
 
   resendLink: {
     color: '#173E5A',
-
     fontSize: 14,
-
     fontWeight: '900',
-
-    marginLeft: 6,
   },
 
   resendDisabled: {
@@ -1352,6 +1152,12 @@ const styles = StyleSheet.create({
     marginTop: 39,
 
     paddingBottom: 15,
+  },
+
+  footerIcon: {
+    width: 15,
+    height: 15,
+    marginBottom: 3,
   },
 
   footerText: {
@@ -1407,68 +1213,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  successIconCircle: {
-    width: 80,
-    height: 80,
-
-    borderRadius: 40,
-
-    backgroundColor: '#DDF2FF',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  successInnerCircle: {
-    width: 36,
-    height: 36,
-
-    borderRadius: 18,
-
-    backgroundColor: '#052F4A',
-
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  successCheck: {
-    color: '#FFFFFF',
-
-    fontSize: 24,
-
-    lineHeight: 27,
-
-    fontWeight: '900',
-  },
-
-  successClientBadge: {
-    position: 'absolute',
-
-    right: 0,
-    bottom: 0,
-
-    width: 31,
-    height: 31,
-
-    borderRadius: 16,
-
-    backgroundColor: '#052F4A',
-
-    borderWidth: 2,
-
-    borderColor: '#FFFFFF',
-
-    alignItems: 'center',
-
-    justifyContent: 'center',
-  },
-
-  successClientIcon: {
-    color: '#FFFFFF',
-
-    fontSize: 14,
-
-    fontWeight: '900',
+  successIcon: {
+    width: 88,
+    height: 88,
   },
 
   successTitle: {
@@ -1535,15 +1282,9 @@ const styles = StyleSheet.create({
   },
 
   successButtonArrow: {
-    color: '#FFFFFF',
-
-    fontSize: 22,
-
+    width: 19,
+    height: 19,
     marginLeft: 8,
-
-    marginTop: -2,
-
-    fontWeight: '800',
   },
 
   successFooter: {
@@ -1557,10 +1298,8 @@ const styles = StyleSheet.create({
   },
 
   successFooterIcon: {
-    color: '#54809A',
-
-    fontSize: 13,
-
+    width: 13,
+    height: 13,
     marginRight: 5,
   },
 

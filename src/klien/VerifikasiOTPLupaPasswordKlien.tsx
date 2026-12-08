@@ -1,18 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
-  Alert,
+  SafeAreaView,
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
+  Alert,
   ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  Image,
 } from 'react-native';
-import { authService } from '../services/authService';
+
+const iconBack = require('../assets/klien/loginKlien/iconBack.png');
+const iconProfile = require('../assets/klien/loginKlien/iconProfile.png');
+const iconVerification = require('../assets/klien/loginKlien/iconVerification.png');
+const iconEmail = require('../assets/klien/loginKlien/iconEmail.png');
+const iconHourglass = require('../assets/klien/loginKlien/iconHourglass.png');
+const iconArrowRight = require('../assets/klien/loginKlien/iconArrowRight.png');
+const iconResend = require('../assets/klien/loginKlien/iconResend.png');
+const iconSecurity = require('../assets/klien/loginKlien/iconSecurity.png');
 
 const COLORS = {
   background: '#F3F8FC',
@@ -44,14 +53,17 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
   useEffect(() => {
     if (seconds <= 0) return;
+
     const timer = setInterval(() => {
       setSeconds(prev => prev - 1);
     }, 1000);
+
     return () => clearInterval(timer);
   }, [seconds]);
 
   const handleOtpChange = (value: string, index: number) => {
     const cleanValue = value.replace(/[^0-9]/g, '').slice(-1);
+
     const newOtp = [...otp];
     newOtp[index] = cleanValue;
     setOtp(newOtp);
@@ -62,37 +74,46 @@ export default function VerifikasiOTPLupaPasswordKlien({
   };
 
   const handleKeyPress = (event: any, index: number) => {
-    if (event.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+    if (
+      event.nativeEvent.key === 'Backspace' &&
+      !otp[index] &&
+      index > 0
+    ) {
       inputRefs.current[index - 1]?.focus();
     }
   };
 
-  const handleVerify = async () => {
-    const enteredOtp = otp.join('');
-    if (enteredOtp.length !== 6) {
-      Alert.alert('Kode OTP belum lengkap', 'Masukkan 6 digit kode OTP.');
+  const handleVerify = () => {
+    const otpCode = otp.join('');
+
+    if (otpCode.length !== 6) {
+      Alert.alert(
+        'Gagal',
+        'Masukkan 6 digit kode verifikasi.',
+      );
       return;
     }
-    try {
-      await authService.verifyResetOtp(email, enteredOtp);
-      navigation.navigate('ResetPasswordKlien', { email, otp: enteredOtp });
-    } catch (error: any) {
-      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid.');
-    }
+
+    navigation.navigate('ResetPasswordKlien', {email});
   };
 
-  const handleResend = async () => {
-    try {
-      await authService.resendResetOtp(email);
-      Alert.alert('OTP dikirim ulang', 'Kode OTP baru telah dikirim ke email Anda.');
-    } catch (error: any) {
-      Alert.alert('Gagal mengirim ulang', error?.message || 'Tidak dapat terhubung ke backend.');
-    }
+  const handleResend = () => {
+    if (seconds > 0) return;
+
+    setSeconds(55);
+
+    Alert.alert(
+      'OTP Dikirim',
+      'Kode OTP baru telah dikirim ke email Anda.',
+    );
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.white}
+      />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -100,22 +121,30 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
         {/* ================= HEADER ================= */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}>
-            <View style={styles.backArrow}>
-              <View style={styles.backArrowLine} />
-              <View style={styles.backArrowTop} />
-              <View style={styles.backArrowBottom} />
-            </View>
-          </TouchableOpacity>
+          <View style={styles.headerLeft}>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => navigation.goBack()}>
 
-          <Text style={styles.headerTitle}>Verifikasi Akun</Text>
+              <Image
+                source={iconBack}
+                style={styles.backIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+
+            <Text style={styles.headerTitle}>
+              Verifikasi Akun
+            </Text>
+          </View>
 
           <View style={styles.headerProfile}>
             <View style={styles.profileCircle}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
+              <Image
+                source={iconProfile}
+                style={styles.profileIcon}
+                resizeMode="contain"
+              />
             </View>
           </View>
         </View>
@@ -133,57 +162,57 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 <View style={styles.badgeDot} />
                 <View style={styles.badgeDotSmall} />
               </View>
-              <Text style={styles.badgeText}>VERIFIKASI KODE OTP • POLAR KLIEN</Text>
+
+              <Text style={styles.badgeText}>
+                VERIFIKASI KODE OTP • POLAR KLIEN
+              </Text>
             </View>
 
             {/* ILLUSTRATION */}
             <View style={styles.illustrationArea}>
-              <View style={styles.circleBg}>
-                <View style={styles.envelopeIcon}>
-                  <View style={styles.envelopeBody} />
-                  <View style={styles.envelopeTriangle} />
-                  <View style={styles.checkIcon}>
-                    <View style={styles.checkLine1} />
-                    <View style={styles.checkLine2} />
-                  </View>
-                </View>
-              </View>
-
-              <View style={styles.badgeOverlap}>
-                <View style={styles.refreshIconInner}>
-                  <View style={styles.refreshCircle} />
-                  <View style={styles.refreshArrowHead} />
-                  <View style={styles.lockIconInside}>
-                    <View style={styles.lockTopInside} />
-                    <View style={styles.lockBodyInside} />
-                  </View>
-                </View>
-              </View>
+              <Image
+                source={iconVerification}
+                style={styles.verificationIcon}
+                resizeMode="contain"
+              />
             </View>
 
             {/* TITLE */}
-            <Text style={styles.mainTitle}>Verifikasi Kode OTP</Text>
+            <Text style={styles.mainTitle}>
+              Verifikasi Kode OTP
+            </Text>
+
             <Text style={styles.description}>
-              Masukkan 6 digit kode verifikasi yang telah dikirimkan ke email Klien/Mitra Anda:
+              Masukkan 6 digit kode verifikasi yang telah
+              dikirimkan ke email Klien/Mitra Anda:
             </Text>
 
             {/* EMAIL INFO CARD */}
             <View style={styles.infoCard}>
               <View style={styles.emailRow}>
-                <View style={styles.emailIconSmall}>
-                  <View style={styles.envSmall} />
-                  <View style={styles.envTriSmall} />
-                </View>
-                <Text style={styles.emailText}>{email}</Text>
+                <Image
+                  source={iconEmail}
+                  style={styles.emailIconSmall}
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.emailText}>
+                  {email}
+                </Text>
               </View>
+
               <View style={styles.expiredRow}>
-                <View style={styles.hourglassIcon}>
-                  <View style={styles.hgTop} />
-                  <View style={styles.hgBottom} />
-                  <View style={styles.hgMiddle} />
-                </View>
+                <Image
+                  source={iconHourglass}
+                  style={styles.hourglassIcon}
+                  resizeMode="contain"
+                />
+
                 <Text style={styles.expiredText}>
-                  Kode kedaluwarsa dalam <Text style={styles.boldText}>5 menit</Text>
+                  Kode kedaluwarsa dalam{' '}
+                  <Text style={styles.boldText}>
+                    5 menit
+                  </Text>
                 </Text>
               </View>
             </View>
@@ -191,35 +220,53 @@ export default function VerifikasiOTPLupaPasswordKlien({
             {/* OTP CARD */}
             <View style={styles.otpCard}>
               <View style={styles.otpHeader}>
-                <Text style={styles.otpLabel}>KODE VERIFIKASI 6-DIGIT</Text>
+                <Text style={styles.otpLabel}>
+                  KODE VERIFIKASI 6-DIGIT
+                </Text>
+
                 <View style={styles.autoBadge}>
-                  <Text style={styles.autoText}>Otomatis</Text>
+                  <Text style={styles.autoText}>
+                    Otomatis
+                  </Text>
                 </View>
               </View>
 
               <View style={styles.otpInputRow}>
                 {otp.map((value, index) => {
-                  const firstEmptyIndex = otp.findIndex(v => v === '');
-                  const isActive = index === firstEmptyIndex || (otp.every(v => v !== '') && index === 5);
+                  const firstEmptyIndex =
+                    otp.findIndex(v => v === '');
+
+                  const isActive =
+                    index === firstEmptyIndex ||
+                    (otp.every(v => v !== '') && index === 5);
+
                   return (
                     <View
                       key={index}
                       style={[
                         styles.otpBox,
                         value !== '' && styles.otpBoxFilled,
-                        isActive && styles.otpBoxActive
-                      ]}
-                    >
+                        isActive && styles.otpBoxActive,
+                      ]}>
+
                       <TextInput
-                        ref={ref => (inputRefs.current[index] = ref)}
+                        ref={ref =>
+                          (inputRefs.current[index] = ref)
+                        }
                         value={value}
-                        onChangeText={text => handleOtpChange(text, index)}
-                        onKeyPress={event => handleKeyPress(event, index)}
+                        onChangeText={text =>
+                          handleOtpChange(text, index)
+                        }
+                        onKeyPress={event =>
+                          handleKeyPress(event, index)
+                        }
                         keyboardType="number-pad"
                         maxLength={1}
                         style={styles.textInput}
-                        placeholder={index >= 4 ? "-" : ""}
-                        placeholderTextColor={COLORS.otpPlaceholder}
+                        placeholder={index >= 4 ? '-' : ''}
+                        placeholderTextColor={
+                          COLORS.otpPlaceholder
+                        }
                       />
                     </View>
                   );
@@ -227,33 +274,49 @@ export default function VerifikasiOTPLupaPasswordKlien({
               </View>
 
               <Text style={styles.securityNote}>
-                Pastikan tidak membagikan kode OTP kepada siapapun termasuk pihak POLAR.
+                Pastikan tidak membagikan kode OTP kepada
+                siapapun termasuk pihak POLAR.
               </Text>
             </View>
 
             {/* PRIMARY BUTTON */}
-            <TouchableOpacity style={styles.primaryButton} onPress={handleVerify}>
-              <Text style={styles.primaryButtonText}>Lanjutkan Buat Sandi Baru</Text>
-              <View style={styles.arrowIcon}>
-                <View style={styles.arrowLine} />
-                <View style={styles.arrowHead} />
-              </View>
+            <TouchableOpacity
+              style={styles.primaryButton}
+              onPress={handleVerify}>
+
+              <Text style={styles.primaryButtonText}>
+                Lanjutkan Buat Sandi Baru
+              </Text>
+
+              <Image
+                source={iconArrowRight}
+                style={styles.arrowIcon}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
 
             {/* RESEND SECTION */}
             <View style={styles.resendArea}>
-              <Text style={styles.resendLabel}>Tidak menerima kode?</Text>
+              <Text style={styles.resendLabel}>
+                Tidak menerima kode?
+              </Text>
+
               <TouchableOpacity
                 style={styles.resendButton}
                 disabled={seconds > 0}
-                onPress={handleResend}
-              >
-                <View style={styles.resendIconContainer}>
-                  <View style={styles.resLineSmall} />
-                  <View style={styles.resHeadSmall} />
-                </View>
+                onPress={handleResend}>
+
+                <Image
+                  source={iconResend}
+                  style={styles.resendIcon}
+                  resizeMode="contain"
+                />
+
                 <Text style={styles.resendLink}>
-                  Kirim Ulang OTP <Text style={styles.timerText}>(Tunggu {seconds}s)</Text>
+                  Kirim Ulang OTP{' '}
+                  <Text style={styles.timerText}>
+                    (Tunggu {seconds}s)
+                  </Text>
                 </Text>
               </TouchableOpacity>
             </View>
@@ -261,26 +324,35 @@ export default function VerifikasiOTPLupaPasswordKlien({
             {/* SECONDARY BUTTON */}
             <TouchableOpacity
               style={styles.backToLoginButton}
-              onPress={() => navigation.navigate('LoginKlien')}
-            >
-              <View style={styles.backIconArea}>
-                <View style={styles.backLine} />
-                <View style={styles.backHead} />
-              </View>
-              <Text style={styles.backToLoginText}>Kembali ke Login Klien</Text>
+              onPress={() =>
+                navigation.navigate('LoginKlien')
+              }>
+
+              <Image
+                source={iconBack}
+                style={styles.backToLoginIcon}
+                resizeMode="contain"
+              />
+
+              <Text style={styles.backToLoginText}>
+                Kembali ke Login Klien
+              </Text>
             </TouchableOpacity>
 
             {/* FOOTER */}
             <View style={styles.footer}>
               <View style={styles.footerBadge}>
-                <View style={styles.shieldIcon}>
-                  <View style={styles.shieldShape} />
-                  <View style={styles.shieldTick} />
-                </View>
+                <Image
+                  source={iconSecurity}
+                  style={styles.securityIcon}
+                  resizeMode="contain"
+                />
+
                 <Text style={styles.footerBadgeText}>
                   Enkripsi SSL 256-Bit • Rekening Bersama POLAR
                 </Text>
               </View>
+
               <Text style={styles.copyrightText}>
                 Politeknik Negeri Lampung © 2025 Mitra Industri
               </Text>
@@ -298,16 +370,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+
   flex: {
     flex: 1,
   },
+
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 40,
   },
+
   header: {
-    height: 120, // Lowered header
-    paddingTop: 55, // More padding to avoid status bar clock
+    height: 110,
+    paddingTop: 45,
     backgroundColor: COLORS.white,
     flexDirection: 'row',
     alignItems: 'center',
@@ -316,53 +391,37 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
+
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
   backButton: {
     width: 40,
     height: 40,
     justifyContent: 'center',
+    marginRight: 8,
   },
-  backArrow: {
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
+
+  backIcon: {
+    width: 22,
+    height: 22,
   },
-  backArrowLine: {
-    width: 18,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-  },
-  backArrowTop: {
-    width: 10,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-    position: 'absolute',
-    top: 5,
-    left: 0,
-    transform: [{ rotate: '-45deg' }],
-  },
-  backArrowBottom: {
-    width: 10,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-    position: 'absolute',
-    bottom: 5,
-    left: 0,
-    transform: [{ rotate: '45deg' }],
-  },
+
   headerTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     color: COLORS.navy,
   },
+
   headerProfile: {
     width: 40,
     height: 40,
     justifyContent: 'center',
     alignItems: 'flex-end',
   },
+
   profileCircle: {
     width: 32,
     height: 32,
@@ -372,26 +431,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  profileHead: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
-    backgroundColor: COLORS.white,
-    marginTop: 4,
+
+  profileIcon: {
+    width: 18,
+    height: 18,
+    tintColor: COLORS.white,
   },
-  profileBody: {
-    width: 16,
-    height: 10,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    backgroundColor: COLORS.white,
-    marginTop: 1,
-  },
+
   content: {
     alignItems: 'center',
     paddingHorizontal: 25,
     paddingTop: 15,
   },
+
   badge: {
     backgroundColor: '#E7F2FC',
     paddingHorizontal: 15,
@@ -401,11 +453,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+
   badgeDots: {
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 6,
   },
+
   badgeDot: {
     width: 6,
     height: 6,
@@ -413,6 +467,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2D6B8E',
     marginRight: 3,
   },
+
   badgeDotSmall: {
     width: 4,
     height: 4,
@@ -420,12 +475,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#2D6B8E',
     opacity: 0.5,
   },
+
   badgeText: {
     fontSize: 10,
     fontWeight: '800',
     color: '#2D6B8E',
     letterSpacing: 0.5,
   },
+
   illustrationArea: {
     width: 120,
     height: 120,
@@ -433,130 +490,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  circleBg: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: '#EBF5FF',
-    justifyContent: 'center',
-    alignItems: 'center',
+
+  verificationIcon: {
+    width: 120,
+    height: 120,
   },
-  envelopeIcon: {
-    width: 36,
-    height: 26,
-    position: 'relative',
-  },
-  envelopeBody: {
-    width: 36,
-    height: 26,
-    borderWidth: 2.5,
-    borderColor: COLORS.blue,
-    borderRadius: 4,
-  },
-  envelopeTriangle: {
-    position: 'absolute',
-    top: 2,
-    left: 2,
-    width: 31,
-    height: 16,
-    borderBottomWidth: 2.5,
-    borderLeftWidth: 2.5,
-    borderRightWidth: 2.5,
-    borderColor: COLORS.blue,
-    transform: [{ rotate: '-180deg' }],
-    borderBottomLeftRadius: 15,
-    borderBottomRightRadius: 15,
-  },
-  checkIcon: {
-    position: 'absolute',
-    bottom: -3,
-    right: -3,
-    width: 14,
-    height: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  checkLine1: {
-    width: 6,
-    height: 2.5,
-    backgroundColor: COLORS.blue,
-    transform: [{ rotate: '45deg' }],
-    position: 'absolute',
-    left: 1,
-    bottom: 4,
-    borderRadius: 1,
-  },
-  checkLine2: {
-    width: 10,
-    height: 2.5,
-    backgroundColor: COLORS.blue,
-    transform: [{ rotate: '-45deg' }],
-    position: 'absolute',
-    right: 0,
-    bottom: 6,
-    borderRadius: 1,
-  },
-  badgeOverlap: {
-    position: 'absolute',
-    bottom: 10,
-    right: 10,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.navyDark,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: COLORS.background,
-  },
-  refreshIconInner: {
-    width: 18,
-    height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  refreshCircle: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: COLORS.white,
-    borderTopColor: 'transparent',
-  },
-  refreshArrowHead: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 3.5,
-    borderRightWidth: 3.5,
-    borderBottomWidth: 5,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: COLORS.white,
-    transform: [{ rotate: '45deg' }],
-  },
-  lockIconInside: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockTopInside: {
-    width: 6,
-    height: 5,
-    borderWidth: 1.2,
-    borderColor: COLORS.white,
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-  },
-  lockBodyInside: {
-    width: 8,
-    height: 6,
-    backgroundColor: COLORS.white,
-    borderRadius: 1,
-  },
+
   mainTitle: {
     fontSize: 28,
     fontWeight: '800',
@@ -564,6 +503,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 5,
   },
+
   description: {
     fontSize: 14,
     color: COLORS.secondary,
@@ -572,6 +512,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 20,
   },
+
   infoCard: {
     width: '100%',
     backgroundColor: COLORS.white,
@@ -582,92 +523,47 @@ const styles = StyleSheet.create({
     borderColor: '#EDF1F5',
     marginBottom: 20,
   },
+
   emailRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
   },
+
   emailIconSmall: {
     width: 20,
     height: 15,
     marginRight: 10,
-    position: 'relative',
   },
-  envSmall: {
-    width: 20,
-    height: 15,
-    borderWidth: 1.5,
-    borderColor: COLORS.blue,
-    borderRadius: 2,
-  },
-  envTriSmall: {
-    position: 'absolute',
-    top: 0,
-    left: 2,
-    width: 16,
-    height: 10,
-    borderBottomWidth: 1.5,
-    borderLeftWidth: 1.5,
-    borderRightWidth: 1.5,
-    borderColor: COLORS.blue,
-    transform: [{ rotate: '-180deg' }],
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-  },
+
   emailText: {
     fontSize: 15,
     fontWeight: '700',
     color: COLORS.navy,
   },
+
   expiredRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
+
   hourglassIcon: {
     width: 12,
     height: 16,
     marginRight: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
   },
-  hgTop: {
-    width: 10,
-    height: 7,
-    borderTopWidth: 2,
-    borderLeftWidth: 1.5,
-    borderRightWidth: 1.5,
-    borderColor: COLORS.greyIcon,
-    borderTopLeftRadius: 1,
-    borderTopRightRadius: 1,
-  },
-  hgBottom: {
-    width: 10,
-    height: 7,
-    borderBottomWidth: 2,
-    borderLeftWidth: 1.5,
-    borderRightWidth: 1.5,
-    borderColor: COLORS.greyIcon,
-    borderBottomLeftRadius: 1,
-    borderBottomRightRadius: 1,
-    marginTop: 1,
-  },
-  hgMiddle: {
-    position: 'absolute',
-    width: 4,
-    height: 2,
-    backgroundColor: COLORS.greyIcon,
-    top: 7,
-  },
+
   expiredText: {
     fontSize: 12,
     color: COLORS.secondary,
     fontWeight: '500',
   },
+
   boldText: {
     fontWeight: '800',
     color: COLORS.text,
   },
+
   otpCard: {
     width: '100%',
     backgroundColor: COLORS.white,
@@ -678,38 +574,47 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
     shadowOpacity: 0.03,
     shadowRadius: 15,
   },
+
   otpHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 15,
   },
+
   otpLabel: {
     fontSize: 11,
     fontWeight: '800',
     color: '#4A5568',
     letterSpacing: 0.5,
   },
+
   autoBadge: {
     backgroundColor: '#E6F3FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
   },
+
   autoText: {
     fontSize: 10,
     fontWeight: '700',
     color: COLORS.blue,
   },
+
   otpInputRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 15,
   },
+
   otpBox: {
     width: 46,
     height: 56,
@@ -720,14 +625,17 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
   },
+
   otpBoxFilled: {
     borderColor: '#123F5A',
     backgroundColor: COLORS.white,
   },
+
   otpBoxActive: {
     borderColor: '#123F5A',
     backgroundColor: COLORS.white,
   },
+
   textInput: {
     fontSize: 24,
     fontWeight: '800',
@@ -736,12 +644,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+
   securityNote: {
     fontSize: 11,
     color: COLORS.secondary,
     textAlign: 'center',
     lineHeight: 16,
   },
+
   primaryButton: {
     width: '100%',
     height: 54,
@@ -752,85 +662,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 15,
   },
+
   primaryButtonText: {
     fontSize: 15,
     fontWeight: '800',
     color: COLORS.white,
   },
+
   arrowIcon: {
-    marginLeft: 12,
     width: 20,
     height: 20,
-    justifyContent: 'center',
+    marginLeft: 12,
   },
-  arrowLine: {
-    width: 16,
-    height: 2,
-    backgroundColor: COLORS.white,
-    borderRadius: 1,
-  },
-  arrowHead: {
-    width: 10,
-    height: 10,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    borderColor: COLORS.white,
-    transform: [{ rotate: '45deg' }],
-    position: 'absolute',
-    right: 0,
-  },
+
   resendArea: {
     alignItems: 'center',
     marginBottom: 20,
   },
+
   resendLabel: {
     fontSize: 13,
     color: COLORS.secondary,
     marginBottom: 6,
   },
+
   resendButton: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  resendIconContainer: {
+
+  resendIcon: {
     width: 16,
     height: 16,
     marginRight: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
   },
-  resLineSmall: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: COLORS.blue,
-    borderTopColor: 'transparent',
-  },
-  resHeadSmall: {
-    position: 'absolute',
-    top: 1,
-    right: 1,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 3,
-    borderRightWidth: 3,
-    borderBottomWidth: 4,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: COLORS.blue,
-    transform: [{ rotate: '45deg' }],
-  },
+
   resendLink: {
     fontSize: 13,
     fontWeight: '800',
     color: COLORS.blue,
   },
+
   timerText: {
     color: COLORS.secondary,
     fontWeight: '600',
   },
+
   backToLoginButton: {
     width: '100%',
     height: 48,
@@ -841,38 +718,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 25,
   },
-  backIconArea: {
+
+  backToLoginIcon: {
     width: 20,
     height: 20,
     marginRight: 10,
-    justifyContent: 'center',
   },
-  backLine: {
-    width: 14,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-  },
-  backHead: {
-    width: 8,
-    height: 8,
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
-    borderColor: COLORS.navy,
-    transform: [{ rotate: '-45deg' }],
-    position: 'absolute',
-    left: 0,
-  },
+
   backToLoginText: {
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.navy,
   },
+
   footer: {
     alignItems: 'center',
     marginTop: 10,
     width: '100%',
   },
+
   footerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -882,38 +746,19 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginBottom: 10,
   },
-  shieldIcon: {
+
+  securityIcon: {
     width: 16,
     height: 18,
     marginRight: 10,
-    position: 'relative',
   },
-  shieldShape: {
-    width: 16,
-    height: 18,
-    borderWidth: 1.5,
-    borderColor: COLORS.blue,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-  },
-  shieldTick: {
-    position: 'absolute',
-    top: 5,
-    left: 4.5,
-    width: 6,
-    height: 4,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 1.5,
-    borderColor: COLORS.blue,
-    transform: [{ rotate: '-45deg' }],
-  },
+
   footerBadgeText: {
     fontSize: 10,
     fontWeight: '800',
     color: '#526D7D',
   },
+
   copyrightText: {
     fontSize: 11,
     color: '#A0AEC0',

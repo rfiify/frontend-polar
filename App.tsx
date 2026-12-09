@@ -58,26 +58,20 @@ import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';
 // ===============================
 import ChatDetailScreen from './src/perusahaan/ChatDetailScreen';
 import ChatScreen from './src/perusahaan/ChatScreen';
-import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
-import DataPerusahaanScreen from './src/perusahaan/DataPerusahaanScreen';
 import DetailLowonganScreen from './src/perusahaan/DetailLowonganScreen';
 import DetailPelamarDiterimaScreen from './src/perusahaan/DetailPelamarDiterimaScreen';
 import DetailPelamarScreen from './src/perusahaan/DetailPelamarScreen';
 import DetailProfileKandidatTalenta from './src/perusahaan/DetailProfileKandidatTalenta';
 import EditLowonganScreen from './src/perusahaan/EditLowonganScreen';
-import EditProfilePerusahaanScreen from './src/perusahaan/EditProfilePerusahaanScreen';
 import HapusLowonganBerhasilScreen from './src/perusahaan/HapusLowonganBerhasilScreen';
 import KelolaLowonganScreen from './src/perusahaan/KelolaLowonganScreen';
 import KelolaStatusLowonganScreen from './src/perusahaan/KelolaStatusLowonganScreen';
-import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
-import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
 import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
 import LowonganPerusahaanScreen from './src/perusahaan/LowonganPerusahaanScreen';
 import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
 import NonaktifkanSementaraScreen from './src/perusahaan/NonaktifkanSementaraScreen';
 import NotifikasiPerusahaanScreen from './src/perusahaan/NotifikasiPerusahaanScreen';
-import PenawaranBerhasilTalenta from './src/perusahaan/PenawaranBerhasilTalenta';
-import ProfilePerusahaan from './src/perusahaan/ProfilePerusahaan';
+import ProfilPerusahaan from './src/perusahaan/ProfilePerusahaan';
 import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
 import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
 import ReviewPelamarScreen from './src/perusahaan/ReviewPelamarScreen';
@@ -90,6 +84,20 @@ import VerifikasiAkademikScreen from './src/perusahaan/VerifikasiAkademikScreen'
 import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
 import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
 import VerifikasiPelamarScreen from './src/perusahaan/VerifikasiPelamarScreen';
+
+// TAMBAHAN - DATA PERUSAHAAN
+import DataPerusahaanScreen from './src/perusahaan/DataPerusahaanScreen';
+
+// TAMBAHAN - EDIT PROFILE PERUSAHAAN
+import EditProfilePerusahaanScreen from './src/perusahaan/EditProfilePerusahaanScreen';
+
+// ===============================
+// TAMBAHAN - PENAWARAN BERHASIL TALENTA
+// ===============================
+import DashboardPerusahaan from './src/perusahaan/DashboardPerusahaan';
+import LengkapiProfilPerusahaan from './src/perusahaan/LengkapiProfilPerusahaan';
+import LoginPerusahaanScreen from './src/perusahaan/LoginPerusahaanScreen';
+import PenawaranBerhasilTalenta from './src/perusahaan/PenawaranBerhasilTalenta';
 
 // ===============================
 // KLIEN
@@ -131,6 +139,7 @@ import TawarkanProyekScreen from './src/klien/TawarkanProyekScreen';
 import VerifikasiOTPLupaPasswordKlien from './src/klien/VerifikasiOTPLupaPasswordKlien';
 import VerifikasiOTPRegistrasiKlien from './src/klien/VerifikasiOTPRegistrasiKlien';
 
+// Di dalam <Stack.Navigator>:
 const Stack = createNativeStackNavigator();
 
 function AuthenticatedApp() {
@@ -550,7 +559,7 @@ function AuthenticatedApp() {
 
         <Stack.Screen
           name="ProfilPerusahaan"
-          component={ProfilePerusahaan}
+          component={ProfilPerusahaan}
           options={{ headerShown: false }}
         />
 

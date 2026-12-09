@@ -44,6 +44,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
 
     try {
       setLoading(true);
+
       const response = await fetch('http://10.0.2.2:5000/auth/login', {
         method: 'POST',
         headers: {
@@ -56,6 +57,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
       });
 
       const data = await response.json();
+
       if (!response.ok) {
         Alert.alert(
           'Login Gagal',
@@ -64,10 +66,36 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
         return;
       }
 
+<<<<<<< HEAD
       Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!');
       navigation.replace('BerandaMahasiswa');
+=======
+      // Pastikan akun benar-benar mahasiswa
+      if (data.data?.user?.role !== 'student') {
+        Alert.alert(
+          'Login Gagal',
+          'Akun ini bukan akun mahasiswa.',
+        );
+        return;
+      }
+
+      Alert.alert(
+        'Login Berhasil',
+        'Selamat datang kembali di POLAR!',
+      );
+
+      // Nanti setelah halaman dashboard mahasiswa siap,
+      // kita bisa arahkan ke sana di sini.
+      // navigation.navigate('DashboardMahasiswa');
+
+>>>>>>> origin/perusahaan
     } catch (error) {
-      Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
+      console.error('Login error:', error);
+
+      Alert.alert(
+        'Koneksi Gagal',
+        'Tidak dapat terhubung ke server.',
+      );
     } finally {
       setLoading(false);
     }

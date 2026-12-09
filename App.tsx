@@ -67,9 +67,41 @@ import LupaPasswordPerusahaan from './src/perusahaan/LupaPasswordPerusahaan';
 import RegistrasiPerusahaanScreen from './src/perusahaan/RegistrasiPerusahaanScreen';
 import ResetPasswordPerusahaan from './src/perusahaan/ResetPasswordPerusahaan';
 import TambahLowonganScreen from './src/perusahaan/TambahLowonganScreen';
+import LowonganBerhasilDitambahkanScreen from './src/perusahaan/LowonganBerhasilDitambahkanScreen';
+import LowonganPerusahaanScreen from './src/perusahaan/LowonganPerusahaanScreen';
+import DetailLowonganScreen from './src/perusahaan/DetailLowonganScreen';
+import ReviewPelamarScreen from './src/perusahaan/ReviewPelamarScreen';
+import VerifikasiPelamarScreen from './src/perusahaan/VerifikasiPelamarScreen';
+import VerifikasiAkademikScreen from './src/perusahaan/VerifikasiAkademikScreen';
+import KelolaLowonganScreen from './src/perusahaan/KelolaLowonganScreen';
+import ChatScreen from './src/perusahaan/ChatScreen';
+import NotifikasiPerusahaanScreen from './src/perusahaan/NotifikasiPerusahaanScreen';
+import ProfilPerusahaan from './src/perusahaan/ProfilePerusahaan';
+import ChatDetailScreen from './src/perusahaan/ChatDetailScreen';
+import DetailPelamarScreen from './src/perusahaan/DetailPelamarScreen';
+import DetailPelamarDiterimaScreen from './src/perusahaan/DetailPelamarDiterimaScreen';
+import Talenta from './src/perusahaan/Talenta';
+import DetailProfileKandidatTalenta from './src/perusahaan/DetailProfileKandidatTalenta';
+import TawarkanLowonganTalenta from './src/perusahaan/TawarkanLowonganTalenta';
+import EditLowonganScreen from './src/perusahaan/EditLowonganScreen';
+import StatusLowonganScreen from './src/perusahaan/StatusLowonganScreen';
+import KelolaStatusLowonganScreen from './src/perusahaan/KelolaStatusLowonganScreen';
+import NonaktifkanSementaraScreen from './src/perusahaan/NonaktifkanSementaraScreen';
+import HapusLowonganBerhasilScreen from './src/perusahaan/HapusLowonganBerhasilScreen';
+import StatusPengajuanDataScreen from './src/perusahaan/StatusPengajuanDataScreen';
 import VerifikasiOTPPerusahaan from './src/perusahaan/VerifikasiOTPPerusahaan';
 import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPRegistrasiPerusahaan';
 
+// TAMBAHAN - DATA PERUSAHAAN
+import DataPerusahaanScreen from './src/perusahaan/DataPerusahaanScreen';
+
+// TAMBAHAN - EDIT PROFILE PERUSAHAAN
+import EditProfilePerusahaanScreen from './src/perusahaan/EditProfilePerusahaanScreen';
+
+// ===============================
+// TAMBAHAN - PENAWARAN BERHASIL TALENTA
+// ===============================
+import PenawaranBerhasilTalenta from './src/perusahaan/PenawaranBerhasilTalenta';
 
 // Di dalam <Stack.Navigator>:
 
@@ -447,6 +479,8 @@ export default function App() {
           component={DashboardPerusahaan}
           options={{ headerShown: false }}
         />
+          options={{headerShown: false}}
+        />
 
         <Stack.Screen
           name="TambahLowongan"
@@ -458,6 +492,154 @@ export default function App() {
           name="LowonganBerhasil"
           component={LowonganBerhasilDitambahkanScreen}
           options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="LowonganPerusahaan"
+          component={LowonganPerusahaanScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="DetailLowongan"
+          component={DetailLowonganScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="ReviewPelamar"
+          component={ReviewPelamarScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="VerifikasiPelamar"
+          component={VerifikasiPelamarScreen}
+        />
+
+        <Stack.Screen
+          name="VerifikasiAkademik"
+          component={VerifikasiAkademikScreen}
+        />
+
+        <Stack.Screen
+          name="Chat"
+          component={ChatScreen}
+          options={{headerShown: false}}
+        />
+
+        {/* NOTIFIKASI PERUSAHAAN */}
+        <Stack.Screen
+          name="NotifikasiPerusahaan"
+          component={NotifikasiPerusahaanScreen}
+          options={{headerShown: false}}
+        />
+
+        {/* PROFIL PERUSAHAAN */}
+        <Stack.Screen
+          name="ProfilPerusahaan"
+          component={ProfilPerusahaan}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="ChatDetail"
+          component={ChatDetailScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="DetailPelamar"
+          component={DetailPelamarScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="DetailPelamarDiterima"
+          component={DetailPelamarDiterimaScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="Talenta"
+          component={Talenta}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="DetailProfileKandidatTalenta"
+          component={DetailProfileKandidatTalenta}
+        />
+
+        <Stack.Screen
+          name="TawarkanLowonganTalenta"
+          component={TawarkanLowonganTalenta}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* =====================================================
+            TAMBAHAN - PENAWARAN BERHASIL TALENTA
+        ===================================================== */}
+        <Stack.Screen
+          name="PenawaranBerhasilTalenta"
+          component={PenawaranBerhasilTalenta}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="EditLowongan"
+          component={EditLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="StatusLowongan"
+          component={StatusLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="KelolaStatusLowongan"
+          component={KelolaStatusLowonganScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="NonaktifkanSementara"
+          component={NonaktifkanSementaraScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="HapusLowonganBerhasil"
+          component={HapusLowonganBerhasilScreen}
+          options={{headerShown: false}}
+        />
+
+        {/* DATA PERUSAHAAN */}
+        <Stack.Screen
+          name="DataPerusahaan"
+          component={DataPerusahaanScreen}
+          options={{headerShown: false}}
+        />
+
+        {/* EDIT PROFILE PERUSAHAAN */}
+        <Stack.Screen
+          name="EditProfilePerusahaan"
+          component={EditProfilePerusahaanScreen}
+          options={{headerShown: false}}
+        />
+
+        <Stack.Screen
+          name="StatusPengajuanData"
+          component={StatusPengajuanDataScreen}
+          options={{headerShown: false}}
         />
 
         {/* =========================

@@ -10,6 +10,8 @@ import {
   View,
 } from 'react-native';
 
+import RegistrasiPerusahaanHeader from './RegistrasiPerusahaanHeader';
+
 type Props = {
   navigation: any;
 };
@@ -18,7 +20,8 @@ const RegistrasiPerusahaanScreen = ({navigation}: Props) => {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
+  const [konfirmasiPassword, setKonfirmasiPassword] =
+    useState('');
 
   const [showPassword, setShowPassword] = useState(false);
   const [showKonfirmasiPassword, setShowKonfirmasiPassword] =
@@ -76,12 +79,12 @@ const RegistrasiPerusahaanScreen = ({navigation}: Props) => {
     }
 
     // Sementara UI/navigation saja.
-     navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
-       email: email.trim(),
-     });
-   };
+    navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
+      email: email.trim(),
+    });
+  };
 
-   return (
+  return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         style={styles.scroll}
@@ -93,35 +96,9 @@ const RegistrasiPerusahaanScreen = ({navigation}: Props) => {
         {/* HEADER */}
         {/* ================================================= */}
 
-        <View style={styles.header}>
-
-          <View style={styles.headerLeft}>
-
-            {/* BACK */}
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              activeOpacity={0.7}>
-              <Text style={styles.backArrow}>‹</Text>
-            </TouchableOpacity>
-
-            {/* LOGO POLAR */}
-            <View style={styles.logoRow}>
-
-              {/* KOTAK LOGO P */}
-              <View style={styles.logoBox}>
-                <Text style={styles.logoP}>P</Text>
-              </View>
-
-              <Text style={styles.logoText}>
-                POLAR
-              </Text>
-
-            </View>
-
-          </View>
-
-        </View>
+        <RegistrasiPerusahaanHeader
+          onBack={() => navigation.goBack()}
+        />
 
         {/* ================================================= */}
         {/* CONTENT */}
@@ -409,7 +386,7 @@ const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
-    paddingBottom: 35,
+    paddingBottom: 20,
   },
 
   /* ================================================= */
@@ -515,25 +492,25 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 25,
 
-    paddingTop: 15,
+    paddingTop: 18,
   },
 
   title: {
-    fontSize: 23,
+    fontSize: 26,
 
-    lineHeight: 29,
+    lineHeight: 32,
 
     fontWeight: '800',
 
     color: '#092C43',
 
-    marginBottom: 3,
+    marginBottom: 5,
   },
 
   subtitle: {
-    fontSize: 13,
+    fontSize: 15,
 
-    lineHeight: 19,
+    lineHeight: 21,
 
     color: '#53616D',
   },
@@ -542,26 +519,25 @@ const styles = StyleSheet.create({
   /* FORM */
   /* ================================================= */
 
- formCard: {
-   backgroundColor: '#FFFFFF',
-   borderRadius: 14,
-   paddingHorizontal: 13,
-   paddingTop: 15,
-   paddingBottom: 12,
-   marginTop: 14,
- },
-
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    paddingTop: 18,
+    paddingBottom: 15,
+    marginTop: 17,
+  },
 
   label: {
-    fontSize: 12.5,
+    fontSize: 14,
 
-    lineHeight: 17,
+    lineHeight: 19,
 
     fontWeight: '700',
 
     color: '#092C43',
 
-    marginBottom: 6,
+    marginBottom: 7,
   },
 
   /* ================================================= */
@@ -569,7 +545,7 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   inputWrapper: {
-    height: 40,
+    height: 46,
 
     backgroundColor: '#E4EFFB',
 
@@ -581,19 +557,19 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 12,
 
-    marginBottom: 12,
+    marginBottom: 14,
   },
 
   input: {
     flex: 1,
 
-    height: 40,
+    height: 46,
 
     paddingVertical: 0,
 
-    marginLeft: 9,
+    marginLeft: 10,
 
-    fontSize: 13,
+    fontSize: 15,
 
     color: '#092C43',
   },
@@ -603,16 +579,16 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   personIcon: {
-    width: 18,
-    height: 20,
+    width: 19,
+    height: 21,
 
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   personHead: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
 
     borderWidth: 1.4,
 
@@ -624,8 +600,8 @@ const styles = StyleSheet.create({
   },
 
   personBody: {
-    width: 13,
-    height: 8,
+    width: 14,
+    height: 9,
 
     borderWidth: 1.4,
 
@@ -643,16 +619,16 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   mailIcon: {
-    width: 18,
-    height: 18,
+    width: 19,
+    height: 19,
 
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   mailBox: {
-    width: 17,
-    height: 12,
+    width: 18,
+    height: 13,
 
     borderWidth: 1.4,
 
@@ -668,7 +644,7 @@ const styles = StyleSheet.create({
   mailLeft: {
     position: 'absolute',
 
-    width: 10,
+    width: 11,
     height: 1.3,
 
     backgroundColor: '#4B5965',
@@ -687,7 +663,7 @@ const styles = StyleSheet.create({
   mailRight: {
     position: 'absolute',
 
-    width: 10,
+    width: 11,
     height: 1.3,
 
     backgroundColor: '#4B5965',
@@ -708,8 +684,8 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   lockIcon: {
-    width: 18,
-    height: 20,
+    width: 19,
+    height: 21,
 
     justifyContent: 'center',
     alignItems: 'center',
@@ -720,8 +696,8 @@ const styles = StyleSheet.create({
   lockShackle: {
     position: 'absolute',
 
-    width: 10,
-    height: 9,
+    width: 11,
+    height: 10,
 
     borderWidth: 1.5,
 
@@ -739,8 +715,8 @@ const styles = StyleSheet.create({
   lockBody: {
     position: 'absolute',
 
-    width: 15,
-    height: 11,
+    width: 16,
+    height: 12,
 
     backgroundColor: '#4B5965',
 
@@ -766,16 +742,16 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   eyeButton: {
-    width: 30,
-    height: 35,
+    width: 32,
+    height: 40,
 
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   eyeIcon: {
-    width: 20,
-    height: 13,
+    width: 21,
+    height: 14,
 
     borderWidth: 1.5,
 
@@ -801,7 +777,7 @@ const styles = StyleSheet.create({
   eyeSlash: {
     position: 'absolute',
 
-    width: 23,
+    width: 24,
     height: 1.5,
 
     backgroundColor: '#53616D',
@@ -824,23 +800,23 @@ const styles = StyleSheet.create({
 
     marginTop: -5,
 
-    marginBottom: 13,
+    marginBottom: 15,
   },
 
   helperIcon: {
-    fontSize: 11,
+    fontSize: 13,
 
     color: '#53616D',
 
-    marginRight: 4,
+    marginRight: 5,
   },
 
   helperText: {
     flex: 1,
 
-    fontSize: 10.5,
+    fontSize: 12,
 
-    lineHeight: 15,
+    lineHeight: 17,
 
     color: '#53616D',
   },
@@ -854,24 +830,24 @@ const styles = StyleSheet.create({
 
     alignItems: 'flex-start',
 
-    marginTop: 13,
+    marginTop: 15,
 
     paddingHorizontal: 2,
   },
 
   checkbox: {
-    width: 14,
-    height: 14,
+    width: 17,
+    height: 17,
 
     borderWidth: 1,
 
     borderColor: '#87939D',
 
-    borderRadius: 2,
+    borderRadius: 3,
 
     backgroundColor: '#FFFFFF',
 
-    marginRight: 7,
+    marginRight: 8,
 
     marginTop: 1,
 
@@ -888,19 +864,19 @@ const styles = StyleSheet.create({
   checkMark: {
     color: '#FFFFFF',
 
-    fontSize: 10,
+    fontSize: 12,
 
     fontWeight: '800',
 
-    lineHeight: 12,
+    lineHeight: 14,
   },
 
   agreementText: {
     flex: 1,
 
-    fontSize: 10.5,
+    fontSize: 12,
 
-    lineHeight: 15,
+    lineHeight: 17,
 
     color: '#53616D',
   },
@@ -916,13 +892,13 @@ const styles = StyleSheet.create({
   /* ================================================= */
 
   registerButton: {
-    height: 40,
+    height: 46,
 
     backgroundColor: '#003B59',
 
     borderRadius: 8,
 
-    marginTop: 14,
+    marginTop: 16,
 
     justifyContent: 'center',
 
@@ -945,7 +921,7 @@ const styles = StyleSheet.create({
   registerButtonText: {
     color: '#FFFFFF',
 
-    fontSize: 13,
+    fontSize: 15,
 
     fontWeight: '800',
   },
@@ -961,17 +937,17 @@ const styles = StyleSheet.create({
 
     alignItems: 'center',
 
-    marginTop: 12,
+    marginTop: 14,
   },
 
   loginText: {
-    fontSize: 12,
+    fontSize: 13,
 
     color: '#53616D',
   },
 
   loginLink: {
-    fontSize: 12,
+    fontSize: 13,
 
     color: '#063C59',
 

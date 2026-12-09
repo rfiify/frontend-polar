@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Props = {
   navigation: any;
@@ -26,10 +27,10 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
   const [loading, setLoading] = useState(false);
 
   // ============================================================
-  // DUMMY LOGIN
+  // LOGIN BACKEND
   // ============================================================
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim()) {
       Alert.alert(
         'Email Kosong',
@@ -48,13 +49,70 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
     setLoading(true);
 
-    // Dummy login.
-    // Belum menggunakan backend/API.
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const response = await fetch(
+        'http://10.0.2.2:5000/auth/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+            password: password,
+          }),
+        },
+      );
 
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        Alert.alert(
+          'Login Gagal',
+          result.message || 'Email atau password salah.',
+        );
+        return;
+      }
+
+      // Pastikan akun yang login adalah akun perusahaan
+      if (result.data?.user?.role !== 'company') {
+        Alert.alert(
+          'Akses Ditolak',
+          'Akun ini bukan akun perusahaan.',
+        );
+        return;
+      }
+
+      // ========================================================
+      // SIMPAN ACCESS TOKEN
+      // ========================================================
+
+      await AsyncStorage.setItem(
+        'accessToken',
+        result.data.accessToken,
+      );
+
+      // ========================================================
+      // SIMPAN DATA USER
+      // ========================================================
+
+      await AsyncStorage.setItem(
+        'user',
+        JSON.stringify(result.data.user),
+      );
+
+      // Login berhasil
       navigation.navigate('DashboardPerusahaan');
-    }, 300);
+    } catch (error) {
+      console.log('LOGIN ERROR:', error);
+
+      Alert.alert(
+        'Koneksi Gagal',
+        'Tidak dapat terhubung ke server POLAR. Pastikan backend sedang berjalan.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ============================================================
@@ -75,7 +133,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#FFFFFF"
@@ -88,14 +145,11 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
           Platform.OS === 'ios'
             ? 'padding'
             : undefined
-        }
-      >
-
+        }>
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.container}
-        >
+          contentContainerStyle={styles.container}>
 
           {/* ==================================================
               HEADER
@@ -108,13 +162,11 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
             <TouchableOpacity
               onPress={() => navigation.goBack()}
               style={styles.backButton}
-              activeOpacity={0.7}
-            >
+              activeOpacity={0.7}>
               <Text style={styles.backText}>
                 ‹
               </Text>
             </TouchableOpacity>
-
 
             {/* LOGO POLAR */}
 
@@ -132,15 +184,13 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
             </View>
 
-
             {/* HEADER RIGHT */}
 
             <View style={styles.headerRight}>
 
               <TouchableOpacity
                 style={styles.helpCircle}
-                activeOpacity={0.7}
-              >
+                activeOpacity={0.7}>
                 <Text style={styles.helpText}>
                   ?
                 </Text>
@@ -148,8 +198,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               <TouchableOpacity
                 style={styles.profileCircle}
-                activeOpacity={0.7}
-              >
+                activeOpacity={0.7}>
                 <View style={styles.profileHead} />
 
                 <View style={styles.profileBody} />
@@ -158,7 +207,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
             </View>
 
           </View>
-
 
           {/* ==================================================
               CONTENT
@@ -180,13 +228,11 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
             </View>
 
-
             {/* TITLE */}
 
             <Text style={styles.title}>
               Login Perusahaan
             </Text>
-
 
             {/* SUBTITLE */}
 
@@ -196,7 +242,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               kerja, dan kolaborasi talenta vokasi
               POLAR.
             </Text>
-
 
             {/* ==================================================
                 LOGIN CARD
@@ -229,7 +274,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               </View>
 
-
               {/* EMAIL INFO */}
 
               <View style={styles.helperRow}>
@@ -245,7 +289,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               </View>
 
-
               {/* PASSWORD */}
 
               <Text
@@ -254,8 +297,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                   {
                     marginTop: 12,
                   },
-                ]}
-              >
+                ]}>
                 Kata Sandi
               </Text>
 
@@ -271,7 +313,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
                 </View>
 
-
                 <TextInput
                   style={styles.input}
                   value={password}
@@ -281,7 +322,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                   secureTextEntry={!showPassword}
                 />
 
-
                 {/* EYE */}
 
                 <TouchableOpacity
@@ -289,8 +329,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                   onPress={() =>
                     setShowPassword(!showPassword)
                   }
-                  activeOpacity={0.7}
-                >
+                  activeOpacity={0.7}>
 
                   <View style={styles.eye}>
 
@@ -310,7 +349,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               </View>
 
-
               {/* ==================================================
                   OPTIONS
               ================================================== */}
@@ -324,16 +362,14 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                   onPress={() =>
                     setRememberMe(!rememberMe)
                   }
-                  activeOpacity={0.7}
-                >
+                  activeOpacity={0.7}>
 
                   <View
                     style={[
                       styles.checkbox,
                       rememberMe &&
                         styles.checkboxChecked,
-                    ]}
-                  >
+                    ]}>
 
                     {rememberMe && (
                       <Text style={styles.checkMark}>
@@ -349,13 +385,11 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
                 </TouchableOpacity>
 
-
                 {/* LUPA PASSWORD */}
 
                 <TouchableOpacity
                   onPress={handleForgotPassword}
-                  activeOpacity={0.7}
-                >
+                  activeOpacity={0.7}>
 
                   <Text style={styles.forgotText}>
                     Lupa kata sandi?
@@ -364,7 +398,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 </TouchableOpacity>
 
               </View>
-
 
               {/* ==================================================
                   LOGIN BUTTON
@@ -378,8 +411,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
                 ]}
                 onPress={handleLogin}
                 disabled={loading}
-                activeOpacity={0.8}
-              >
+                activeOpacity={0.8}>
 
                 <Text style={styles.loginButtonText}>
                   {loading
@@ -397,7 +429,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
             </View>
 
-
             {/* ==================================================
                 REGISTER
             ================================================== */}
@@ -410,8 +441,7 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
 
               <TouchableOpacity
                 onPress={handleRegister}
-                activeOpacity={0.7}
-              >
+                activeOpacity={0.7}>
 
                 <Text style={styles.registerLink}>
                   Daftar sekarang
@@ -420,7 +450,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
               </TouchableOpacity>
 
             </View>
-
 
             {/* ==================================================
                 FOOTER
@@ -463,7 +492,6 @@ const LoginPerusahaanScreen = ({navigation}: Props) => {
   );
 };
 
-
 /* ================================================================
    STYLES
 ================================================================ */
@@ -483,7 +511,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 25,
   },
-
 
   /* ==============================================================
      HEADER
@@ -630,7 +657,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
 
-
   /* ==============================================================
      CONTENT
   ============================================================== */
@@ -691,7 +717,6 @@ const styles = StyleSheet.create({
 
     marginBottom: 17,
   },
-
 
   /* ==============================================================
      LOGIN CARD
@@ -757,7 +782,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-
   /* ==============================================================
      HELPER
   ============================================================== */
@@ -787,7 +811,6 @@ const styles = StyleSheet.create({
 
     lineHeight: 15,
   },
-
 
   /* ==============================================================
      LOCK
@@ -827,7 +850,6 @@ const styles = StyleSheet.create({
 
     borderRadius: 2,
   },
-
 
   /* ==============================================================
      EYE
@@ -884,7 +906,6 @@ const styles = StyleSheet.create({
       },
     ],
   },
-
 
   /* ==============================================================
      OPTIONS
@@ -953,7 +974,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-
   /* ==============================================================
      LOGIN BUTTON
   ============================================================== */
@@ -994,7 +1014,6 @@ const styles = StyleSheet.create({
     marginLeft: 9,
   },
 
-
   /* ==============================================================
      REGISTER
   ============================================================== */
@@ -1024,7 +1043,6 @@ const styles = StyleSheet.create({
 
     fontWeight: '900',
   },
-
 
   /* ==============================================================
      FOOTER

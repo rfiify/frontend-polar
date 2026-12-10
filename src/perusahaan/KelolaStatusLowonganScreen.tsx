@@ -9,7 +9,6 @@ import {
   ScrollView,
   Image,
   TextInput,
-  Alert,
 } from 'react-native';
 
 /* ============================================================
@@ -32,14 +31,18 @@ const iconLock = require('../assets/perusahaan/kelolaLowongan/iconLock.png');
 // SCREEN
 // ============================================================
 
-const KelolaStatusLowonganScreen = ({navigation}: any) => {
+const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
+  const job = route?.params?.job;
   const [selectedReason, setSelectedReason] = useState('internal');
   const [deleteText, setDeleteText] = useState('');
 
   const isDeleteReady = deleteText === 'HAPUS LOWONGAN';
 
   const handleDeactivate = () => {
-    navigation.navigate('NonaktifkanSementara');
+    navigation.navigate('NonaktifkanSementara', {
+      job,
+      reason: selectedReason,
+    });
   };
 
   const handleDelete = () => {
@@ -47,7 +50,9 @@ const KelolaStatusLowonganScreen = ({navigation}: any) => {
       return;
     }
 
-    navigation.navigate('HapusLowonganBerhasil');
+    navigation.navigate('HapusLowonganBerhasil', {
+      job,
+    });
   };
 
   return (
@@ -79,6 +84,8 @@ const KelolaStatusLowonganScreen = ({navigation}: any) => {
           <Text style={styles.headerTitle}>
             Kelola Lowongan
           </Text>
+
+          <View style={styles.headerRight} />
         </View>
 
         {/* ======================================================
@@ -99,17 +106,16 @@ const KelolaStatusLowonganScreen = ({navigation}: any) => {
               <View style={styles.statusDot} />
 
               <Text style={styles.statusText}>
-                Aktif Tayang
+                {job?.status ?? 'Aktif Tayang'}
               </Text>
             </View>
 
             <Text style={styles.jobTitle}>
-              Frontend Web Developer (React /
-              {'\n'}Tailwind)
+              {job?.title ?? 'Frontend Web Developer (React / Tailwind)'}
             </Text>
 
             <Text style={styles.companyName}>
-              Departemen POLAR
+              {job?.companyName ?? 'Departemen POLAR'}
             </Text>
           </View>
 
@@ -379,35 +385,41 @@ const styles = StyleSheet.create({
   ========================================================== */
 
   header: {
-    height: 78,
+    height: 102,
     backgroundColor: '#F7F9FC',
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    alignItems: 'flex-end',
+    paddingHorizontal: 18,
+    paddingBottom: 13,
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F6',
   },
 
   backButton: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 9,
-    marginTop: 8,
+    marginBottom: 3,
   },
 
   backIcon: {
-    width: 24,
-    height: 24,
+    width: 19,
+    height: 19,
   },
 
   headerTitle: {
-    fontSize: 19,
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 21,
     fontWeight: '700',
-    color: '#10283A',
-    marginTop: 8,
+    color: '#082F47',
+    marginBottom: 6,
+  },
+
+  headerRight: {
+    width: 34,
+    height: 34,
   },
 
   /* ==========================================================
@@ -421,7 +433,7 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 20,
-    paddingTop: 0,
+    paddingTop: 14,
     paddingBottom: 25,
   },
 

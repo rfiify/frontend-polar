@@ -1,6 +1,7 @@
 import React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {NotificationProvider} from './src/perusahaan/NotificationContext'; // sesuaikan path file lu
 
 // ===============================
 // ROLE SELECTION
@@ -77,301 +78,303 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="RoleSelection"
-        screenOptions={{
-          headerShown: false,
-        }}>
-
-        {/* =========================
-            ROLE SELECTION
-        ========================= */}
-        <Stack.Screen
-          name="RoleSelection"
-          component={RoleSelectionScreen}
-        />
-
-        {/* =========================
-            MAHASISWA
-        ========================= */}
-        <Stack.Screen
-          name="LoginMahasiswa"
-          component={LoginMahasiswaScreen}
-        />
-
-        <Stack.Screen
-          name="RegisterMahasiswa"
-          component={RegisterMahasiswaScreen}
-        />
-
-        <Stack.Screen
-          name="LupaPasswordMahasiswa"
-          component={LupaPasswordMahasiswa}
-        />
-
-        <Stack.Screen
-          name="VerifikasiOTPMahasiswa"
-          component={VerifikasiOTPMahasiswa}
-        />
-
-        <Stack.Screen
-          name="VerifikasiOTPLupaPasswordMahasiswa"
-          component={VerifikasiOTPLupaPasswordMahasiswa}
-        />
-
-        <Stack.Screen
-          name="ResetPasswordMahasiswa"
-          component={ResetPasswordMahasiswa}
-        />
-
-        {/* =========================
-            PERUSAHAAN
-        ========================= */}
-        <Stack.Screen
-          name="LoginPerusahaan"
-          component={LoginPerusahaanScreen}
-        />
-
-        <Stack.Screen
-          name="LupaPasswordPerusahaan"
-          component={LupaPasswordPerusahaan}
-        />
-
-        {/* OTP UNTUK LUPA PASSWORD */}
-        <Stack.Screen
-          name="VerifikasiOTPPerusahaan"
-          component={VerifikasiOTPPerusahaan}
-        />
-
-        <Stack.Screen
-          name="ResetPasswordPerusahaan"
-          component={ResetPasswordPerusahaan}
-        />
-
-        {/* REGISTRASI PERUSAHAAN */}
-        <Stack.Screen
-          name="RegistrasiPerusahaan"
-          component={RegistrasiPerusahaanScreen}
-        />
-
-        {/* OTP KHUSUS REGISTRASI PERUSAHAAN */}
-        <Stack.Screen
-          name="VerifikasiOTPRegistrasiPerusahaan"
-          component={VerifikasiOTPRegistrasiPerusahaan}
-        />
-
-        {/* LENGKAPI PROFIL PERUSAHAAN */}
-        <Stack.Screen
-          name="LengkapiProfilPerusahaan"
-          component={LengkapiProfilPerusahaan}
-        />
-
-        <Stack.Screen
-          name="DashboardPerusahaan"
-          component={DashboardPerusahaan}
-          options={{headerShown: false}}
-        />
-
-        <Stack.Screen
-          name="TambahLowongan"
-          component={TambahLowonganScreen}
-          options={{headerShown: false}}
-        />
-
-        <Stack.Screen
-          name="LowonganBerhasil"
-          component={LowonganBerhasilDitambahkanScreen}
-          options={{headerShown: false}}
-        />
-
-        <Stack.Screen
-          name="LowonganPerusahaan"
-          component={LowonganPerusahaanScreen}
-          options={{headerShown: false}}
-        />
-
-        <Stack.Screen
-          name="DetailLowongan"
-          component={DetailLowonganScreen}
-          options={{
+    <NotificationProvider>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="RoleSelection"
+          screenOptions={{
             headerShown: false,
-          }}
-        />
+          }}>
 
-        <Stack.Screen
-          name="ReviewPelamar"
-          component={ReviewPelamarScreen}
-          options={{headerShown: false}}
-        />
+          {/* =========================
+              ROLE SELECTION
+          ========================= */}
+          <Stack.Screen
+            name="RoleSelection"
+            component={RoleSelectionScreen}
+          />
 
-        <Stack.Screen
-          name="VerifikasiPelamar"
-          component={VerifikasiPelamarScreen}
-        />
+          {/* =========================
+              MAHASISWA
+          ========================= */}
+          <Stack.Screen
+            name="LoginMahasiswa"
+            component={LoginMahasiswaScreen}
+          />
 
-        <Stack.Screen
-          name="VerifikasiAkademik"
-          component={VerifikasiAkademikScreen}
-        />
+          <Stack.Screen
+            name="RegisterMahasiswa"
+            component={RegisterMahasiswaScreen}
+          />
 
-        <Stack.Screen
-          name="Chat"
-          component={ChatScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="LupaPasswordMahasiswa"
+            component={LupaPasswordMahasiswa}
+          />
 
-        {/* NOTIFIKASI PERUSAHAAN */}
-        <Stack.Screen
-          name="NotifikasiPerusahaan"
-          component={NotifikasiPerusahaanScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="VerifikasiOTPMahasiswa"
+            component={VerifikasiOTPMahasiswa}
+          />
 
-        {/* PROFIL PERUSAHAAN */}
-        <Stack.Screen
-          name="ProfilPerusahaan"
-          component={ProfilPerusahaan}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="VerifikasiOTPLupaPasswordMahasiswa"
+            component={VerifikasiOTPLupaPasswordMahasiswa}
+          />
 
-        <Stack.Screen
-          name="ChatDetail"
-          component={ChatDetailScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="ResetPasswordMahasiswa"
+            component={ResetPasswordMahasiswa}
+          />
 
-        <Stack.Screen
-          name="DetailPelamar"
-          component={DetailPelamarScreen}
-          options={{headerShown: false}}
-        />
+          {/* =========================
+              PERUSAHAAN
+          ========================= */}
+          <Stack.Screen
+            name="LoginPerusahaan"
+            component={LoginPerusahaanScreen}
+          />
 
-        <Stack.Screen
-          name="DetailPelamarDiterima"
-          component={DetailPelamarDiterimaScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="LupaPasswordPerusahaan"
+            component={LupaPasswordPerusahaan}
+          />
 
-        <Stack.Screen
-          name="Talenta"
-          component={Talenta}
-          options={{headerShown: false}}
-        />
+          {/* OTP UNTUK LUPA PASSWORD */}
+          <Stack.Screen
+            name="VerifikasiOTPPerusahaan"
+            component={VerifikasiOTPPerusahaan}
+          />
 
-        <Stack.Screen
-          name="DetailProfileKandidatTalenta"
-          component={DetailProfileKandidatTalenta}
-        />
+          <Stack.Screen
+            name="ResetPasswordPerusahaan"
+            component={ResetPasswordPerusahaan}
+          />
 
-        <Stack.Screen
-          name="TawarkanLowonganTalenta"
-          component={TawarkanLowonganTalenta}
-          options={{
-            headerShown: false,
-          }}
-        />
+          {/* REGISTRASI PERUSAHAAN */}
+          <Stack.Screen
+            name="RegistrasiPerusahaan"
+            component={RegistrasiPerusahaanScreen}
+          />
 
-        {/* =====================================================
-            TAMBAHAN - PENAWARAN BERHASIL TALENTA
-        ===================================================== */}
-        <Stack.Screen
-          name="PenawaranBerhasilTalenta"
-          component={PenawaranBerhasilTalenta}
-          options={{
-            headerShown: false,
-          }}
-        />
+          {/* OTP KHUSUS REGISTRASI PERUSAHAAN */}
+          <Stack.Screen
+            name="VerifikasiOTPRegistrasiPerusahaan"
+            component={VerifikasiOTPRegistrasiPerusahaan}
+          />
 
-        <Stack.Screen
-          name="EditLowongan"
-          component={EditLowonganScreen}
-          options={{headerShown: false}}
-        />
+          {/* LENGKAPI PROFIL PERUSAHAAN */}
+          <Stack.Screen
+            name="LengkapiProfilPerusahaan"
+            component={LengkapiProfilPerusahaan}
+          />
 
-        <Stack.Screen
-          name="StatusLowongan"
-          component={StatusLowonganScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="DashboardPerusahaan"
+            component={DashboardPerusahaan}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="KelolaStatusLowongan"
-          component={KelolaStatusLowonganScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="TambahLowongan"
+            component={TambahLowonganScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="NonaktifkanSementara"
-          component={NonaktifkanSementaraScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="LowonganBerhasil"
+            component={LowonganBerhasilDitambahkanScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="HapusLowonganBerhasil"
-          component={HapusLowonganBerhasilScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="LowonganPerusahaan"
+            component={LowonganPerusahaanScreen}
+            options={{headerShown: false}}
+          />
 
-        {/* DATA PERUSAHAAN */}
-        <Stack.Screen
-          name="DataPerusahaan"
-          component={DataPerusahaanScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="DetailLowongan"
+            component={DetailLowonganScreen}
+            options={{
+              headerShown: false,
+            }}
+          />
 
-        {/* EDIT PROFILE PERUSAHAAN */}
-        <Stack.Screen
-          name="EditProfilePerusahaan"
-          component={EditProfilePerusahaanScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="ReviewPelamar"
+            component={ReviewPelamarScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="StatusPengajuanData"
-          component={StatusPengajuanDataScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="VerifikasiPelamar"
+            component={VerifikasiPelamarScreen}
+          />
 
-        {/* =========================
-            KLIEN
-        ========================= */}
-        <Stack.Screen
-          name="LoginKlien"
-          component={LoginKlienScreen}
-        />
+          <Stack.Screen
+            name="VerifikasiAkademik"
+            component={VerifikasiAkademikScreen}
+          />
 
-        <Stack.Screen
-          name="LupaPasswordKlien"
-          component={LupaPasswordKlien}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="Chat"
+            component={ChatScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="VerifikasiOTPLupaPasswordKlien"
-          component={VerifikasiOTPLupaPasswordKlien}
-          options={{headerShown: false}}
-        />
+          {/* NOTIFIKASI PERUSAHAAN */}
+          <Stack.Screen
+            name="NotifikasiPerusahaan"
+            component={NotifikasiPerusahaanScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="ResetPasswordKlien"
-          component={ResetPasswordKlien}
-          options={{headerShown: false}}
-        />
+          {/* PROFIL PERUSAHAAN */}
+          <Stack.Screen
+            name="ProfilPerusahaan"
+            component={ProfilPerusahaan}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="RegistrasiKlien"
-          component={RegistrasiKlienScreen}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="ChatDetail"
+            component={ChatDetailScreen}
+            options={{headerShown: false}}
+          />
 
-        <Stack.Screen
-          name="VerifikasiOTPRegistrasiKlien"
-          component={VerifikasiOTPRegistrasiKlien}
-          options={{headerShown: false}}
-        />
+          <Stack.Screen
+            name="DetailPelamar"
+            component={DetailPelamarScreen}
+            options={{headerShown: false}}
+          />
 
-      </Stack.Navigator>
-    </NavigationContainer>
+          <Stack.Screen
+            name="DetailPelamarDiterima"
+            component={DetailPelamarDiterimaScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="Talenta"
+            component={Talenta}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="DetailProfileKandidatTalenta"
+            component={DetailProfileKandidatTalenta}
+          />
+
+          <Stack.Screen
+            name="TawarkanLowonganTalenta"
+            component={TawarkanLowonganTalenta}
+            options={{
+              headerShown: false,
+            }}
+          />
+
+          {/* =====================================================
+              TAMBAHAN - PENAWARAN BERHASIL TALENTA
+          ===================================================== */}
+          <Stack.Screen
+            name="PenawaranBerhasilTalenta"
+            component={PenawaranBerhasilTalenta}
+            options={{
+              headerShown: false,
+            }}
+          />
+
+          <Stack.Screen
+            name="EditLowongan"
+            component={EditLowonganScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="StatusLowongan"
+            component={StatusLowonganScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="KelolaStatusLowongan"
+            component={KelolaStatusLowonganScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="NonaktifkanSementara"
+            component={NonaktifkanSementaraScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="HapusLowonganBerhasil"
+            component={HapusLowonganBerhasilScreen}
+            options={{headerShown: false}}
+          />
+
+          {/* DATA PERUSAHAAN */}
+          <Stack.Screen
+            name="DataPerusahaan"
+            component={DataPerusahaanScreen}
+            options={{headerShown: false}}
+          />
+
+          {/* EDIT PROFILE PERUSAHAAN */}
+          <Stack.Screen
+            name="EditProfilePerusahaan"
+            component={EditProfilePerusahaanScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="StatusPengajuanData"
+            component={StatusPengajuanDataScreen}
+            options={{headerShown: false}}
+          />
+
+          {/* =========================
+              KLIEN
+          ========================= */}
+          <Stack.Screen
+            name="LoginKlien"
+            component={LoginKlienScreen}
+          />
+
+          <Stack.Screen
+            name="LupaPasswordKlien"
+            component={LupaPasswordKlien}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="VerifikasiOTPLupaPasswordKlien"
+            component={VerifikasiOTPLupaPasswordKlien}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="ResetPasswordKlien"
+            component={ResetPasswordKlien}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="RegistrasiKlien"
+            component={RegistrasiKlienScreen}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name="VerifikasiOTPRegistrasiKlien"
+            component={VerifikasiOTPRegistrasiKlien}
+            options={{headerShown: false}}
+          />
+
+        </Stack.Navigator>
+      </NavigationContainer>
+    </NotificationProvider>
   );
 }

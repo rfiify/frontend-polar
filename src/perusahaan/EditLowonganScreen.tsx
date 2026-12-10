@@ -22,13 +22,6 @@ const iconCompany = require('../assets/perusahaan/editLowongan/iconCompany.png')
 // HEADER
 const iconClose = require('../assets/perusahaan/editLowongan/iconClose.png');
 
-// SECTION
-const iconInfo = require('../assets/perusahaan/editLowongan/iconInfo.png');
-const iconLocation = require('../assets/perusahaan/editLowongan/iconLocation.png');
-const iconSkill = require('../assets/perusahaan/editLowongan/iconSkill.png');
-const iconDescription = require('../assets/perusahaan/editLowongan/iconDescription.png');
-const iconPublication = require('../assets/perusahaan/editLowongan/iconPublication.png');
-
 // VERIFICATION
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 
@@ -46,6 +39,7 @@ const iconOnline = require('../assets/perusahaan/editLowongan/iconOnline.png');
 // LOCATION
 const iconOffice = require('../assets/perusahaan/editLowongan/iconOffice.png');
 const iconRemote = require('../assets/perusahaan/editLowongan/iconRemote.png');
+const iconLocation = require('../assets/perusahaan/editLowongan/iconLocation.png');
 
 // SKILL
 const iconCloseSmall = require('../assets/perusahaan/editLowongan/iconCloseSmall.png');
@@ -63,32 +57,73 @@ type Props = {
 };
 
 const EditLowonganScreen = ({navigation, route}: Props) => {
+  const initialJob = route?.params?.job;
+
   // ==========================================================
   // STATE
   // ==========================================================
 
-  const [selectedCategory, setSelectedCategory] = useState(
-    'Teknologi Informasi & Software',
+  const [title, setTitle] = useState<string>(
+    initialJob?.title ?? 'Frontend Web Developer (React / Tailwind)',
   );
 
-  const [selectedWorkSystem, setSelectedWorkSystem] =
-    useState('Offline');
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialJob?.category ?? 'Teknologi Informasi & Software',
+  );
 
-  const [selectedLocation, setSelectedLocation] =
-    useState('Kantor Perusahaan');
+  const [selectedWorkSystem, setSelectedWorkSystem] = useState<string>(
+    initialJob?.workSystem ?? 'Offline',
+  );
 
-  const [skills, setSkills] = useState([
-    'JavaScript',
-    'React.js',
-    'Tailwind CSS',
-    'Git & GitHub',
-    'REST API',
-    'Figma Dasar',
-  ]);
+  const [selectedLocation, setSelectedLocation] = useState<string>(
+    initialJob?.locationType ?? 'Kantor Perusahaan',
+  );
+
+  const [locationAddress, setLocationAddress] = useState<string>(
+    initialJob?.locationAddress ??
+      'Bandar Lampung / Jakarta Selatan (Kantor Cabang)',
+  );
+
+  const [skills, setSkills] = useState<string[]>(
+    initialJob?.skills ?? [
+      'JavaScript',
+      'React.js',
+      'Tailwind CSS',
+      'Git & GitHub',
+      'REST API',
+      'Figma Dasar',
+    ],
+  );
 
   const [skillInput, setSkillInput] = useState('');
 
-  const [isPublished, setIsPublished] = useState(true);
+  const [description, setDescription] = useState<string>(
+    initialJob?.description ??
+      `Kami mencari talenta mahasiswa/lulusan baru Polinela yang antusias membangun antarmuka web modern, responsif, dan berkinerja tinggi bersama tim engineering kami.
+
+Tanggung jawab utama:
+- Mengembangkan antarmuka web menggunakan React.js.
+- Membuat tampilan responsif menggunakan Tailwind CSS.
+- Berkolaborasi dengan tim engineering dan UI/UX.`,
+  );
+
+  const [requirement, setRequirement] = useState<string>(
+    initialJob?.requirement ??
+      `• Mahasiswa aktif D3 / D4 Teknik Informatika atau Manajemen Informatika Polinela minimal semester 5 atau fresh graduate.
+- Memiliki portofolio mandiri atau tugas kuliah berbasis web application.
+- Memahami dasar React.js, Tailwind CSS, Git & GitHub.
+- Mampu bekerja secara kolaboratif dalam tim.`,
+  );
+
+  const [deadline, setDeadline] = useState<string>(
+    initialJob?.deadline ?? '30 November 2024',
+  );
+
+  const [isPublished, setIsPublished] = useState<boolean>(
+    typeof initialJob?.isPublished === 'boolean'
+      ? initialJob.isPublished
+      : true,
+  );
 
   // ==========================================================
   // CATEGORY
@@ -152,11 +187,29 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
   };
 
   // ==========================================================
-  // SAVE
+  // SAVE -> KE STATUS LOWONGAN
   // ==========================================================
 
   const handleSave = () => {
-    navigation.goBack();
+    const updatedJob = {
+      ...(initialJob ?? {id: 'job-1'}),
+      title: title.trim() || 'Frontend Web Developer (React / Tailwind)',
+      category: selectedCategory,
+      workSystem: selectedWorkSystem,
+      locationType: selectedLocation,
+      locationAddress: locationAddress.trim(),
+      skills,
+      description: description.trim(),
+      requirement: requirement.trim(),
+      deadline,
+      isPublished,
+      status: isPublished ? 'AKTIF TAYANG' : 'NONAKTIF',
+    };
+
+    navigation.navigate('StatusLowongan', {
+      updatedJob,
+      isPublished,
+    });
   };
 
   // ==========================================================
@@ -167,12 +220,11 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         translucent={false}
-        backgroundColor="#FFFFFF"
+        backgroundColor="#F8FAFD"
         barStyle="dark-content"
       />
 
       <View style={styles.container}>
-
         {/* ======================================================
             HEADER
         ====================================================== */}
@@ -189,9 +241,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
             />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
-            Edit Lowongan
-          </Text>
+          <Text style={styles.headerTitle}>Edit Lowongan</Text>
+
+          <View style={styles.headerRight} />
         </View>
 
         {/* ======================================================
@@ -202,7 +254,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
-
           {/* ====================================================
               COMPANY CARD
           ==================================================== */}
@@ -237,9 +288,7 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
             </View>
 
             <View style={styles.companyBadge}>
-              <Text style={styles.companyBadgeText}>
-                Perusahaan
-              </Text>
+              <Text style={styles.companyBadgeText}>Perusahaan</Text>
             </View>
           </View>
 
@@ -248,12 +297,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
           ==================================================== */}
 
           <View style={styles.sectionCard}>
-
             <View style={styles.sectionHeader}>
               <View style={styles.sectionLetter}>
-                <Text style={styles.sectionLetterText}>
-                  A
-                </Text>
+                <Text style={styles.sectionLetterText}>A</Text>
               </View>
 
               <Text style={styles.sectionTitle}>
@@ -275,7 +321,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
             <View style={styles.textBox}>
               <TextInput
                 style={styles.textInput}
-                defaultValue="Frontend Web Developer (React / Tailwind)"
+                value={title}
+                onChangeText={setTitle}
+                placeholder="Masukkan judul posisi"
                 placeholderTextColor="#8C9AAA"
               />
             </View>
@@ -294,21 +342,17 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
 
             <View style={styles.categoryContainer}>
               {categories.map(category => {
-                const active =
-                  selectedCategory === category.name;
+                const active = selectedCategory === category.name;
 
                 return (
                   <TouchableOpacity
                     key={category.name}
                     activeOpacity={0.8}
-                    onPress={() =>
-                      setSelectedCategory(category.name)
-                    }
+                    onPress={() => setSelectedCategory(category.name)}
                     style={[
                       styles.categoryChip,
                       active && styles.categoryChipActive,
                     ]}>
-
                     <Image
                       source={category.icon}
                       style={[
@@ -332,12 +376,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
 
             {/* WORK SYSTEM */}
 
-            <Text style={styles.fieldLabel}>
-              Sistem Kerja
-            </Text>
+            <Text style={styles.fieldLabel}>Sistem Kerja</Text>
 
             <View style={styles.workSystemContainer}>
-
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={() => setSelectedWorkSystem('Offline')}
@@ -346,7 +387,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   selectedWorkSystem === 'Offline' &&
                     styles.workChipActive,
                 ]}>
-
                 <Image
                   source={iconOffline}
                   style={[
@@ -375,7 +415,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   selectedWorkSystem === 'Online' &&
                     styles.workChipActive,
                 ]}>
-
                 <Image
                   source={iconOnline}
                   style={[
@@ -395,7 +434,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   Online
                 </Text>
               </TouchableOpacity>
-
             </View>
           </View>
 
@@ -404,12 +442,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
           ==================================================== */}
 
           <View style={styles.sectionCard}>
-
             <View style={styles.sectionHeader}>
               <View style={styles.sectionLetter}>
-                <Text style={styles.sectionLetterText}>
-                  B
-                </Text>
+                <Text style={styles.sectionLetterText}>B</Text>
               </View>
 
               <Text style={styles.sectionTitle}>
@@ -418,18 +453,14 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
             </View>
 
             <View style={styles.locationTypeContainer}>
-
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() =>
-                  setSelectedLocation('Kantor Perusahaan')
-                }
+                onPress={() => setSelectedLocation('Kantor Perusahaan')}
                 style={[
                   styles.locationChip,
                   selectedLocation === 'Kantor Perusahaan' &&
                     styles.locationChipActive,
                 ]}>
-
                 <Image
                   source={iconOffice}
                   style={[
@@ -460,7 +491,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   selectedLocation === 'Penuh Daring / Remote' &&
                     styles.locationChipActive,
                 ]}>
-
                 <Image
                   source={iconRemote}
                   style={[
@@ -480,7 +510,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                   Penuh Daring / Remote
                 </Text>
               </TouchableOpacity>
-
             </View>
 
             <Text style={styles.fieldLabel}>
@@ -496,7 +525,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
 
               <TextInput
                 style={styles.locationInput}
-                defaultValue="Bandar Lampung / Jakarta Selatan (Kantor Cabang)"
+                value={locationAddress}
+                onChangeText={setLocationAddress}
+                placeholder="Masukkan kota atau alamat penempatan"
                 numberOfLines={1}
                 placeholderTextColor="#8493A1"
               />
@@ -508,12 +539,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
           ==================================================== */}
 
           <View style={styles.sectionCard}>
-
             <View style={styles.sectionHeader}>
               <View style={styles.sectionLetter}>
-                <Text style={styles.sectionLetterText}>
-                  D
-                </Text>
+                <Text style={styles.sectionLetterText}>D</Text>
               </View>
 
               <Text style={styles.sectionTitle}>
@@ -526,7 +554,6 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
             </Text>
 
             <View style={styles.addSkillRow}>
-
               <TextInput
                 style={styles.skillInput}
                 value={skillInput}
@@ -540,18 +567,14 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={styles.addSkillButton}
                 activeOpacity={0.8}
                 onPress={handleAddSkill}>
-
                 <Image
                   source={iconPlus}
                   style={styles.plusIcon}
                   resizeMode="contain"
                 />
 
-                <Text style={styles.addSkillText}>
-                  Tambah
-                </Text>
+                <Text style={styles.addSkillText}>Tambah</Text>
               </TouchableOpacity>
-
             </View>
 
             <Text style={styles.selectedSkillLabel}>
@@ -560,27 +583,18 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
 
             <View style={styles.skillsContainer}>
               {skills.map(skill => (
-                <View
-                  key={skill}
-                  style={styles.skillChip}>
-
-                  <Text style={styles.skillChipText}>
-                    {skill}
-                  </Text>
+                <View key={skill} style={styles.skillChip}>
+                  <Text style={styles.skillChipText}>{skill}</Text>
 
                   <TouchableOpacity
                     activeOpacity={0.7}
-                    onPress={() =>
-                      handleRemoveSkill(skill)
-                    }>
-
+                    onPress={() => handleRemoveSkill(skill)}>
                     <Image
                       source={iconCloseSmall}
                       style={styles.skillCloseIcon}
                       resizeMode="contain"
                     />
                   </TouchableOpacity>
-
                 </View>
               ))}
             </View>
@@ -591,12 +605,9 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
           ==================================================== */}
 
           <View style={styles.sectionCard}>
-
             <View style={styles.sectionHeader}>
               <View style={styles.sectionLetter}>
-                <Text style={styles.sectionLetterText}>
-                  E
-                </Text>
+                <Text style={styles.sectionLetterText}>E</Text>
               </View>
 
               <Text style={styles.sectionTitle}>
@@ -616,12 +627,8 @@ const EditLowonganScreen = ({navigation, route}: Props) => {
                 style={styles.largeTextInput}
                 multiline
                 textAlignVertical="top"
-                defaultValue={`Kami mencari talenta mahasiswa/lulusan baru Polinela yang antusias membangun antarmuka web modern, responsif, dan berkinerja tinggi bersama tim engineering kami.
-
-Tanggung jawab utama:
-• Mengembangkan antarmuka web menggunakan React.js.
-• Membuat tampilan responsif menggunakan Tailwind CSS.
-• Berkolaborasi dengan tim engineering dan UI/UX.`}
+                value={description}
+                onChangeText={setDescription}
                 placeholderTextColor="#8C9AAA"
               />
             </View>
@@ -638,10 +645,8 @@ Tanggung jawab utama:
                 style={styles.largeTextInput}
                 multiline
                 textAlignVertical="top"
-                defaultValue={`• Mahasiswa aktif D3 / D4 Teknik Informatika atau Manajemen Informatika Polinela minimal semester 5 atau fresh graduate.
-• Memiliki portofolio mandiri atau tugas kuliah berbasis web application.
-• Memahami dasar React.js, Tailwind CSS, Git & GitHub.
-• Mampu bekerja secara kolaboratif dalam tim.`}
+                value={requirement}
+                onChangeText={setRequirement}
                 placeholderTextColor="#8C9AAA"
               />
             </View>
@@ -652,12 +657,9 @@ Tanggung jawab utama:
           ==================================================== */}
 
           <View style={styles.sectionCard}>
-
             <View style={styles.sectionHeader}>
               <View style={styles.sectionLetter}>
-                <Text style={styles.sectionLetterText}>
-                  F
-                </Text>
+                <Text style={styles.sectionLetterText}>F</Text>
               </View>
 
               <Text style={styles.sectionTitle}>
@@ -672,23 +674,20 @@ Tanggung jawab utama:
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.dateBox}>
-
+              style={styles.dateBox}
+              onPress={() => setDeadline('30 November 2024')}>
               <Image
                 source={iconCalendar}
                 style={styles.dateIcon}
                 resizeMode="contain"
               />
 
-              <Text style={styles.dateText}>
-                30 November 2024
-              </Text>
+              <Text style={styles.dateText}>{deadline}</Text>
             </TouchableOpacity>
 
             {/* PUBLISH SWITCH */}
 
             <View style={styles.publishCard}>
-
               <View style={styles.publishContent}>
                 <Text style={styles.publishTitle}>
                   Langsung Publikasikan ke Portal
@@ -716,7 +715,6 @@ Tanggung jawab utama:
             {/* VERIFICATION NOTICE */}
 
             <View style={styles.verificationNotice}>
-
               <Image
                 source={iconVerified}
                 style={styles.verificationIcon}
@@ -727,7 +725,6 @@ Tanggung jawab utama:
                 Lowongan dari Mitra Terverifikasi akan otomatis
                 mendapat lencana prioritas kurikulum POLAR.
               </Text>
-
             </View>
           </View>
 
@@ -736,39 +733,30 @@ Tanggung jawab utama:
           ==================================================== */}
 
           <View style={styles.bottomAction}>
-
             <TouchableOpacity
               style={styles.cancelButton}
               activeOpacity={0.8}
               onPress={handleCancel}>
-
-              <Text style={styles.cancelText}>
-                Batalkan
-              </Text>
+              <Text style={styles.cancelText}>Batalkan</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.saveButton}
               activeOpacity={0.85}
               onPress={handleSave}>
-
               <Image
                 source={iconSave}
                 style={styles.saveIcon}
                 resizeMode="contain"
               />
 
-              <Text style={styles.saveText}>
-                Simpan Pembaruan
-              </Text>
+              <Text style={styles.saveText}>Simpan Pembaruan</Text>
             </TouchableOpacity>
-
           </View>
 
           {/* EXTRA SPACE */}
 
           <View style={styles.bottomSpace} />
-
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -784,7 +772,7 @@ export default EditLowonganScreen;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F8FAFD',
   },
 
   container: {
@@ -797,40 +785,41 @@ const styles = StyleSheet.create({
   // ==========================================================
 
   header: {
-    height: 82,
-
+    height: 102,
+    backgroundColor: '#F8FAFD',
     flexDirection: 'row',
-    alignItems: 'center',
-
-    paddingHorizontal: 20,
-    paddingTop: 55,
-
-    backgroundColor: '#FFFFFF',
-
+    alignItems: 'flex-end',
+    paddingHorizontal: 18,
+    paddingBottom: 13,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F5',
+    borderBottomColor: '#EEF2F6',
   },
 
   closeButton: {
-    width: 30,
-    height: 30,
-
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-
-    marginRight: 10,
+    marginBottom: 4,
   },
 
   closeIcon: {
-    width: 20,
-    height: 20,
+    width: 15,
+    height: 15,
   },
 
   headerTitle: {
+    flex: 1,
+    marginLeft: 8,
+    color: '#082F47',
     fontSize: 21,
     fontWeight: '700',
+    marginBottom: 6,
+  },
 
-    color: '#10283A',
+  headerRight: {
+    width: 32,
+    height: 32,
   },
 
   // ==========================================================
@@ -854,19 +843,13 @@ const styles = StyleSheet.create({
   companyCard: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#FFFFFF',
-
     borderRadius: 14,
-
     paddingHorizontal: 13,
     paddingVertical: 12,
-
     marginBottom: 11,
-
     borderWidth: 1,
     borderColor: '#F0F3F6',
-
     shadowColor: '#10283A',
     shadowOffset: {
       width: 0,
@@ -874,21 +857,16 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.04,
     shadowRadius: 5,
-
     elevation: 1,
   },
 
   companyIconBox: {
     width: 46,
     height: 46,
-
     borderRadius: 8,
-
     backgroundColor: '#DCEEFF',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 11,
   },
 
@@ -899,54 +877,44 @@ const styles = StyleSheet.create({
 
   companyContent: {
     flex: 1,
-
     minWidth: 0,
   },
 
   companyNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginBottom: 2,
   },
 
   companyName: {
     flexShrink: 1,
-
     fontSize: 16,
     fontWeight: '800',
-
     color: '#102B40',
   },
 
   companyVerified: {
     width: 17,
     height: 17,
-
     marginLeft: 5,
   },
 
   companyDescription: {
     fontSize: 13,
-
     color: '#626A71',
   },
 
   companyBadge: {
     backgroundColor: '#B8DDF5',
-
     paddingHorizontal: 10,
     paddingVertical: 7,
-
     borderRadius: 14,
-
     marginLeft: 6,
   },
 
   companyBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-
     color: '#326581',
   },
 
@@ -956,14 +924,10 @@ const styles = StyleSheet.create({
 
   sectionCard: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 14,
-
     paddingHorizontal: 15,
     paddingVertical: 15,
-
     marginBottom: 11,
-
     borderWidth: 1,
     borderColor: '#F0F3F6',
   },
@@ -971,46 +935,36 @@ const styles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginBottom: 9,
   },
 
   sectionLetter: {
     width: 40,
     height: 40,
-
     borderRadius: 20,
-
     backgroundColor: '#DCEEFF',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 11,
   },
 
   sectionLetterText: {
     fontSize: 17,
     fontWeight: '700',
-
     color: '#123C59',
   },
 
   sectionTitle: {
     flex: 1,
-
     fontSize: 18,
     fontWeight: '800',
-
     color: '#102A3D',
   },
 
   sectionDescription: {
     fontSize: 14,
     lineHeight: 19,
-
     color: '#535B62',
-
     marginBottom: 13,
   },
 
@@ -1021,9 +975,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 16,
     fontWeight: '700',
-
     color: '#132B3D',
-
     marginBottom: 8,
   },
 
@@ -1034,32 +986,23 @@ const styles = StyleSheet.create({
   helperText: {
     fontSize: 13,
     lineHeight: 18,
-
     color: '#5D6268',
-
     marginTop: 5,
     marginBottom: 14,
   },
 
   textBox: {
     minHeight: 57,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 13,
-
     justifyContent: 'center',
   },
 
   textInput: {
     minHeight: 53,
-
     paddingVertical: 8,
-
     fontSize: 16,
-
     color: '#183348',
   },
 
@@ -1074,21 +1017,16 @@ const styles = StyleSheet.create({
   categoryContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-
     marginBottom: 14,
   },
 
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#DCEEFF',
-
     paddingHorizontal: 12,
     paddingVertical: 9,
-
     borderRadius: 9,
-
     marginRight: 8,
     marginBottom: 8,
   },
@@ -1100,7 +1038,6 @@ const styles = StyleSheet.create({
   categoryIcon: {
     width: 17,
     height: 17,
-
     marginRight: 6,
   },
 
@@ -1111,7 +1048,6 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 13,
     fontWeight: '500',
-
     color: '#17364B',
   },
 
@@ -1132,14 +1068,10 @@ const styles = StyleSheet.create({
   workChip: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#DCEEFF',
-
     paddingHorizontal: 13,
     paddingVertical: 10,
-
     borderRadius: 9,
-
     marginRight: 8,
   },
 
@@ -1150,14 +1082,12 @@ const styles = StyleSheet.create({
   workIcon: {
     width: 18,
     height: 18,
-
     marginRight: 6,
   },
 
   workText: {
     fontSize: 14,
     fontWeight: '600',
-
     color: '#17364B',
   },
 
@@ -1172,21 +1102,16 @@ const styles = StyleSheet.create({
   locationTypeContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-
     marginBottom: 14,
   },
 
   locationChip: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#DCEEFF',
-
     paddingHorizontal: 12,
     paddingVertical: 9,
-
     borderRadius: 9,
-
     marginRight: 8,
     marginBottom: 8,
   },
@@ -1198,14 +1123,12 @@ const styles = StyleSheet.create({
   locationIcon: {
     width: 17,
     height: 17,
-
     marginRight: 6,
   },
 
   locationText: {
     fontSize: 13,
     fontWeight: '500',
-
     color: '#17364B',
   },
 
@@ -1216,31 +1139,23 @@ const styles = StyleSheet.create({
 
   locationInputBox: {
     minHeight: 58,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 12,
   },
 
   locationInputIcon: {
     width: 22,
     height: 22,
-
     marginRight: 8,
   },
 
   locationInput: {
     flex: 1,
-
     fontSize: 16,
-
     color: '#183348',
-
     paddingVertical: 8,
   },
 
@@ -1251,74 +1166,54 @@ const styles = StyleSheet.create({
   skillLabel: {
     fontSize: 16,
     fontWeight: '700',
-
     color: '#132B3D',
-
     marginBottom: 8,
   },
 
   addSkillRow: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginBottom: 13,
   },
 
   skillInput: {
     flex: 1,
-
     height: 50,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 9,
-
     paddingHorizontal: 12,
-
     fontSize: 14,
-
     color: '#17364B',
-
     marginRight: 8,
   },
 
   addSkillButton: {
     height: 50,
-
     minWidth: 94,
-
     borderRadius: 9,
-
     backgroundColor: '#073A57',
-
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-
     paddingHorizontal: 12,
   },
 
   plusIcon: {
     width: 17,
     height: 17,
-
     marginRight: 5,
-
     tintColor: '#FFFFFF',
   },
 
   addSkillText: {
     fontSize: 14,
     fontWeight: '700',
-
     color: '#FFFFFF',
   },
 
   selectedSkillLabel: {
     fontSize: 14,
-
     color: '#5A6269',
-
     marginBottom: 8,
   },
 
@@ -1330,24 +1225,18 @@ const styles = StyleSheet.create({
   skillChip: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#D7EBFC',
-
     paddingLeft: 12,
     paddingRight: 8,
     paddingVertical: 8,
-
     borderRadius: 15,
-
     marginRight: 7,
     marginBottom: 7,
   },
 
   skillChipText: {
     fontSize: 13,
-
     color: '#1C3A4F',
-
     marginRight: 7,
   },
 
@@ -1362,27 +1251,19 @@ const styles = StyleSheet.create({
 
   largeTextBox: {
     minHeight: 155,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 12,
     paddingVertical: 8,
-
     marginBottom: 14,
   },
 
   largeTextInput: {
     flex: 1,
-
     minHeight: 137,
-
     fontSize: 15,
     lineHeight: 24,
-
     color: '#183348',
-
     padding: 0,
   },
 
@@ -1392,79 +1273,59 @@ const styles = StyleSheet.create({
 
   dateBox: {
     height: 55,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 12,
-
     marginBottom: 13,
   },
 
   dateIcon: {
     width: 21,
     height: 21,
-
     marginRight: 9,
   },
 
   dateText: {
     fontSize: 15,
-
     color: '#253D50',
   },
 
   publishCard: {
     minHeight: 82,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 12,
-
     paddingHorizontal: 13,
     paddingVertical: 11,
-
     marginBottom: 13,
   },
 
   publishContent: {
     flex: 1,
-
     paddingRight: 10,
   },
 
   publishTitle: {
     fontSize: 15,
     lineHeight: 20,
-
     fontWeight: '800',
-
     color: '#173347',
   },
 
   publishDescription: {
     fontSize: 13,
-
     color: '#6A747D',
-
     marginTop: 3,
   },
 
   verificationNotice: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#DCEEFF',
-
     borderRadius: 10,
-
     paddingHorizontal: 11,
     paddingVertical: 11,
   },
@@ -1472,16 +1333,13 @@ const styles = StyleSheet.create({
   verificationIcon: {
     width: 22,
     height: 22,
-
     marginRight: 8,
   },
 
   verificationText: {
     flex: 1,
-
     fontSize: 13,
     lineHeight: 18,
-
     color: '#234257',
   },
 
@@ -1500,75 +1358,55 @@ const styles = StyleSheet.create({
   bottomAction: {
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#FFFFFF',
-
     paddingHorizontal: 12,
     paddingTop: 9,
     paddingBottom: 9,
-
     borderWidth: 1,
     borderColor: '#E8EDF1',
-
     borderRadius: 10,
-
     marginTop: 5,
     marginBottom: 5,
   },
 
   cancelButton: {
     height: 50,
-
     minWidth: 84,
-
     borderRadius: 9,
-
     backgroundColor: '#DCEEFF',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     paddingHorizontal: 13,
-
     marginRight: 6,
   },
 
   cancelText: {
     fontSize: 13,
     fontWeight: '600',
-
     color: '#53616D',
   },
 
   saveButton: {
     flex: 1,
-
     height: 50,
-
     borderRadius: 9,
-
     backgroundColor: '#173F5D',
-
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-
     paddingHorizontal: 12,
   },
 
   saveIcon: {
     width: 19,
     height: 19,
-
     marginRight: 6,
-
     tintColor: '#FFFFFF',
   },
 
   saveText: {
     fontSize: 14,
     fontWeight: '700',
-
     color: '#FFFFFF',
   },
 });

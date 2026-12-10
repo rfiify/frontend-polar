@@ -98,21 +98,11 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
   const [sistemKerja, setSistemKerja] = useState('offline');
   const [lokasiKerja, setLokasiKerja] = useState('kantor');
 
-  const [judulPosisi, setJudulPosisi] = useState(
-    'Frontend Web Developer (React / Tailwind)',
-  );
-
-  const [alamat, setAlamat] = useState(
-    'Bandar Lampung / Jakarta Selatan (Kantor Cabang)',
-  );
-
+  const [judulPosisi, setJudulPosisi] = useState('');
+  const [alamat, setAlamat] = useState('');
   const [skillInput, setSkillInput] = useState('');
-
   const [skills, setSkills] = useState(skillAwal);
-
-  const [deskripsi, setDeskripsi] = useState(
-    'Kami mencari talenta mahasiswa/lulusan baru Polinela yang antusias membangun antarmuka web modern, responsif, dan berkinerja tinggi bersama tim engineering kami.\n\nTanggung jawab utama:',
-  );
+  const [deskripsi, setDeskripsi] = useState('');
 
   // ============================================================
   // TAMBAH SKILL
@@ -162,8 +152,8 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
   return (
     <View style={styles.container}>
       <StatusBar
-        translucent={true}
-        backgroundColor="transparent"
+        translucent={false}
+        backgroundColor="#F8FAFD"
         barStyle="dark-content"
       />
 
@@ -182,6 +172,8 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
         <Text style={styles.headerTitle}>
           Tawarkan Lowongan
         </Text>
+
+        <View style={styles.headerRight} />
       </View>
 
       {/* ======================================================
@@ -640,48 +632,43 @@ const styles = StyleSheet.create({
   // ==========================================================
 
   header: {
-    paddingTop: StatusBar.currentHeight
-      ? StatusBar.currentHeight + 12
-      : 38,
-
-    height: StatusBar.currentHeight
-      ? StatusBar.currentHeight + 76
-      : 90,
-
+    height: 102,
+    backgroundColor: '#F8FAFD',
     flexDirection: 'row',
-    alignItems: 'center',
-
-    paddingHorizontal: 20,
-
-    backgroundColor: '#FFFFFF',
-
+    alignItems: 'flex-end',
+    paddingHorizontal: 18,
+    paddingBottom: 13,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F3F5',
-
+    borderBottomColor: '#EEF2F6',
     zIndex: 10,
   },
 
   closeButton: {
-    width: 34,
-    height: 34,
-
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-
-    marginRight: 12,
+    marginBottom: 4,
   },
 
   closeIcon: {
-    width: 24,
-    height: 24,
-
+    width: 16,
+    height: 16,
     resizeMode: 'contain',
   },
 
   headerTitle: {
-    fontSize: 19,
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 21,
     fontWeight: '700',
-    color: '#102638',
+    color: '#082F47',
+    marginBottom: 6,
+  },
+
+  headerRight: {
+    width: 32,
+    height: 32,
   },
 
   // ==========================================================
@@ -704,92 +691,71 @@ const styles = StyleSheet.create({
 
   companyCard: {
     width: '100%',
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingVertical: 8,
     paddingHorizontal: 0,
-
     marginBottom: 14,
   },
 
   companyIconWrapper: {
     width: 45,
     height: 45,
-
     borderRadius: 10,
-
     backgroundColor: '#E3F1FF',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 10,
   },
 
   companyIcon: {
     width: 25,
     height: 25,
-
     resizeMode: 'contain',
   },
 
   companyInfo: {
     flex: 1,
-
     minWidth: 0,
-
     paddingRight: 7,
   },
 
   companyNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginBottom: 2,
   },
 
   companyName: {
     flexShrink: 1,
-
     fontSize: 16,
     fontWeight: '700',
-
     color: '#142A3B',
   },
 
   verifiedIcon: {
     width: 16,
     height: 16,
-
     marginLeft: 5,
-
     resizeMode: 'contain',
   },
 
   companySubtitle: {
     fontSize: 13,
-
     color: '#4D555C',
-
     lineHeight: 18,
   },
 
   companyBadge: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-
     borderRadius: 15,
-
     backgroundColor: '#BFE4FF',
   },
 
   companyBadgeText: {
     fontSize: 12,
-
     fontWeight: '600',
-
     color: '#377495',
   },
 
@@ -799,11 +765,8 @@ const styles = StyleSheet.create({
 
   introText: {
     fontSize: 14,
-
     lineHeight: 23,
-
     color: '#4B535A',
-
     marginBottom: 18,
   },
 
@@ -813,18 +776,12 @@ const styles = StyleSheet.create({
 
   sectionCard: {
     width: '100%',
-
     backgroundColor: '#FFFFFF',
-
     borderRadius: 12,
-
     borderWidth: 1,
     borderColor: '#F0F1F2',
-
     padding: 0,
-
     marginBottom: 18,
-
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -832,62 +789,43 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.04,
     shadowRadius: 3,
-
     elevation: 1,
   },
 
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingHorizontal: 0,
-
     marginBottom: 8,
   },
 
   sectionCircle: {
     width: 31,
     height: 31,
-
     borderRadius: 16,
-
     backgroundColor: '#CFE7FF',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 9,
   },
 
   sectionLetter: {
     fontSize: 15,
-
     fontWeight: '500',
-
     color: '#143C5A',
-  },
-
-  sectionTitleWrapper: {
-    flex: 1,
   },
 
   sectionTitle: {
     flex: 1,
-
     fontSize: 18,
-
     fontWeight: '700',
-
     color: '#132A3B',
   },
 
   sectionDescription: {
     fontSize: 14,
-
     color: '#535A61',
-
     lineHeight: 21,
-
     marginBottom: 14,
   },
 
@@ -897,11 +835,8 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: 15,
-
     fontWeight: '700',
-
     color: '#152C3E',
-
     marginBottom: 7,
   },
 
@@ -911,13 +846,9 @@ const styles = StyleSheet.create({
 
   helperText: {
     fontSize: 13,
-
     lineHeight: 18,
-
     color: '#565D63',
-
     marginTop: 4,
-
     marginBottom: 14,
   },
 
@@ -935,17 +866,11 @@ const styles = StyleSheet.create({
 
   textInput: {
     width: '100%',
-
     minHeight: 56,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 15,
-
     fontSize: 16,
-
     color: '#172F42',
   },
 
@@ -955,22 +880,16 @@ const styles = StyleSheet.create({
 
   categoryContainer: {
     flexDirection: 'row',
-
     flexWrap: 'wrap',
-
     gap: 8,
   },
 
   categoryButton: {
     minHeight: 37,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingHorizontal: 12,
-
     borderRadius: 9,
-
     backgroundColor: '#DCEEFF',
   },
 
@@ -981,9 +900,7 @@ const styles = StyleSheet.create({
   categoryIcon: {
     width: 16,
     height: 16,
-
     resizeMode: 'contain',
-
     marginRight: 7,
   },
 
@@ -993,9 +910,7 @@ const styles = StyleSheet.create({
 
   categoryText: {
     fontSize: 13,
-
     fontWeight: '500',
-
     color: '#183044',
   },
 
@@ -1009,22 +924,16 @@ const styles = StyleSheet.create({
 
   workModeRow: {
     flexDirection: 'row',
-
     gap: 9,
-
     marginBottom: 2,
   },
 
   workModeButton: {
     minHeight: 45,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingHorizontal: 14,
-
     borderRadius: 10,
-
     backgroundColor: '#DCEEFF',
   },
 
@@ -1035,9 +944,7 @@ const styles = StyleSheet.create({
   workModeIcon: {
     width: 17,
     height: 17,
-
     resizeMode: 'contain',
-
     marginRight: 7,
   },
 
@@ -1047,9 +954,7 @@ const styles = StyleSheet.create({
 
   workModeText: {
     fontSize: 15,
-
     fontWeight: '500',
-
     color: '#193044',
   },
 
@@ -1063,18 +968,12 @@ const styles = StyleSheet.create({
 
   locationModeButton: {
     alignSelf: 'flex-start',
-
     minHeight: 40,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingHorizontal: 13,
-
     borderRadius: 9,
-
     backgroundColor: '#DCEEFF',
-
     marginBottom: 8,
   },
 
@@ -1085,9 +984,7 @@ const styles = StyleSheet.create({
   locationModeIcon: {
     width: 17,
     height: 17,
-
     resizeMode: 'contain',
-
     marginRight: 7,
   },
 
@@ -1097,9 +994,7 @@ const styles = StyleSheet.create({
 
   locationModeText: {
     fontSize: 14,
-
     fontWeight: '500',
-
     color: '#183044',
   },
 
@@ -1109,37 +1004,26 @@ const styles = StyleSheet.create({
 
   locationInputWrapper: {
     width: '100%',
-
     minHeight: 54,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 14,
-
     marginTop: 1,
   },
 
   locationIcon: {
     width: 20,
     height: 20,
-
     resizeMode: 'contain',
-
     marginRight: 9,
   },
 
   locationInput: {
     flex: 1,
-
     fontSize: 16,
-
     color: '#183044',
-
     paddingVertical: 0,
   },
 
@@ -1149,43 +1033,28 @@ const styles = StyleSheet.create({
 
   skillInputRow: {
     width: '100%',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     gap: 8,
-
     marginBottom: 13,
   },
 
   skillInput: {
     flex: 1,
-
     minHeight: 49,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 9,
-
     paddingHorizontal: 13,
-
     fontSize: 14,
-
     color: '#173044',
   },
 
   addButton: {
     minHeight: 49,
-
     paddingHorizontal: 15,
-
     borderRadius: 9,
-
     backgroundColor: '#07334E',
-
     flexDirection: 'row',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1193,64 +1062,48 @@ const styles = StyleSheet.create({
   addIcon: {
     width: 17,
     height: 17,
-
     resizeMode: 'contain',
-
     tintColor: '#FFFFFF',
-
     marginRight: 5,
   },
 
   addButtonText: {
     fontSize: 15,
-
     fontWeight: '700',
-
     color: '#FFFFFF',
   },
 
   selectedSkillText: {
     fontSize: 14,
-
     color: '#4D555D',
-
     marginBottom: 8,
   },
 
   skillContainer: {
     flexDirection: 'row',
-
     flexWrap: 'wrap',
-
     gap: 8,
   },
 
   skillTag: {
     minHeight: 32,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     paddingLeft: 12,
     paddingRight: 8,
-
     borderRadius: 17,
-
     backgroundColor: '#CFE6FA',
   },
 
   skillTagText: {
     fontSize: 14,
-
     color: '#193246',
-
     marginRight: 7,
   },
 
   closeTagIcon: {
     width: 16,
     height: 16,
-
     resizeMode: 'contain',
   },
 
@@ -1260,20 +1113,13 @@ const styles = StyleSheet.create({
 
   descriptionInput: {
     width: '100%',
-
     minHeight: 153,
-
     backgroundColor: '#EAF4FF',
-
     borderRadius: 10,
-
     paddingHorizontal: 14,
     paddingTop: 13,
-
     fontSize: 16,
-
     lineHeight: 26,
-
     color: '#173044',
   },
 
@@ -1293,15 +1139,10 @@ const styles = StyleSheet.create({
 
   offerButton: {
     width: '100%',
-
     height: 53,
-
     borderRadius: 12,
-
     backgroundColor: '#00344F',
-
     flexDirection: 'row',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1309,19 +1150,14 @@ const styles = StyleSheet.create({
   offerIcon: {
     width: 20,
     height: 20,
-
     resizeMode: 'contain',
-
     tintColor: '#FFFFFF',
-
     marginRight: 9,
   },
 
   offerButtonText: {
     fontSize: 16,
-
     fontWeight: '700',
-
     color: '#FFFFFF',
   },
 });

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -8,6 +8,10 @@ import {
   View,
   ScrollView,
   Image,
+  Modal,
+  Alert,
+  Linking,
+  DeviceEventEmitter,
 } from 'react-native';
 
 /* ============================================================
@@ -27,11 +31,149 @@ const fotoBagus = require('../assets/kandidat/bagusPratama.png');
 const portfolioAkademik = require('../assets/perusahaan/portfolioAkademik.png');
 const portfolioEcommerce = require('../assets/perusahaan/portfolioEcommerce.png');
 
+interface DocumentPreviewState {
+  visible: boolean;
+  title: string;
+  subtitle: string;
+  fileName: string;
+  url?: string;
+  summary: string;
+}
+
 /* ============================================================
   COMPONENT
   ============================================================ */
 
-const VerifikasiPelamarScreen = ({navigation}: any) => {
+const VerifikasiPelamarScreen = ({navigation, route}: any) => {
+  const candidate = route?.params?.candidate;
+  const fromReview: boolean = Boolean(route?.params?.fromReview);
+  const onRejectCandidate:
+    | ((candidateId: string) => void | Promise<void>)
+    | undefined = route?.params?.onRejectCandidate;
+
+  const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+
+  const [documentPreview, setDocumentPreview] =
+    useState<DocumentPreviewState>({
+      visible: false,
+      title: '',
+      subtitle: '',
+      fileName: '',
+      url: undefined,
+      summary: '',
+    });
+
+  const candidateId: string = candidate?.id ?? 'cand-1';
+  const candidateName: string = candidate?.name ?? 'Bagus Pratama';
+  const candidateNim: string = candidate?.nim ?? '221051012';
+  const candidateMajor: string =
+    candidate?.major ?? 'Teknik Informatika';
+  const candidateSemester: string =
+    candidate?.semester ?? 'Semester 6';
+  const candidatePosition: string =
+    candidate?.position ?? 'Frontend Developer';
+
+  const cvFileName: string =
+    candidate?.cvFileName ?? 'CV_Bagus_Pratama.pdf';
+  const cvUrl: string | undefined = candidate?.cvUrl;
+
+  const recommendationUrl: string | undefined =
+    candidate?.recommendationUrl;
+
+  const handleOpenCV = () => {
+    setDocumentPreview({
+      visible: true,
+      title: 'Dokumen CV Pelamar',
+      subtitle: `${candidateName} • NIM ${candidateNim}`,
+      fileName: cvFileName,
+      url: cvUrl,
+      summary: `Ringkasan profil kandidat: ${candidateMajor}, ${candidateSemester} • IPK 3.72, berpengalaman membangun aplikasi web React & Next.js.`,
+    });
+  };
+
+  const handleOpenRecommendation = () => {
+    setDocumentPreview({
+      visible: true,
+      title: 'Surat Rekomendasi Akademik',
+      subtitle: 'Dr. Budi Santoso • Dosen Pembimbing',
+      fileName: 'Surat_Rekomendasi_Bagus_Pratama.pdf',
+      url: recommendationUrl,
+      summary:
+        '"Bagus merupakan mahasiswa yang memiliki kemampuan teknis yang sangat baik dan memiliki semangat belajar yang tinggi. Saya merekomendasikan Bagus untuk posisi ini."',
+    });
+  };
+
+  const handleOpenExternalDocument = async (url?: string) => {
+    if (!url) {
+      Alert.alert(
+        'Dokumen Preview',
+        'Pratinjau dokumen lokal sedang ditampilkan. Tautan file eksternal akan aktif setelah terhubung dengan penyimpanan backend.',
+      );
+      return;
+    }
+
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (!supported) {
+        Alert.alert('Tautan Tidak Didukung', 'Tidak dapat membuka dokumen ini.');
+        return;
+      }
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('Gagal Membuka', 'Terjadi kesalahan saat membuka dokumen.');
+    }
+  };
+
+  const handleRejectApplicant = () => {
+    if (isSubmittingReject) {
+      return;
+    }
+
+    Alert.alert(
+      'Tolak Lamaran',
+      `Yakin ingin menolak lamaran dari ${candidateName}? Kandidat akan dihapus dari daftar review aktif.`,
+      [
+        {
+          text: 'Batal',
+          style: 'cancel',
+        },
+        {
+          text: 'Tolak Lamaran',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setIsSubmittingReject(true);
+
+              // Nanti pas connect backend:
+              // await rejectApplicationApi(candidateId);
+
+              if (typeof onRejectCandidate === 'function') {
+                await onRejectCandidate(candidateId);
+              }
+
+              DeviceEventEmitter.emit('candidateRejected', candidateId);
+
+              if (fromReview) {
+                navigation.navigate('ReviewPelamar', {
+                  rejectedCandidateId: candidateId,
+                });
+              } else {
+                navigation.navigate('ReviewPelamar');
+              }
+            } catch {
+              Alert.alert(
+                'Gagal Memproses',
+                'Terjadi kesalahan saat menolak lamaran. Silakan coba lagi.',
+              );
+            } finally {
+              setIsSubmittingReject(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
@@ -63,7 +205,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             Verifikasi Pelamar
           </Text>
 
-          <View style={styles.headerSpace} />
+          <View style={styles.headerRight} />
 
         </View>
 
@@ -84,7 +226,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             <View style={styles.profileTop}>
 
               <Image
-                source={fotoBagus}
+                source={candidate?.photo ?? fotoBagus}
                 style={styles.profilePhoto}
                 resizeMode="cover"
               />
@@ -94,7 +236,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 <View style={styles.nameRow}>
 
                   <Text style={styles.profileName}>
-                    Bagus Pratama
+                    {candidateName}
                   </Text>
 
                   <Image
@@ -106,15 +248,15 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 </View>
 
                 <Text style={styles.nim}>
-                  NIM 221051012
+                  NIM {candidateNim}
                 </Text>
 
                 <Text style={styles.major}>
-                  Teknik Informatika
+                  {candidateMajor}
                 </Text>
 
                 <Text style={styles.detailText}>
-                  Semester 6 • IPK 3.72
+                  {candidateSemester} • IPK 3.72
                 </Text>
 
               </View>
@@ -150,7 +292,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.statusValue}>
-                  Frontend Developer
+                  {candidatePosition}
                 </Text>
 
               </View>
@@ -178,7 +320,11 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             </View>
 
 
-            <View style={styles.cvCard}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              style={styles.cvCard}
+              onPress={handleOpenCV}
+            >
 
               <View style={styles.cvLeft}>
 
@@ -188,8 +334,8 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                   resizeMode="contain"
                 />
 
-                <Text style={styles.cvName}>
-                  CV_Bagus_Pratama.pdf
+                <Text style={styles.cvName} numberOfLines={1}>
+                  {cvFileName}
                 </Text>
 
               </View>
@@ -198,6 +344,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               <TouchableOpacity
                 activeOpacity={0.7}
                 style={styles.downloadButton}
+                onPress={handleOpenCV}
               >
 
                 <Text style={styles.downloadText}>
@@ -210,7 +357,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
               </TouchableOpacity>
 
-            </View>
+            </TouchableOpacity>
 
           </View>
 
@@ -251,6 +398,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               <TouchableOpacity
                 activeOpacity={0.7}
                 style={styles.eyeButton}
+                onPress={handleOpenRecommendation}
               >
 
                 <Image
@@ -421,7 +569,20 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.acceptButton}
-              onPress={() => navigation.navigate('VerifikasiAkademik')}
+              onPress={() =>
+                navigation.navigate('VerifikasiAkademik', {
+                  candidate: {
+                    id: candidateId,
+                    name: candidateName,
+                    nim: candidateNim,
+                    major: candidateMajor,
+                    semester: candidateSemester,
+                    position: candidatePosition,
+                    photo: candidate?.photo ?? fotoBagus,
+                  },
+                  onRejectCandidate,
+                })
+              }
             >
 
               <Image
@@ -442,7 +603,19 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={styles.contactButton}
-                onPress={() => navigation.navigate('ChatDetail')}
+                onPress={() =>
+                  navigation.navigate('ChatDetail', {
+                    candidate: candidate ?? {
+                      id: candidateId,
+                      name: candidateName,
+                      nim: candidateNim,
+                      major: candidateMajor,
+                      semester: candidateSemester,
+                      position: candidatePosition,
+                      photo: fotoBagus,
+                    },
+                  })
+                }
               >
 
                 <Image
@@ -460,8 +633,9 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.85}
+                disabled={isSubmittingReject}
                 style={styles.rejectButton}
-                onPress={() => navigation.navigate('ReviewPelamar')}
+                onPress={handleRejectApplicant}
               >
 
                 <Text style={styles.rejectX}>
@@ -469,7 +643,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.rejectText}>
-                  Tolak Lamaran
+                  {isSubmittingReject ? 'Memproses...' : 'Tolak Lamaran'}
                 </Text>
 
               </TouchableOpacity>
@@ -479,6 +653,67 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
           </View>
 
         </ScrollView>
+
+        {/* ====================================================
+            MODAL PREVIEW DOKUMEN (CV & SURAT REKOMENDASI)
+            ==================================================== */}
+
+        <Modal
+          visible={documentPreview.visible}
+          transparent
+          animationType="fade"
+          onRequestClose={() =>
+            setDocumentPreview(prev => ({...prev, visible: false}))
+          }
+        >
+          <View style={styles.modalBackdrop}>
+            <View style={styles.modalCard}>
+              <Text style={styles.modalTitle}>
+                {documentPreview.title}
+              </Text>
+
+              <Text style={styles.modalSubtitle}>
+                {documentPreview.subtitle}
+              </Text>
+
+              <View style={styles.modalDocBox}>
+                <Text style={styles.modalFileName}>
+                  {documentPreview.fileName}
+                </Text>
+
+                <Text style={styles.modalSummary}>
+                  {documentPreview.summary}
+                </Text>
+              </View>
+
+              <View style={styles.modalActions}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  style={styles.modalSecondaryButton}
+                  onPress={() =>
+                    setDocumentPreview(prev => ({...prev, visible: false}))
+                  }
+                >
+                  <Text style={styles.modalSecondaryText}>
+                    Tutup
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  style={styles.modalPrimaryButton}
+                  onPress={() =>
+                    handleOpenExternalDocument(documentPreview.url)
+                  }
+                >
+                  <Text style={styles.modalPrimaryText}>
+                    Buka Dokumen ↗
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
 
       </View>
 
@@ -503,42 +738,44 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    height: 94,
-    paddingHorizontal: 18,
-    paddingBottom: 13,
+    height: 102,
+    backgroundColor: '#F7FAFD',
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: '#F7FAFD',
+    paddingHorizontal: 18,
+    paddingBottom: 13,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F5',
+    borderBottomColor: '#EEF2F6',
   },
 
   backButton: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'flex-start',
+    marginBottom: 0,
   },
 
   backIcon: {
-    color: '#102F43',
+    color: '#082F47',
     fontSize: 38,
+    lineHeight: 38,
     fontWeight: '300',
-    lineHeight: 40,
+    marginTop: -2,
   },
 
   headerTitle: {
     flex: 1,
-    marginLeft: 2,
-    marginBottom: 7,
-    color: '#102F43',
-    fontSize: 20,
-    fontWeight: '800',
+    marginLeft: 8,
+    color: '#082F47',
+    fontSize: 21,
+    fontWeight: '700',
+    marginBottom: 6,
   },
 
-  headerSpace: {
-    width: 28,
-    height: 44,
+  headerRight: {
+    width: 32,
+    height: 40,
   },
 
   scroll: {
@@ -547,7 +784,7 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 12,
-    paddingTop: 13,
+    paddingTop: 14,
     paddingBottom: 20,
   },
 
@@ -702,6 +939,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    marginRight: 8,
   },
 
   documentIcon: {
@@ -711,6 +949,7 @@ const styles = StyleSheet.create({
   },
 
   cvName: {
+    flex: 1,
     color: '#16445C',
     fontSize: 15,
     fontWeight: '500',
@@ -987,6 +1226,94 @@ const styles = StyleSheet.create({
   rejectText: {
     color: '#B62C31',
     fontSize: 11,
+    fontWeight: '700',
+  },
+
+  /* ==========================================================
+     MODAL DOKUMEN
+     ========================================================== */
+
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(16, 44, 62, 0.45)',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+
+  modalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E4EBF1',
+  },
+
+  modalTitle: {
+    color: '#102C3E',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  modalSubtitle: {
+    color: '#5C6972',
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  modalDocBox: {
+    backgroundColor: '#EEF6FD',
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 12,
+  },
+
+  modalFileName: {
+    color: '#0E4C6D',
+    fontSize: 13.5,
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+
+  modalSummary: {
+    color: '#394C58',
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: 14,
+  },
+
+  modalSecondaryButton: {
+    height: 38,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: '#EEF2F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  modalSecondaryText: {
+    color: '#394C58',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+
+  modalPrimaryButton: {
+    height: 38,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: '#06374F',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  modalPrimaryText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
     fontWeight: '700',
   },
 

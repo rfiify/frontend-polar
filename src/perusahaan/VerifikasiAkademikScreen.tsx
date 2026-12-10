@@ -22,7 +22,49 @@ const fotoBagus = require('../assets/kandidat/bagusPratama.png');
    SCREEN
    ============================================================ */
 
-const VerifikasiAkademikScreen = ({navigation}: any) => {
+const VerifikasiAkademikScreen = ({navigation, route}: any) => {
+  const candidate = route?.params?.candidate;
+  const rejectedCandidateIds: string[] =
+    route?.params?.rejectedCandidateIds ?? [];
+  const onRejectCandidate:
+    | ((candidateId: string) => void | Promise<void>)
+    | undefined = route?.params?.onRejectCandidate;
+
+  const candidateName: string = candidate?.name ?? 'Bagus Pratama';
+  const candidateNim: string = candidate?.nim ?? '21753042';
+  const candidateMajor: string = candidate?.major ?? 'D4 RPL';
+  const candidateSemester: string = candidate?.semester ?? 'Smt 7';
+  const candidatePosition: string =
+    candidate?.position ?? 'Frontend Web Developer';
+
+  const handleChatCandidate = () => {
+    navigation.navigate('ChatDetail', {
+      candidate,
+      recipient: candidate ?? {
+        id: 'cand-1',
+        name: candidateName,
+        nim: candidateNim,
+        major: candidateMajor,
+        semester: candidateSemester,
+        position: candidatePosition,
+        photo: fotoBagus,
+      },
+    });
+  };
+
+  const handleBackToApplicants = async () => {
+    if (typeof onRejectCandidate === 'function') {
+      for (const id of rejectedCandidateIds) {
+        await onRejectCandidate(id);
+      }
+    }
+
+    navigation.navigate('ReviewPelamar', {
+      rejectedCandidateIds,
+      acceptedCandidateId: candidate?.id,
+    });
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -80,13 +122,13 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
             </Text>
 
             <Text style={styles.successDescription}>
-              Bagus Pratama telah diloloskan
+              {candidateName} telah diloloskan
             </Text>
 
             <Text style={styles.successDescription}>
               untuk posisi{' '}
               <Text style={styles.positionText}>
-                Frontend Web Developer.
+                {candidatePosition}.
               </Text>
             </Text>
 
@@ -99,7 +141,7 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
           <View style={styles.profileCard}>
 
             <Image
-              source={fotoBagus}
+              source={candidate?.photo ?? fotoBagus}
               style={styles.profilePhoto}
               resizeMode="cover"
             />
@@ -107,11 +149,11 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
             <View style={styles.profileInfo}>
 
               <Text style={styles.profileName}>
-                Bagus Pratama
+                {candidateName}
               </Text>
 
               <Text style={styles.profileDetail}>
-                NIM: 21753042 • D4 RPL Smt 7
+                NIM: {candidateNim} • {candidateMajor} {candidateSemester}
               </Text>
 
               <Text style={styles.profileSkills}>
@@ -163,7 +205,8 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.chatButton}>
+            style={styles.chatButton}
+            onPress={handleChatCandidate}>
 
             <Image
               source={iconChat}
@@ -184,7 +227,7 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.backListButton}
-            onPress={() => navigation.navigate('ReviewPelamar')}>
+            onPress={handleBackToApplicants}>
 
             <Text style={styles.backListArrow}>
               ←

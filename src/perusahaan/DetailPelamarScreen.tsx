@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -8,6 +8,11 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  Platform,
+  Alert,
+  ActivityIndicator,
+  Linking,
+  Modal,
 } from 'react-native';
 
 /* =========================================================
@@ -15,87 +20,156 @@ import {
    Nama asset dibuat sesuai fungsi/logo di Figma
    ========================================================= */
 
-// FOTO PROFIL BAGUS PRATAMA
 const avaBagusPratama = require('../assets/kandidat/avaBagusPratama.png');
-
-// ICON HEADER
 const iconBack = require('../assets/perusahaan/iconBack.png');
-
-// ICON PROFIL / AKADEMIK
 const iconGraduation = require('../assets/perusahaan/iconGraduation.png');
+const iconLowonganCode = require('../assets/perusahaan/iconLowonganCode.png');
+const iconCurriculumVitae = require('../assets/perusahaan/iconCurriculumVitae.png');
+const iconPortfolio = require('../assets/perusahaan/iconPortfolio.png');
+const iconTranscript = require('../assets/perusahaan/iconTranscript.png');
+const iconPdf = require('../assets/perusahaan/iconPdf.png');
+const iconDownload = require('../assets/perusahaan/iconDownload.png');
+const iconExpand = require('../assets/perusahaan/iconExpand.png');
+const iconDocument = require('../assets/perusahaan/iconDocument.png');
+const iconLink = require('../assets/perusahaan/iconLink.png');
+const iconRecommndation = require('../assets/perusahaan/iconRecomendation.png');
+const iconInternship = require('../assets/perusahaan/iconInternship.png');
+const iconEye = require('../assets/perusahaan/iconEye.png');
+const iconRecruiterNote = require('../assets/perusahaan/iconRecruiterNote.png');
+const iconCloud = require('../assets/perusahaan/iconCloud.png');
+const iconAccept = require('../assets/perusahaan/iconAcc.png');
+const iconReject = require('../assets/perusahaan/iconReject.png');
 
-// ICON LOWONGAN
-const iconLowonganCode =
-  require('../assets/perusahaan/iconLowonganCode.png');
+interface SupportingDocumentItem {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  icon: any;
+  type: 'eye' | 'link';
+}
 
-// ICON TAB CURRICULUM VITAE
-const iconCurriculumVitae =
-  require('../assets/perusahaan/iconCurriculumVitae.png');
+const DetailPelamarScreen = ({ navigation, route }: any) => {
+  const [downloading, setDownloading] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState<SupportingDocumentItem | null>(null);
 
-// ICON TAB PORTOFOLIO
-const iconPortfolio =
-  require('../assets/perusahaan/iconPortfolio.png');
+  // Data CV dari backend/route (fallback ke default sementara)
+  const cvData = route?.params?.pelamar?.cv ?? {
+    fileName: 'CV_Bagus_Pratama_Frontend_TRPL.pdf',
+    meta: '2.4 MB • Diunggah 10 menit lalu',
+    url: '',
+  };
 
-// ICON TAB TRANSKRIP
-const iconTranscript =
-  require('../assets/perusahaan/iconTranscript.png');
+  // Data dokumen pelengkap & link repo dari backend/route (tinggal isi url dari API)
+  const supportingDocuments: SupportingDocumentItem[] = route?.params?.pelamar?.documents ?? [
+    {
+      id: 'transkrip',
+      title: 'Transkrip Nilai Semester 1-6 Resn',
+      description: 'IPK Kumulatif 3.82 • 114 SKS Lulus',
+      url: '',
+      icon: iconDocument,
+      type: 'eye',
+    },
+    {
+      id: 'repo',
+      title: 'Live Demo & Repositori Proyek',
+      description: 'vercel.app/bagus-showcase • GitHub Active',
+      url: 'https://github.com/baguspratama',
+      icon: iconLink,
+      type: 'link',
+    },
+    {
+      id: 'rekomendasi',
+      title: 'Surat Rekomendasi DPL Magang',
+      description: 'Ditandatangani Dr. Hendra, S.Kom., M.T.',
+      url: '',
+      icon: iconRecommndation,
+      type: 'eye',
+    },
+    {
+      id: 'pakta',
+      title: 'Pakta Kesiapan Magang Penuh (6 Bulan)',
+      description: 'Konversi MBKM Vokasi 20 SKS Disetujui Jurusan TI',
+      url: '',
+      icon: iconInternship,
+      type: 'eye',
+    },
+  ];
 
-// ICON PDF
-const iconPdf =
-  require('../assets/perusahaan/iconPdf.png');
+  const handleDownloadCv = async () => {
+    if (downloading) return;
 
-// ICON DOWNLOAD
-const iconDownload =
-  require('../assets/perusahaan/iconDownload.png');
+    if (!cvData.url) {
+      Alert.alert(
+        'URL CV Belum Tersedia',
+        'Link dokumen CV dari backend belum terpasang untuk pelamar ini.',
+      );
+      return;
+    }
 
-// ICON FULLSCREEN / EXPAND
-const iconExpand =
-  require('../assets/perusahaan/iconExpand.png');
+    try {
+      setDownloading(true);
+      const supported = await Linking.canOpenURL(cvData.url);
+      if (!supported) {
+        Alert.alert('Gagal Mengunduh', 'Format atau tautan dokumen tidak didukung.');
+        return;
+      }
 
-// ICON DOKUMEN
-const iconDocument =
-  require('../assets/perusahaan/iconDocument.png');
+      await Linking.openURL(cvData.url);
+    } catch {
+      Alert.alert('Gagal Mengunduh', 'Terjadi kesalahan saat mencoba mengunduh CV.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
-// ICON LINK
-const iconLink =
-  require('../assets/perusahaan/iconLink.png');
+  const handleOpenExternalLink = async (url: string, label = 'tautan') => {
+    if (!url) {
+      Alert.alert(
+        'Link Belum Tersedia',
+        `URL ${label} dari backend belum terpasang untuk pelamar ini.`,
+      );
+      return;
+    }
 
-// ICON REKOMENDASI / REKOMENDASI DPL
-const iconRecommndation =
-  require('../assets/perusahaan/iconRecomendation.png');
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (!supported) {
+        Alert.alert('Gagal Membuka Link', 'Tautan tidak valid atau tidak didukung perangkat.');
+        return;
+      }
 
-// ICON KESEDIAAN MAGANG
-const iconInternship =
-  require('../assets/perusahaan/iconInternship.png');
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('Gagal Membuka Link', 'Terjadi kesalahan saat membuka tautan.');
+    }
+  };
 
-// ICON EYE / LIHAT DOKUMEN
-const iconEye =
-  require('../assets/perusahaan/iconEye.png');
+  const handleViewDocument = async (doc: SupportingDocumentItem) => {
+    if (!doc.url) {
+      setSelectedDoc(doc);
+      return;
+    }
 
-// ICON CATATAN INTERNAL HRD
-const iconRecruiterNote =
-  require('../assets/perusahaan/iconRecruiterNote.png');
+    try {
+      const supported = await Linking.canOpenURL(doc.url);
+      if (supported) {
+        await Linking.openURL(doc.url);
+        return;
+      }
+      setSelectedDoc(doc);
+    } catch {
+      setSelectedDoc(doc);
+    }
+  };
 
-// ICON CLOUD / DRAFT TERSIMPAN
-const iconCloud =
-  require('../assets/perusahaan/iconCloud.png');
-
-// ICON TERIMA
-const iconAccept =
-  require('../assets/perusahaan/iconAcc.png');
-
-// ICON TOLAK
-const iconReject =
-  require('../assets/perusahaan/iconReject.png');
-
-
-const DetailPelamarScreen = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
 
       <StatusBar
+        translucent
+        backgroundColor="transparent"
         barStyle="dark-content"
-        backgroundColor="#F7F9FC"
       />
 
       <View style={styles.container}>
@@ -321,11 +395,11 @@ const DetailPelamarScreen = ({navigation}: any) => {
                 <Text
                   style={styles.cvFileName}
                   numberOfLines={1}>
-                  CV_Bagus_Pratama_Frontend_TRPL.pdf
+                  {cvData.fileName}
                 </Text>
 
                 <Text style={styles.cvFileMeta}>
-                  2.4 MB • Diunggah 10 menit lalu
+                  {cvData.meta}
                 </Text>
 
               </View>
@@ -350,17 +424,25 @@ const DetailPelamarScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.8}
+                disabled={downloading}
+                onPress={handleDownloadCv}
                 style={styles.downloadButton}>
 
-                <Image
-                  source={iconDownload}
-                  style={styles.downloadIcon}
-                  resizeMode="contain"
-                />
+                {downloading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <>
+                    <Image
+                      source={iconDownload}
+                      style={styles.downloadIcon}
+                      resizeMode="contain"
+                    />
 
-                <Text style={styles.downloadText}>
-                  Unduh
-                </Text>
+                    <Text style={styles.downloadText}>
+                      Unduh
+                    </Text>
+                  </>
+                )}
 
               </TouchableOpacity>
 
@@ -404,7 +486,7 @@ const DetailPelamarScreen = ({navigation}: any) => {
                   <View style={styles.contactDivider} />
 
                   <Text style={styles.cvContact}>
-                    • github.com/baguspratama
+- github.com/baguspratama
                   </Text>
 
                 </View>
@@ -631,170 +713,61 @@ const DetailPelamarScreen = ({navigation}: any) => {
 
             </View>
 
+            {supportingDocuments.map((doc) => (
+              <View key={doc.id} style={styles.documentCard}>
 
-            {/* TRANSKRIP */}
+                <View style={styles.documentIconBox}>
 
-            <View style={styles.documentCard}>
+                  <Image
+                    source={doc.icon}
+                    style={styles.documentIcon}
+                    resizeMode="contain"
+                  />
 
-              <View style={styles.documentIconBox}>
+                </View>
 
-                <Image
-                  source={iconDocument}
-                  style={styles.documentIcon}
-                  resizeMode="contain"
-                />
+                <View style={styles.documentInfo}>
 
-              </View>
+                  <Text
+                    style={styles.documentName}
+                    numberOfLines={doc.type === 'link' ? 1 : undefined}>
+                    {doc.title}
+                  </Text>
 
-              <View style={styles.documentInfo}>
+                  <Text style={styles.documentDescription}>
+                    {doc.description}
+                  </Text>
 
-                <Text style={styles.documentName}>
-                  Transkrip Nilai Semester 1-6 Resn
-                </Text>
+                </View>
 
-                <Text style={styles.documentDescription}>
-                  IPK Kumulatif 3.82 • 114 SKS Lulus
-                </Text>
+                {doc.type === 'link' ? (
+                  <TouchableOpacity
+                    style={styles.eyeButton}
+                    activeOpacity={0.8}
+                    onPress={() => handleOpenExternalLink(doc.url, doc.title)}>
 
-              </View>
+                    <Text style={styles.openIcon}>
+                      ↗
+                    </Text>
 
-              <TouchableOpacity
-                style={styles.eyeButton}
-                activeOpacity={0.8}>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.eyeButton}
+                    activeOpacity={0.8}
+                    onPress={() => handleViewDocument(doc)}>
 
-                <Image
-                  source={iconEye}
-                  style={styles.eyeIcon}
-                  resizeMode="contain"
-                />
+                    <Image
+                      source={iconEye}
+                      style={styles.eyeIcon}
+                      resizeMode="contain"
+                    />
 
-              </TouchableOpacity>
-
-            </View>
-
-
-            {/* LIVE DEMO */}
-
-            <View style={styles.documentCard}>
-
-              <View style={styles.documentIconBox}>
-
-                <Image
-                  source={iconLink}
-                  style={styles.documentIcon}
-                  resizeMode="contain"
-                />
-
-              </View>
-
-              <View style={styles.documentInfo}>
-
-                <Text
-                  style={styles.documentName}
-                  numberOfLines={1}>
-                  Live Demo & Repositori Proyek
-                </Text>
-
-                <Text style={styles.documentDescription}>
-                  vercel.app/bagus-showcase • GitHub Active
-                </Text>
+                  </TouchableOpacity>
+                )}
 
               </View>
-
-              <TouchableOpacity
-                style={styles.eyeButton}
-                activeOpacity={0.8}>
-
-                <Text style={styles.openIcon}>
-                  ↗
-                </Text>
-
-              </TouchableOpacity>
-
-            </View>
-
-
-            {/* SURAT REKOMENDASI */}
-
-            <View style={styles.documentCard}>
-
-              <View style={styles.documentIconBox}>
-
-                <Image
-                  source={iconRecommndation}
-                  style={styles.documentIcon}
-                  resizeMode="contain"
-                />
-
-              </View>
-
-              <View style={styles.documentInfo}>
-
-                <Text style={styles.documentName}>
-                  Surat Rekomendasi DPL Magang
-                </Text>
-
-                <Text style={styles.documentDescription}>
-                  Ditandatangani Dr. Hendra, S.Kom., M.T.
-                </Text>
-
-              </View>
-
-              <TouchableOpacity
-                style={styles.eyeButton}
-                activeOpacity={0.8}>
-
-                <Image
-                  source={iconEye}
-                  style={styles.eyeIcon}
-                  resizeMode="contain"
-                />
-
-              </TouchableOpacity>
-
-            </View>
-
-
-            {/* PAKTA */}
-
-            <View style={styles.documentCard}>
-
-              <View style={styles.documentIconBox}>
-
-                <Image
-                  source={iconInternship}
-                  style={styles.documentIcon}
-                  resizeMode="contain"
-                />
-
-              </View>
-
-              <View style={styles.documentInfo}>
-
-                <Text style={styles.documentName}>
-                  Pakta Kesiapan Magang Penuh (6 Bulan)
-                </Text>
-
-                <Text style={styles.documentDescription}>
-                  Konversi MBKM Vokasi 20 SKS Disetujui
-                  Jurusan TI
-                </Text>
-
-              </View>
-
-              <TouchableOpacity
-                style={styles.eyeButton}
-                activeOpacity={0.8}>
-
-                <Image
-                  source={iconEye}
-                  style={styles.eyeIcon}
-                  resizeMode="contain"
-                />
-
-              </TouchableOpacity>
-
-            </View>
+            ))}
 
           </View>
 
@@ -945,6 +918,41 @@ const DetailPelamarScreen = ({navigation}: any) => {
 
         </View>
 
+        {/* =================================================
+            MODAL DETAIL DOKUMEN (FALLBACK BILA URL BELUM ADA)
+        ================================================= */}
+
+        <Modal
+          visible={!!selectedDoc}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setSelectedDoc(null)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <Text style={styles.modalTitle}>
+                {selectedDoc?.title}
+              </Text>
+              <Text style={styles.modalSubtitle}>
+                {selectedDoc?.description}
+              </Text>
+              <Text style={styles.modalInfo}>
+                {selectedDoc?.url
+                  ? `Tautan dokumen: ${selectedDoc.url}`
+                  : 'File dokumen belum terhubung ke URL backend. Setelah API mengirim link file, menekan ikon mata akan langsung membuka dokumennya.'}
+              </Text>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalCloseButton}
+                onPress={() => setSelectedDoc(null)}>
+                <Text style={styles.modalCloseText}>
+                  Tutup
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
       </View>
 
     </SafeAreaView>
@@ -981,9 +989,16 @@ const styles = StyleSheet.create({
   /* ================= HEADER ================= */
 
   header: {
-    height: 96,
+    minHeight:
+      Platform.OS === 'android'
+        ? 64 + (StatusBar.currentHeight ?? 24)
+        : 72,
     paddingHorizontal: 18,
-    paddingTop: 38,
+    paddingTop:
+      Platform.OS === 'android'
+        ? (StatusBar.currentHeight ?? 24) + 14
+        : 20,
+    paddingBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F7F9FC',
@@ -1292,6 +1307,7 @@ const styles = StyleSheet.create({
 
   downloadButton: {
     height: 39,
+    minWidth: 78,
     paddingHorizontal: 13,
     borderRadius: 9,
     backgroundColor: '#123F5B',
@@ -1789,6 +1805,56 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '800',
+  },
+
+
+  /* ================= MODAL DOKUMEN ================= */
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(16, 46, 67, 0.45)',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+
+  modalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+  },
+
+  modalTitle: {
+    color: '#142C3D',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  modalSubtitle: {
+    color: '#397391',
+    fontSize: 12.5,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+
+  modalInfo: {
+    color: '#4B5358',
+    fontSize: 13.5,
+    lineHeight: 19,
+    marginTop: 10,
+  },
+
+  modalCloseButton: {
+    marginTop: 16,
+    backgroundColor: '#003650',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+
+  modalCloseText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
   },
 
 });

@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -41,34 +41,107 @@ const iconBriefcase = require('../assets/perusahaan/iconBriefcase.png');
 ============================================================ */
 
 const iconBack = require('../assets/perusahaan/lowongan/iconBack.png');
-const iconSearch = require('../assets/perusahaan/iconSearch.png');
 const iconMore = require('../assets/perusahaan/iconMore.png');
 
-/*
-  LOGO KHUSUS VERIFIKASI LOWONGAN 3
-  Ganti nama file/path kalau nama asset lo berbeda.
-*/
 const iconVerification3 = require(
   '../assets/perusahaan/lowongan/iconVerification3.png',
 );
 
-/*
-  LOGO KHUSUS TOMBOL CEK VALIDASI
-  Ganti nama file/path kalau nama asset lo berbeda.
-*/
 const iconCekValidasi = require(
   '../assets/perusahaan/lowongan/iconCekValidasi.png',
 );
+
+/* ============================================================
+  TYPES & INITIAL DATA
+============================================================ */
+
+type FilterKey = 'all' | 'active' | 'review' | 'closed';
+type JobStatusType = 'active' | 'review' | 'closed';
+
+interface LowonganItem {
+  id: string;
+  statusType: JobStatusType;
+  statusLabel: string;
+  partner?: string;
+  title: string;
+  subtitle?: string;
+  locationSubtitle?: string;
+  salary: string;
+  applicants?: string;
+  candidate?: string;
+  verification?: string;
+  verificationType?: 'normal' | 'third';
+  deadline?: string;
+  remaining?: string;
+  manageCount?: string;
+  validationTitle?: string;
+  validationDescription?: string;
+  noApplicantText?: string;
+  targetScreen?: string;
+}
+
+const INITIAL_LOWONGAN: LowonganItem[] = [
+  {
+    id: 'job-1',
+    statusType: 'active',
+    statusLabel: 'Aktif Tayang',
+    partner: 'Mitra Polinela',
+    title: 'Frontend Web Developer (React / Tailwind)',
+    salary: 'Rp 2.500.000 - Rp 3.800.000 / bln',
+    applicants: '14 Pelamar',
+    candidate: 'Kuota: 3 Mahasiswa',
+    verification: '4 Verifikasi Berkas',
+    deadline: 'Batas: 30 Nov 2024',
+    remaining: '(12 hari lagi)',
+    manageCount: '14',
+    targetScreen: 'DetailLowongan',
+  },
+  {
+    id: 'job-2',
+    statusType: 'active',
+    statusLabel: 'Aktif Tayang',
+    partner: 'Remote Polinela',
+    title: 'UI/UX Designer & Product Researcher',
+    subtitle: 'Magang Industri • Penuh Daring (Remote WFH)',
+    salary: 'Rp 2.000.000 - Rp 3.000.000 / bln',
+    applicants: '8 Pelamar',
+    candidate: 'Kuota: 2 Mahasiswa',
+    verification: '3 Verifikasi',
+  },
+  {
+    id: 'job-3',
+    statusType: 'active',
+    statusLabel: 'Aktif Tayang',
+    partner: 'Full-time Rekrut',
+    title: 'Mobile App Developer (Flutter / Kotlin)',
+    subtitle: 'Full-time (Fresh Graduate D3/D4) • On-site Kantor',
+    salary: 'Rp 4.500.000 - Rp 6.000.000 / bln',
+    applicants: '5 Pelamar',
+    verification: '1 Verifikasi',
+    verificationType: 'third',
+  },
+  {
+    id: 'job-4',
+    statusType: 'review',
+    statusLabel: 'Meninjau Kurikulum Jurusan',
+    title: 'IoT Engineer & Smart Agriculture',
+    locationSubtitle: 'Riset Vokasi • Teaching Factory Lab Pertanian Polinela',
+    salary: 'Rp 3.500.000 / proyek riset',
+    validationTitle: 'Sedang divalidasi oleh Unit Kerja Sama Polinela',
+    validationDescription:
+      'Penyesuaian bobot 20 SKS MBKM Terapan mahasiswa jurusan Teknologi Pertanian & Rekayasa Perangkat Lunak.',
+    noApplicantText: '0 Pelamar (Belum dibuka publik)',
+  },
+];
 
 /* ============================================================
   COMPONENT
 ============================================================ */
 
 const LowonganPerusahaanScreen = ({navigation}: any) => {
-  /* ==========================================================
-    BACKEND
-    TIDAK MENGUBAH TAMPILAN UI
-  ========================================================== */
+  const [lowonganList, setLowonganList] =
+    useState<LowonganItem[]>(INITIAL_LOWONGAN);
+  const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
   useEffect(() => {
     const loadLowongan = async () => {
@@ -96,6 +169,10 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
           console.log('Gagal mengambil lowongan:', result);
           return;
         }
+
+        if (Array.isArray(result?.data) && result.data.length > 0) {
+          setLowonganList(result.data);
+        }
       } catch (error) {
         console.log('ERROR GET LOWONGAN:', error);
       }
@@ -103,6 +180,35 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
 
     loadLowongan();
   }, []);
+
+  const activeCount = useMemo(
+    () => lowonganList.filter(item => item.statusType === 'active').length,
+    [lowonganList],
+  );
+
+  const reviewCount = useMemo(
+    () => lowonganList.filter(item => item.statusType === 'review').length,
+    [lowonganList],
+  );
+
+  const closedCount = useMemo(
+    () => lowonganList.filter(item => item.statusType === 'closed').length,
+    [lowonganList],
+  );
+
+  const filteredLowongan = useMemo(() => {
+    if (activeFilter === 'all') {
+      return lowonganList;
+    }
+    return lowonganList.filter(item => item.statusType === activeFilter);
+  }, [lowonganList, activeFilter]);
+
+  const filterTabs: {key: FilterKey; label: string; count?: number}[] = [
+    {key: 'all', label: 'Semua', count: lowonganList.length},
+    {key: 'active', label: 'Aktif', count: activeCount},
+    {key: 'review', label: 'Review Kampus', count: reviewCount},
+    {key: 'closed', label: 'Ditutup', count: closedCount > 0 ? closedCount : undefined},
+  ];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -130,16 +236,6 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>Lowongan</Text>
-
-          <TouchableOpacity
-            style={styles.searchButton}
-            activeOpacity={0.7}>
-            <Image
-              source={iconSearch}
-              style={styles.searchIcon}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
         </View>
 
         {/* ====================================================
@@ -161,188 +257,155 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
             style={styles.filterScroll}
             contentContainerStyle={styles.filterContainer}>
 
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={[
-                styles.filterTab,
-                styles.filterTabActive,
-              ]}>
-              <Text style={styles.filterTextActive}>
-                Semua (6)
-              </Text>
-            </TouchableOpacity>
+            {filterTabs.map(tab => {
+              const isSelected = activeFilter === tab.key;
+              const labelText =
+                typeof tab.count === 'number'
+                  ? `${tab.label} (${tab.count})`
+                  : tab.label;
 
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
-                Aktif (5)
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
-                Review Kampus (1)
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
-                Ditutup
-              </Text>
-            </TouchableOpacity>
+              return (
+                <TouchableOpacity
+                  key={tab.key}
+                  activeOpacity={0.8}
+                  style={[
+                    styles.filterTab,
+                    isSelected && styles.filterTabActive,
+                  ]}
+                  onPress={() => setActiveFilter(tab.key)}>
+                  <Text
+                    style={
+                      isSelected ? styles.filterTextActive : styles.filterText
+                    }>
+                    {labelText}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </ScrollView>
 
           {/* ==================================================
-              LOWONGAN 1
-              FRONTEND WEB DEVELOPER
+              LIST LOWONGAN TERFILTER
           ================================================== */}
 
-          <JobCard
-            status="Aktif Tayang"
-            statusType="active"
-            partner="Mitra Polinela"
-            title="Frontend Web Developer (React / Tailwind)"
-            salary="Rp 2.500.000 - Rp 3.800.000 / bln"
-            applicants="14 Pelamar"
-            candidate="Kuota: 3 Mahasiswa"
-            verification="4 Verifikasi Berkas"
-            deadline="Batas: 30 Nov 2024"
-            remaining="(12 hari lagi)"
-            manageCount="14"
-            navigation={navigation}
-            onPress={() => {
-              navigation.navigate('DetailLowongan');
-            }}
-          />
+          {filteredLowongan.map(item => {
+            if (item.statusType === 'review') {
+              return (
+                <View key={item.id} style={styles.reviewCard}>
+                  <View style={styles.reviewTopRow}>
+                    <View style={styles.reviewStatusBadge}>
+                      <Text style={styles.reviewStatusText}>
+                        {item.statusLabel}
+                      </Text>
+                    </View>
 
-          {/* ==================================================
-              LOWONGAN 2
-          ================================================== */}
+                    <Image
+                      source={iconMore}
+                      style={styles.moreIcon}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-          <JobCard
-            status="Aktif Tayang"
-            statusType="active"
-            partner="Remote Polinela"
-            title="UI/UX Designer & Product Researcher"
-            subtitle="Magang Industri • Penuh Daring (Remote WFH)"
-            salary="Rp 2.000.000 - Rp 3.000.000 / bln"
-            applicants="8 Pelamar"
-            candidate="Kuota: 2 Mahasiswa"
-            verification="3 Verifikasi"
-            navigation={navigation}
-          />
+                  <Text style={styles.reviewTitle}>{item.title}</Text>
 
-          {/* ==================================================
-              LOWONGAN 3
-          ================================================== */}
+                  {item.locationSubtitle && (
+                    <View style={styles.reviewSubtitleRow}>
+                      <Image
+                        source={iconLocation}
+                        style={styles.smallLocationIcon}
+                        resizeMode="contain"
+                      />
 
-          <JobCard
-            status="Aktif Tayang"
-            statusType="active"
-            partner="Full-time Rekrut"
-            title="Mobile App Developer (Flutter / Kotlin)"
-            subtitle="Full-time (Fresh Graduate D3/D4) • On-site Kantor"
-            salary="Rp 4.500.000 - Rp 6.000.000 / bln"
-            applicants="5 Pelamar"
-            verification="1 Verifikasi"
-            verificationType="third"
-            navigation={navigation}
-          />
+                      <Text style={styles.reviewSubtitle}>
+                        {item.locationSubtitle}
+                      </Text>
+                    </View>
+                  )}
 
-          {/* ==================================================
-              LOWONGAN 4 - REVIEW KAMPUS
-          ================================================== */}
+                  <View style={styles.salaryBadge}>
+                    <Image
+                      source={iconSalary}
+                      style={styles.salaryIcon}
+                      resizeMode="contain"
+                    />
 
-          <View style={styles.reviewCard}>
-            <View style={styles.reviewTopRow}>
-              <View style={styles.reviewStatusBadge}>
-                <Text style={styles.reviewStatusText}>
-                  Meninjau Kurikulum Jurusan
-                </Text>
-              </View>
+                    <Text style={styles.salaryText}>{item.salary}</Text>
+                  </View>
 
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
+                  <View style={styles.validationBox}>
+                    <Image
+                      source={iconPriority}
+                      style={styles.validationIcon}
+                      resizeMode="contain"
+                    />
+
+                    <View style={styles.validationTextContainer}>
+                      <Text style={styles.validationTitle}>
+                        {item.validationTitle}
+                      </Text>
+
+                      <Text style={styles.validationDescription}>
+                        {item.validationDescription}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.reviewBottom}>
+                    <Text style={styles.noApplicant}>
+                      {item.noApplicantText ?? '0 Pelamar (Belum dibuka publik)'}
+                    </Text>
+
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      style={styles.validationButton}>
+                      <Image
+                        source={iconCekValidasi}
+                        style={styles.validationButtonIcon}
+                        resizeMode="contain"
+                      />
+
+                      <Text style={styles.validationButtonText}>
+                        Cek Validasi
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            }
+
+            return (
+              <JobCard
+                key={item.id}
+                status={item.statusLabel}
+                statusType={item.statusType}
+                partner={item.partner ?? 'Mitra Polinela'}
+                title={item.title}
+                subtitle={item.subtitle}
+                salary={item.salary}
+                applicants={item.applicants ?? '0 Pelamar'}
+                candidate={item.candidate}
+                verification={item.verification}
+                verificationType={item.verificationType}
+                deadline={item.deadline}
+                remaining={item.remaining}
+                manageCount={item.manageCount}
+                navigation={navigation}
+                onPress={
+                  item.targetScreen
+                    ? () => navigation.navigate(item.targetScreen)
+                    : undefined
+                }
               />
-            </View>
+            );
+          })}
 
-            <Text style={styles.reviewTitle}>
-              IoT Engineer & Smart Agriculture
-            </Text>
-
-            <View style={styles.reviewSubtitleRow}>
-              <Image
-                source={iconLocation}
-                style={styles.smallLocationIcon}
-                resizeMode="contain"
-              />
-
-              <Text style={styles.reviewSubtitle}>
-                Riset Vokasi • Teaching Factory Lab Pertanian Polinela
+          {filteredLowongan.length === 0 && (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>
+                Belum ada lowongan pada status ini.
               </Text>
             </View>
-
-            <View style={styles.salaryBadge}>
-              <Image
-                source={iconSalary}
-                style={styles.salaryIcon}
-                resizeMode="contain"
-              />
-
-              <Text style={styles.salaryText}>
-                Rp 3.500.000 / proyek riset
-              </Text>
-            </View>
-
-            <View style={styles.validationBox}>
-              <Image
-                source={iconPriority}
-                style={styles.validationIcon}
-                resizeMode="contain"
-              />
-
-              <View style={styles.validationTextContainer}>
-                <Text style={styles.validationTitle}>
-                  Sedang divalidasi oleh Unit Kerja Sama Polinela
-                </Text>
-
-                <Text style={styles.validationDescription}>
-                  Penyesuaian bobot 20 SKS MBKM Terapan mahasiswa
-                  jurusan Teknologi Pertanian & Rekayasa Perangkat
-                  Lunak.
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.reviewBottom}>
-              <Text style={styles.noApplicant}>
-                0 Pelamar (Belum dibuka publik)
-              </Text>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={styles.validationButton}>
-
-                {/* LOGO KHUSUS CEK VALIDASI */}
-                <Image
-                  source={iconCekValidasi}
-                  style={styles.validationButtonIcon}
-                  resizeMode="contain"
-                />
-
-                <Text style={styles.validationButtonText}>
-                  Cek Validasi
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          )}
 
           <View style={styles.bottomSpace} />
         </ScrollView>
@@ -366,7 +429,7 @@ const LowonganPerusahaanScreen = ({navigation}: any) => {
 
 type JobCardProps = {
   status: string;
-  statusType?: 'active' | 'review';
+  statusType?: JobStatusType;
   partner: string;
   title: string;
   subtitle?: string;
@@ -399,6 +462,8 @@ const JobCard = ({
   navigation,
   onPress,
 }: JobCardProps) => {
+  const isClosed = statusType === 'closed';
+
   return (
     <TouchableOpacity
       activeOpacity={0.95}
@@ -408,10 +473,23 @@ const JobCard = ({
 
       <View style={styles.jobTopRow}>
         <View style={styles.badgeGroup}>
-          <View style={styles.activeBadge}>
-            <View style={styles.activeDot} />
+          <View
+            style={[
+              styles.activeBadge,
+              isClosed && styles.closedBadge,
+            ]}>
+            <View
+              style={[
+                styles.activeDot,
+                isClosed && styles.closedDot,
+              ]}
+            />
 
-            <Text style={styles.activeBadgeText}>
+            <Text
+              style={[
+                styles.activeBadgeText,
+                isClosed && styles.closedBadgeText,
+              ]}>
               {status}
             </Text>
           </View>
@@ -431,7 +509,6 @@ const JobCard = ({
           </View>
         </View>
 
-        {/* MORE ICON DIPERKECIL */}
         <Image
           source={iconMore}
           style={styles.moreIcon}
@@ -496,15 +573,6 @@ const JobCard = ({
           <View
             style={[
               styles.verificationBadge,
-
-              /*
-                LOWONGAN 1 + LOWONGAN 2
-                = MERAH
-
-                LOWONGAN 3
-                = BIRU AGAK GELAP
-              */
-
               verificationType === 'third'
                 ? styles.verificationThird
                 : verification.includes('4') ||
@@ -513,7 +581,6 @@ const JobCard = ({
                   : styles.verificationNormal,
             ]}>
 
-            {/* LOGO LOWONGAN 3 PUNYA IMPORT SENDIRI */}
             {verificationType === 'third' ? (
               <Image
                 source={iconVerification3}
@@ -531,7 +598,6 @@ const JobCard = ({
             <Text
               style={[
                 styles.verificationText,
-
                 verificationType === 'third'
                   ? styles.verificationTextThird
                   : verification.includes('4') ||
@@ -609,10 +675,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFD',
   },
 
-  /* ==========================================================
-     HEADER
-  ========================================================== */
-
   header: {
     height: 96,
     backgroundColor: '#F8FAFD',
@@ -645,22 +707,6 @@ const styles = StyleSheet.create({
     color: '#062D47',
   },
 
-  searchButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  searchIcon: {
-    width: 22,
-    height: 22,
-  },
-
-  /* ==========================================================
-     SCROLL
-  ========================================================== */
-
   scroll: {
     flex: 1,
   },
@@ -670,10 +716,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 16,
   },
-
-  /* ==========================================================
-     FILTER
-  ========================================================== */
 
   filterScroll: {
     flexGrow: 0,
@@ -713,10 +755,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
   },
-
-  /* ==========================================================
-     JOB CARD
-  ========================================================== */
 
   jobCard: {
     backgroundColor: '#FFFFFF',
@@ -759,6 +797,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  closedBadge: {
+    backgroundColor: '#E9EEF2',
+  },
+
   activeDot: {
     width: 7,
     height: 7,
@@ -767,10 +809,18 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
 
+  closedDot: {
+    backgroundColor: '#6A757D',
+  },
+
   activeBadgeText: {
     color: '#34749A',
     fontSize: 11,
     fontWeight: '600',
+  },
+
+  closedBadgeText: {
+    color: '#566068',
   },
 
   partnerBadge: {
@@ -794,18 +844,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  /*
-    MORE / TITIK TIGA DIPERKECIL
-  */
   moreIcon: {
     width: 13,
     height: 18,
     marginLeft: 6,
   },
-
-  /* ==========================================================
-     JOB TITLE
-  ========================================================== */
 
   jobTitle: {
     marginTop: 12,
@@ -814,10 +857,6 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     fontWeight: '800',
   },
-
-  /* ==========================================================
-     SUBTITLE
-  ========================================================== */
 
   subtitleRow: {
     flexDirection: 'row',
@@ -837,10 +876,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flex: 1,
   },
-
-  /* ==========================================================
-     SALARY
-  ========================================================== */
 
   salaryBadge: {
     alignSelf: 'flex-start',
@@ -864,10 +899,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-
-  /* ==========================================================
-     APPLICANT
-  ========================================================== */
 
   applicantBox: {
     marginTop: 8,
@@ -917,10 +948,6 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
 
-  /* ==========================================================
-     VERIFICATION
-  ========================================================== */
-
   verificationBadge: {
     minHeight: 27,
     paddingHorizontal: 7,
@@ -930,25 +957,14 @@ const styles = StyleSheet.create({
     maxWidth: 155,
   },
 
-  /*
-    LOWONGAN 1 DAN LOWONGAN 2
-    MERAH
-  */
   verificationDanger: {
     backgroundColor: '#FFD6D5',
   },
 
-  /*
-    DEFAULT / NORMAL
-  */
   verificationNormal: {
     backgroundColor: '#DCEFFC',
   },
 
-  /*
-    LOWONGAN 3
-    BIRU AGAK LEBIH GELAP
-  */
   verificationThird: {
     backgroundColor: '#C6E2F5',
   },
@@ -972,16 +988,9 @@ const styles = StyleSheet.create({
     color: '#397295',
   },
 
-  /*
-    TEXT LOWONGAN 3
-  */
   verificationTextThird: {
     color: '#245E7D',
   },
-
-  /* ==========================================================
-     BOTTOM JOB
-  ========================================================== */
 
   jobBottomRow: {
     flexDirection: 'row',
@@ -1018,10 +1027,6 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
 
-  /* ==========================================================
-     KELOLA PELAMAR
-  ========================================================== */
-
   manageButton: {
     minWidth: 124,
     height: 46,
@@ -1056,10 +1061,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: '700',
   },
-
-  /* ==========================================================
-     REVIEW CARD
-  ========================================================== */
 
   reviewCard: {
     backgroundColor: '#FFFFFF',
@@ -1178,9 +1179,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  /*
-    LOGO CEK VALIDASI SEKARANG PUNYA IMPORT SENDIRI
-  */
   validationButtonIcon: {
     width: 17,
     height: 17,
@@ -1193,9 +1191,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  /* ==========================================================
-     BOTTOM SPACE
-  ========================================================== */
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    marginTop: 10,
+    padding: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#EEF2F5',
+  },
+
+  emptyText: {
+    color: '#53636E',
+    fontSize: 13,
+    fontWeight: '500',
+  },
 
   bottomSpace: {
     height: 8,

@@ -9,6 +9,8 @@ import {
   StatusBar,
 } from 'react-native';
 
+import {useNotifications} from './NotificationContext';
+
 // ============================================================
 // ASSETS
 // ============================================================
@@ -34,6 +36,7 @@ const PerusahaanHeader = ({
   navigation,
   title,
 }: any) => {
+  const {unreadCount} = useNotifications();
 
   // ==========================================================
   // STATUS BAR
@@ -133,11 +136,13 @@ const PerusahaanHeader = ({
             />
 
             {/* BADGE */}
-            <View style={styles.notificationBadge}>
-              <Text style={styles.notificationBadgeText}>
-                4
-              </Text>
-            </View>
+            {unreadCount > 0 && (
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationBadgeText}>
+                  {unreadCount}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
 
           {/* PROFILE */}

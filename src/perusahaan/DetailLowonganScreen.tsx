@@ -18,9 +18,7 @@ import {
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 const iconSalary = require('../assets/perusahaan/iconSalary.png');
 const iconProfile = require('../assets/iconProfile.png');
-const iconVerification = require('../assets/perusahaan/iconVerification.png');
 const iconClock = require('../assets/perusahaan/iconClock.png');
-const iconBriefcase = require('../assets/perusahaan/iconBriefcase.png');
 
 /* ============================================================
    ASSETS - KELOLA LOWONGAN
@@ -34,8 +32,24 @@ const iconDelete = require('../assets/perusahaan/iconDelete.png');
    COMPONENT
 ============================================================ */
 
-const DetailLowonganScreen = ({navigation}: any) => {
+const DetailLowonganScreen = ({navigation, route}: any) => {
   const [showManage, setShowManage] = useState(false);
+
+  const jobData = route?.params?.job ?? {
+    id: 'job-1',
+    title: 'Frontend Web Developer (React /Tailwind)',
+    program: 'Magang MBKM Terpadu Polinela',
+    deadline: '30 Nov 2024',
+    remainingText: 'Sisa 12 hari lagi',
+    status: 'AKTIF TAYANG',
+    salaryRange: 'Rp 2.500.000 - Rp 3.800.000',
+    salaryNote: 'Termasuk insentif kehadiran & kuota internet',
+    description:
+      'Sebagai peserta magang Frontend Developer, mahasiswa akan berkolaborasi langsung dengan tim Product Engineering internal kami untuk mengimplementasikan antarmuka modul Sistem Informasi Akademik Generasi Baru.',
+    mentorName: 'Dimas Setiadi, S.Kom (Lead Web Platform)',
+    applicantCount: 14,
+    needReviewCount: 4,
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -66,7 +80,8 @@ const DetailLowonganScreen = ({navigation}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.moreButton}>
+            style={styles.moreButton}
+            onPress={() => setShowManage(true)}>
             <Text style={styles.headerMore}>⋮</Text>
           </TouchableOpacity>
         </View>
@@ -90,7 +105,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               <View style={styles.statusBadge}>
                 <View style={styles.statusDot} />
 
-                <Text style={styles.statusText}>AKTIF TAYANG</Text>
+                <Text style={styles.statusText}>{jobData.status}</Text>
               </View>
 
               <View style={styles.remainingContainer}>
@@ -100,15 +115,15 @@ const DetailLowonganScreen = ({navigation}: any) => {
                   resizeMode="contain"
                 />
 
-                <Text style={styles.remainingText}>Sisa 12 hari lagi</Text>
+                <Text style={styles.remainingText}>
+                  {jobData.remainingText}
+                </Text>
               </View>
             </View>
 
             {/* JUDUL */}
 
-            <Text style={styles.jobTitle}>
-              Frontend Web Developer (React /Tailwind)
-            </Text>
+            <Text style={styles.jobTitle}>{jobData.title}</Text>
 
             {/* PROGRAM */}
 
@@ -119,9 +134,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 resizeMode="contain"
               />
 
-              <Text style={styles.programText}>
-                Magang MBKM Terpadu Polinela
-              </Text>
+              <Text style={styles.programText}>{jobData.program}</Text>
             </View>
 
             {/* BATAS LAMARAN */}
@@ -129,7 +142,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
             <View style={styles.deadlineBox}>
               <Text style={styles.deadlineLabel}>Batas Lamaran</Text>
 
-              <Text style={styles.deadlineDate}>30 Nov 2024</Text>
+              <Text style={styles.deadlineDate}>{jobData.deadline}</Text>
             </View>
           </View>
 
@@ -157,7 +170,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 <Text style={styles.reviewBadgeIcon}>!</Text>
 
                 <Text style={styles.reviewBadgeText}>
-                  4 Butuh Review
+                  {jobData.needReviewCount} Butuh Review
                 </Text>
               </View>
             </View>
@@ -165,7 +178,9 @@ const DetailLowonganScreen = ({navigation}: any) => {
             {/* JUMLAH */}
 
             <View style={styles.applicantNumberRow}>
-              <Text style={styles.applicantNumber}>14</Text>
+              <Text style={styles.applicantNumber}>
+                {jobData.applicantCount}
+              </Text>
 
               <Text style={styles.candidateLabel}>
                 Kandidat Mahasiswa
@@ -207,7 +222,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 navigation.navigate('ReviewPelamar');
               }}>
               <Text style={styles.allApplicantText}>
-                Lihat Semua Pelamar (14)
+                Lihat Semua Pelamar ({jobData.applicantCount})
               </Text>
 
               <Text style={styles.allApplicantArrow}>→</Text>
@@ -241,14 +256,14 @@ const DetailLowonganScreen = ({navigation}: any) => {
 
                 <View style={styles.salaryRow}>
                   <Text style={styles.summaryValue}>
-                    Rp 2.500.000 - Rp 3.800.000
+                    {jobData.salaryRange}
                   </Text>
 
                   <Text style={styles.salaryPerMonth}>/bln</Text>
                 </View>
 
                 <Text style={styles.summaryDescription}>
-                  Termasuk insentif kehadiran & kuota internet
+                  {jobData.salaryNote}
                 </Text>
               </View>
             </View>
@@ -265,13 +280,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               Deskripsi & Tanggung Jawab
             </Text>
 
-            <Text style={styles.descriptionText}>
-              Sebagai peserta magang Frontend Developer,
-              mahasiswa akan berkolaborasi langsung dengan
-              tim Product Engineering internal kami untuk
-              mengimplementasikan antarmuka modul Sistem
-              Informasi Akademik Generasi Baru.
-            </Text>
+            <Text style={styles.descriptionText}>{jobData.description}</Text>
 
             <Text style={styles.responsibilityTitle}>
               Tanggung Jawab Harian:
@@ -319,9 +328,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                   Mentor Pendamping Industri
                 </Text>
 
-                <Text style={styles.mentorName}>
-                  Dimas Setiadi, S.Kom (Lead Web Platform)
-                </Text>
+                <Text style={styles.mentorName}>{jobData.mentorName}</Text>
               </View>
             </View>
 
@@ -351,7 +358,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 />
 
                 <Text style={styles.manageApplicantText}>
-                  Kelola 14 Pelamar
+                  Kelola {jobData.applicantCount} Pelamar
                 </Text>
               </TouchableOpacity>
             </View>
@@ -397,7 +404,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.manageSheetSubtitle}>
-                  Frontend Web Developer (React / Tailwind)
+                  {jobData.title}
                 </Text>
               </View>
 
@@ -418,7 +425,9 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageMenuCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('StatusLowongan');
+                navigation.navigate('EditLowongan', {
+                  job: jobData,
+                });
               }}>
               <View style={styles.manageMenuIconBox}>
                 <Image
@@ -450,7 +459,10 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageMenuCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('KelolaStatusLowongan');
+                navigation.navigate('KelolaStatusLowongan', {
+                  job: jobData,
+                  action: 'pause',
+                });
               }}>
               <View style={styles.manageMenuIconBox}>
                 <Image
@@ -482,7 +494,10 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageDeleteCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('KelolaStatusLowongan');
+                navigation.navigate('KelolaStatusLowongan', {
+                  job: jobData,
+                  action: 'delete',
+                });
               }}>
               <View style={styles.manageDeleteIconBox}>
                 <Image
@@ -536,10 +551,6 @@ const ResponsibilityItem = ({
 ============================================================ */
 
 const styles = StyleSheet.create({
-  /* ==========================================================
-     BASE
-  ========================================================== */
-
   safeArea: {
     flex: 1,
     backgroundColor: '#F8FAFD',
@@ -551,80 +562,56 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFD',
   },
 
-  /* ==========================================================
-     HEADER
-  ========================================================== */
-
   header: {
-    height: 94,
+    height: 102,
     backgroundColor: '#F8FAFD',
-
     flexDirection: 'row',
     alignItems: 'flex-end',
-
     paddingHorizontal: 18,
-
-    paddingTop: 25,
-    paddingBottom: 11,
-
+    paddingBottom: 13,
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F6',
   },
 
   backButton: {
-    width: 34,
-    height: 34,
-
+    width: 40,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'flex-start',
+    marginBottom: 0,
   },
 
   backIcon: {
     color: '#082F47',
-
-    fontSize: 34,
-    lineHeight: 34,
-
+    fontSize: 38,
+    lineHeight: 38,
     fontWeight: '300',
-
-    marginTop: -3,
+    marginTop: -2,
   },
 
   headerTitle: {
     flex: 1,
-
     marginLeft: 8,
-
     color: '#082F47',
-
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: '700',
-
-    marginBottom: 5,
+    marginBottom: 6,
   },
 
   moreButton: {
-    width: 30,
-    height: 34,
-
+    width: 32,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-
-    marginBottom: 4,
+    marginBottom: 2,
   },
 
   headerMore: {
     color: '#6B7379',
-
     fontSize: 22,
     lineHeight: 22,
-
     fontWeight: '700',
   },
-
-  /* ==========================================================
-     SCROLL
-  ========================================================== */
 
   scroll: {
     flex: 1,
@@ -636,17 +623,10 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
 
-  /* ==========================================================
-     JOB INFO
-  ========================================================== */
-
   jobInfoCard: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 14,
-
     padding: 14,
-
     borderWidth: 1,
     borderColor: '#EEF2F5',
   },
@@ -659,13 +639,9 @@ const styles = StyleSheet.create({
 
   statusBadge: {
     height: 25,
-
     paddingHorizontal: 9,
-
     borderRadius: 15,
-
     backgroundColor: '#D9F5F4',
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -673,21 +649,15 @@ const styles = StyleSheet.create({
   statusDot: {
     width: 7,
     height: 7,
-
     borderRadius: 4,
-
     backgroundColor: '#42B5B4',
-
     marginRight: 6,
   },
 
   statusText: {
     color: '#0E3D42',
-
     fontSize: 10,
-
     fontWeight: '800',
-
     letterSpacing: 0.4,
   },
 
@@ -699,111 +669,74 @@ const styles = StyleSheet.create({
   remainingIcon: {
     width: 15,
     height: 15,
-
     marginRight: 4,
   },
 
   remainingText: {
     color: '#596168',
-
     fontSize: 11,
   },
 
-  /* ==========================================================
-     JOB TITLE
-  ========================================================== */
-
   jobTitle: {
     color: '#112B3D',
-
     fontSize: 18,
     lineHeight: 23,
-
     fontWeight: '800',
-
     marginTop: 13,
   },
 
   programRow: {
     flexDirection: 'row',
     alignItems: 'center',
-
     marginTop: 5,
   },
 
   programIcon: {
     width: 17,
     height: 17,
-
     marginRight: 5,
   },
 
   programText: {
     color: '#2E668B',
-
     fontSize: 13,
-
     fontWeight: '600',
   },
 
-  /* ==========================================================
-     DEADLINE
-  ========================================================== */
-
   deadlineBox: {
     marginTop: 12,
-
     minHeight: 55,
-
     borderRadius: 9,
-
     backgroundColor: '#E8F3FD',
-
     paddingHorizontal: 11,
     paddingVertical: 7,
   },
 
   deadlineLabel: {
     color: '#5A646C',
-
     fontSize: 10,
-
     fontWeight: '500',
   },
 
   deadlineDate: {
     color: '#112B3D',
-
     fontSize: 15,
-
     fontWeight: '700',
-
     marginTop: 1,
   },
 
-  /* ==========================================================
-     APPLICANT CARD
-  ========================================================== */
-
   applicantCard: {
     backgroundColor: '#073852',
-
     borderRadius: 14,
-
     marginTop: 10,
-
     padding: 14,
-
     shadowColor: '#000000',
-
     shadowOffset: {
       width: 0,
       height: 2,
     },
-
     shadowOpacity: 0.08,
     shadowRadius: 4,
-
     elevation: 2,
   },
 
@@ -821,29 +754,21 @@ const styles = StyleSheet.create({
   applicantHeaderIcon: {
     width: 19,
     height: 19,
-
     marginRight: 6,
   },
 
   applicantHeaderText: {
     color: '#C8E5F6',
-
     fontSize: 11,
-
     fontWeight: '600',
-
     letterSpacing: 0.6,
   },
 
   reviewBadge: {
     minHeight: 24,
-
     paddingHorizontal: 8,
-
     borderRadius: 14,
-
     backgroundColor: '#FFD6D5',
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -851,93 +776,61 @@ const styles = StyleSheet.create({
   reviewBadgeIcon: {
     width: 14,
     height: 14,
-
     borderRadius: 7,
-
     backgroundColor: '#B7282E',
-
     color: '#FFFFFF',
-
     fontSize: 10,
-
     fontWeight: '800',
-
     textAlign: 'center',
-
     lineHeight: 14,
-
     marginRight: 4,
   },
 
   reviewBadgeText: {
     color: '#A7292D',
-
     fontSize: 10,
-
     fontWeight: '700',
   },
-
-  /* ==========================================================
-     APPLICANT NUMBER
-  ========================================================== */
 
   applicantNumberRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-
     marginTop: 4,
   },
 
   applicantNumber: {
     color: '#FFFFFF',
-
     fontSize: 26,
-
     lineHeight: 31,
-
     fontWeight: '800',
   },
 
   candidateLabel: {
     color: '#86AABD',
-
     fontSize: 13,
-
     marginLeft: 8,
   },
 
-  /* ==========================================================
-     AVATAR
-  ========================================================== */
-
   applicantBottomRow: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
     justifyContent: 'space-between',
-
     marginTop: 10,
   },
 
   avatarGroup: {
     flexDirection: 'row',
-
     alignItems: 'center',
   },
 
   avatar: {
     width: 30,
     height: 30,
-
     borderRadius: 15,
-
     alignItems: 'center',
     justifyContent: 'center',
-
     borderWidth: 1.5,
     borderColor: '#073852',
-
     marginLeft: -3,
   },
 
@@ -959,96 +852,59 @@ const styles = StyleSheet.create({
 
   avatarText: {
     color: '#FFFFFF',
-
     fontSize: 8,
-
     fontWeight: '700',
   },
 
   avatarTextDark: {
     color: '#173B50',
-
     fontSize: 8,
-
     fontWeight: '700',
   },
 
   lastRegistered: {
     color: '#B5CBD7',
-
     fontSize: 10,
   },
 
-  /* ==========================================================
-     ALL APPLICANT
-  ========================================================== */
-
   allApplicantButton: {
     height: 44,
-
     marginTop: 11,
-
     borderRadius: 9,
-
     backgroundColor: '#BBDFF7',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     justifyContent: 'center',
   },
 
   allApplicantText: {
     color: '#15374B',
-
     fontSize: 13,
-
     fontWeight: '700',
   },
 
   allApplicantArrow: {
     color: '#15374B',
-
     fontSize: 22,
-
     lineHeight: 22,
-
     marginLeft: 7,
-
     marginTop: -2,
   },
 
-  /* ==========================================================
-     SECTION
-  ========================================================== */
-
   sectionTitle: {
     color: '#112B3D',
-
     fontSize: 16,
-
     fontWeight: '800',
-
     marginTop: 17,
-
     marginBottom: 8,
-
     paddingHorizontal: 4,
   },
 
-  /* ==========================================================
-     SUMMARY
-  ========================================================== */
-
   summaryCard: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 13,
-
     paddingHorizontal: 14,
     paddingVertical: 12,
-
     borderWidth: 1,
     borderColor: '#EEF2F5',
   },
@@ -1061,14 +917,10 @@ const styles = StyleSheet.create({
   summaryIconBox: {
     width: 40,
     height: 40,
-
     borderRadius: 9,
-
     backgroundColor: '#E8F3FD',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 10,
   },
 
@@ -1083,9 +935,7 @@ const styles = StyleSheet.create({
 
   summaryLabel: {
     color: '#5C656D',
-
     fontSize: 11,
-
     marginBottom: 1,
   },
 
@@ -1096,178 +946,118 @@ const styles = StyleSheet.create({
 
   summaryValue: {
     color: '#0F3048',
-
     fontSize: 15,
-
     fontWeight: '800',
   },
 
   salaryPerMonth: {
     color: '#53616B',
-
     fontSize: 11,
-
     marginLeft: 3,
   },
 
   summaryDescription: {
     color: '#327097',
-
     fontSize: 10,
-
     marginTop: 2,
   },
 
   divider: {
     height: 1,
-
     backgroundColor: '#E7EEF2',
-
     marginTop: 11,
   },
 
-  /* ==========================================================
-     DESCRIPTION
-  ========================================================== */
-
   descriptionSection: {
     backgroundColor: '#FFFFFF',
-
     borderRadius: 14,
-
     marginTop: 10,
-
     paddingHorizontal: 14,
     paddingTop: 14,
     paddingBottom: 14,
-
     borderWidth: 1,
     borderColor: '#EEF2F5',
   },
 
   sectionTitleLarge: {
     color: '#112B3D',
-
     fontSize: 18,
-
     lineHeight: 23,
-
     fontWeight: '800',
-
     marginBottom: 13,
   },
 
   descriptionText: {
     color: '#4E555B',
-
     fontSize: 16,
-
     lineHeight: 25,
-
     fontWeight: '400',
   },
 
   responsibilityTitle: {
     color: '#112B3D',
-
     fontSize: 17,
-
     fontWeight: '800',
-
     marginTop: 17,
-
     marginBottom: 8,
   },
 
-  /* ==========================================================
-     RESPONSIBILITY
-  ========================================================== */
-
   responsibilityRow: {
     flexDirection: 'row',
-
     alignItems: 'flex-start',
-
     marginBottom: 10,
   },
 
   checkCircle: {
     width: 21,
     height: 21,
-
     borderRadius: 11,
-
     borderWidth: 1.8,
     borderColor: '#35799C',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginTop: 2,
-
     marginRight: 9,
   },
 
   checkIcon: {
     color: '#35799C',
-
     fontSize: 13,
-
     fontWeight: '800',
-
     lineHeight: 16,
   },
 
   responsibilityText: {
     flex: 1,
-
     color: '#4E555B',
-
     fontSize: 16,
-
     lineHeight: 25,
   },
 
-  /* ==========================================================
-     MENTOR
-  ========================================================== */
-
   mentorCard: {
     minHeight: 72,
-
     marginTop: 8,
-
     borderRadius: 10,
-
     backgroundColor: '#E7F3FD',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     paddingHorizontal: 12,
   },
 
   mentorIconCircle: {
     width: 27,
     height: 27,
-
     borderRadius: 14,
-
     borderWidth: 2,
     borderColor: '#173D56',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 9,
   },
 
   mentorIcon: {
     color: '#173D56',
-
     fontSize: 17,
-
     fontWeight: '700',
   },
 
@@ -1277,23 +1067,15 @@ const styles = StyleSheet.create({
 
   mentorTitle: {
     color: '#112B3D',
-
     fontSize: 13,
-
     fontWeight: '700',
   },
 
   mentorName: {
     color: '#53616B',
-
     fontSize: 12,
-
     marginTop: 2,
   },
-
-  /* ==========================================================
-     BOTTOM
-  ========================================================== */
 
   bottomContentSpace: {
     height: 10,
@@ -1301,65 +1083,45 @@ const styles = StyleSheet.create({
 
   bottomAction: {
     backgroundColor: '#FFFFFF',
-
     borderTopWidth: 1,
     borderTopColor: '#E5EBEF',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     paddingHorizontal: 14,
     paddingVertical: 12,
-
     gap: 9,
-
     marginTop: 14,
   },
 
   manageButton: {
     width: 96,
     height: 45,
-
     borderRadius: 10,
-
     backgroundColor: '#DCEFFF',
-
     flexDirection: 'row',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   manageIcon: {
     color: '#2E668B',
-
     fontSize: 20,
-
     fontWeight: '700',
-
     marginRight: 4,
   },
 
   manageText: {
     color: '#2E668B',
-
     fontSize: 14,
-
     fontWeight: '700',
   },
 
   manageApplicantButton: {
     flex: 1,
-
     height: 45,
-
     borderRadius: 10,
-
     backgroundColor: '#123E5A',
-
     flexDirection: 'row',
-
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1367,69 +1129,48 @@ const styles = StyleSheet.create({
   manageApplicantIcon: {
     width: 19,
     height: 19,
-
     marginRight: 7,
   },
 
   manageApplicantText: {
     color: '#FFFFFF',
-
     fontSize: 14,
-
     fontWeight: '700',
   },
 
-  /* ==========================================================
-     MODAL KELOLA LOWONGAN
-  ========================================================== */
-
   manageModalContainer: {
     flex: 1,
-
     justifyContent: 'flex-end',
-
     backgroundColor: 'transparent',
   },
 
   manageOverlay: {
     ...StyleSheet.absoluteFillObject,
-
     backgroundColor: 'rgba(30, 40, 46, 0.60)',
   },
 
   manageSheet: {
     backgroundColor: '#FFFFFF',
-
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
-
     paddingHorizontal: 14,
     paddingTop: 16,
     paddingBottom: 22,
-
     elevation: 12,
-
     shadowColor: '#000000',
-
     shadowOffset: {
       width: 0,
       height: -3,
     },
-
     shadowOpacity: 0.18,
-
     shadowRadius: 8,
   },
 
   manageSheetHeader: {
     minHeight: 48,
-
     flexDirection: 'row',
-
     alignItems: 'flex-start',
-
     justifyContent: 'space-between',
-
     marginBottom: 8,
   },
 
@@ -1439,72 +1180,49 @@ const styles = StyleSheet.create({
 
   manageSheetTitle: {
     color: '#12354B',
-
     fontSize: 17,
-
     fontWeight: '900',
   },
 
   manageSheetSubtitle: {
     color: '#667078',
-
     fontSize: 10.5,
-
     marginTop: 2,
   },
 
   manageCloseButton: {
     width: 34,
     height: 34,
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginTop: -3,
   },
 
   manageCloseIcon: {
     color: '#4F5960',
-
     fontSize: 25,
-
     lineHeight: 27,
-
     fontWeight: '300',
   },
 
-  /* ==========================================================
-     MANAGE MENU
-  ========================================================== */
-
   manageMenuCard: {
     minHeight: 57,
-
     borderRadius: 7,
-
     backgroundColor: '#EAF5FF',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     paddingHorizontal: 8,
     paddingVertical: 7,
-
     marginBottom: 7,
   },
 
   manageMenuIconBox: {
     width: 34,
     height: 34,
-
     borderRadius: 7,
-
     backgroundColor: '#D8ECFC',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 9,
   },
 
@@ -1519,46 +1237,30 @@ const styles = StyleSheet.create({
 
   manageMenuTitle: {
     color: '#12354B',
-
     fontSize: 12,
-
     fontWeight: '800',
   },
 
   manageMenuDescription: {
     color: '#65727A',
-
     fontSize: 9.5,
-
     marginTop: 2,
   },
 
   manageChevron: {
     color: '#6C7880',
-
     fontSize: 22,
-
     fontWeight: '300',
-
     marginLeft: 5,
     marginRight: 2,
   },
 
-  /* ==========================================================
-     DELETE MENU
-  ========================================================== */
-
   manageDeleteCard: {
     minHeight: 57,
-
     borderRadius: 7,
-
     backgroundColor: '#FFF0F0',
-
     flexDirection: 'row',
-
     alignItems: 'center',
-
     paddingHorizontal: 8,
     paddingVertical: 7,
   },
@@ -1566,14 +1268,10 @@ const styles = StyleSheet.create({
   manageDeleteIconBox: {
     width: 34,
     height: 34,
-
     borderRadius: 7,
-
     backgroundColor: '#FFE0E0',
-
     alignItems: 'center',
     justifyContent: 'center',
-
     marginRight: 9,
   },
 
@@ -1584,27 +1282,20 @@ const styles = StyleSheet.create({
 
   manageDeleteTitle: {
     color: '#C83232',
-
     fontSize: 12,
-
     fontWeight: '800',
   },
 
   manageDeleteDescription: {
     color: '#D16B6B',
-
     fontSize: 9.5,
-
     marginTop: 2,
   },
 
   manageDeleteChevron: {
     color: '#D94040',
-
     fontSize: 22,
-
     fontWeight: '300',
-
     marginLeft: 5,
     marginRight: 2,
   },

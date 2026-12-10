@@ -8,6 +8,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  Platform,
 } from 'react-native';
 
 // ============================================================
@@ -35,8 +36,9 @@ const DataPerusahaanScreen = ({navigation}: any) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
+        translucent
+        backgroundColor="transparent"
         barStyle="dark-content"
-        backgroundColor="#F8FAFD"
       />
 
       <View style={styles.container}>
@@ -463,14 +465,15 @@ const styles = StyleSheet.create({
   // ==========================================================
 
   header: {
-    height: 88,
+    minHeight: Platform.OS === 'android' ? 88 + (StatusBar.currentHeight ?? 24) : 96,
     backgroundColor: '#F8FAFD',
 
     flexDirection: 'row',
     alignItems: 'center',
 
     paddingHorizontal: 25,
-    paddingTop: 14,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) + 12 : 20,
+    paddingBottom: 12,
 
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F5',

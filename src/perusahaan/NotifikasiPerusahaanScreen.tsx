@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -11,30 +11,132 @@ import {
 } from 'react-native';
 
 import PerusahaanNavbar from './PerusahaanNavbar';
+import {
+  FilterKey,
+  NotificationItem,
+  useNotifications,
+} from './NotificationContext';
 
 /* ============================================================
    ASSETS NOTIFIKASI PERUSAHAAN
    ============================================================ */
 
-// Foto Bagus Pratama
-const avaBagusPratama = require('../assets/kandidat/avaBagusPratama.png');
-
-// Icon tombol Tandai Semua Dibaca
 const iconTandaiSemua = require('../assets/perusahaan/iconTandaiSemua.png');
-
-// Icon kalender "Hari Ini"
 const iconKalendar = require('../assets/perusahaan/iconKalendar.png');
-
-// Icon Verifikasi MBKM Polinela
-const iconVerifikasiMBKM = require('../assets/perusahaan/iconVerifikasiMBKM.png');
-
-// Icon Status Lowongan
-const iconStatusLowongan = require('../assets/perusahaan/iconStatusLowongan.png');
-
-// Icon titik tiga
 const iconMore = require('../assets/perusahaan/iconMore.png');
 
 const NotifikasiPerusahaanScreen = ({navigation}: any) => {
+  const {notifications, markAsRead, markAllAsRead} = useNotifications();
+  const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => item.unread).length,
+    [notifications],
+  );
+
+  const pelamarCount = useMemo(
+    () => notifications.filter((item) => item.category === 'pelamar').length,
+    [notifications],
+  );
+
+  const mbkmCount = useMemo(
+    () => notifications.filter((item) => item.category === 'mbkm').length,
+    [notifications],
+  );
+
+  const filteredNotifications = useMemo(() => {
+    if (activeFilter === 'all') {
+      return notifications;
+    }
+    return notifications.filter((item) => item.category === activeFilter);
+  }, [notifications, activeFilter]);
+
+  const todayNotifications = useMemo(
+    () => filteredNotifications.filter((item) => item.section === 'today'),
+    [filteredNotifications],
+  );
+
+  const yesterdayNotifications = useMemo(
+    () => filteredNotifications.filter((item) => item.section === 'yesterday'),
+    [filteredNotifications],
+  );
+
+  const handleNotificationPress = (item: NotificationItem) => {
+    markAsRead(item.id);
+
+    if (item.targetScreen) {
+      navigation.navigate(item.targetScreen);
+    }
+  };
+
+  const renderNotificationCard = (item: NotificationItem, isLast = false) => {
+    const CardWrapper: any = item.targetScreen ? TouchableOpacity : View;
+
+    return (
+      <CardWrapper
+        key={item.id}
+        {...(item.targetScreen
+          ? {
+              activeOpacity: 0.8,
+              onPress: () => handleNotificationPress(item),
+            }
+          : {})}
+        style={isLast ? styles.notificationCardLast : styles.notificationCard}>
+        {item.avatar ? (
+          <View style={styles.avatarContainer}>
+            <Image
+              source={item.avatar}
+              style={styles.avatar}
+              resizeMode="cover"
+            />
+          </View>
+        ) : (
+          <View style={styles.iconContainer}>
+            <Image
+              source={item.icon}
+              style={styles.notificationImage}
+              resizeMode="contain"
+            />
+          </View>
+        )}
+
+        <View style={styles.notificationBody}>
+          <View style={styles.tagRow}>
+            <View style={styles.tag}>
+              <Text style={styles.tagText}>{item.tag}</Text>
+            </View>
+
+            {item.unread && <View style={styles.unreadSmallDot} />}
+          </View>
+
+          <Text style={styles.timeText}>{item.time}</Text>
+
+          <Text style={styles.notificationTitle}>{item.title}</Text>
+
+          <Text style={styles.description}>{item.description}</Text>
+
+          {item.hasStatisticLink && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={styles.statisticButton}>
+              <Text style={styles.statisticText}>
+                Lihat Statistik Lowongan →
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View style={styles.moreButton}>
+          <Image
+            source={iconMore}
+            style={styles.moreIcon}
+            resizeMode="contain"
+          />
+        </View>
+      </CardWrapper>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -94,7 +196,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.unreadBlueDot} />
 
               <Text style={styles.unreadText}>
-                4 Notifikasi Belum Dibaca
+                {unreadCount} Notifikasi Belum Dibaca
               </Text>
 
             </View>
@@ -102,7 +204,8 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.markAllButton}>
+              style={styles.markAllButton}
+              onPress={markAllAsRead}>
 
               <Image
                 source={iconTandaiSemua}
@@ -133,16 +236,34 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterActive}>
+              style={
+                activeFilter === 'all' ? styles.filterActive : styles.filterItem
+              }
+              onPress={() => setActiveFilter('all')}>
 
-              <Text style={styles.filterActiveText}>
+              <Text
+                style={
+                  activeFilter === 'all'
+                    ? styles.filterActiveText
+                    : styles.filterText
+                }>
                 Semua
               </Text>
 
-              <View style={styles.activeBadge}>
+              <View
+                style={
+                  activeFilter === 'all'
+                    ? styles.activeBadge
+                    : styles.filterBadge
+                }>
 
-                <Text style={styles.activeBadgeText}>
-                  4
+                <Text
+                  style={
+                    activeFilter === 'all'
+                      ? styles.activeBadgeText
+                      : styles.filterBadgeText
+                  }>
+                  {notifications.length}
                 </Text>
 
               </View>
@@ -154,16 +275,36 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterItem}>
+              style={
+                activeFilter === 'pelamar'
+                  ? styles.filterActive
+                  : styles.filterItem
+              }
+              onPress={() => setActiveFilter('pelamar')}>
 
-              <Text style={styles.filterText}>
+              <Text
+                style={
+                  activeFilter === 'pelamar'
+                    ? styles.filterActiveText
+                    : styles.filterText
+                }>
                 Pelamar Masuk
               </Text>
 
-              <View style={styles.filterBadge}>
+              <View
+                style={
+                  activeFilter === 'pelamar'
+                    ? styles.activeBadge
+                    : styles.filterBadge
+                }>
 
-                <Text style={styles.filterBadgeText}>
-                  2
+                <Text
+                  style={
+                    activeFilter === 'pelamar'
+                      ? styles.activeBadgeText
+                      : styles.filterBadgeText
+                  }>
+                  {pelamarCount}
                 </Text>
 
               </View>
@@ -175,16 +316,36 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterItem}>
+              style={
+                activeFilter === 'mbkm'
+                  ? styles.filterActive
+                  : styles.filterItem
+              }
+              onPress={() => setActiveFilter('mbkm')}>
 
-              <Text style={styles.filterText}>
+              <Text
+                style={
+                  activeFilter === 'mbkm'
+                    ? styles.filterActiveText
+                    : styles.filterText
+                }>
                 MBKM & DPL
               </Text>
 
-              <View style={styles.filterBadge}>
+              <View
+                style={
+                  activeFilter === 'mbkm'
+                    ? styles.activeBadge
+                    : styles.filterBadge
+                }>
 
-                <Text style={styles.filterBadgeText}>
-                  1
+                <Text
+                  style={
+                    activeFilter === 'mbkm'
+                      ? styles.activeBadgeText
+                      : styles.filterBadgeText
+                  }>
+                  {mbkmCount}
                 </Text>
 
               </View>
@@ -198,270 +359,77 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               HARI INI
               ================================================== */}
 
-          <View style={styles.sectionHeader}>
+          {todayNotifications.length > 0 && (
+            <>
+              <View style={styles.sectionHeader}>
 
-            <View style={styles.sectionLeft}>
+                <View style={styles.sectionLeft}>
 
-              <Image
-                source={iconKalendar}
-                style={styles.calendarIcon}
-                resizeMode="contain"
-              />
+                  <Image
+                    source={iconKalendar}
+                    style={styles.calendarIcon}
+                    resizeMode="contain"
+                  />
 
-              <Text style={styles.sectionTitle}>
-                Hari Ini
-              </Text>
-
-            </View>
-
-            <Text style={styles.sectionCount}>
-              3 Baru
-            </Text>
-
-          </View>
-
-
-          {/* ==================================================
-              NOTIFIKASI BAGUS
-              ================================================== */}
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.notificationCard}
-            onPress={() => navigation.navigate('DetailPelamar')}>
-
-            <View style={styles.avatarContainer}>
-
-              <Image
-                source={avaBagusPratama}
-                style={styles.avatar}
-                resizeMode="cover"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Pelamar Baru • D4 TRPL
+                  <Text style={styles.sectionTitle}>
+                    Hari Ini
                   </Text>
 
                 </View>
 
-                <View style={styles.unreadSmallDot} />
+                <Text style={styles.sectionCount}>
+                  {todayNotifications.length} Baru
+                </Text>
 
               </View>
 
-
-              <Text style={styles.timeText}>
-                10 menit lalu
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Bagus Pratama melamar posisi{'\n'}
-                Frontend Web Developer
-              </Text>
-
-
-              <Text style={styles.description}>
-                IPK 3.82 • Portofolio Terverifikasi{'\n'}
-                Kemitraan Polinela. Berkas lamaran dan{'\n'}
-                portofolio proyek siap ditinjau oleh tim{'\n'}
-                HRD.
-              </Text>
-
-            </View>
-
-
-            {/* Titik tiga */}
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </TouchableOpacity>
-
-
-          {/* ==================================================
-              NOTIFIKASI MBKM
-              ================================================== */}
-
-          <View style={styles.notificationCard}>
-
-            <View style={styles.iconContainer}>
-
-              <Image
-                source={iconVerifikasiMBKM}
-                style={styles.notificationImage}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Verifikasi MBKM Polinela
-                  </Text>
-
-                </View>
-
-                <View style={styles.unreadSmallDot} />
-
-              </View>
-
-
-              <Text style={styles.timeText}>
-                2 jam lalu
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Dosen Pembimbing (DPL){'\n'}
-                menyetujui konversi 20 SKS
-              </Text>
-
-
-              <Text style={styles.description}>
-                Dr. Hendra, S.Kom., M.T. telah{'\n'}
-                memvalidasi silabus magang mahasiswa{'\n'}
-                untuk posisi Frontend Dev angkatan{'\n'}
-                genap.
-              </Text>
-
-            </View>
-
-
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </View>
+              {todayNotifications.map((item) => renderNotificationCard(item))}
+            </>
+          )}
 
 
           {/* ==================================================
               KEMARIN
               ================================================== */}
 
-          <View style={styles.sectionHeaderYesterday}>
+          {yesterdayNotifications.length > 0 && (
+            <>
+              <View style={styles.sectionHeaderYesterday}>
 
-            <View style={styles.sectionLeft}>
+                <View style={styles.sectionLeft}>
 
-              <Text style={styles.historyIcon}>
-                ◔
-              </Text>
+                  <Text style={styles.historyIcon}>
+                    ◔
+                  </Text>
 
-              <Text style={styles.sectionTitleYesterday}>
-                Kemarin
-              </Text>
-
-            </View>
-
-            <Text style={styles.sectionCount}>
-              2 Notifikasi
-            </Text>
-
-          </View>
-
-
-          {/* ==================================================
-              NOTIFIKASI STATUS LOWONGAN
-              ================================================== */}
-
-          <View style={styles.notificationCardLast}>
-
-            <View style={styles.iconContainer}>
-
-              <Image
-                source={iconStatusLowongan}
-                style={styles.notificationImage}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Status Lowongan
+                  <Text style={styles.sectionTitleYesterday}>
+                    Kemarin
                   </Text>
 
                 </View>
 
-              </View>
-
-
-              <Text style={styles.timeText}>
-                Kemarin, 14:30{'\n'}
-                WIB
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Lowongan 'Frontend Web{'\n'}
-                Developer' telah ditutup di portal{'\n'}
-                mahasiswa
-              </Text>
-
-
-              <Text style={styles.description}>
-                14 mahasiswa vokasi telah melihat rincian{'\n'}
-                lowongan kerja Anda dalam 24 jam{'\n'}
-                pertama.
-              </Text>
-
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.statisticButton}>
-
-                <Text style={styles.statisticText}>
-                  Lihat Statistik Lowongan →
+                <Text style={styles.sectionCount}>
+                  {yesterdayNotifications.length} Notifikasi
                 </Text>
 
-              </TouchableOpacity>
+              </View>
 
+              {yesterdayNotifications.map((item, index) =>
+                renderNotificationCard(
+                  item,
+                  index === yesterdayNotifications.length - 1,
+                ),
+              )}
+            </>
+          )}
+
+          {filteredNotifications.length === 0 && (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>
+                Belum ada notifikasi untuk kategori ini.
+              </Text>
             </View>
-
-
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </View>
+          )}
 
         </ScrollView>
 
@@ -912,6 +880,27 @@ const styles = StyleSheet.create({
     color: '#26739A',
     fontSize: 12,
     fontWeight: '600',
+  },
+
+
+  /* ==========================================================
+     EMPTY STATE
+     ========================================================== */
+
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#E9EDF0',
+    padding: 20,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+
+  emptyText: {
+    color: '#5C656B',
+    fontSize: 13.5,
+    fontWeight: '500',
   },
 
 });

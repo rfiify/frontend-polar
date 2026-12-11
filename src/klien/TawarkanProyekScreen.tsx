@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
   ImageSourcePropType,
+  Modal,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -14,10 +15,11 @@ import {
   View,
 } from 'react-native';
 import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
   pick,
   types,
-  isErrorWithCode,
-  errorCodes,
 } from '@react-native-documents/picker';
 import { klienService } from './klienService';
 
@@ -36,6 +38,7 @@ const ICONS = {
   code: require('../assets/klien/tawarkanProyek/code.png'),
   categoryChip: require('../assets/klien/tawarkanProyek/category-chip.png'),
   calendar: require('../assets/klien/tawarkanProyek/calendar.png'),
+  upload: require('../assets/klien/tawarkanProyek/upload.png'),
   pdfFile: require('../assets/klien/tawarkanProyek/pdf-file.png'),
   trash: require('../assets/klien/tawarkanProyek/trash.png'),
   clock: require('../assets/klien/tawarkanProyek/clock.png'),
@@ -48,6 +51,33 @@ type AttachedFile = {
   sizeText: string;
   typeLabel: string;
   uri?: string;
+  type?: string;
+};
+
+const MONTH_NAMES = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+const formatDateDDMMYYYY = (date: Date): string => {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+};
+
+const getDaysInMonth = (year: number, monthIndex: number): number => {
+  return new Date(year, monthIndex + 1, 0).getDate();
 };
 
 const formatFileSize = (bytes?: number | null): string => {
@@ -79,27 +109,82 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
     };
   const talentIndex = talents.findIndex(item => item.id === talent.id);
 
-  const [title, setTitle] = useState(
-    'Pembuatan Fitur Checkout & Integrasi Midtrans untuk Marketplace UMKM Krakatau',
-  );
+  const today = useMemo(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }, []);
+
+  const defaultDeadlineDate = useMemo(() => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + 14);
+    return d;
+  }, [today]);
+
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Web & Mobile Development');
-  const [deadline, setDeadline] = useState('18/04/2025');
-  const [description, setDescription] = useState(
-    'Membantu perapihan integrasi endpoint Midtrans Snap di aplikasi React existing, validasi webhook, serta styling ringkasan pesanan invoice.',
-  );
-  const [attachment, setAttachment] = useState<AttachedFile | null>({
-    name: 'SRS_Payment_Flow_v1.pdf',
-    sizeText: '2.4 MB',
-    typeLabel: 'PDF Document',
-  });
+  const [deadlineDate, setDeadlineDate] = useState<Date | null>(null);
+  const [description, setDescription] = useState('');
+  const [attachment, setAttachment] = useState<AttachedFile | null>(null);
+
+  const [calendarModalVisible, setCalendarModalVisible] = useState(false);
+  const [draftDate, setDraftDate] = useState<Date>(defaultDeadlineDate);
 
   const reviewCount = (talent as any).reviewCount || 18;
   const semesterBadge = `Smt ${talent.semester || 7} Polinela`;
+
+  const syncDraftDate = (nextYear: number, nextMonth: number, nextDay: number) => {
+    const maxDay = getDaysInMonth(nextYear, nextMonth);
+    const safeDay = Math.min(nextDay, maxDay);
+    const candidate = new Date(nextYear, nextMonth, safeDay);
+    setDraftDate(candidate < today ? today : candidate);
+  };
+
+  const handleOpenCalendar = async () => {
+    const initial = deadlineDate || defaultDeadlineDate;
+    setDraftDate(initial < today ? today : initial);
+
+    try {
+      const dtMod: any = await import('@react-native-community/datetimepicker');
+      const DateTimePickerAndroid =
+        dtMod?.DateTimePickerAndroid || dtMod?.default?.DateTimePickerAndroid;
+
+      if (Platform.OS === 'android' && DateTimePickerAndroid?.open) {
+        DateTimePickerAndroid.open({
+          value: initial < today ? today : initial,
+          mode: 'date',
+          minimumDate: today,
+          onChange: (event: any, selected?: Date) => {
+            if (event?.type === 'set' && selected) {
+              setDeadlineDate(selected);
+            }
+          },
+        });
+        return;
+      }
+    } catch {
+      // Pakai modal kalender bawaan jika @react-native-community/datetimepicker belum terpasang
+    }
+
+    setCalendarModalVisible(true);
+  };
+
+  const handleConfirmModalDate = () => {
+    setDeadlineDate(draftDate < today ? today : draftDate);
+    setCalendarModalVisible(false);
+  };
+
+  const handleQuickAddDays = (days: number) => {
+    const base = new Date(today);
+    base.setDate(base.getDate() + days);
+    setDraftDate(base);
+  };
 
   const handlePickDocument = async () => {
     try {
       const [res] = await pick({
         type: [types.pdf, types.images, types.zip],
+        allowMultiSelection: false,
+        mode: 'import',
       });
 
       if (res) {
@@ -109,34 +194,59 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
         }
 
         const pickedName = res.name || 'Dokumen_Lampiran.pdf';
+        let finalUri = res.uri;
+
+        if (res.uri) {
+          try {
+            const [copied] = await keepLocalCopy({
+              files: [{ uri: res.uri, fileName: pickedName }],
+              destination: 'cachesDirectory',
+            });
+            if (copied?.localUri) {
+              finalUri = copied.localUri;
+            }
+          } catch {
+            // Gunakan res.uri jika penyalinan lokal gagal
+          }
+        }
+
         setAttachment({
           name: pickedName,
           sizeText: formatFileSize(res.size),
           typeLabel: getFileTypeLabel(pickedName),
-          uri: res.uri,
+          uri: finalUri,
+          type: res.type || undefined,
         });
       }
     } catch (err) {
       if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         return;
       }
-      Alert.alert('Gagal Memilih File', 'Pastikan izin penyimpanan aktif di emulator.');
+      Alert.alert(
+        'Gagal Memilih File',
+        'Pastikan izin penyimpanan aktif di emulator.',
+      );
     }
   };
 
   const submit = () => {
-    if (!title.trim() || !deadline.trim() || !description.trim()) {
+    if (!title.trim() || !deadlineDate || !description.trim()) {
       Alert.alert(
         'Form belum lengkap',
         'Judul proyek, target tenggat waktu, dan deskripsi kebutuhan wajib diisi.',
       );
       return;
     }
+
+    const formattedDeadline = formatDateDDMMYYYY(deadlineDate);
     navigation.navigate('PenawaranBerhasil', {
       talentId: talent.id,
-      projectTitle: title,
+      projectTitle: title.trim(),
       budget: 'Rp 4.500.000',
-      deadline,
+      deadline: formattedDeadline,
+      deadlineIso: deadlineDate.toISOString(),
+      description: description.trim(),
+      attachment,
       attachmentName: attachment?.name || '',
     });
   };
@@ -148,6 +258,12 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
         : 'Web & Mobile Development',
     );
   };
+
+  const draftYear = draftDate.getFullYear();
+  const draftMonth = draftDate.getMonth();
+  const draftDay = draftDate.getDate();
+  const daysInDraftMonth = getDaysInMonth(draftYear, draftMonth);
+  const yearOptions = [today.getFullYear(), today.getFullYear() + 1];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -170,6 +286,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}>
         <View style={styles.profileCard}>
           <View style={styles.profileTopRow}>
@@ -248,7 +365,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
             <TextInput
               value={title}
               onChangeText={setTitle}
-              placeholder="Masukkan judul proyek..."
+              placeholder="Contoh: Pembuatan Fitur Checkout & Integrasi Midtrans..."
               placeholderTextColor="#94A3B8"
               style={styles.singleLineInput}
             />
@@ -276,23 +393,28 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
             <Text style={styles.requiredStar}>*</Text>
           </Text>
 
-          <View style={styles.dateInputBox}>
-            <TextInput
-              value={deadline}
-              onChangeText={setDeadline}
-              placeholder="DD/MM/YYYY"
-              placeholderTextColor="#94A3B8"
-              style={styles.dateTextInput}
-            />
+          <TouchableOpacity
+            style={styles.dateInputBox}
+            activeOpacity={0.8}
+            onPress={handleOpenCalendar}>
+            <Text
+              style={[
+                styles.datePickerText,
+                !deadlineDate && styles.datePlaceholderText,
+              ]}>
+              {deadlineDate
+                ? formatDateDDMMYYYY(deadlineDate)
+                : 'Pilih tanggal di kalender'}
+            </Text>
             <Image
               source={ICONS.calendar}
               style={styles.calendarIcon}
               resizeMode="contain"
             />
-          </View>
+          </TouchableOpacity>
 
           <Text style={styles.helperCaption}>
-            Estimasi durasi: ~2 minggu kerja aktif.
+            Ketuk untuk memilih tanggal tenggat pengerjaan proyek.
           </Text>
         </View>
 
@@ -311,7 +433,7 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
               onChangeText={setDescription}
               multiline
               textAlignVertical="top"
-              placeholder="Tuliskan deskripsi kebutuhan & brief proyek..."
+              placeholder="Tuliskan detail kebutuhan, alur fitur, atau ekspektasi hasil..."
               placeholderTextColor="#94A3B8"
               style={styles.textAreaInput}
             />
@@ -362,8 +484,15 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
               style={styles.uploadEmptyBox}
               activeOpacity={0.8}
               onPress={handlePickDocument}>
+              <View style={styles.uploadIconCircle}>
+                <Image
+                  source={ICONS.upload}
+                  style={styles.uploadIconImg}
+                  resizeMode="contain"
+                />
+              </View>
               <Text style={styles.uploadEmptyText}>
-                + Unggah Dokumen Lampiran
+                Ketuk untuk Unggah Lampiran
               </Text>
             </TouchableOpacity>
           )}
@@ -419,6 +548,138 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
           />
         </TouchableOpacity>
       </View>
+
+      {/* Modal Kalender Tanggal */}
+      <Modal
+        visible={calendarModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCalendarModalVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.calendarModalCard}>
+            <Text style={styles.modalTitle}>Pilih Target Tenggat Waktu</Text>
+            <Text style={styles.modalSelectedPreview}>
+              {`${draftDay} ${MONTH_NAMES[draftMonth]} ${draftYear} (${formatDateDDMMYYYY(draftDate)})`}
+            </Text>
+
+            <View style={styles.quickDaysRow}>
+              {[7, 14, 30].map(days => (
+                <TouchableOpacity
+                  key={days}
+                  style={styles.quickDayChip}
+                  activeOpacity={0.8}
+                  onPress={() => handleQuickAddDays(days)}>
+                  <Text style={styles.quickDayChipText}>+{days} Hari</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={styles.pickerSubLabel}>Bulan</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalChipsRow}>
+              {MONTH_NAMES.map((mName, idx) => {
+                const active = idx === draftMonth;
+                return (
+                  <TouchableOpacity
+                    key={mName}
+                    activeOpacity={0.8}
+                    onPress={() => syncDraftDate(draftYear, idx, draftDay)}
+                    style={[
+                      styles.choiceChip,
+                      active && styles.choiceChipActive,
+                    ]}>
+                    <Text
+                      style={[
+                        styles.choiceChipText,
+                        active && styles.choiceChipTextActive,
+                      ]}>
+                      {mName}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={styles.pickerSubLabel}>Tanggal</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalChipsRow}>
+              {Array.from({ length: daysInDraftMonth }, (_, i) => i + 1).map(
+                dayNum => {
+                  const candidate = new Date(draftYear, draftMonth, dayNum);
+                  const disabled = candidate < today;
+                  const active = dayNum === draftDay;
+                  return (
+                    <TouchableOpacity
+                      key={dayNum}
+                      disabled={disabled}
+                      activeOpacity={0.8}
+                      onPress={() => syncDraftDate(draftYear, draftMonth, dayNum)}
+                      style={[
+                        styles.dayChip,
+                        active && styles.choiceChipActive,
+                        disabled && styles.dayChipDisabled,
+                      ]}>
+                      <Text
+                        style={[
+                          styles.choiceChipText,
+                          active && styles.choiceChipTextActive,
+                          disabled && styles.dayChipTextDisabled,
+                        ]}>
+                        {String(dayNum).padStart(2, '0')}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                },
+              )}
+            </ScrollView>
+
+            <Text style={styles.pickerSubLabel}>Tahun</Text>
+            <View style={styles.horizontalChipsRow}>
+              {yearOptions.map(yr => {
+                const active = yr === draftYear;
+                return (
+                  <TouchableOpacity
+                    key={yr}
+                    activeOpacity={0.8}
+                    onPress={() => syncDraftDate(yr, draftMonth, draftDay)}
+                    style={[
+                      styles.choiceChip,
+                      active && styles.choiceChipActive,
+                    ]}>
+                    <Text
+                      style={[
+                        styles.choiceChipText,
+                        active && styles.choiceChipTextActive,
+                      ]}>
+                      {yr}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <View style={styles.modalActionsRow}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                activeOpacity={0.8}
+                onPress={() => setCalendarModalVisible(false)}>
+                <Text style={styles.modalCancelText}>Batal</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmBtn}
+                activeOpacity={0.85}
+                onPress={handleConfirmModalDate}>
+                <Text style={styles.modalConfirmText}>Pakai Tanggal</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -434,23 +695,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 14 : 16,
-    paddingBottom: 14,
-    paddingHorizontal: 16,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 16 : 18,
+    paddingBottom: 16,
+    paddingHorizontal: 18,
     borderBottomWidth: 1,
     borderBottomColor: '#EBF2F8',
     gap: 12,
   },
   headerBackBtn: {
-    padding: 4,
+    padding: 5,
   },
   headerBackIcon: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     tintColor: '#0A2942',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 19,
     fontWeight: '800',
     color: '#0A2942',
   },
@@ -460,18 +721,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAFCFF',
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 20,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 24,
   },
 
   profileCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#F0F4F8',
-    padding: 14,
-    marginBottom: 12,
+    padding: 17,
+    marginBottom: 14,
     shadowColor: '#0A2942',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
@@ -481,27 +742,27 @@ const styles = StyleSheet.create({
   profileTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
+    gap: 14,
+    marginBottom: 14,
   },
   avatarWrapper: {
-    width: 56,
-    height: 56,
+    width: 62,
+    height: 62,
     position: 'relative',
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     backgroundColor: '#E7F0F6',
   },
   verifiedBadgeCircle: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#0A2942',
     alignItems: 'center',
     justifyContent: 'center',
@@ -509,8 +770,8 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   verifiedBadgeIcon: {
-    width: 11,
-    height: 11,
+    width: 12,
+    height: 12,
     tintColor: '#FFFFFF',
   },
   profileInfoCol: {
@@ -521,47 +782,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 3,
+    marginBottom: 4,
   },
   talentName: {
-    fontSize: 16,
+    fontSize: 17.5,
     fontWeight: '800',
     color: '#0F172A',
     flexShrink: 1,
   },
   semesterPill: {
     backgroundColor: '#DCEBFA',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 11,
   },
   semesterPillText: {
-    fontSize: 10.5,
+    fontSize: 11.5,
     fontWeight: '700',
     color: '#2B6CB0',
   },
   talentMajor: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
-    marginBottom: 4,
+    marginBottom: 5,
   },
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   starIcon: {
-    width: 12,
-    height: 12,
+    width: 14,
+    height: 14,
     tintColor: '#F59E0B',
   },
   ratingScore: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '800',
     color: '#0F172A',
   },
   reviewCountText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
 
@@ -575,29 +836,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E8F2FC',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 13,
+    gap: 6,
   },
   achievementIcon: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#2B6CB0',
   },
   achievementText: {
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '700',
     color: '#2B6CB0',
   },
 
   formCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#F0F4F8',
-    padding: 14,
-    marginBottom: 12,
+    padding: 17,
+    marginBottom: 14,
     shadowColor: '#0A2942',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
@@ -605,13 +866,13 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0F172A',
-    marginBottom: 9,
+    marginBottom: 10,
   },
   fieldLabelNoMargin: {
-    fontSize: 13,
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0F172A',
   },
@@ -622,23 +883,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 9,
+    marginBottom: 10,
   },
   wordLimitText: {
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '600',
     color: '#475569',
   },
 
   softInputBox: {
     backgroundColor: '#EAF3FC',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    height: 46,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 50,
     justifyContent: 'center',
   },
   singleLineInput: {
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#1E293B',
     padding: 0,
   },
@@ -646,28 +907,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 11,
+    marginTop: 12,
   },
   categoryLabel: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#475569',
   },
   categoryPill: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#DCEBFA',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 13,
     gap: 6,
   },
   categoryIcon: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#0A2942',
   },
   categoryPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#0A2942',
   },
@@ -677,101 +938,121 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#EAF3FC',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    height: 46,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 50,
   },
-  dateTextInput: {
+  datePickerText: {
     flex: 1,
-    fontSize: 13,
-    color: '#1E293B',
-    padding: 0,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  datePlaceholderText: {
+    fontWeight: '400',
+    color: '#94A3B8',
   },
   calendarIcon: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     tintColor: '#2B6CB0',
   },
   helperCaption: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
-    marginTop: 8,
+    marginTop: 9,
   },
 
   softTextAreaBox: {
     backgroundColor: '#EAF3FC',
-    borderRadius: 12,
-    padding: 13,
-    minHeight: 110,
+    borderRadius: 14,
+    padding: 14,
+    minHeight: 124,
   },
   textAreaInput: {
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#1E293B',
-    lineHeight: 18,
+    lineHeight: 20,
     padding: 0,
-    minHeight: 84,
+    minHeight: 96,
   },
 
   attachmentBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#EAF3FC',
-    borderRadius: 14,
-    padding: 10,
-    gap: 10,
+    borderRadius: 15,
+    padding: 12,
+    gap: 11,
   },
   pdfSquareBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: '#FADBD8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pdfSquareIcon: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     tintColor: '#B91C1C',
   },
   attachmentMetaCol: {
     flex: 1,
   },
   attachmentFileName: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '700',
     color: '#0F172A',
     marginBottom: 2,
   },
   attachmentFileSub: {
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
   },
   replaceFileText: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#2B6CB0',
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
   },
   deleteFileBtn: {
-    padding: 4,
+    padding: 5,
   },
   trashIcon: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#B91C1C',
   },
   uploadEmptyBox: {
-    height: 54,
-    borderRadius: 12,
-    borderWidth: 1,
+    minHeight: 84,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: '#93C5FD',
     backgroundColor: '#F4F9FF',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 7,
+  },
+  uploadIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#DCEBFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadIconImg: {
+    width: 18,
+    height: 18,
+    tintColor: '#2B6CB0',
   },
   uploadEmptyText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: '#2B6CB0',
   },
@@ -780,14 +1061,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#E3EFFC',
-    borderRadius: 14,
-    padding: 13,
-    gap: 10,
+    borderRadius: 18,
+    padding: 15,
+    gap: 11,
     marginTop: 2,
   },
   noticeClockIcon: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     tintColor: '#2B6CB0',
     marginTop: 2,
   },
@@ -795,44 +1076,44 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   noticeTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: '#2B6CB0',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   noticeBody: {
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#475569',
-    lineHeight: 16.5,
+    lineHeight: 18,
   },
 
   bottomActionBar: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    gap: 10,
+    gap: 11,
   },
   chatFirstBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#DCEBFA',
-    height: 46,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    height: 50,
+    paddingHorizontal: 17,
+    borderRadius: 14,
     gap: 7,
   },
   chatFirstIcon: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#0A2942',
   },
   chatFirstText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: '#0A2942',
   },
@@ -842,18 +1123,132 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#0A2942',
-    height: 46,
-    borderRadius: 12,
+    height: 50,
+    borderRadius: 14,
     gap: 8,
   },
   sendOfferText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF',
   },
   sendOfferIcon: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#FFFFFF',
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  calendarModalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 18,
+  },
+  modalTitle: {
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: '#0A2942',
+  },
+  modalSelectedPreview: {
+    marginTop: 4,
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+  quickDaysRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  quickDayChip: {
+    backgroundColor: '#EAF3FC',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  quickDayChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#2B6CB0',
+  },
+  pickerSubLabel: {
+    marginTop: 12,
+    marginBottom: 6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#475569',
+  },
+  horizontalChipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingVertical: 2,
+  },
+  choiceChip: {
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 11,
+  },
+  dayChip: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceChipActive: {
+    backgroundColor: '#0A2942',
+  },
+  dayChipDisabled: {
+    backgroundColor: '#F8FAFC',
+    opacity: 0.45,
+  },
+  choiceChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  choiceChipTextActive: {
+    color: '#FFFFFF',
+  },
+  dayChipTextDisabled: {
+    color: '#94A3B8',
+  },
+  modalActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 18,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#EAF3FC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#0A2942',
+  },
+  modalConfirmBtn: {
+    flex: 1.4,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#0A2942',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalConfirmText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
 });

@@ -1,170 +1,260 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  Clipboard,
   Image,
   ImageSourcePropType,
+  KeyboardAvoidingView,
   Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
+  pick,
+  types,
+} from '@react-native-documents/picker';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
-  backArrow: require('../assets/klien/review/iconBackArrow.png'),
-  checkCircle: require('../assets/klien/review/iconCheckCircle.png'),
-  verifiedBadge: require('../assets/klien/review/iconVerifiedBadge.png'),
-  graduationCap: require('../assets/klien/review/iconGraduationCap.png'),
-  folderDetail: require('../assets/klien/review/iconFolderDetail.png'),
-  notesEdit: require('../assets/klien/review/iconNotesEdit.png'),
-  chatBubble: require('../assets/klien/review/iconChatBubble.png'),
+  backArrow: require('../assets/klien/revisi/iconBackArrow.png'),
+  avatarBagus: require('../assets/klien/revisi/avatarBagusPratama.png'),
+  verifiedBadge: require('../assets/klien/revisi/iconVerifiedBadge.png'),
+  paletteIcon: require('../assets/klien/revisi/iconPalette.png'),
+  bulbSparkle: require('../assets/klien/revisi/iconSparkleBulb.png'),
+  cloudUpload: require('../assets/klien/revisi/iconCloudUpload.png'),
+  filePdfIcon: require('../assets/klien/revisi/iconPdfFile.png'),
+  eyePreview: require('../assets/klien/revisi/iconEye.png'),
+  trashDelete: require('../assets/klien/revisi/iconTrash.png'),
+  checkInline: require('../assets/klien/revisi/iconCheck.png'),
+  sendPaperPlane: require('../assets/klien/revisi/iconSend.png'),
+  shieldEscrow: require('../assets/klien/revisi/iconShieldEscrow.png'),
 };
 
 const COLORS = {
+  navyDeep: '#09273B',
   navy: '#0B2B3F',
-  navyDeep: '#092A40',
-  blueAccent: '#1B689B',
-  blueStar: '#2B5B78',
-  softBlueBg: '#EEF5FB',
-  softBluePill: '#DDF0FC',
-  softBlueText: '#17527A',
+  blue: '#1E6E9E',
+  blueBright: '#6EC3F8',
+  blueSoft: '#EEF6FC',
+  bluePillBg: '#CEE9FC',
+  bluePillText: '#195E8B',
+  cyanTagBg: '#DDF1FC',
+  cyanTagText: '#144D72',
+  tealEscrow: '#2B5B78',
+  redText: '#DC2626',
   bgPage: '#F4F7FA',
   white: '#FFFFFF',
   textPrimary: '#102330',
-  textSecondary: '#5B6C78',
-  border: '#E5ECF1',
+  textSecondary: '#4B5E6B',
+  textMuted: '#7B8C98',
+  border: '#E5ECF2',
 };
 
-type RevisionPointItem = {
+export type AttachmentItem = {
   id: string;
-  title: string;
-  description: string;
-  iconKey: string;
+  uri: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes?: number;
+  metaText: string;
+  type: 'image' | 'pdf';
+  thumbSource?: ImageSourcePropType;
 };
 
-type Props = {
-  navigation: any;
-  route?: {
-    params?: {
-      projectTitle?: string;
-      milestoneLabel?: string;
-      freelancerName?: string;
-      ticketNumber?: string;
-      submittedAt?: string;
-      remainingQuotaLabel?: string;
-      deadlineLabel?: string;
-      attachmentsCountLabel?: string;
-      attachments?: string[];
-      revisionPoints?: RevisionPointItem[];
-    };
-  };
-};
+type TurnaroundOptionKey = '2x24' | '3x24' | 'custom';
 
-const DEFAULT_REVISION_POINTS: RevisionPointItem[] = [
-  {
-    id: 'rev-1',
-    title: 'Alur Checkout & Keranjang Belanja',
-    description:
-      'Perbaikan langkah konfirmasi pesanan, kejelasan rincian diskon ongkir, dan penataan ulang tombol bayar agar lebih intuitif.',
-    iconKey: 'folderDetail',
-  },
-  {
-    id: 'rev-2',
-    title: 'Skema Warna & Identitas Brand',
-    description:
-      'Penyesuaian konsistensi palet Earthy Robusta Brown pada modul kartu menu kopi dan status pesanan.',
-    iconKey: 'notesEdit',
-  },
-];
+const MIN_CHARS = 30;
+const MAX_CHARS = 1000;
+const MAX_FILES = 3;
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
-const DEFAULT_ATTACHMENTS = [
-  'mockup_checkout_feedback.png',
-  'catatan_palet_warna.pdf',
-];
+function formatFileSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return 'File Terpilih';
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
-export default function KlienRevisiTerkirimScreen({
-  navigation,
-  route,
-}: Props) {
-  const [copied, setCopied] = useState(false);
-
+export default function KlienAjukanRevisiScreen({ navigation, route }: any) {
   const params = route?.params || {};
   const projectTitle =
     params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const milestoneLabel = params.milestoneLabel || 'Milestone 2';
   const freelancerName = params.freelancerName || 'Bagus Pratama';
-  const ticketNumber =
-    params.ticketNumber || '#REV-2024-KRAKATAU-02';
-  const submittedAt = params.submittedAt || 'Hari ini, 14:35 WIB';
-  const remainingQuotaLabel =
-    params.remainingQuotaLabel || '1 dari 2 kali tersisa';
-  const deadlineLabel =
-    params.deadlineLabel || 'Maks. 2×24 Jam (Lusa, 14:35 WIB)';
-  const attachmentsCountLabel =
-    params.attachmentsCountLabel || '2 Dokumen Pendukung';
-  const attachments =
-    params.attachments && params.attachments.length > 0
-      ? params.attachments
-      : DEFAULT_ATTACHMENTS;
-  const revisionPoints =
-    params.revisionPoints && params.revisionPoints.length > 0
-      ? params.revisionPoints
-      : DEFAULT_REVISION_POINTS;
+  const freelancerMajor = params.freelancerMajor || 'D4 TRPL Polinela';
+  const freelancerSubMeta =
+    params.freelancerSubMeta || 'Smt 7 • Talenta Terverifikasi BLU';
+  const deliverableScope =
+    params.deliverableScope || 'Desain UI/UX Checkout Flow';
+  const revisionQuotaUsed = params.revisionQuotaUsed ?? 1;
+
+  const [revisionDescription, setRevisionDescription] = useState<string>('');
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+  const [selectedTurnaround, setSelectedTurnaround] =
+    useState<TurnaroundOptionKey | null>(null);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   const handleBack = () => {
     if (navigation?.goBack) {
       navigation.goBack();
     } else if (navigation?.navigate) {
-      navigation.navigate('KlienReviewHasilAkhir');
+      navigation.navigate('KlienStatusPesanan');
     }
   };
 
-  const handleCopyTicket = () => {
-    try {
-      Clipboard.setString(ticketNumber);
-    } catch {
-      // Abaikan jika Clipboard tidak tersedia di environment tertentu
-    }
-    setCopied(true);
-    Alert.alert('Tersalin', `Nomor tiket ${ticketNumber} berhasil disalin.`);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleDone = () => {
+  const handleCancelToReviewMilestone = () => {
     if (navigation?.navigate) {
-      navigation.navigate('DashboardKlien');
-    }
-  };
-
-  const handleReturn = () => {
-    if (navigation?.navigate) {
-      navigation.navigate('KlienReviewHasilAkhir');
+      navigation.navigate('KlienReviewMilestone', {
+        orderId: params.orderId,
+        projectTitle,
+        freelancerName,
+        freelancerMajor,
+        deliverableScope,
+      });
     } else if (navigation?.goBack) {
       navigation.goBack();
     }
   };
 
-  const renderPointIcon = (iconKey: string) => {
-    if (iconKey === 'notesEdit') {
-      return (
-        <Image
-          source={ASSETS.notesEdit}
-          style={s.itemIconImg}
-          resizeMode="contain"
-        />
+  const handleAddAttachment = async () => {
+    if (attachments.length >= MAX_FILES) {
+      Alert.alert(
+        'Batas Berkas Tercapai',
+        `Maksimal ${MAX_FILES} berkas acuan yang dapat dilampirkan.`,
+      );
+      return;
+    }
+
+    try {
+      const [file] = await pick({
+        type: [types.images, types.pdf],
+        allowMultiSelection: false,
+        mode: 'import',
+      });
+
+      if (!file?.uri) return;
+
+      const fileName = file.name || `lampiran_${Date.now()}`;
+      const mimeType = file.type || 'application/octet-stream';
+      const sizeBytes = file.size ?? undefined;
+
+      if (sizeBytes && sizeBytes > MAX_FILE_SIZE_BYTES) {
+        Alert.alert(
+          'Ukuran Berkas Terlalu Besar',
+          'Ukuran maksimal setiap berkas adalah 10 MB.',
+        );
+        return;
+      }
+
+      const lowerName = fileName.toLowerCase();
+      const isPdf = mimeType.includes('pdf') || lowerName.endsWith('.pdf');
+      const isImage =
+        mimeType.startsWith('image/') ||
+        lowerName.endsWith('.png') ||
+        lowerName.endsWith('.jpg') ||
+        lowerName.endsWith('.jpeg');
+
+      if (!isPdf && !isImage) {
+        Alert.alert(
+          'Format Tidak Didukung',
+          'Silakan pilih berkas berformat PNG, JPG, atau PDF.',
+        );
+        return;
+      }
+
+      let finalUri = file.uri;
+      try {
+        const [copied] = await keepLocalCopy({
+          files: [{ uri: file.uri, fileName }],
+          destination: 'cachesDirectory',
+        });
+        if (copied?.localUri) {
+          finalUri = copied.localUri;
+        }
+      } catch {
+        // Pakai file.uri langsung jika keepLocalCopy tidak diperlukan/gagal
+      }
+
+      const itemType: 'image' | 'pdf' = isPdf ? 'pdf' : 'image';
+      const sizeLabel = formatFileSize(sizeBytes);
+
+      setAttachments(prev => [
+        ...prev,
+        {
+          id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          uri: finalUri,
+          fileName,
+          mimeType,
+          sizeBytes,
+          metaText: `${sizeLabel} • Siap Diunggah`,
+          type: itemType,
+          thumbSource: itemType === 'image' ? { uri: finalUri } : undefined,
+        },
+      ]);
+    } catch (err) {
+      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
+        return;
+      }
+      Alert.alert(
+        'Gagal Memilih Berkas',
+        'Terjadi kendala saat membuka penyimpanan perangkat.',
       );
     }
-    return (
-      <Image
-        source={ASSETS.folderDetail}
-        style={s.itemIconImg}
-        resizeMode="contain"
-      />
+  };
+
+  const handleRemoveAttachment = (id: string) => {
+    setAttachments(prev => prev.filter(item => item.id !== id));
+  };
+
+  const handlePreviewAttachment = (item: AttachmentItem) => {
+    Alert.alert(
+      'Pratinjau Lampiran',
+      `${item.fileName}\n${item.metaText}\nTipe: ${item.mimeType}`,
     );
+  };
+
+  const handleSubmitRevision = () => {
+    if (submitting) return;
+    const trimmed = revisionDescription.trim();
+
+    if (trimmed.length < MIN_CHARS) {
+      Alert.alert(
+        'Deskripsi Belum Lengkap',
+        `Mohon isi detail revisi minimal ${MIN_CHARS} karakter.`,
+      );
+      return;
+    }
+
+    if (!selectedTurnaround) {
+      Alert.alert(
+        'Pilih Target Waktu',
+        'Silakan pilih target waktu pengajuan kembali terlebih dahulu.',
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitting(false);
+
+    navigation?.navigate?.('KlienRevisiTerkirim', {
+      orderId: params.orderId,
+      projectTitle,
+      freelancerName,
+      freelancerMajor,
+      revisionSubmitted: true,
+      revisionPayload: {
+        description: trimmed,
+        turnaround: selectedTurnaround,
+        attachments,
+      },
+    });
   };
 
   return (
@@ -187,260 +277,356 @@ export default function KlienRevisiTerkirimScreen({
             resizeMode="contain"
           />
         </TouchableOpacity>
+
         <View style={s.headerTitleCol}>
-          <Text style={s.topBarTitle}>Review Deliverable</Text>
+          <Text numberOfLines={1} style={s.topBarTitle}>
+            Review Deliverable
+          </Text>
           <Text numberOfLines={1} style={s.topBarSubtitle}>
-            {milestoneLabel} • {projectTitle}
+            {`• ${projectTitle}`}
           </Text>
         </View>
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.scrollContent}>
-        {/* Hero Status & Ticket Card */}
-        <View style={s.card}>
-          <View style={s.heroCenter}>
-            <View style={s.heroCircleOuter}>
-              <Text style={s.heroSyncGlyph}>↻</Text>
-              <View style={s.heroCheckBadge}>
+      <KeyboardAvoidingView
+        style={s.flexOne}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.scrollContent}>
+          {/* Card 1: Assignee & Deliverable Scope */}
+          <View style={s.card}>
+            <View style={s.profileRow}>
+              <View style={s.avatarWrap}>
                 <Image
-                  source={ASSETS.checkCircle}
-                  style={s.heroCheckIcon}
-                  resizeMode="contain"
+                  source={ASSETS.avatarBagus}
+                  style={s.avatarImg}
+                  resizeMode="cover"
                 />
-              </View>
-            </View>
-
-            <View style={s.statusPill}>
-              <View style={s.statusDot} />
-              <Text style={s.statusPillText}>
-                Terkirim ke Mahasiswa • Menunggu Pengerjaan Revisi
-              </Text>
-            </View>
-
-            <Text style={s.heroTitle}>
-              {'Permintaan Revisi Berhasil\nTerkirim!'}
-            </Text>
-
-            <Text style={s.heroBody}>
-              Catatan perbaikan deliverable {milestoneLabel} untuk proyek{' '}
-              <Text style={s.heroBold}>{projectTitle}</Text> telah diteruskan
-              secara resmi kepada{' '}
-              <Text style={s.heroBold}>{freelancerName}</Text> dan dimonitor
-              Dosen Pembimbing (DPL).
-            </Text>
-          </View>
-
-          {/* Ticket & Quota Box */}
-          <View style={s.ticketBox}>
-            <View style={s.ticketTopRow}>
-              <View style={s.ticketLeftCol}>
-                <Text style={s.ticketMetaLabel}>NOMOR TIKET REVISI</Text>
-                <Text style={s.ticketNumberText}>{ticketNumber}</Text>
-              </View>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={handleCopyTicket}
-                style={s.copyBtn}>
-                <Text style={s.copyBtnText}>{copied ? '✓' : '❐'}</Text>
-              </TouchableOpacity>
-
-              <View style={s.ticketRightCol}>
-                <Text style={s.ticketMetaLabelRight}>WAKTU SUBMIT</Text>
-                <Text style={s.submittedAtText}>{submittedAt}</Text>
-              </View>
-            </View>
-
-            <View style={s.quotaDivider} />
-
-            <View style={s.quotaBottomRow}>
-              <View style={s.quotaLeftRow}>
-                <Image
-                  source={ASSETS.notesEdit}
-                  style={s.quotaIcon}
-                  resizeMode="contain"
-                />
-                <Text style={s.quotaCaption}>Sisa Kuota Revisi Proyek:</Text>
-              </View>
-
-              <View style={s.quotaBadge}>
-                <Text style={s.quotaBadgeText}>{remainingQuotaLabel}</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Rincian Poin & Target Revisi Card */}
-        <View style={s.card}>
-          <View style={s.sectionTitleRow}>
-            <View style={s.sectionHeaderIconBox}>
-              <Image
-                source={ASSETS.notesEdit}
-                style={s.sectionHeaderIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={s.sectionTitleText}>
-              Rincian Poin & Target Revisi
-            </Text>
-            <View style={s.pointCountPill}>
-              <Text style={s.pointCountText}>
-                {revisionPoints.length} Poin Catatan
-              </Text>
-            </View>
-          </View>
-
-          {revisionPoints.map(item => (
-            <View key={item.id} style={s.revisionPointBox}>
-              <View style={s.pointIconCircle}>
-                {renderPointIcon(item.iconKey)}
-              </View>
-              <View style={s.pointTextCol}>
-                <Text style={s.pointTitle}>{item.title}</Text>
-                <Text style={s.pointDesc}>{item.description}</Text>
-              </View>
-            </View>
-          ))}
-
-          {/* Tenggat Serah Revisi */}
-          <View style={s.infoStripBox}>
-            <Text style={s.stripGlyph}>⏱</Text>
-            <View style={s.stripTextCol}>
-              <Text style={s.stripSmallLabel}>Tenggat Serah Revisi</Text>
-              <Text style={s.stripBoldValue}>{deadlineLabel}</Text>
-            </View>
-          </View>
-
-          {/* Lampiran Berkas Acuan */}
-          <View style={s.infoStripBox}>
-            <Text style={s.stripGlyph}>📎</Text>
-            <View style={s.stripTextCol}>
-              <Text style={s.stripSmallLabel}>Lampiran Berkas Acuan</Text>
-              <Text style={s.stripBoldValue}>{attachmentsCountLabel}</Text>
-            </View>
-          </View>
-
-          {/* Attachment Pills */}
-          <View style={s.attachmentsStack}>
-            {attachments.map(file => (
-              <View key={file} style={s.attachmentPill}>
-                <Text style={s.attachmentIcon}>📄</Text>
-                <Text numberOfLines={1} style={s.attachmentName}>
-                  {file}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Alur Supervisi Akademik Card */}
-        <View style={s.card}>
-          <View style={s.supervisionHeaderRow}>
-            <View style={s.sectionHeaderIconBox}>
-              <Image
-                source={ASSETS.graduationCap}
-                style={s.sectionHeaderIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={s.supervisionTitleCol}>
-              <Text style={s.sectionTitleText}>Alur Supervisi Akademik</Text>
-              <Text style={s.supervisionSubText}>
-                Protokol Penjaminan Mutu Polinela
-              </Text>
-            </View>
-            <View style={s.dplActivePill}>
-              <Text style={s.dplActiveText}>DPL Aktif</Text>
-            </View>
-          </View>
-
-          {/* Step 1 */}
-          <View style={s.timelineStepRow}>
-            <View style={s.stepDotDark}>
-              <Image
-                source={ASSETS.checkCircle}
-                style={s.stepDotIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={s.stepBodyCol}>
-              <View style={s.stepTitleRow}>
-                <Text style={s.stepTitle}>Catatan Revisi Diterima</Text>
-                <Text style={s.stepTimeText}>14:35 WIB</Text>
-              </View>
-              <Text style={s.stepDesc}>
-                Notifikasi push dan instruksi lembar revisi otomatis terkirim
-                ke dashboard mahasiswa dan DPL.
-              </Text>
-            </View>
-          </View>
-
-          {/* Step 2 */}
-          <View style={s.timelineStepRow}>
-            <View style={s.stepDotBlue}>
-              <Image
-                source={ASSETS.verifiedBadge}
-                style={s.stepDotIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={s.stepBodyCol}>
-              <View style={s.stepTitleRow}>
-                <Text style={s.stepTitle}>
-                  {'Pengerjaan Revisi oleh\nMahasiswa'}
-                </Text>
-                <View style={s.ongoingTagRow}>
-                  <View style={s.ongoingDot} />
-                  <Text style={s.ongoingTagText}>{'Sedang\nBerlangsung'}</Text>
+                <View style={s.verifiedBadge}>
+                  <Image
+                    source={ASSETS.verifiedBadge}
+                    style={s.verifiedIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
-              <Text style={s.stepDesc}>
-                {freelancerName} sedang memperbarui wireframe Figma dengan
-                pendampingan teknis DPL TRPL.
-              </Text>
-            </View>
-          </View>
 
-          {/* Step 3 */}
-          <View style={s.timelineStepRow}>
-            <View style={s.stepDotSoft}>
+              <View style={s.profileTextCol}>
+                <Text numberOfLines={1} style={s.freelancerName}>
+                  {freelancerName}
+                </Text>
+
+                <View style={s.majorPill}>
+                  <Text numberOfLines={1} style={s.majorPillText}>
+                    {freelancerMajor}
+                  </Text>
+                </View>
+
+                <Text numberOfLines={1} style={s.subMetaText}>
+                  {freelancerSubMeta}
+                </Text>
+              </View>
+            </View>
+
+            <View style={s.scopeChip}>
               <Image
-                source={ASSETS.folderDetail}
-                style={s.stepDotSoftIcon}
+                source={ASSETS.paletteIcon}
+                style={s.scopeChipIcon}
                 resizeMode="contain"
               />
-            </View>
-            <View style={s.stepBodyCol}>
-              <Text style={s.stepTitle}>
-                Unggah Ulang & Deliverable Review v2
-              </Text>
-              <Text style={s.stepDesc}>
-                Anda akan menerima notifikasi instan saat berkas v2 siap untuk
-                ditinjau dan divalidasi kembali.
+              <Text numberOfLines={1} style={s.scopeChipText}>
+                {deliverableScope}
               </Text>
             </View>
           </View>
-        </View>
 
-        {/* Bottom Buttons */}
-        <View style={s.actionsStack}>
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={handleDone}
-            style={s.primaryBtn}>
-            <Text style={s.primaryBtnText}>Oke</Text>
-          </TouchableOpacity>
+          {/* Card 2: Deskripsi Detail Revisi */}
+          <View style={s.card}>
+            <View style={s.labelHeaderRow}>
+              <Text style={s.sectionTitle}>
+                Deskripsi Detail Revisi{' '}
+                <Text style={s.requiredStar}>*</Text>
+              </Text>
+              <Text style={s.minHintText}>{`Min. ${MIN_CHARS} Karakter`}</Text>
+            </View>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleReturn}
-            style={s.secondaryBtn}>
-            <Text style={s.secondaryBtnText}>Kembali</Text>
-          </TouchableOpacity>
+            <Text style={s.sectionHelperText}>
+              Sampaikan masukan yang jelas dan konstruktif. Bagikan nomor frame
+              atau titik interaksi Figma yang dimaksud.
+            </Text>
+
+            <TextInput
+              multiline
+              maxLength={MAX_CHARS}
+              value={revisionDescription}
+              onChangeText={setRevisionDescription}
+              placeholder="Tuliskan poin revisi, nomor frame, atau detail interaksi yang perlu diperbaiki..."
+              placeholderTextColor={COLORS.textMuted}
+              textAlignVertical="top"
+              style={s.revisionTextArea}
+            />
+
+            <View style={s.descriptionFooterRow}>
+              <View style={s.tipRow}>
+                <Image
+                  source={ASSETS.bulbSparkle}
+                  style={s.tipIcon}
+                  resizeMode="contain"
+                />
+                <Text style={s.tipText}>Gunakan bahasa akademis & jelas</Text>
+              </View>
+
+              <Text style={s.counterText}>
+                <Text style={s.counterBold}>{revisionDescription.length}</Text>
+                {` / ${MAX_CHARS} karakter`}
+              </Text>
+            </View>
+          </View>
+
+          {/* Card 3: Unggah Berkas / Dokumen Acuan */}
+          <View style={s.card}>
+            <View style={s.uploadHeaderRow}>
+              <Text style={s.sectionTitleFlex}>
+                {'Unggah Berkas / Dokumen\nAcuan'}
+              </Text>
+              <Text style={s.optionalRightText}>
+                {`Opsional (Maks. ${MAX_FILES}\nberkas)`}
+              </Text>
+            </View>
+
+            <Text style={s.sectionHelperText}>
+              Lampirkan tangkapan layar beranotasi atau panduan warna agar
+              mahasiswa mudah memahami ekspektasi Anda.
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleAddAttachment}
+              style={s.dropzoneBox}>
+              <View style={s.uploadCircleIcon}>
+                <Image
+                  source={ASSETS.cloudUpload}
+                  style={s.uploadCloudImg}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <Text style={s.dropzoneTitle}>Ketuk untuk Memilih Berkas</Text>
+              <Text style={s.dropzoneSubtitle}>
+                {'Format didukung: PNG, JPG, PDF (Maksimal 10 MB\nper file)'}
+              </Text>
+            </TouchableOpacity>
+
+            {attachments.length > 0 && (
+              <View style={s.attachmentsSection}>
+                <Text style={s.attachmentsHeading}>
+                  {`Lampiran Terpasang (${attachments.length}):`}
+                </Text>
+
+                {attachments.map(item => (
+                  <View key={item.id} style={s.attachmentItemCard}>
+                    {item.type === 'image' && item.thumbSource ? (
+                      <Image
+                        source={item.thumbSource}
+                        style={s.attachmentThumbImg}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View style={s.pdfThumbBox}>
+                        <Image
+                          source={ASSETS.filePdfIcon}
+                          style={s.pdfThumbIcon}
+                          resizeMode="contain"
+                        />
+                      </View>
+                    )}
+
+                    <View style={s.attachmentTextCol}>
+                      <Text numberOfLines={1} style={s.attachmentFileName}>
+                        {item.fileName}
+                      </Text>
+                      <View style={s.attachmentMetaRow}>
+                        <Text numberOfLines={1} style={s.attachmentMetaText}>
+                          {item.metaText}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => handlePreviewAttachment(item)}
+                      style={s.attachmentActionBtn}>
+                      <Image
+                        source={ASSETS.eyePreview}
+                        style={s.eyeIcon}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => handleRemoveAttachment(item.id)}
+                      style={s.attachmentActionBtn}>
+                      <Image
+                        source={ASSETS.trashDelete}
+                        style={s.trashIcon}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Card 4: Target Waktu Pengajuan Kembali */}
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>
+              Target Waktu Pengajuan Kembali{' '}
+              <Text style={s.requiredStar}>*</Text>
+            </Text>
+
+            <Text style={s.sectionHelperText}>
+              Tentukan ekspektasi waktu wajar mahasiswa untuk menyelesaikan poin
+              revisi di atas.
+            </Text>
+
+            <View style={s.optionsStack}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setSelectedTurnaround('2x24')}
+                style={[
+                  s.optionCard,
+                  selectedTurnaround === '2x24' && s.optionCardSelected,
+                ]}>
+                <View
+                  style={[
+                    s.radioOuter,
+                    selectedTurnaround === '2x24'
+                      ? s.radioOuterActive
+                      : s.radioOuterInactive,
+                  ]}>
+                  {selectedTurnaround === '2x24' && (
+                    <View style={s.radioInnerDot} />
+                  )}
+                </View>
+
+                <View style={s.optionTextCol}>
+                  <Text style={s.optionTitle}>2×24 Jam</Text>
+                  <View style={s.recommendPill}>
+                    <Text style={s.recommendPillText}>
+                      Rekomendasi Polinela
+                    </Text>
+                  </View>
+                  <Text style={s.optionDesc}>
+                    Optimal untuk perbaikan minor warna, layout input, dan
+                    perbaikan konektor prototyping.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setSelectedTurnaround('3x24')}
+                style={[
+                  s.optionCard,
+                  selectedTurnaround === '3x24' && s.optionCardSelected,
+                ]}>
+                <View
+                  style={[
+                    s.radioOuter,
+                    selectedTurnaround === '3x24'
+                      ? s.radioOuterActive
+                      : s.radioOuterInactive,
+                  ]}>
+                  {selectedTurnaround === '3x24' && (
+                    <View style={s.radioInnerDot} />
+                  )}
+                </View>
+
+                <View style={s.optionTextCol}>
+                  <Text style={s.optionTitle}>3×24 Jam (Revisi Sedang)</Text>
+                  <Text style={s.optionDesc}>
+                    Memberikan waktu luang apabila mahasiswa memiliki jadwal
+                    praktikum lab kampus.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setSelectedTurnaround('custom')}
+                style={[
+                  s.optionCard,
+                  selectedTurnaround === 'custom' && s.optionCardSelected,
+                ]}>
+                <View
+                  style={[
+                    s.radioOuter,
+                    selectedTurnaround === 'custom'
+                      ? s.radioOuterActive
+                      : s.radioOuterInactive,
+                  ]}>
+                  {selectedTurnaround === 'custom' && (
+                    <View style={s.radioInnerDot} />
+                  )}
+                </View>
+
+                <View style={s.optionTextCol}>
+                  <Text style={s.optionTitle}>
+                    Kustom / Kesepakatan Khusus
+                  </Text>
+                  <Text style={s.optionDesc}>
+                    Tentukan tenggat fleksibel jika memerlukan koordinasi teknis
+                    lebih lanjut.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {/* Bottom Sticky Action Area */}
+      <View style={s.bottomBar}>
+        <TouchableOpacity
+          activeOpacity={0.88}
+          disabled={submitting}
+          onPress={handleSubmitRevision}
+          style={s.submitRevisionBtn}>
+          <Image
+            source={ASSETS.sendPaperPlane}
+            style={s.submitSendIcon}
+            resizeMode="contain"
+          />
+          <Text numberOfLines={1} style={s.submitRevisionBtnText}>
+            {`Kirim Permintaan Revisi (Kuota ${revisionQuotaUsed} Terpakai)`}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          disabled={submitting}
+          onPress={handleCancelToReviewMilestone}
+          style={s.cancelRevisionBtn}>
+          <Text style={s.cancelRevisionBtnText}>
+            Batalkan, Kembali ke Review Deliverable
+          </Text>
+        </TouchableOpacity>
+
+        <View style={s.escrowFooterRow}>
+          <Image
+            source={ASSETS.shieldEscrow}
+            style={s.escrowFooterIcon}
+            resizeMode="contain"
+          />
+          <Text style={s.escrowFooterText}>
+            Terproteksi Escrow Polinela • Hak Klien & Mahasiswa Dijamin
+          </Text>
         </View>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -450,10 +636,14 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bgPage,
   },
+  flexOne: {
+    flex: 1,
+  },
+
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 44 : 14,
+    paddingTop: Platform.OS === 'android' ? 56 : 32,
     paddingBottom: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
@@ -462,479 +652,453 @@ const s = StyleSheet.create({
     gap: 12,
   },
   backBtn: {
-    width: 38,
-    height: 38,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
   backIcon: {
-    width: 22,
-    height: 22,
+    width: 19,
+    height: 19,
     tintColor: COLORS.textPrimary,
   },
   headerTitleCol: {
     flex: 1,
   },
   topBarTitle: {
-    fontSize: 19,
+    fontSize: 17.5,
     fontWeight: '800',
     color: COLORS.textPrimary,
   },
   topBarSubtitle: {
-    marginTop: 2,
-    fontSize: 13.5,
+    marginTop: 1,
+    fontSize: 12.5,
     color: COLORS.textSecondary,
-    fontWeight: '500',
   },
 
   scrollContent: {
-    paddingHorizontal: 15,
-    paddingTop: 15,
-    paddingBottom: 32,
-    gap: 16,
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 24,
+    gap: 14,
   },
 
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: 18,
-    gap: 15,
+    padding: 16,
   },
 
-  heroCenter: {
+  profileRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 13,
   },
-  heroCircleOuter: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#DDF0FC',
-    alignItems: 'center',
-    justifyContent: 'center',
+  avatarWrap: {
+    width: 58,
+    height: 58,
     position: 'relative',
   },
-  heroSyncGlyph: {
-    fontSize: 42,
-    color: COLORS.blueStar,
-    fontWeight: '700',
+  avatarImg: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
   },
-  heroCheckBadge: {
+  verifiedBadge: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.navyDeep,
-    borderWidth: 2.5,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: COLORS.tealEscrow,
+    borderWidth: 2,
     borderColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroCheckIcon: {
-    width: 15,
-    height: 15,
+  verifiedIcon: {
+    width: 11,
+    height: 11,
     tintColor: COLORS.white,
   },
-
-  statusPill: {
-    marginTop: 16,
-    backgroundColor: '#EBF4FB',
-    borderRadius: 18,
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  profileTextCol: {
+    flex: 1,
   },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#1E5B8A',
+  freelancerName: {
+    fontSize: 17.5,
+    fontWeight: '800',
+    color: COLORS.navy,
   },
-  statusPillText: {
-    fontSize: 13.5,
+  majorPill: {
+    marginTop: 4,
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.bluePillBg,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 3.5,
+  },
+  majorPillText: {
+    fontSize: 12,
     fontWeight: '700',
-    color: COLORS.softBlueText,
+    color: COLORS.bluePillText,
   },
-
-  heroTitle: {
-    marginTop: 16,
-    fontSize: 27,
-    fontWeight: '800',
-    color: COLORS.navy,
-    textAlign: 'center',
-    lineHeight: 35,
-  },
-  heroBody: {
-    marginTop: 12,
-    fontSize: 15.5,
+  subMetaText: {
+    marginTop: 5,
+    fontSize: 12.5,
     color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 23.5,
+    fontWeight: '500',
   },
-  heroBold: {
-    fontWeight: '800',
-    color: COLORS.navy,
-  },
-
-  ticketBox: {
-    backgroundColor: COLORS.softBlueBg,
+  scopeChip: {
+    marginTop: 13,
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.cyanTagBg,
     borderRadius: 16,
-    padding: 15,
-    gap: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
-  ticketTopRow: {
+  scopeChipIcon: {
+    width: 15,
+    height: 15,
+    tintColor: COLORS.cyanTagText,
+  },
+  scopeChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: COLORS.cyanTagText,
+  },
+
+  labelHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  ticketLeftCol: {
-    flex: 1.25,
+  uploadHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
   },
-  ticketMetaLabel: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.4,
-  },
-  ticketNumberText: {
-    marginTop: 4,
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.navy,
-    lineHeight: 21,
-  },
-  copyBtn: {
-    padding: 8,
-  },
-  copyBtnText: {
-    fontSize: 18,
-    color: COLORS.blueAccent,
-    fontWeight: '700',
-  },
-  ticketRightCol: {
-    flex: 1,
-    alignItems: 'flex-end',
-  },
-  ticketMetaLabelRight: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.4,
-    textAlign: 'right',
-  },
-  submittedAtText: {
-    marginTop: 4,
+  sectionTitle: {
     fontSize: 15.5,
     fontWeight: '800',
     color: COLORS.navy,
-    textAlign: 'right',
+  },
+  sectionTitleFlex: {
+    flex: 1,
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: COLORS.navy,
     lineHeight: 21,
   },
-  quotaDivider: {
-    height: 1,
-    backgroundColor: '#D8E6F1',
+  requiredStar: {
+    color: COLORS.redText,
+    fontWeight: '800',
   },
-  quotaBottomRow: {
+  minHintText: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  optionalRightText: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+    textAlign: 'right',
+    lineHeight: 16,
+  },
+  sectionHelperText: {
+    marginTop: 6,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    lineHeight: 19,
+  },
+
+  revisionTextArea: {
+    marginTop: 12,
+    backgroundColor: COLORS.blueSoft,
+    borderRadius: 14,
+    padding: 14,
+    minHeight: 168,
+    fontSize: 13.5,
+    lineHeight: 20.5,
+    color: COLORS.textPrimary,
+  },
+  descriptionFooterRow: {
+    marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  quotaLeftRow: {
+  tipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    flex: 1,
+    gap: 5,
+    flexShrink: 1,
   },
-  quotaIcon: {
-    width: 17,
-    height: 17,
-    tintColor: COLORS.blueAccent,
+  tipIcon: {
+    width: 14,
+    height: 14,
+    tintColor: COLORS.blue,
   },
-  quotaCaption: {
-    fontSize: 13.5,
+  tipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.blue,
+  },
+  counterText: {
+    fontSize: 12,
     color: COLORS.textSecondary,
-    fontWeight: '600',
   },
-  quotaBadge: {
-    backgroundColor: '#CFE9FC',
-    borderRadius: 13,
-    paddingHorizontal: 13,
-    paddingVertical: 6,
-  },
-  quotaBadgeText: {
-    fontSize: 13,
+  counterBold: {
     fontWeight: '800',
-    color: COLORS.softBlueText,
+    color: COLORS.navy,
   },
 
-  sectionTitleRow: {
+  dropzoneBox: {
+    marginTop: 12,
+    backgroundColor: '#F3F8FC',
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#C5DAEC',
+    paddingVertical: 22,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadCircleIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#DFEEF9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadCloudImg: {
+    width: 24,
+    height: 24,
+    tintColor: COLORS.blue,
+  },
+  dropzoneTitle: {
+    marginTop: 11,
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  dropzoneSubtitle: {
+    marginTop: 4,
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    lineHeight: 17.5,
+  },
+
+  attachmentsSection: {
+    marginTop: 14,
+    gap: 9,
+  },
+  attachmentsHeading: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  attachmentItemCard: {
+    backgroundColor: '#F3F8FC',
+    borderRadius: 13,
+    padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  sectionHeaderIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: COLORS.softBlueBg,
+  attachmentThumbImg: {
+    width: 42,
+    height: 42,
+    borderRadius: 8,
+  },
+  pdfThumbBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 8,
+    backgroundColor: '#E1EFF9',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sectionHeaderIcon: {
-    width: 18,
-    height: 18,
-    tintColor: COLORS.navyDeep,
+  pdfThumbIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.blue,
   },
-  sectionTitleText: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: COLORS.navy,
+  attachmentTextCol: {
     flex: 1,
   },
-  pointCountPill: {
-    backgroundColor: '#DDF0FC',
-    borderRadius: 13,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-  },
-  pointCountText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: COLORS.softBlueText,
-  },
-
-  revisionPointBox: {
-    backgroundColor: COLORS.softBlueBg,
-    borderRadius: 16,
-    padding: 15,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  pointIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#C7E5FC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  itemIconImg: {
-    width: 18,
-    height: 18,
-    tintColor: COLORS.blueAccent,
-  },
-  pointTextCol: {
-    flex: 1,
-  },
-  pointTitle: {
-    fontSize: 15.5,
-    fontWeight: '800',
-    color: COLORS.navy,
-  },
-  pointDesc: {
-    marginTop: 5,
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    lineHeight: 20.5,
-  },
-
-  infoStripBox: {
-    backgroundColor: COLORS.softBlueBg,
-    borderRadius: 16,
-    paddingHorizontal: 15,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 13,
-  },
-  stripGlyph: {
-    fontSize: 22,
-  },
-  stripTextCol: {
-    flex: 1,
-  },
-  stripSmallLabel: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-  },
-  stripBoldValue: {
-    marginTop: 3,
-    fontSize: 15.5,
-    fontWeight: '800',
-    color: COLORS.navy,
-  },
-
-  attachmentsStack: {
-    gap: 9,
-  },
-  attachmentPill: {
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    backgroundColor: '#DDF0FC',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  attachmentIcon: {
-    fontSize: 15,
-  },
-  attachmentName: {
+  attachmentFileName: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: COLORS.softBlueText,
-    flexShrink: 1,
+    fontWeight: '800',
+    color: COLORS.navy,
   },
-
-  supervisionHeaderRow: {
+  attachmentMetaRow: {
+    marginTop: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 4,
   },
-  supervisionTitleCol: {
-    flex: 1,
+  attachmentMetaText: {
+    fontSize: 11.5,
+    color: COLORS.blue,
+    fontWeight: '600',
   },
-  supervisionSubText: {
-    marginTop: 2,
-    fontSize: 13,
-    color: COLORS.textSecondary,
-  },
-  dplActivePill: {
-    backgroundColor: '#C7E5FC',
-    borderRadius: 13,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  dplActiveText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.softBlueText,
-  },
-
-  timelineStepRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 13,
-  },
-  stepDotDark: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.navyDeep,
+  attachmentActionBtn: {
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
   },
-  stepDotBlue: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#5B9BD5',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  stepDotSoft: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#DDF0FC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  stepDotIcon: {
+  eyeIcon: {
     width: 17,
     height: 17,
+    tintColor: COLORS.textSecondary,
+  },
+  trashIcon: {
+    width: 16,
+    height: 16,
+    tintColor: COLORS.redText,
+  },
+
+  optionsStack: {
+    marginTop: 12,
+    gap: 10,
+  },
+  optionCard: {
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
+    padding: 13,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 11,
+  },
+  optionCardSelected: {
+    backgroundColor: '#F1F8FD',
+    borderColor: COLORS.blueBright,
+  },
+  radioOuter: {
+    width: 19,
+    height: 19,
+    borderRadius: 10,
+    marginTop: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOuterActive: {
+    borderWidth: 2,
+    borderColor: COLORS.blue,
+    backgroundColor: COLORS.white,
+  },
+  radioOuterInactive: {
+    borderWidth: 1.5,
+    borderColor: '#94A3B8',
+    backgroundColor: COLORS.white,
+  },
+  radioInnerDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: COLORS.blue,
+  },
+  optionTextCol: {
+    flex: 1,
+  },
+  optionTitle: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  recommendPill: {
+    marginTop: 5,
+    alignSelf: 'flex-start',
+    backgroundColor: '#C5E6FC',
+    borderRadius: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  recommendPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.bluePillText,
+  },
+  optionDesc: {
+    marginTop: 6,
+    fontSize: 12.5,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+  },
+
+  bottomBar: {
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 18 : 12,
+  },
+  submitRevisionBtn: {
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: COLORS.navyDeep,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+  },
+  submitSendIcon: {
+    width: 15,
+    height: 15,
     tintColor: COLORS.white,
   },
-  stepDotSoftIcon: {
-    width: 17,
-    height: 17,
-    tintColor: COLORS.blueAccent,
-  },
-  stepBodyCol: {
-    flex: 1,
-  },
-  stepTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  stepTitle: {
-    fontSize: 15.5,
+  submitRevisionBtnText: {
+    fontSize: 14.5,
     fontWeight: '800',
-    color: COLORS.navy,
-    flex: 1,
-    lineHeight: 22,
+    color: COLORS.white,
+    flexShrink: 1,
   },
-  stepTimeText: {
+  cancelRevisionBtn: {
+    marginTop: 9,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: COLORS.blueSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelRevisionBtnText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: COLORS.blueAccent,
+    color: COLORS.navyDeep,
   },
-  ongoingTagRow: {
+  escrowFooterRow: {
+    marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-  },
-  ongoingDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: COLORS.blueAccent,
-  },
-  ongoingTagText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.blueAccent,
-    textAlign: 'left',
-    lineHeight: 17,
-  },
-  stepDesc: {
-    marginTop: 5,
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    lineHeight: 20.5,
-  },
-
-  actionsStack: {
-    marginTop: 4,
-    gap: 11,
-  },
-  primaryBtn: {
-    height: 54,
-    borderRadius: 15,
-    backgroundColor: COLORS.navyDeep,
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
   },
-  primaryBtnText: {
-    fontSize: 16.5,
+  escrowFooterIcon: {
+    width: 13,
+    height: 13,
+    tintColor: COLORS.tealEscrow,
+  },
+  escrowFooterText: {
+    fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.white,
-  },
-  secondaryBtn: {
-    height: 50,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryBtnText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: COLORS.blueAccent,
+    color: COLORS.tealEscrow,
   },
 });

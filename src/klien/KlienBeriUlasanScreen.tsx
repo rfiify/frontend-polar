@@ -3,6 +3,7 @@ import {
   Alert,
   Image,
   ImageSourcePropType,
+  KeyboardAvoidingView,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -15,10 +16,15 @@ import {
 } from 'react-native';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
-  backArrow: require('../assets/klien/review/iconBackArrow.png'),
-  avatarBagus: require('../assets/klien/review/avatarBagusPratama.png'),
-  verifiedBadge: require('../assets/klien/review/iconVerifiedBadge.png'),
-  checkCircle: require('../assets/klien/review/iconCheckCircle.png'),
+  backArrow: require('../assets/klien/rating/iconBackArrow.png'),
+  avatarBagus: require('../assets/klien/rating/avatarBagusPratama.png'),
+  verifiedBadge: require('../assets/klien/rating/iconVerifiedBadge.png'),
+  checkCircle: require('../assets/klien/rating/iconCheckCircle.png'),
+  starFilled: require('../assets/klien/rating/iconStar.png'),
+  starOutline: require('../assets/klien/rating/iconStar.png'),
+  chipCheck: require('../assets/klien/rating/iconCheck.png'),
+  checkboxCheck: require('../assets/klien/rating/iconCheck.png'),
+  sendArrow: require('../assets/klien/rating/iconSend.png'),
 };
 
 const COLORS = {
@@ -48,6 +54,7 @@ const QUICK_TAGS = [
 const MAX_CHARS = 500;
 
 function getRatingLabel(score: number): string {
+  if (score <= 0) return 'Belum Ada Penilaian (0.0 / 5.0)';
   if (score >= 5) return 'Sangat Memuaskan (5.0 / 5.0)';
   if (score === 4) return 'Memuaskan (4.0 / 5.0)';
   if (score === 3) return 'Cukup Baik (3.0 / 5.0)';
@@ -83,21 +90,13 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
     [freelancerName],
   );
 
-  const [overallRating, setOverallRating] = useState<number>(5);
-  const [qualityRating, setQualityRating] = useState<number>(5);
-  const [punctualityRating, setPunctualityRating] = useState<number>(5);
-  const [communicationRating, setCommunicationRating] = useState<number>(5);
+  const [overallRating, setOverallRating] = useState<number>(0);
+  const [qualityRating, setQualityRating] = useState<number>(0);
+  const [punctualityRating, setPunctualityRating] = useState<number>(0);
+  const [communicationRating, setCommunicationRating] = useState<number>(0);
 
-  const [selectedTags, setSelectedTags] = useState<string[]>([
-    'Desain Rapi & Modern',
-    'Komunikasi Cepat',
-    'Tepat Waktu',
-  ]);
-
-  const [reviewText, setReviewText] = useState<string>(
-    'Bagus sangat responsif dan teliti dalam menerjemahkan kebutuhan brand Kopi Krakatau ke dalam desain UI/UX yang modern dan mudah digunakan. Revisi juga dikerjakan dengan sangat cepat!',
-  );
-
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [reviewText, setReviewText] = useState<string>('');
   const [publishToPortfolio, setPublishToPortfolio] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
@@ -119,14 +118,20 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
     if (submitting) return;
     setSubmitting(true);
 
-    if (navigation?.navigate) {
+    if (navigation?.reset) {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'DashboardKlien' }],
+      });
+      setSubmitting(false);
+    } else if (navigation?.navigate) {
       navigation.navigate('DashboardKlien');
       setSubmitting(false);
     } else {
       setSubmitting(false);
       Alert.alert(
         'Ulasan Terkirim',
-        `Terima kasih! Penilaian ${overallRating}.0/5.0 untuk ${freelancerName} pada ${milestoneLabel} telah disimpan.`,
+        `Terima kasih! Penilaian ${overallRating.toFixed(1)}/5.0 untuk ${freelancerName} pada ${milestoneLabel} telah disimpan.`,
       );
     }
   };
@@ -145,23 +150,26 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
     size: 'large' | 'small',
   ) => {
     const isLarge = size === 'large';
+    const iconSize = isLarge ? 30 : 18;
     return (
       <View style={isLarge ? s.largeStarsRow : s.smallStarsRow}>
         {[1, 2, 3, 4, 5].map(starIndex => {
-          const active = starIndex <= currentValue;
+          const active = currentValue > 0 && starIndex <= currentValue;
           return (
             <TouchableOpacity
               key={starIndex}
               activeOpacity={0.75}
               onPress={() => onSelect(starIndex)}
               style={isLarge ? s.largeStarBtn : s.smallStarBtn}>
-              <Text
-                style={[
-                  isLarge ? s.largeStarGlyph : s.smallStarGlyph,
-                  active ? s.starActive : s.starInactive,
-                ]}>
-                ★
-              </Text>
+              <Image
+                source={active ? ASSETS.starFilled : ASSETS.starOutline}
+                style={{
+                  width: iconSize,
+                  height: iconSize,
+                  tintColor: active ? COLORS.blueStar : '#CBD5E1',
+                }}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
           );
         })}
@@ -177,7 +185,6 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
         translucent={false}
       />
 
-      {/* Top Header */}
       <View style={s.topBar}>
         <TouchableOpacity
           activeOpacity={0.75}
@@ -197,179 +204,193 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
         </View>
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.scrollContent}>
-        {/* Freelancer & Milestone Status Card */}
-        <View style={s.card}>
-          <View style={s.profileTopRow}>
-            <View style={s.avatarWrap}>
-              <Image
-                source={ASSETS.avatarBagus}
-                style={s.avatarImg}
-                resizeMode="cover"
-              />
-              <View style={s.verifiedBadge}>
+      <KeyboardAvoidingView
+        style={s.flexOne}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.scrollContent}>
+          <View style={s.card}>
+            <View style={s.profileTopRow}>
+              <View style={s.avatarWrap}>
                 <Image
-                  source={ASSETS.verifiedBadge}
-                  style={s.verifiedIcon}
-                  resizeMode="contain"
+                  source={ASSETS.avatarBagus}
+                  style={s.avatarImg}
+                  resizeMode="cover"
                 />
+                <View style={s.verifiedBadge}>
+                  <Image
+                    source={ASSETS.verifiedBadge}
+                    style={s.verifiedIcon}
+                    resizeMode="contain"
+                  />
+                </View>
+              </View>
+
+              <View style={s.profileInfoCol}>
+                <Text style={s.freelancerName}>{freelancerName}</Text>
+                <Text style={s.freelancerMajor}>{freelancerMajor}</Text>
               </View>
             </View>
 
-            <View style={s.profileInfoCol}>
-              <Text style={s.freelancerName}>{freelancerName}</Text>
-              <Text style={s.freelancerMajor}>{freelancerMajor}</Text>
+            <View style={s.milestoneBanner}>
+              <View style={s.milestoneCheckCircle}>
+                <Image
+                  source={ASSETS.checkCircle}
+                  style={s.milestoneCheckIcon}
+                  resizeMode="contain"
+                />
+              </View>
+              <Text style={s.milestoneBannerText}>
+                {milestoneLabel} Selesai • {amountLabel} Dicairkan
+              </Text>
             </View>
           </View>
 
-          <View style={s.milestoneBanner}>
-            <View style={s.milestoneCheckCircle}>
-              <Image
-                source={ASSETS.checkCircle}
-                style={s.milestoneCheckIcon}
-                resizeMode="contain"
-              />
+          <View style={s.card}>
+            <Text style={s.overallQuestion}>
+              {`Bagaimana pengalaman kerja sama Anda\ndengan ${firstName}?`}
+            </Text>
+
+            {renderStarRow(overallRating, setOverallRating, 'large')}
+
+            <View style={s.ratingSummaryPill}>
+              <Text style={s.ratingSummaryText}>
+                {getRatingLabel(overallRating)}
+              </Text>
             </View>
-            <Text style={s.milestoneBannerText}>
-              {milestoneLabel} Selesai • {amountLabel} Dicairkan
-            </Text>
-          </View>
-        </View>
-
-        {/* Overall Rating Card */}
-        <View style={s.card}>
-          <Text style={s.overallQuestion}>
-            {`Bagaimana pengalaman kerja sama Anda\ndengan ${firstName}?`}
-          </Text>
-
-          {renderStarRow(overallRating, setOverallRating, 'large')}
-
-          <View style={s.ratingSummaryPill}>
-            <Text style={s.ratingSummaryText}>
-              {getRatingLabel(overallRating)}
-            </Text>
-          </View>
-        </View>
-
-        {/* Specific Aspects Card */}
-        <View style={s.card}>
-          <Text style={s.sectionTitle}>Penilaian Aspek Spesifik</Text>
-
-          <View style={s.aspectRow}>
-            <Text style={s.aspectLabel}>Kualitas Hasil Kerja</Text>
-            {renderStarRow(qualityRating, setQualityRating, 'small')}
           </View>
 
-          <View style={s.aspectRow}>
-            <Text style={s.aspectLabel}>Ketepatan Waktu</Text>
-            {renderStarRow(punctualityRating, setPunctualityRating, 'small')}
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Penilaian Aspek Spesifik</Text>
+
+            <View style={s.aspectRow}>
+              <Text style={s.aspectLabel}>Kualitas Hasil Kerja</Text>
+              {renderStarRow(qualityRating, setQualityRating, 'small')}
+            </View>
+
+            <View style={s.aspectRow}>
+              <Text style={s.aspectLabel}>Ketepatan Waktu</Text>
+              {renderStarRow(punctualityRating, setPunctualityRating, 'small')}
+            </View>
+
+            <View style={s.aspectRow}>
+              <Text style={s.aspectLabel}>Komunikasi & Responsivitas</Text>
+              {renderStarRow(
+                communicationRating,
+                setCommunicationRating,
+                'small',
+              )}
+            </View>
           </View>
 
-          <View style={s.aspectRow}>
-            <Text style={s.aspectLabel}>Komunikasi & Responsivitas</Text>
-            {renderStarRow(
-              communicationRating,
-              setCommunicationRating,
-              'small',
-            )}
-          </View>
-        </View>
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Apresiasi Cepat</Text>
 
-        {/* Quick Appreciation Chips Card */}
-        <View style={s.card}>
-          <Text style={s.sectionTitle}>Apresiasi Cepat</Text>
-
-          <View style={s.chipsWrap}>
-            {QUICK_TAGS.map(tag => {
-              const isSelected = selectedTags.includes(tag);
-              return (
-                <TouchableOpacity
-                  key={tag}
-                  activeOpacity={0.82}
-                  onPress={() => toggleTag(tag)}
-                  style={[
-                    s.quickChip,
-                    isSelected ? s.quickChipActive : s.quickChipInactive,
-                  ]}>
-                  {isSelected && <Text style={s.chipCheckMark}>✓</Text>}
-                  <Text
+            <View style={s.chipsWrap}>
+              {QUICK_TAGS.map(tag => {
+                const isSelected = selectedTags.includes(tag);
+                return (
+                  <TouchableOpacity
+                    key={tag}
+                    activeOpacity={0.82}
+                    onPress={() => toggleTag(tag)}
                     style={[
-                      s.quickChipLabel,
-                      isSelected
-                        ? s.quickChipLabelActive
-                        : s.quickChipLabelInactive,
+                      s.quickChip,
+                      isSelected ? s.quickChipActive : s.quickChipInactive,
                     ]}>
-                    {tag}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+                    {isSelected && (
+                      <Image
+                        source={ASSETS.chipCheck}
+                        style={s.chipCheckIcon}
+                        resizeMode="contain"
+                      />
+                    )}
+                    <Text
+                      style={[
+                        s.quickChipLabel,
+                        isSelected
+                          ? s.quickChipLabelActive
+                          : s.quickChipLabelInactive,
+                      ]}>
+                      {tag}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
-        </View>
 
-        {/* Narrative Review Card */}
-        <View style={s.card}>
-          <Text style={s.sectionTitle}>
-            Ceritakan pengalaman Anda (Opsional)
-          </Text>
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>
+              Ceritakan pengalaman Anda (Opsional)
+            </Text>
 
-          <TextInput
-            multiline
-            maxLength={MAX_CHARS}
-            value={reviewText}
-            onChangeText={setReviewText}
-            placeholder="Tulis pengalaman kerja sama Anda..."
-            placeholderTextColor={COLORS.textSecondary}
-            textAlignVertical="top"
-            style={s.reviewInput}
-          />
+            <TextInput
+              multiline
+              maxLength={MAX_CHARS}
+              value={reviewText}
+              onChangeText={setReviewText}
+              placeholder="Tulis pengalaman kerja sama Anda..."
+              placeholderTextColor={COLORS.textSecondary}
+              textAlignVertical="top"
+              style={s.reviewInput}
+            />
 
-          <Text style={s.charCounterText}>
-            {reviewText.length} / {MAX_CHARS} karakter
-          </Text>
-        </View>
-
-        {/* Portfolio Visibility Checkbox Card */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => setPublishToPortfolio(prev => !prev)}
-          style={s.checkboxCard}>
-          <View
-            style={[
-              s.checkboxBox,
-              publishToPortfolio
-                ? s.checkboxBoxChecked
-                : s.checkboxBoxUnchecked,
-            ]}>
-            {publishToPortfolio && <Text style={s.checkboxTick}>✓</Text>}
+            <Text style={s.charCounterText}>
+              {reviewText.length} / {MAX_CHARS} karakter
+            </Text>
           </View>
-          <Text style={s.checkboxLabel}>
-            {`Tampilkan ulasan ini di profil & portofolio akademik\n${freelancerName} (Terverifikasi POLAR)`}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Bottom Actions */}
-        <View style={s.actionsStack}>
-          <TouchableOpacity
-            activeOpacity={0.88}
-            disabled={submitting}
-            onPress={handleSubmitReview}
-            style={s.submitBtn}>
-            <Text style={s.submitSendIcon}>➤</Text>
-            <Text style={s.submitBtnText}>Kirim Ulasan</Text>
-          </TouchableOpacity>
 
           <TouchableOpacity
             activeOpacity={0.85}
-            disabled={submitting}
-            onPress={handleSkipReview}
-            style={s.skipBtn}>
-            <Text style={s.skipBtnText}>Nanti Saja</Text>
+            onPress={() => setPublishToPortfolio(prev => !prev)}
+            style={s.checkboxCard}>
+            <View
+              style={[
+                s.checkboxBox,
+                publishToPortfolio
+                  ? s.checkboxBoxChecked
+                  : s.checkboxBoxUnchecked,
+              ]}>
+              {publishToPortfolio && (
+                <Image
+                  source={ASSETS.checkboxCheck}
+                  style={s.checkboxIcon}
+                  resizeMode="contain"
+                />
+              )}
+            </View>
+            <Text style={s.checkboxLabel}>
+              {`Tampilkan ulasan ini di profil & portofolio akademik\n${freelancerName} (Terverifikasi POLAR)`}
+            </Text>
           </TouchableOpacity>
-        </View>
-      </ScrollView>
+
+          <View style={s.actionsStack}>
+            <TouchableOpacity
+              activeOpacity={0.88}
+              disabled={submitting}
+              onPress={handleSubmitReview}
+              style={s.submitBtn}>
+              <Image
+                source={ASSETS.sendArrow}
+                style={s.submitSendIcon}
+                resizeMode="contain"
+              />
+              <Text style={s.submitBtnText}>Kirim Ulasan</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              disabled={submitting}
+              onPress={handleSkipReview}
+              style={s.skipBtn}>
+              <Text style={s.skipBtnText}>Nanti Saja</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -379,9 +400,12 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bgPage,
   },
+  flexOne: {
+    flex: 1,
+  },
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 42 : 12,
-    paddingBottom: 12,
+    paddingTop: Platform.OS === 'android' ? 48 : 24,
+    paddingBottom: 14,
     paddingHorizontal: 14,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
@@ -524,15 +548,13 @@ const s = StyleSheet.create({
   largeStarBtn: {
     paddingHorizontal: 3,
   },
-  largeStarGlyph: {
-    fontSize: 32,
-    lineHeight: 36,
+  smallStarsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
-  starActive: {
-    color: COLORS.blueStar,
-  },
-  starInactive: {
-    color: '#CBD5E1',
+  smallStarBtn: {
+    paddingHorizontal: 1,
   },
   ratingSummaryPill: {
     marginTop: 14,
@@ -567,18 +589,6 @@ const s = StyleSheet.create({
     color: COLORS.textPrimary,
     flex: 1,
   },
-  smallStarsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  smallStarBtn: {
-    paddingHorizontal: 1,
-  },
-  smallStarGlyph: {
-    fontSize: 19,
-    lineHeight: 22,
-  },
 
   chipsWrap: {
     flexDirection: 'row',
@@ -599,10 +609,10 @@ const s = StyleSheet.create({
   quickChipInactive: {
     backgroundColor: COLORS.chipInactiveBg,
   },
-  chipCheckMark: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: COLORS.chipActiveText,
+  chipCheckIcon: {
+    width: 12,
+    height: 12,
+    tintColor: COLORS.chipActiveText,
   },
   quickChipLabel: {
     fontSize: 13,
@@ -657,10 +667,10 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#94A3B8',
   },
-  checkboxTick: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: COLORS.white,
+  checkboxIcon: {
+    width: 12,
+    height: 12,
+    tintColor: COLORS.white,
   },
   checkboxLabel: {
     flex: 1,
@@ -684,8 +694,9 @@ const s = StyleSheet.create({
     gap: 8,
   },
   submitSendIcon: {
-    fontSize: 14,
-    color: COLORS.white,
+    width: 15,
+    height: 15,
+    tintColor: COLORS.white,
   },
   submitBtnText: {
     fontSize: 15,

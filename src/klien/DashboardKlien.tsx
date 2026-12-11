@@ -74,8 +74,8 @@ const COLORS = {
   border: '#E8EEF3',
   chipBg: '#F1F5F9',
   chipText: '#334155',
-  acceptedBg: '#86EFAC',
-  acceptedText: '#0F291A',
+  waitingPaymentBg: '#FFEDD5',
+  waitingPaymentText: '#C2410C',
 };
 
 type Props = {
@@ -135,6 +135,11 @@ const DashboardKlien = ({ navigation, route }: Props) => {
       mounted = false;
     };
   }, [navigation, route.params]);
+
+  const handleOpenMidtransPayment = async () => {
+    // Sambungkan ke endpoint backend kamu untuk mengambil snap_token / redirect_url Midtrans,
+    // lalu buka redirect_url tersebut di WebView atau screen pembayaran Midtrans kamu.
+  };
 
   const displayName =
     user.name || user.nama || user.fullName || user.email || 'Pak Hendrawan';
@@ -358,23 +363,19 @@ const DashboardKlien = ({ navigation, route }: Props) => {
         <TouchableOpacity
           activeOpacity={0.88}
           style={styles.orderCard}
-          onPress={() =>
-            navigation.navigate('KlienNegosiasiKesepakatan', {
-              code: 'ID #PRJ-2048',
-              title: 'Sistem Landing Page Katalog UMKM',
-              freelancerName: 'Tim Lab RPL Polinela (3 Mahasiswa)',
-              freelancerMajor: 'Polinela Hub • Terverifikasi',
-            })
-          }>
+          onPress={handleOpenMidtransPayment}>
           <View style={styles.orderTopRow}>
             <Text style={styles.orderTitle}>
               {'Sistem Landing Page\nKatalog UMKM'}
             </Text>
-            <View style={[styles.statusPill, styles.statusPillAccepted]}>
-              <View style={[styles.statusDot, styles.statusDotAccepted]} />
+            <View style={[styles.statusPill, styles.statusPillWaitingPayment]}>
+              <View style={[styles.statusDot, styles.statusDotWaitingPayment]} />
               <Text
-                style={[styles.statusPillText, styles.statusPillTextAccepted]}>
-                Diterima
+                style={[
+                  styles.statusPillText,
+                  styles.statusPillTextWaitingPayment,
+                ]}>
+                Waiting Payment
               </Text>
             </View>
           </View>
@@ -870,8 +871,8 @@ const styles = StyleSheet.create({
   statusPillInfo: {
     backgroundColor: '#DCEBFA',
   },
-  statusPillAccepted: {
-    backgroundColor: COLORS.acceptedBg,
+  statusPillWaitingPayment: {
+    backgroundColor: COLORS.waitingPaymentBg,
   },
   statusDot: {
     width: 6,
@@ -882,8 +883,8 @@ const styles = StyleSheet.create({
   statusDotInfo: {
     backgroundColor: '#1E5B8A',
   },
-  statusDotAccepted: {
-    backgroundColor: COLORS.acceptedText,
+  statusDotWaitingPayment: {
+    backgroundColor: COLORS.waitingPaymentText,
   },
   statusPillText: {
     fontSize: 11,
@@ -892,8 +893,8 @@ const styles = StyleSheet.create({
   statusPillTextInfo: {
     color: '#1E5B8A',
   },
-  statusPillTextAccepted: {
-    color: COLORS.acceptedText,
+  statusPillTextWaitingPayment: {
+    color: COLORS.waitingPaymentText,
   },
   orderMetaRow: {
     flexDirection: 'row',

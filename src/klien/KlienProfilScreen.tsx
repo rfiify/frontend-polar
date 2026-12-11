@@ -45,7 +45,7 @@ const ASSETS: Record<string, ImageSourcePropType> = {
   logoutDoorIcon: require('../assets/klien/akun/iconLogoutDoor.png'),
 };
 
-type WithdrawalAccount = {
+export type WithdrawalAccount = {
   id: string;
   providerId?: string;
   providerName: string;
@@ -147,9 +147,6 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
   const handleAddWithdrawalAccount = () => {
     navigation?.navigate?.('KlienTambahRekening', {
       defaultHolderName: 'Hendrawan Prasetyo, S.T.',
-      onSaved: (newAccount: WithdrawalAccount) => {
-        upsertAccount(newAccount);
-      },
     });
   };
 
@@ -157,6 +154,27 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
     Alert.alert(
       `Opsi ${account.providerName}`,
       `${account.accountNumber} • Jadikan metode utama atau hapus.`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Jadikan Utama',
+          onPress: () => {
+            setAccounts(prev =>
+              prev.map(item => ({
+                ...item,
+                isPrimary: item.id === account.id,
+              })),
+            );
+          },
+        },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: () => {
+            setAccounts(prev => prev.filter(item => item.id !== account.id));
+          },
+        },
+      ],
     );
   };
 
@@ -238,7 +256,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
             </View>
 
             <View style={s.profileIdentityCol}>
-              <Text style={s.clientName}>Hendrawan Prasetyo, S.1</Text>
+              <Text style={s.clientName}>Hendrawan Prasetyo, S.T.</Text>
               <Text style={s.clientRole}>Owner / MD UMKM Kopi Krakatau</Text>
               <View style={s.mitraBadge}>
                 <Image
@@ -331,10 +349,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
           </View>
 
           {accounts.map(account => {
-            const isBcaMain = account.id === 'bca-main';
-            const subtitle = isBcaMain
-              ? `${account.accountNumber} • a.n ${account.holderName}`
-              : account.accountNumber;
+            const subtitle = `${account.accountNumber} • a.n ${account.holderName}`;
 
             return (
               <View key={account.id} style={s.accountTile}>
@@ -480,7 +495,6 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
           </View>
 
           <View style={s.paymentGrid}>
-            {/* QRIS Instan */}
             <View style={s.paymentTile}>
               <View style={s.paymentTileTop}>
                 <View style={s.paymentMiniBadge}>
@@ -500,7 +514,6 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               <Text style={s.paymentSub}>Auto-konfirmasi 24/7</Text>
             </View>
 
-            {/* Virtual Account */}
             <View style={s.paymentTile}>
               <View style={s.paymentTileTop}>
                 <View style={s.paymentMiniBadge}>
@@ -520,7 +533,6 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               <Text style={s.paymentSub}>BCA, Mandiri, BRI, BNI</Text>
             </View>
 
-            {/* Kartu Kredit/Debit */}
             <View style={s.paymentTile}>
               <View style={s.paymentTileTop}>
                 <View style={s.paymentMiniBadge}>

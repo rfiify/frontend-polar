@@ -123,7 +123,9 @@ export default function KlienKonfirmasiPencairanScreen({
             resizeMode="contain"
           />
         </TouchableOpacity>
-        <Text style={s.topBarTitle}>Konfirmasi pencairan</Text>
+        <Text numberOfLines={1} style={s.topBarTitle}>
+          Konfirmasi pencairan
+        </Text>
       </View>
 
       <ScrollView
@@ -216,7 +218,7 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.bgPage,
   },
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 42 : 12,
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
     paddingBottom: 14,
     paddingHorizontal: 14,
     backgroundColor: COLORS.white,
@@ -224,22 +226,23 @@ const s = StyleSheet.create({
     borderBottomColor: COLORS.border,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   backBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   backIcon: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     tintColor: COLORS.textPrimary,
   },
   topBarTitle: {
-    fontSize: 16.5,
-    fontWeight: '700',
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '800',
     color: COLORS.textPrimary,
   },
 

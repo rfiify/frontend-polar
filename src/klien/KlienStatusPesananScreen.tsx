@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
   Image,
   ImageSourcePropType,
+  KeyboardAvoidingView,
   Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -18,82 +21,71 @@ const ASSETS: Record<string, ImageSourcePropType> = {
   shieldEscrow: require('../assets/klien/pesanan/iconShieldEscrow.png'),
   verifiedCheck: require('../assets/klien/pesanan/iconVerifiedCheck.png'),
   chatBubble: require('../assets/klien/pesanan/iconChat.png'),
-  milestoneDone: require('../assets/klien/pesanan/iconCheck.png'),
-  milestoneSync: require('../assets/klien/pesanan/iconSync.png'),
-  calendarBlue: require('../assets/klien/pesanan/iconCalendarBlue.png'),
 };
 
 const COLORS = {
-  navy: '#0B2B3F',
-  navyDeep: '#0F2E43',
+  navyDeep: '#0B283C',
   blue: '#1E6E9E',
-  blueMid: '#1C648E',
   blueSoft: '#EEF6FC',
-  blueBoxBg: '#EDF6FC',
   blueBoxBorder: '#CBE3F5',
-  blueBadgeBg: '#C4E5FA',
-  blueBadgeText: '#175E88',
-  redBadgeBg: '#FDE4E4',
+  blueBadgeBg: '#C5E6FC',
+  blueBadgeText: '#1A5E88',
+  redBadgeBg: '#FCDCDC',
   redBadgeText: '#DC2626',
   tealDot: '#0F6B5B',
+  lockPillBg: '#A5F3FC',
+  lockPillText: '#0E7490',
+  chatBoxBg: '#F1F5F9',
+  chatBoxBorder: '#E2E8F0',
+  selfBubbleBg: '#CFFAFE',
+  selfBubbleBorder: '#99F6E4',
+  fileBoxBg: '#EFF6FC',
+  fileIconBg: '#BFDBFE',
   bgPage: '#F4F7FA',
   white: '#FFFFFF',
-  textPrimary: '#102330',
-  textSecondary: '#5A6B77',
-  textMuted: '#8494A0',
-  border: '#E4EBF1',
-  lineGray: '#DCE4EA',
-  circleSoft: '#E3EFF8',
-  circleRingSoft: '#CDE3F5',
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#64748B',
+  border: '#E2E8F0',
+};
+
+type ChatMessage = {
+  id: string;
+  sender: string;
+  time: string;
+  text: string;
+  isSelf?: boolean;
 };
 
 const DEFAULT_DATA = {
   orderId: '#ESC-PRJ-2048',
-  statusBadge: 'Proses Pengerjaan',
+  statusBadge: 'Sedang Dikerjakan',
   deadlineBadge: '2 hari lagi',
   projectTitle: 'Desain UI/UX Mobile',
-  fullProjectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
-  stageSummary: 'Milestone 2 dari 3 • Sedang dikerjakan',
   escrowText: 'Dana terproteksi aman di Escrow Polinela',
   freelancerName: 'Bagus Pratama',
   freelancerInitials: 'BP',
   freelancerMajor: 'D4 TRPL Smt 7 Polinela',
-  totalStagesLabel: '3 Tahap',
-  milestones: [
+  initialMessages: [
     {
-      id: 'm1',
-      state: 'done' as const,
-      header: 'Milestone 1 • Selesai',
-      title: 'Wireframe & Riset Alur Pengguna',
+      id: 'msg-1',
+      sender: 'Bagus Pratama',
+      time: '10:15',
+      text: 'Halo Kak, kesepakatan desain UI/UX sudah sesuai ya. Ini progres terbaru saya kirimkan di bawah.',
+      isSelf: false,
     },
     {
-      id: 'm2',
-      state: 'active' as const,
-      header: 'Milestone 2 • Sedang Dikerjakan',
-      title: 'Desain UI/UX High-Fidelity & Prototipe',
-      estimate: 'Estimasi selesai 2 hari lagi',
+      id: 'msg-2',
+      sender: 'Kamu',
+      time: '10:18',
+      text: 'Siap Bagus, saya cek dulu file hasil kerjanya ya.',
+      isSelf: true,
     },
-    {
-      id: 'm3',
-      state: 'pending' as const,
-      header: 'Milestone 3 • Menunggu Milestone 2',
-      title: 'Selesai',
-    },
-  ],
-  activityLogs: [
-    {
-      id: 'log-1',
-      dotColor: COLORS.blueMid,
-      title: 'Bagus Pratama memperbarui komponen layar checkout',
-      time: 'Hari ini, 10:15 WIB',
-    },
-    {
-      id: 'log-2',
-      dotColor: COLORS.tealDot,
-      title: 'Milestone 1 disetujui & dana tahap 1 dicairkan',
-      time: '3 hari lalu',
-    },
-  ],
+  ] as ChatMessage[],
+  deliverable: {
+    fileName: 'Final_UI_POLAR_Mobil',
+    meta: '14.8 MB • Dikirim Hari ini, 1...',
+  },
 };
 
 export default function KlienStatusPesananScreen({ navigation, route }: any) {
@@ -103,11 +95,67 @@ export default function KlienStatusPesananScreen({ navigation, route }: any) {
   const freelancerName = params.freelancerName || DEFAULT_DATA.freelancerName;
   const freelancerMajor = params.freelancerMajor || DEFAULT_DATA.freelancerMajor;
 
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    DEFAULT_DATA.initialMessages,
+  );
+  const [draftMessage, setDraftMessage] = useState('');
+  const [statusBadge, setStatusBadge] = useState(DEFAULT_DATA.statusBadge);
+
+  const formatNowTime = () => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  };
+
+  const handleSendMessage = () => {
+    const trimmed = draftMessage.trim();
+    if (!trimmed) return;
+
+    setMessages(prev => [
+      ...prev,
+      {
+        id: `msg-${Date.now()}`,
+        sender: 'Kamu',
+        time: formatNowTime(),
+        text: trimmed,
+        isSelf: true,
+      },
+    ]);
+    setDraftMessage('');
+  };
+
   const handleOpenChat = () => {
     navigation?.navigate?.('KlienChat', {
       orderId,
       freelancerName,
       projectTitle,
+    });
+  };
+
+  const handleDownloadDeliverable = () => {
+    Alert.alert(
+      'Unduh Hasil Pekerjaan',
+      `Mengunduh ${DEFAULT_DATA.deliverable.fileName}...`,
+    );
+  };
+
+  const handleRequestRevision = () => {
+    navigation?.navigate?.('KlienAjukanRevisiScreen', {
+      orderId,
+      projectTitle,
+      freelancerName,
+      freelancerMajor,
+    });
+  };
+
+  const handleApproveDeliverable = () => {
+    setStatusBadge('Disetujui');
+    navigation?.navigate?.('KlienBeriUlasan', {
+      orderId,
+      projectTitle,
+      freelancerName,
+      freelancerMajor,
     });
   };
 
@@ -141,213 +189,193 @@ export default function KlienStatusPesananScreen({ navigation, route }: any) {
         <Text style={styles.topBarTitle}>Status Pesanan</Text>
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-        {/* Card 1: Status & Escrow Summary */}
-        <View style={styles.card}>
-          <View style={styles.summaryTopRow}>
-            <View style={styles.processPill}>
-              <View style={styles.processDot} />
-              <Text style={styles.processPillText}>
-                {DEFAULT_DATA.statusBadge}
-              </Text>
-            </View>
+      <KeyboardAvoidingView
+        style={styles.flexOne}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}>
+          {/* Card 1: Status & Escrow */}
+          <View style={styles.card}>
+            <View style={styles.summaryTopRow}>
+              <View style={styles.processPill}>
+                <View style={styles.processDot} />
+                <Text style={styles.processPillText}>{statusBadge}</Text>
+              </View>
 
-            <View style={styles.deadlinePill}>
-              <Image
-                source={ASSETS.clockRed}
-                style={styles.deadlinePillIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.deadlinePillText}>
-                {DEFAULT_DATA.deadlineBadge}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.projectTitleText}>{projectTitle}</Text>
-          <Text style={styles.stageSummaryText}>
-            {DEFAULT_DATA.stageSummary}
-          </Text>
-
-          <View style={styles.cardDivider} />
-
-          <View style={styles.escrowRow}>
-            <Image
-              source={ASSETS.shieldEscrow}
-              style={styles.escrowIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.escrowText}>{DEFAULT_DATA.escrowText}</Text>
-          </View>
-        </View>
-
-        {/* Card 2: Assignee Info & Quick Chat */}
-        <View style={styles.card}>
-          <View style={styles.assigneeRow}>
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarInitials}>
-                {DEFAULT_DATA.freelancerInitials}
-              </Text>
-            </View>
-
-            <View style={styles.assigneeInfo}>
-              <View style={styles.assigneeNameRow}>
-                <Text numberOfLines={1} style={styles.assigneeNameText}>
-                  {freelancerName}
+              <View style={styles.deadlinePill}>
+                <Image
+                  source={ASSETS.clockRed}
+                  style={styles.deadlinePillIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.deadlinePillText}>
+                  {DEFAULT_DATA.deadlineBadge}
                 </Text>
-                <Image
-                  source={ASSETS.verifiedCheck}
-                  style={styles.verifiedIcon}
-                  resizeMode="contain"
-                />
               </View>
-              <Text numberOfLines={1} style={styles.assigneeMajorText}>
-                {freelancerMajor}
-              </Text>
             </View>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={styles.smallChatBtn}
-              onPress={handleOpenChat}>
+            <Text style={styles.projectTitleText}>{projectTitle}</Text>
+
+            <View style={styles.cardDivider} />
+
+            <View style={styles.escrowRow}>
               <Image
-                source={ASSETS.chatBubble}
-                style={styles.smallChatIcon}
+                source={ASSETS.shieldEscrow}
+                style={styles.escrowIcon}
                 resizeMode="contain"
               />
-              <Text style={styles.smallChatText}>Chat</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Card 3: Timeline Progres Milestone */}
-        <View style={styles.card}>
-          <View style={styles.timelineHeaderRow}>
-            <Text style={styles.sectionCardTitle}>
-              Timeline Progres Milestone
-            </Text>
-            <Text style={styles.timelineStageCount}>
-              {DEFAULT_DATA.totalStagesLabel}
-            </Text>
+              <Text style={styles.escrowText}>{DEFAULT_DATA.escrowText}</Text>
+            </View>
           </View>
 
-          {/* Milestone 1 */}
-          <View style={styles.timelineItemRow}>
-            <View style={styles.timelineLeftCol}>
-              <View style={styles.doneCircle}>
-                <Image
-                  source={ASSETS.milestoneDone}
-                  style={styles.doneCircleIcon}
-                  resizeMode="contain"
-                />
+          {/* Card 2: Assignee Info */}
+          <View style={styles.card}>
+            <View style={styles.assigneeRow}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarInitials}>
+                  {DEFAULT_DATA.freelancerInitials}
+                </Text>
               </View>
-              <View style={styles.connectorShort} />
-            </View>
 
-            <View style={styles.timelineRightCol}>
-              <Text style={styles.doneHeaderText}>
-                {DEFAULT_DATA.milestones[0].header}
-              </Text>
-              <Text style={styles.doneTitleText}>
-                {DEFAULT_DATA.milestones[0].title}
-              </Text>
-            </View>
-          </View>
-
-          {/* Milestone 2 (Active Highlight Box) */}
-          <View style={styles.timelineItemRow}>
-            <View style={styles.timelineLeftCol}>
-              <View style={styles.activeOuterRing}>
-                <View style={styles.activeInnerCircle}>
+              <View style={styles.assigneeInfo}>
+                <View style={styles.assigneeNameRow}>
+                  <Text numberOfLines={1} style={styles.assigneeNameText}>
+                    {freelancerName}
+                  </Text>
                   <Image
-                    source={ASSETS.milestoneSync}
-                    style={styles.activeSyncIcon}
+                    source={ASSETS.verifiedCheck}
+                    style={styles.verifiedIcon}
                     resizeMode="contain"
                   />
                 </View>
-              </View>
-              <View style={styles.connectorLong} />
-            </View>
-
-            <View style={styles.activeMilestoneBox}>
-              <Text style={styles.activeHeaderText}>
-                {DEFAULT_DATA.milestones[1].header}
-              </Text>
-              <Text style={styles.activeTitleText}>
-                {DEFAULT_DATA.milestones[1].title}
-              </Text>
-              <View style={styles.estimateRow}>
-                <Image
-                  source={ASSETS.calendarBlue}
-                  style={styles.estimateIcon}
-                  resizeMode="contain"
-                />
-                <Text style={styles.estimateText}>
-                  {DEFAULT_DATA.milestones[1].estimate}
+                <Text numberOfLines={1} style={styles.assigneeMajorText}>
+                  {freelancerMajor}
                 </Text>
               </View>
-            </View>
-          </View>
 
-          {/* Milestone 3 */}
-          <View style={[styles.timelineItemRow, styles.timelineLastRow]}>
-            <View style={styles.timelineLeftCol}>
-              <View style={styles.pendingOuterCircle}>
-                <View style={styles.pendingInnerRing} />
-              </View>
-            </View>
-
-            <View style={styles.timelineRightCol}>
-              <Text style={styles.pendingHeaderText}>
-                {DEFAULT_DATA.milestones[2].header}
-              </Text>
-              <Text style={styles.pendingTitleText}>
-                {DEFAULT_DATA.milestones[2].title}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Card 4: Log Aktivitas Terbaru */}
-        <View style={styles.card}>
-          <Text style={styles.activityCardTitle}>Log Aktivitas Terbaru</Text>
-
-          {DEFAULT_DATA.activityLogs.map((log, index) => {
-            const isLast = index === DEFAULT_DATA.activityLogs.length - 1;
-            return (
-              <View
-                key={log.id}
-                style={[styles.activityItem, !isLast && styles.activityBorder]}>
-                <View
-                  style={[styles.activityDot, { backgroundColor: log.dotColor }]}
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.smallChatBtn}
+                onPress={handleOpenChat}>
+                <Image
+                  source={ASSETS.chatBubble}
+                  style={styles.smallChatIcon}
+                  resizeMode="contain"
                 />
-                <View style={styles.activityTextCol}>
-                  <Text style={styles.activityTitle}>{log.title}</Text>
-                  <Text style={styles.activityTime}>{log.time}</Text>
-                </View>
+                <Text style={styles.smallChatText}>Chat</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Card 3: Ruang Diskusi & Negosiasi */}
+          <View style={styles.card}>
+            <View style={styles.discussionHeaderRow}>
+              <Text style={styles.discussionTitle}>
+                {'Ruang Diskusi &\nNegosiasi'}
+              </Text>
+              <View style={styles.lockedPill}>
+                <Text style={styles.lockedPillText}>Negosiasi Terkunci</Text>
               </View>
-            );
-          })}
-        </View>
-      </ScrollView>
+            </View>
+
+            <View style={styles.chatContainerBox}>
+              {messages.map(msg => (
+                <View
+                  key={msg.id}
+                  style={[
+                    styles.bubbleBase,
+                    msg.isSelf ? styles.bubbleSelf : styles.bubbleOther,
+                  ]}>
+                  <View style={styles.bubbleMetaRow}>
+                    <Text
+                      style={[
+                        styles.bubbleSender,
+                        msg.isSelf && styles.bubbleSenderSelf,
+                      ]}>
+                      {msg.sender}
+                    </Text>
+                    <Text style={styles.bubbleTime}>{msg.time}</Text>
+                  </View>
+                  <Text style={styles.bubbleText}>{msg.text}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                value={draftMessage}
+                onChangeText={setDraftMessage}
+                placeholder="Tulis pesan atau catatan..."
+                placeholderTextColor={COLORS.textMuted}
+                style={styles.messageInput}
+                returnKeyType="send"
+                onSubmitEditing={handleSendMessage}
+              />
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.sendBtn}
+                onPress={handleSendMessage}>
+                <Text style={styles.sendBtnGlyph}>➤</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Card 4: Kiriman Hasil Pekerjaan */}
+          <View style={styles.card}>
+            <Text style={styles.deliverableHeading}>
+              Kiriman Hasil Pekerjaan
+            </Text>
+            <Text style={styles.deliverableSubheading}>
+              File deliverable yang diunggah oleh mahasiswa.
+            </Text>
+
+            <View style={styles.deliverableCard}>
+              <View style={styles.fileIconSquare}>
+                <Text style={styles.fileIconGlyph}>📄</Text>
+              </View>
+
+              <View style={styles.fileTextCol}>
+                <Text numberOfLines={1} style={styles.fileNameText}>
+                  {DEFAULT_DATA.deliverable.fileName}
+                </Text>
+                <Text numberOfLines={1} style={styles.fileMetaText}>
+                  {DEFAULT_DATA.deliverable.meta}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.downloadBtn}
+                onPress={handleDownloadDeliverable}>
+                <Text style={styles.downloadBtnText}>↓ Unduh</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Bottom Sticky Action Area */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity
-          activeOpacity={0.88}
-          style={styles.primaryChatButton}
-          onPress={handleOpenChat}>
-          <Image
-            source={ASSETS.chatBubble}
-            style={styles.primaryChatIcon}
-            resizeMode="contain"
-          />
-          <Text style={styles.primaryChatText}>
-            Chat dengan {freelancerName}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.bottomActionRow}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.revisionButton}
+            onPress={handleRequestRevision}>
+            <Text style={styles.revisionButtonText}>Ajukan Revisi</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.88}
+            style={styles.approveButton}
+            onPress={handleApproveDeliverable}>
+            <View style={styles.approveCheckCircle}>
+              <Text style={styles.approveCheckGlyph}>✓</Text>
+            </View>
+            <Text style={styles.approveButtonText}>Terima / Setujui</Text>
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
           activeOpacity={0.75}
@@ -367,10 +395,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bgPage,
   },
+  flexOne: {
+    flex: 1,
+  },
 
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 38 : 10,
-    paddingBottom: 14,
+    paddingTop: Platform.OS === 'android' ? 48 : 24,
+    paddingBottom: 16,
     paddingHorizontal: 16,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
@@ -410,7 +441,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     padding: 16,
-    shadowColor: COLORS.navy,
+    shadowColor: COLORS.navyDeep,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
     shadowRadius: 5,
@@ -465,16 +496,10 @@ const styles = StyleSheet.create({
 
   projectTitleText: {
     marginTop: 12,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
     color: COLORS.textPrimary,
-    letterSpacing: -0.2,
-  },
-  stageSummaryText: {
-    marginTop: 4,
-    fontSize: 13,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
+    letterSpacing: -0.3,
   },
   cardDivider: {
     height: 1,
@@ -562,202 +587,168 @@ const styles = StyleSheet.create({
     color: COLORS.navyDeep,
   },
 
-  timelineHeaderRow: {
+  discussionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 12,
+  },
+  discussionTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+    lineHeight: 22,
+  },
+  lockedPill: {
+    backgroundColor: COLORS.lockPillBg,
+    borderRadius: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  lockedPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.lockPillText,
+  },
+
+  chatContainerBox: {
+    backgroundColor: COLORS.chatBoxBg,
+    borderWidth: 1,
+    borderColor: COLORS.chatBoxBorder,
+    borderRadius: 14,
+    padding: 12,
+    gap: 10,
+  },
+  bubbleBase: {
+    maxWidth: '86%',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+  },
+  bubbleOther: {
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.white,
+    borderColor: COLORS.border,
+  },
+  bubbleSelf: {
+    alignSelf: 'flex-end',
+    backgroundColor: COLORS.selfBubbleBg,
+    borderColor: COLORS.selfBubbleBorder,
+  },
+  bubbleMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 4,
   },
-  sectionCardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+  bubbleSender: {
+    fontSize: 11.5,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
-  timelineStageCount: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
+  bubbleSenderSelf: {
+    color: COLORS.tealDot,
+  },
+  bubbleTime: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+  },
+  bubbleText: {
+    fontSize: 13,
+    lineHeight: 18.5,
+    color: COLORS.textPrimary,
   },
 
-  timelineItemRow: {
+  inputRow: {
+    marginTop: 12,
     flexDirection: 'row',
-    alignItems: 'stretch',
-  },
-  timelineLastRow: {
     alignItems: 'center',
+    gap: 10,
   },
-  timelineLeftCol: {
-    width: 36,
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  doneCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: COLORS.circleSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  doneCircleIcon: {
-    width: 14,
-    height: 14,
-    tintColor: COLORS.tealDot,
-  },
-  connectorShort: {
+  messageInput: {
     flex: 1,
-    width: 1.5,
-    backgroundColor: COLORS.lineGray,
-    marginVertical: 4,
-    minHeight: 14,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: COLORS.chatBoxBg,
+    borderWidth: 1,
+    borderColor: COLORS.chatBoxBorder,
+    paddingHorizontal: 14,
+    fontSize: 13,
+    color: COLORS.textPrimary,
   },
-  activeOuterRing: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.circleRingSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  activeInnerCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  sendBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: COLORS.navyDeep,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  activeSyncIcon: {
-    width: 13,
-    height: 13,
-    tintColor: COLORS.white,
-  },
-  connectorLong: {
-    flex: 1,
-    width: 1.5,
-    backgroundColor: COLORS.lineGray,
-    marginTop: 4,
-    minHeight: 28,
-  },
-  pendingOuterCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: COLORS.circleSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pendingInnerRing: {
-    width: 13,
-    height: 13,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: COLORS.textMuted,
+  sendBtnGlyph: {
+    fontSize: 15,
+    color: COLORS.white,
   },
 
-  timelineRightCol: {
-    flex: 1,
-    paddingBottom: 14,
-  },
-  doneHeaderText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.tealDot,
-  },
-  doneTitleText: {
-    marginTop: 2,
-    fontSize: 14,
+  deliverableHeading: {
+    fontSize: 15.5,
     fontWeight: '800',
     color: COLORS.textPrimary,
   },
-
-  activeMilestoneBox: {
-    flex: 1,
-    backgroundColor: COLORS.blueBoxBg,
+  deliverableSubheading: {
+    marginTop: 3,
+    fontSize: 12.5,
+    color: COLORS.textSecondary,
+    marginBottom: 12,
+  },
+  deliverableCard: {
+    backgroundColor: COLORS.fileBoxBg,
     borderWidth: 1,
     borderColor: COLORS.blueBoxBorder,
     borderRadius: 14,
-    padding: 13,
-    marginBottom: 14,
-  },
-  activeHeaderText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.blueMid,
-  },
-  activeTitleText: {
-    marginTop: 3,
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    lineHeight: 20,
-  },
-  estimateRow: {
-    marginTop: 8,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  estimateIcon: {
-    width: 13,
-    height: 13,
-    tintColor: COLORS.blueMid,
-  },
-  estimateText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.blueMid,
-  },
-
-  pendingHeaderText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  pendingTitleText: {
-    marginTop: 2,
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-
-  activityCardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    marginBottom: 12,
-  },
-  activityItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     gap: 10,
-    paddingVertical: 6,
   },
-  activityBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    paddingBottom: 12,
-    marginBottom: 8,
+  fileIconSquare: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: COLORS.fileIconBg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  activityDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    marginTop: 6,
+  fileIconGlyph: {
+    fontSize: 18,
   },
-  activityTextCol: {
+  fileTextCol: {
     flex: 1,
   },
-  activityTitle: {
+  fileNameText: {
     fontSize: 13.5,
-    fontWeight: '500',
+    fontWeight: '800',
     color: COLORS.textPrimary,
-    lineHeight: 19,
   },
-  activityTime: {
-    marginTop: 3,
+  fileMetaText: {
+    marginTop: 2,
     fontSize: 11.5,
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
+  },
+  downloadBtn: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+  },
+  downloadBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
 
   bottomBar: {
@@ -768,22 +759,53 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 20 : 14,
   },
-  primaryChatButton: {
-    height: 48,
-    borderRadius: 13,
+  bottomActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  revisionButton: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  revisionButtonText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  approveButton: {
+    flex: 1.25,
+    height: 46,
+    borderRadius: 12,
     backgroundColor: COLORS.navyDeep,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 7,
   },
-  primaryChatIcon: {
+  approveCheckCircle: {
     width: 16,
     height: 16,
-    tintColor: COLORS.white,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  primaryChatText: {
-    fontSize: 14,
+  approveCheckGlyph: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.white,
+    lineHeight: 12,
+  },
+  approveButtonText: {
+    fontSize: 13.5,
     fontWeight: '700',
     color: COLORS.white,
   },

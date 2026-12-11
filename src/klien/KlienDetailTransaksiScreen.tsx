@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   },
 
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 38 : 10,
+    paddingTop: Platform.OS === 'android' ? 54 : 24,
     paddingBottom: 14,
     paddingHorizontal: 16,
     backgroundColor: COLORS.white,

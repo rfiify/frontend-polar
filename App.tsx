@@ -37,25 +37,30 @@ import VerifikasiOTPRegistrasiPerusahaan from './src/perusahaan/VerifikasiOTPReg
 // ===============================
 import DashboardKlien from './src/klien/DashboardKlien';
 import KlienAjukanRevisiScreen from './src/klien/KlienAjukanRevisiScreen';
+import KlienBeriUlasanScreen from './src/klien/KlienBeriUlasanScreen';
+import KlienBuatLaporanScreen from './src/klien/KlienBuatLaporanScreen';
 import KlienChatScreen from './src/klien/KlienChatScreen';
+import KlienDanaDirilisScreen from './src/klien/KlienDanaDirilisScreen';
 import KlienDetailPesananScreen from './src/klien/KlienDetailPesananScreen';
 import KlienDetailProyekScreen from './src/klien/KlienDetailProyekScreen';
 import KlienDetailTalentaScreen from './src/klien/KlienDetailTalentaScreen';
 import KlienDetailTransaksiScreen from './src/klien/KlienDetailTransaksiScreen';
-import KlienGantiMetodePembayaranScreen from './src/klien/KlienGantiMetodePembayaranScreen';
+import KlienEditInformasiScreen from './src/klien/KlienEditInformasiScreen';
+import KlienKonfirmasiPencairanScreen from './src/klien/KlienKonfirmasiPencairanScreen';
 import KlienLaporanScreen from './src/klien/KlienLaporanScreen';
-import KlienNegosiasiKesepakatanScreen from './src/klien/KlienNegosiasiKesepakatanScreen';
 import KlienNotifikasiScreen from './src/klien/KlienNotifikasiScreen';
-import KlienPembayaranEscrowScreen from './src/klien/KlienPembayaranEscrowScreen';
-import KlienPembayaranMidtransScreen from './src/klien/KlienPembayaranMidtransScreen';
 import KlienPenawaranKonfirmasiScreen from './src/klien/KlienPenawaranKonfirmasiScreen';
 import KlienPesananScreen from './src/klien/KlienPesananScreen';
 import KlienProfilScreen from './src/klien/KlienProfilScreen';
 import KlienProyekScreen from './src/klien/KlienProyekScreen';
+import KlienReviewHasilAkhirScreen from './src/klien/KlienReviewHasilAkhirScreen';
 import KlienReviewMilestoneScreen from './src/klien/KlienReviewMilestoneScreen';
+import KlienRevisiTerkirimScreen from './src/klien/KlienRevisiTerkirimScreen';
+import KlienStatusLaporanScreen from './src/klien/KlienStatusLaporanScreen';
 import KlienStatusPembayaranScreen from './src/klien/KlienStatusPembayaranScreen';
 import KlienStatusPesananScreen from './src/klien/KlienStatusPesananScreen';
 import KlienTalentaScreen from './src/klien/KlienTalentaScreen';
+import KlienTambahRekeningScreen from './src/klien/KlienTambahRekeningScreen';
 import LoginKlienScreen from './src/klien/LoginKlienScreen';
 import LupaPasswordKlien from './src/klien/LupaPasswordKlien';
 import PenawaranBerhasilScreen from './src/klien/PenawaranBerhasilScreen';
@@ -64,13 +69,6 @@ import ResetPasswordKlien from './src/klien/ResetPasswordKlien';
 import TawarkanProyekScreen from './src/klien/TawarkanProyekScreen';
 import VerifikasiOTPLupaPasswordKlien from './src/klien/VerifikasiOTPLupaPasswordKlien';
 import VerifikasiOTPRegistrasiKlien from './src/klien/VerifikasiOTPRegistrasiKlien';
-import KlienReviewHasilAkhirScreen from './src/klien/KlienReviewHasilAkhirScreen';
-import KlienKonfirmasiPencairanScreen from './src/klien/KlienKonfirmasiPencairanScreen';
-import KlienDanaDirilisScreen from './src/klien/KlienDanaDirilisScreen';
-import KlienBeriUlasanScreen from './src/klien/KlienBeriUlasanScreen';
-import KlienRevisiTerkirimScreen from './src/klien/KlienRevisiTerkirimScreen';
-import KlienTambahRekeningScreen from './src/klien/KlienTambahRekeningScreen';
-import KlienEditInformasiScreen from './src/klien/KlienEditInformasiScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -276,13 +274,13 @@ export default function App() {
         />
 
         <Stack.Screen
-          name="KlienNotifikasi"
-          component={KlienNotifikasiScreen}
+          name="KlienTambahRekening"
+          component={KlienTambahRekeningScreen}
         />
 
         <Stack.Screen
-          name="KlienNegosiasiKesepakatan"
-          component={KlienNegosiasiKesepakatanScreen}
+          name="KlienNotifikasi"
+          component={KlienNotifikasiScreen}
         />
 
         <Stack.Screen
@@ -313,6 +311,16 @@ export default function App() {
         />
 
         <Stack.Screen
+          name="KlienBuatLaporan"
+          component={KlienBuatLaporanScreen}
+        />
+
+        <Stack.Screen
+          name="KlienStatusLaporan"
+          component={KlienStatusLaporanScreen}
+        />
+
+        <Stack.Screen
           name="KlienReviewMilestone"
           component={KlienReviewMilestoneScreen}
         />
@@ -328,23 +336,8 @@ export default function App() {
         />
 
         <Stack.Screen
-          name="KlienPembayaranEscrow"
-          component={KlienPembayaranEscrowScreen}
-        />
-
-        <Stack.Screen
-          name="KlienPembayaranMidtrans"
-          component={KlienPembayaranMidtransScreen}
-        />
-
-        <Stack.Screen
           name="KlienStatusPembayaran"
           component={KlienStatusPembayaranScreen}
-        />
-
-        <Stack.Screen
-          name="KlienGantiMetodePembayaran"
-          component={KlienGantiMetodePembayaranScreen}
         />
 
         <Stack.Screen
@@ -383,14 +376,9 @@ export default function App() {
         />
 
         <Stack.Screen
-                  name="KlienTambahRekening"
-                  component={KlienTambahRekeningScreen}
-                />
-
-        <Stack.Screen
-                  name="KlienEditInformasi"
-                  component={KlienEditInformasiScreen}
-                />
+          name="KlienEditInformasi"
+          component={KlienEditInformasiScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

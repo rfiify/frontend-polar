@@ -63,25 +63,14 @@ export default function KlienEditInformasiScreen({
 }: Props) {
   const initial = route?.params?.initialData;
 
-  const [fullName, setFullName] = useState<string>(
-    initial?.fullName ?? 'Hendrawan Prasetyo, S.T.',
-  );
+  const [fullName, setFullName] = useState<string>(initial?.fullName ?? '');
   const [businessName, setBusinessName] = useState<string>(
-    initial?.businessName ?? 'UMKM Kopi Krakatau',
+    initial?.businessName ?? '',
   );
-  const [roleTitle, setRoleTitle] = useState<string>(
-    initial?.roleTitle ?? 'Owner',
-  );
-  const [email, setEmail] = useState<string>(
-    initial?.email ?? 'hendrawan@kopikrakatau.id',
-  );
-  const [whatsapp, setWhatsapp] = useState<string>(
-    initial?.whatsapp ?? '+62 812-7389-2101',
-  );
-  const [address, setAddress] = useState<string>(
-    initial?.address ??
-      'Jl. Raden Intan No. 45, Enggal, Kota Bandar Lampung, Lampung 35118',
-  );
+  const [roleTitle, setRoleTitle] = useState<string>(initial?.roleTitle ?? '');
+  const [email, setEmail] = useState<string>(initial?.email ?? '');
+  const [whatsapp, setWhatsapp] = useState<string>(initial?.whatsapp ?? '');
+  const [address, setAddress] = useState<string>(initial?.address ?? '');
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const handleBackOrCancel = () => {
@@ -357,8 +346,8 @@ const s = StyleSheet.create({
   },
 
   topHeader: {
-    paddingTop: Platform.OS === 'android' ? 42 : 12,
-    paddingBottom: 14,
+    paddingTop: Platform.OS === 'android' ? 72 : 34,
+    paddingBottom: 18,
     paddingHorizontal: 16,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
@@ -389,7 +378,7 @@ const s = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 14,
-    paddingTop: 14,
+    paddingTop: 18,
     paddingBottom: 24,
     gap: 14,
   },

@@ -542,7 +542,7 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.bgPage,
   },
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 42 : 12,
+    paddingTop: Platform.OS === 'android' ? 48 : 20,
     paddingBottom: 12,
     paddingHorizontal: 14,
     backgroundColor: '#F3F7FB',

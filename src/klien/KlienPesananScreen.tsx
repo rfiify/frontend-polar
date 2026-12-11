@@ -54,8 +54,8 @@ const ACTIVE_ORDER = {
   assignee: 'Bagus Pratama',
   major: 'D4 TRPL Smt 7 Polinela',
   statusLabel: 'Proses Pengerjaan',
-  stageText: 'Tahapan: Milestone 2 dari 3',
-  stageRightText: 'Sedang dikerjakan',
+  stageText: 'Sedang dikerjakan',
+  stageRightText: '',
   deadlineText: '2 hari lagi',
   ctaLabel: 'Lihat Status',
   ctaRoute: 'KlienStatusPesanan',
@@ -232,9 +232,11 @@ export default function KlienPesananScreen({ navigation }: any) {
                   <Text style={styles.panelStageText}>
                     {ACTIVE_ORDER.stageText}
                   </Text>
-                  <Text style={styles.panelStageRight}>
-                    {ACTIVE_ORDER.stageRightText}
-                  </Text>
+                  {Boolean(ACTIVE_ORDER.stageRightText) && (
+                    <Text style={styles.panelStageRight}>
+                      {ACTIVE_ORDER.stageRightText}
+                    </Text>
+                  )}
                 </View>
                 <View style={styles.deadlineRow}>
                   <Image

@@ -68,7 +68,6 @@ export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
   const params = route?.params || {};
   const projectTitle =
     params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const milestoneLabel = params.milestoneLabel || 'Milestone 2';
   const amountLabel = params.amountLabel || 'Rp 1.500.000';
   const escrowTxId =
     params.escrowTxId || '#ESC-2024-KRAKATAU-02';
@@ -116,7 +115,6 @@ export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
     if (navigation?.navigate) {
       navigation.navigate('KlienBeriUlasan', {
         projectTitle,
-        milestoneLabel,
         amountLabel,
         freelancerName,
         freelancerMajor,
@@ -152,7 +150,6 @@ export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
         <View style={s.headerTitleCol}>
           <Text style={s.topBarTitle}>Review Deliverable</Text>
           <Text numberOfLines={1} style={s.topBarSubtitle}>
-            {milestoneLabel} • {projectTitle}
           </Text>
         </View>
       </View>
@@ -189,7 +186,6 @@ export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
           <Text style={s.heroTitle}>{'Persetujuan Selesai &\nDana Dirilis!'}</Text>
 
           <Text style={s.heroBody}>
-            {milestoneLabel} (
             <Text style={s.heroBodyBold}>{projectTitle}</Text>) telah
             disetujui. Dana komitmen sebesar{' '}
             <Text style={s.heroBodyBold}>{amountLabel}</Text> otomatis dialihkan
@@ -410,8 +406,8 @@ const s = StyleSheet.create({
     backgroundColor: COLORS.bgPage,
   },
   topBar: {
-    paddingTop: Platform.OS === 'android' ? 42 : 12,
-    paddingBottom: 12,
+    paddingTop: Platform.OS === 'android' ? 56 : 24,
+    paddingBottom: 14,
     paddingHorizontal: 14,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,

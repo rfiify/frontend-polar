@@ -1,15 +1,134 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  Image,
+  ImageSourcePropType,
   ScrollView,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Image,
+  View,
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+
+const ASSETS = {
+  clipboardCheck: require('../assets/Mahasiswa/beranda/ic-clipboard-check.png'),
+  search: require('../assets/Mahasiswa/beranda/ic-search.png'),
+  closeCircle: require('../assets/Mahasiswa/beranda/ic-close-circle.png'),
+  verifiedBadge: require('../assets/Mahasiswa/beranda/ic-verified.png'),
+  chevronDown: require('../assets/Mahasiswa/beranda/ic-chevron-down.png'),
+  filterSliders: require('../assets/Mahasiswa/beranda/ic-filter.png'),
+  graduationCap: require('../assets/Mahasiswa/beranda/ic-graduation.png'),
+  bookmark: require('../assets/Mahasiswa/beranda/ic-bookmark.png'),
+  location: require('../assets/Mahasiswa/beranda/location.png'),
+  building: require('../assets/Mahasiswa/beranda/ic-building.png'),
+  wifi: require('../assets/Mahasiswa/beranda/ic-wifi.png'),
+  iotSignal: require('../assets/Mahasiswa/beranda/ic-iot.png'),
+  arrowRight: require('../assets/Mahasiswa/beranda/arrow-right.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
+type LowonganItem = {
+  id: string;
+  badgePrimary: string;
+  badgePrimaryIcon?: ImageSourcePropType;
+  badgeSecondary: string;
+  avatarCode: string;
+  avatarBg: string;
+  avatarTextColor: string;
+  title: string;
+  company: string;
+  location: string;
+  locationIconType: 'pin' | 'building' | 'wifi' | 'iot';
+  skills: string[];
+  metaFooter: string;
+  isBookmarked?: boolean;
+};
+
+type FilterKey = 'Semua' | 'Bandar Lampung' | 'Magang/PKL';
+
+const INITIAL_LOWONGAN: LowonganItem[] = [
+  {
+    id: 'telkom-fe',
+    badgePrimary: 'Mitra Resmi Polinela',
+    badgePrimaryIcon: ASSETS.graduationCap,
+    badgeSecondary: 'Magang / Full-time',
+    avatarCode: 'TI',
+    avatarBg: '#0F2942',
+    avatarTextColor: '#FFFFFF',
+    title: 'Frontend Web Developer Intern',
+    company: 'PT Telkom Indonesia (Persero) Tbk • Witel Lampung',
+    location: 'Bandar Lampung (Hybrid)',
+    locationIconType: 'pin',
+    skills: ['React.js', 'Tailwind CSS', 'REST API'],
+    metaFooter: 'Dibutuhkan 2 Mahasiswa • 2 hari lalu',
+    isBookmarked: true,
+  },
+  {
+    id: 'agrotech-uiux',
+    badgePrimary: 'Part-time',
+    badgePrimaryIcon: ASSETS.building,
+    badgeSecondary: 'Prioritas Desain Komunikasi / MI',
+    avatarCode: 'AT',
+    avatarBg: '#27678D',
+    avatarTextColor: '#FFFFFF',
+    title: 'UI/UX Designer Junior',
+    company: 'CV Agro Tech Nusantara • Natar, Lampung Selatan',
+    location: 'On-site (Workshop Natar)',
+    locationIconType: 'building',
+    skills: ['Figma', 'Design System', 'Wireframing', 'User Research'],
+    metaFooter: 'Batas 30 Okt 2024 • Hari ini',
+    isBookmarked: false,
+  },
+  {
+    id: 'bsi-admin',
+    badgePrimary: 'Mitra BUMN',
+    badgePrimaryIcon: ASSETS.building,
+    badgeSecondary: 'Kontrak 6 Bulan',
+    avatarCode: 'BSI',
+    avatarBg: '#0D3B3E',
+    avatarTextColor: '#FFFFFF',
+    title: 'Staff Administrasi Digital & Data',
+    company: 'Bank Syariah Indonesia (BSI) KC Lampung Diponegoro',
+    location: 'Bandar Lampung (On-site)',
+    locationIconType: 'pin',
+    skills: ['MS Excel Lanjutan', 'Pengarsipan Digital', 'Ketelitian Data'],
+    metaFooter: 'Dibutuhkan 3 Mahasiswa • 3 hari lalu',
+    isBookmarked: false,
+  },
+  {
+    id: 'nusantara-qa',
+    badgePrimary: 'Full Remote',
+    badgePrimaryIcon: ASSETS.wifi,
+    badgeSecondary: 'Terbuka Semester 5 & 7',
+    avatarCode: 'NL',
+    avatarBg: '#A4D4F2',
+    avatarTextColor: '#0F2942',
+    title: 'Junior QA Tester (Manual & Auto)',
+    company: 'Nusantara Labs Techindo',
+    location: 'Kerja Fleksibel dari Rumah / Kampus',
+    locationIconType: 'wifi',
+    skills: ['Test Case', 'Postman', 'Bug Reporting', 'Git'],
+    metaFooter: '1 minggu lalu',
+    isBookmarked: false,
+  },
+  {
+    id: 'sinergi-iot',
+    badgePrimary: 'Proyek Riset Magang',
+    badgePrimaryIcon: ASSETS.iotSignal,
+    badgeSecondary: 'Pertanian / TRPL',
+    avatarCode: 'SA',
+    avatarBg: '#0B243B',
+    avatarTextColor: '#FFFFFF',
+    title: 'IoT & Smart Farming Assistant',
+    company: 'PT Sinergi Agro Digital Lampung • Branti, Lampung Selatan',
+    location: 'Greenhouse Lab & Remote Monitoring',
+    locationIconType: 'iot',
+    skills: ['Sensor IoT', 'Arduino/ESP32', 'Python Dasar', 'Pertanian Modern'],
+    metaFooter: 'Fleksibel Kuliah • 5 hari lalu',
+    isBookmarked: false,
+  },
+];
 
 type Props = {
   navigation?: any;
@@ -17,137 +136,351 @@ type Props = {
 
 export default function BerandaMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
-  const [activeFilter, setActiveFilter] = useState('Semua');
+  const [selectedCategory, setSelectedCategory] = useState<FilterKey>('Semua');
+  const [sortOrder, setSortOrder] = useState<'Terbaru' | 'Terlama'>('Terbaru');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Beranda');
+  const [jobs, setJobs] = useState<LowonganItem[]>(INITIAL_LOWONGAN);
+
+  const activeFilterCount = selectedCategory !== 'Semua' ? 2 : 1;
+
+  const filteredJobs = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const safeJobs = Array.isArray(jobs) ? jobs : [];
+
+    const list = safeJobs.filter(item => {
+      if (!item) return false;
+
+      const safeSkills = Array.isArray(item.skills) ? item.skills : [];
+      const matchesQuery =
+        !q ||
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.company || '').toLowerCase().includes(q) ||
+        safeSkills.some(s => String(s || '').toLowerCase().includes(q));
+
+      if (!matchesQuery) {
+        return false;
+      }
+
+      if (selectedCategory === 'Bandar Lampung') {
+        return (item.location || '').toLowerCase().includes('bandar lampung');
+      }
+
+      if (selectedCategory === 'Magang/PKL') {
+        const combined =
+          `${item.badgePrimary || ''} ${item.badgeSecondary || ''} ${item.title || ''}`.toLowerCase();
+        return (
+          combined.includes('magang') ||
+          combined.includes('pkl') ||
+          combined.includes('intern')
+        );
+      }
+
+      return true;
+    });
+
+    return sortOrder === 'Terbaru' ? list : [...list].reverse();
+  }, [jobs, search, selectedCategory, sortOrder]);
+
+  const toggleBookmark = (id: string) => {
+    setJobs(prev =>
+      prev.map(job =>
+        job.id === id ? { ...job, isBookmarked: !job.isBookmarked } : job,
+      ),
+    );
+  };
+
+  const renderLocationIcon = (type: LowonganItem['locationIconType']) => {
+    const iconMap: Record<LowonganItem['locationIconType'], ImageSourcePropType> = {
+      pin: ASSETS.location,
+      building: ASSETS.building,
+      wifi: ASSETS.wifi,
+      iot: ASSETS.iotSignal,
+    };
+
+    return (
+      <Image
+        source={iconMap[type]}
+        style={styles.locationIcon}
+        resizeMode="contain"
+      />
+    );
+  };
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <HeaderMahasiswa navigation={navigation} />
+      <HeaderMahasiswa navigation={navigation} subtitle="Lowongan" />
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Hero Title */}
         <Text style={styles.pageTitle}>Lowongan Kerja</Text>
         <Text style={styles.pageSubtitle}>
-          Temukan peluang magang & kerja yang sesuai minat bakatmu
+          Temukan peluang magang & kerja yang sesuai kemampuanmu
         </Text>
 
-        {/* Status Lamaran Saya */}
+        {/* Status Lamaran Saya Banner */}
         <TouchableOpacity
           style={styles.statusBanner}
+          activeOpacity={0.85}
           onPress={() => navigation?.navigate('StatusLamaranMahasiswa')}>
           <View style={styles.statusIconBox}>
-            <Text style={styles.statusIconText}>✓</Text>
+            <Image
+              source={ASSETS.clipboardCheck}
+              style={styles.statusIconImage}
+              resizeMode="contain"
+            />
           </View>
+
           <View style={styles.statusInfo}>
             <View style={styles.statusTitleRow}>
               <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
               <View style={styles.activePill}>
-                <Text style={styles.activePillText}>• Aktif</Text>
+                <Text style={styles.activePillText}>4 Aktif</Text>
               </View>
             </View>
-            <Text style={styles.statusDesc}>3 Dalam Review / 10 total</Text>
+            <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
           </View>
-          <Text style={styles.chevron}>›</Text>
+
+          <Image
+            source={ASSETS.arrowRight}
+            style={styles.bannerArrowIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
-        {/* Search Input */}
+        {/* Search Box */}
         <View style={styles.searchBox}>
+          <Image
+            source={ASSETS.search}
+            style={styles.searchIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
-            placeholder="Cari posisi, nama perusahaan..."
-            placeholderTextColor="#94A3B8"
+            placeholder="Cari posisi atau nama perusahaan..."
+            placeholderTextColor="#7C8B99"
             value={search}
             onChangeText={setSearch}
           />
+          {search.length > 0 && (
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => setSearch('')}
+              style={styles.clearSearchBtn}>
+              <Image
+                source={ASSETS.closeCircle}
+                style={styles.clearSearchIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          )}
         </View>
 
-        {/* Filter Chips */}
-        <View style={styles.filterRow}>
-          <TouchableOpacity
-            style={[styles.chip, activeFilter === 'Semua' && styles.chipActive]}
-            onPress={() => setActiveFilter('Semua')}>
-            <Text
-              style={[
-                styles.chipText,
-                activeFilter === 'Semua' && styles.chipTextActive,
-              ]}>
-              Semua (25)
+        {/* Verified Summary & Sort Row */}
+        <View style={styles.summaryRow}>
+          <View style={styles.summaryLeft}>
+            <Image
+              source={ASSETS.verifiedBadge}
+              style={styles.verifiedIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.summaryText}>
+              Menampilkan <Text style={styles.summaryBold}>18 Lowongan</Text>{' '}
+              Terverifikasi
             </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.sortButton}
+            activeOpacity={0.8}
+            onPress={() =>
+              setSortOrder(prev => (prev === 'Terbaru' ? 'Terlama' : 'Terbaru'))
+            }>
+            <Text style={styles.sortText}>{sortOrder}</Text>
+            <Image
+              source={ASSETS.chevronDown}
+              style={styles.chevronDownIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
+        </View>
+
+        {/* Filter Chips Row */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}>
+          <TouchableOpacity
+            style={styles.filterButton}
+            activeOpacity={0.85}
+            onPress={() => setSelectedCategory('Semua')}>
+            <Image
+              source={ASSETS.filterSliders}
+              style={styles.filterSlidersIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.filterButtonText}>Filter</Text>
+            <View style={styles.filterCountBadge}>
+              <Text style={styles.filterCountText}>{activeFilterCount}</Text>
+            </View>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={[
               styles.chip,
-              activeFilter === 'Lampung' && styles.chipActive,
+              selectedCategory === 'Semua' && styles.chipActive,
             ]}
-            onPress={() => setActiveFilter('Lampung')}>
+            activeOpacity={0.85}
+            onPress={() => setSelectedCategory('Semua')}>
             <Text
               style={[
                 styles.chipText,
-                activeFilter === 'Lampung' && styles.chipTextActive,
+                selectedCategory === 'Semua' && styles.chipTextActive,
               ]}>
-              Bandar Lampung ×
+              Semua (24)
             </Text>
           </TouchableOpacity>
-        </View>
 
-        {/* Card Lowongan Contoh */}
-        <View style={styles.card}>
-          <View style={styles.badgeRow}>
-            <View style={styles.tagBlue}>
-              <Text style={styles.tagBlueText}>Magang / Internship</Text>
-            </View>
-            <View style={styles.tagGray}>
-              <Text style={styles.tagGrayText}>Magang / Full-time</Text>
-            </View>
-          </View>
+          <TouchableOpacity
+            style={[
+              styles.chip,
+              styles.locationChip,
+              selectedCategory === 'Bandar Lampung' && styles.chipActive,
+            ]}
+            activeOpacity={0.85}
+            onPress={() =>
+              setSelectedCategory(prev =>
+                prev === 'Bandar Lampung' ? 'Semua' : 'Bandar Lampung',
+              )
+            }>
+            <Text
+              style={[
+                styles.chipText,
+                styles.locationChipText,
+                selectedCategory === 'Bandar Lampung' && styles.chipTextActive,
+              ]}>
+              Bandar Lampung
+            </Text>
+          </TouchableOpacity>
 
-          <View style={styles.jobHeader}>
-            <View style={styles.companyAvatar}>
-              <Text style={styles.companyAvatarText}>TI</Text>
+          <TouchableOpacity
+            style={[
+              styles.chip,
+              selectedCategory === 'Magang/PKL' && styles.chipActive,
+            ]}
+            activeOpacity={0.85}
+            onPress={() =>
+              setSelectedCategory(prev =>
+                prev === 'Magang/PKL' ? 'Semua' : 'Magang/PKL',
+              )
+            }>
+            <Text
+              style={[
+                styles.chipText,
+                selectedCategory === 'Magang/PKL' && styles.chipTextActive,
+              ]}>
+              Magang/PKL
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+
+        {/* Job Cards */}
+        {filteredJobs.map(item => (
+          <View key={item.id} style={styles.card}>
+            <View style={styles.badgeRow}>
+              <View style={styles.leftBadgesGroup}>
+                <View style={styles.tagBlue}>
+                  {item.badgePrimaryIcon && (
+                    <Image
+                      source={item.badgePrimaryIcon}
+                      style={styles.tagBlueIcon}
+                      resizeMode="contain"
+                    />
+                  )}
+                  <Text style={styles.tagBlueText}>{item.badgePrimary}</Text>
+                </View>
+
+                <View style={styles.tagGray}>
+                  <Text style={styles.tagGrayText}>{item.badgeSecondary}</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.bookmarkBtn}
+                activeOpacity={0.75}
+                onPress={() => toggleBookmark(item.id)}>
+                <Image
+                  source={ASSETS.bookmark}
+                  style={[
+                    styles.bookmarkIcon,
+                    item.isBookmarked && styles.bookmarkIconActive,
+                  ]}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
-            <View style={styles.jobMeta}>
-              <Text style={styles.jobTitle}>Frontend Web Developer Intern</Text>
-              <Text style={styles.companyName}>
-                PT Telkom Indonesia (Persero) Tbk • Hybrid/...
+
+            <View style={styles.jobHeader}>
+              <View
+                style={[styles.companyAvatar, { backgroundColor: item.avatarBg }]}>
+                <Text
+                  style={[
+                    styles.companyAvatarText,
+                    { color: item.avatarTextColor },
+                  ]}>
+                  {item.avatarCode}
+                </Text>
+              </View>
+
+              <View style={styles.jobMeta}>
+                <Text numberOfLines={1} style={styles.jobTitle}>
+                  {item.title}
+                </Text>
+                <Text numberOfLines={1} style={styles.companyName}>
+                  {item.company}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.locationRow}>
+              {renderLocationIcon(item.locationIconType)}
+              <Text numberOfLines={1} style={styles.locationText}>
+                {item.location}
               </Text>
             </View>
-          </View>
 
-          <View style={styles.locationRow}>
-            <Image
-              source={require('../assets/Mahasiswa/location.png')}
-              style={styles.locationIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.locationText}>Bandar Lampung (Hybrid)</Text>
-          </View>
-
-          <View style={styles.skillsRow}>
-            {['Desain UI', 'Tailwind CSS', 'REST API', 'Konversi 20 SKS'].map(
-              skill => (
+            <View style={styles.skillsRow}>
+              {(Array.isArray(item.skills) ? item.skills : []).map(skill => (
                 <View key={skill} style={styles.skillPill}>
                   <Text style={styles.skillPillText}>{skill}</Text>
                 </View>
-              ),
-            )}
-          </View>
+              ))}
+            </View>
 
-          <View style={styles.cardFooter}>
-            <Text style={styles.postedText}>Dibuka 2 Hari Lalu • 16 pelamar</Text>
-            <TouchableOpacity
-              style={styles.detailBtn}
-              onPress={() => navigation?.navigate('DetailLowonganMahasiswa')}>
-              <Text style={styles.detailBtnText}>Lihat Detail →</Text>
-            </TouchableOpacity>
+            <View style={styles.cardFooter}>
+              <Text style={styles.postedText}>{item.metaFooter}</Text>
+              <TouchableOpacity
+                style={styles.detailBtn}
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation?.navigate('DetailLowonganMahasiswa', {
+                    jobId: item.id,
+                    job: item,
+                  })
+                }>
+                <Text style={styles.detailBtnText}>Lihat Detail</Text>
+                <Image
+                  source={ASSETS.arrowRight}
+                  style={styles.detailBtnArrowIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        ))}
       </ScrollView>
 
-      {/* Navbar Bawah */}
       <NavbarMahasiswa
         activeTab={activeTab}
         onSelectTab={tab => {
@@ -167,44 +500,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
+  scrollView: {
+    flex: 1,
+  },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 32,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 28,
   },
   pageTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 22,
-    color: '#0F172A',
+    fontSize: 23,
+    fontWeight: '800',
+    color: '#0B2545',
+    letterSpacing: -0.3,
   },
   pageSubtitle: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: 13.5,
+    color: '#5A6B7C',
     marginTop: 4,
     marginBottom: 14,
+    lineHeight: 19,
   },
   statusBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
+    backgroundColor: '#EDF5FC',
+    borderRadius: 16,
+    padding: 13,
+    marginBottom: 13,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#DCEBFA',
   },
   statusIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: '#0F2942',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  statusIconText: {
-    color: '#FFFFFF',
-    fontFamily: 'Inter-Bold',
+  statusIconImage: {
+    width: 22,
+    height: 22,
+    tintColor: '#FFFFFF',
   },
   statusInfo: {
     flex: 1,
@@ -212,194 +551,332 @@ const styles = StyleSheet.create({
   statusTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   statusTitle: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 13,
-    color: '#0F172A',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F2942',
   },
   activePill: {
-    backgroundColor: '#DBEAFE',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    backgroundColor: '#D6EAFC',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
   },
   activePillText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 10,
-    color: '#1D4ED8',
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#1A6291',
   },
   statusDesc: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
-    color: '#475569',
-    marginTop: 2,
+    fontSize: 12.5,
+    color: '#4F6272',
+    marginTop: 3,
   },
-  chevron: {
-    fontSize: 20,
-    color: '#64748B',
+  bannerArrowIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#1A6291',
+    marginLeft: 8,
   },
   searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
+    borderColor: '#E5ECF2',
+    paddingHorizontal: 14,
+    height: 48,
     marginBottom: 12,
   },
+  searchIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#7C8B99',
+    marginRight: 10,
+  },
   searchInput: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 13,
+    flex: 1,
+    fontSize: 13.5,
     color: '#0F172A',
-    height: 42,
+    paddingVertical: 0,
+  },
+  clearSearchBtn: {
+    padding: 4,
+    marginLeft: 6,
+  },
+  clearSearchIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#7C8B99',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  summaryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  verifiedIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#1E6F9F',
+  },
+  summaryText: {
+    fontSize: 13,
+    color: '#5A6B7C',
+  },
+  summaryBold: {
+    fontWeight: '700',
+    color: '#0F2942',
+  },
+  sortButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  sortText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1E6F9F',
+  },
+  chevronDownIcon: {
+    width: 14,
+    height: 14,
+    tintColor: '#1E6F9F',
   },
   filterRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+    paddingBottom: 4,
     marginBottom: 14,
   },
+  filterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    gap: 7,
+  },
+  filterSlidersIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#0F2942',
+  },
+  filterButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F2942',
+  },
+  filterCountBadge: {
+    backgroundColor: '#0F2942',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterCountText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#E2E8F0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   chipActive: {
     backgroundColor: '#0F2942',
+    borderColor: '#0F2942',
+  },
+  locationChip: {
+    backgroundColor: '#E8F2FA',
+    borderColor: '#D6E7F5',
   },
   chipText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '600',
     color: '#334155',
+  },
+  locationChipText: {
+    color: '#1A6291',
   },
   chipTextActive: {
     color: '#FFFFFF',
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 12,
+    borderColor: '#E8EEF3',
+    marginBottom: 14,
   },
   badgeRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 12,
+  },
+  leftBadgesGroup: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
   },
   tagBlue: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E6F1FA',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    gap: 5,
+  },
+  tagBlueIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#1B689B',
   },
   tagBlueText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11,
-    color: '#1D4ED8',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1B689B',
   },
   tagGray: {
     backgroundColor: '#F1F5F9',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   tagGrayText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#475569',
+  },
+  bookmarkBtn: {
+    padding: 4,
+  },
+  bookmarkIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#64748B',
+  },
+  bookmarkIconActive: {
+    tintColor: '#0F2942',
   },
   jobHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 8,
+    gap: 12,
+    marginBottom: 10,
   },
   companyAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#0F2942',
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   companyAvatarText: {
-    fontFamily: 'Inter-Bold',
-    color: '#FFFFFF',
-    fontSize: 14,
+    fontWeight: '800',
+    fontSize: 16,
   },
   jobMeta: {
     flex: 1,
   },
   jobTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
   },
   companyName: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
   },
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-    marginBottom: 10,
+    gap: 7,
+    marginBottom: 12,
   },
   locationIcon: {
-    width: 14,
-    height: 14,
-    tintColor: '#64748B',
+    width: 15,
+    height: 15,
+    tintColor: '#4E6579',
   },
   locationText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13,
     color: '#475569',
+    flex: 1,
   },
   skillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 14,
   },
   skillPill: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    backgroundColor: '#F2F5F8',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
   skillPillText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '600',
     color: '#334155',
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-    paddingTop: 10,
+    paddingTop: 6,
+    gap: 10,
   },
   postedText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
+    flex: 1,
   },
   detailBtn: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E7F2FB',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
   detailBtnText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#1D4ED8',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1A6291',
+  },
+  detailBtnArrowIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#1A6291',
   },
 });

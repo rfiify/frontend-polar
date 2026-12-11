@@ -1,16 +1,31 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
   ImageSourcePropType,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+const ASSETS = {
+  backArrow: require('../assets/mahasiswa/lamaranmahasiswa/ic-back.png'),
+  logoTelkom: require('../assets/kandidat/avatar-telkom.png'),
+  logoBankLampung: require('../assets/kandidat/avatar-bank-lampung.png'),
+  logoDigitalMedia: require('../assets/kandidat/avatar-digital-media.png'),
+  logoNusantaraAgro: require('../assets/kandidat/avatar-nusantara-agro.png'),
+  statusHourglass: require('../assets/kandidat/ic-status-hourglass.png'),
+  statusEye: require('../assets/kandidat/ic-status-eye.png'),
+  statusRejected: require('../assets/kandidat/ic-status-rejected.png'),
+  statusClosed: require('../assets/kandidat/ic-status-closed.png'),
+  arrowRightWhite: require('../assets/kandidat/ic-arrow-right-white.png'),
+  bulbIdea: require('../assets/kandidat/ic-bulb.png'),
+  shieldVerified: require('../assets/kandidat/ic-shield-verified.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -26,7 +41,7 @@ type ApplicationItem = {
   locationMode: string;
   logoSource: ImageSourcePropType;
   statusType: 'terkirim' | 'dibaca' | 'ditolak_red' | 'ditolak_closed';
-  statusIcon: string;
+  statusIcon: ImageSourcePropType;
   statusHeader: string;
   statusDate: string;
   statusDesc: string;
@@ -40,9 +55,9 @@ const APPLICATION_LIST: ApplicationItem[] = [
     jobTitle: 'Frontend Web Developer Intern',
     companyName: 'PT Telkom Indonesia (Persero) Tbk',
     locationMode: 'Witel Lampung • Hybrid (On-Site & Remote)',
-    logoSource: require('../assets/kandidat/avatar-telkom.png'),
+    logoSource: ASSETS.logoTelkom,
     statusType: 'terkirim',
-    statusIcon: '⏳',
+    statusIcon: ASSETS.statusHourglass,
     statusHeader: 'Terkirim •',
     statusDate: 'Hari ini, 28 Okt 2024',
     statusDesc:
@@ -55,13 +70,13 @@ const APPLICATION_LIST: ApplicationItem[] = [
     jobTitle: 'UI/UX Designer Intern',
     companyName: 'PT Bank Lampung (Persero)',
     locationMode: 'Kantor Pusat Teluk Betung • On-Site',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
+    logoSource: ASSETS.logoBankLampung,
     statusType: 'dibaca',
-    statusIcon: '👁',
+    statusIcon: ASSETS.statusEye,
     statusHeader: 'Dibaca oleh HRD •',
     statusDate: '24 Okt 2024 (4 hari lalu)',
     statusDesc:
-      'Sedang dalam tahap seleksi berkas portofolio\nFigma & design system Polinela.',
+      'Sedang dalam tahap seleksi berkas portofolio Figma & design system Polinela.',
     actionButtonType: 'detail_primary',
   },
   {
@@ -70,9 +85,9 @@ const APPLICATION_LIST: ApplicationItem[] = [
     jobTitle: 'Mobile App Developer (Flutter)',
     companyName: 'CV Digital Media Lampung',
     locationMode: 'Kedaton, Bandar Lampung • Remote',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
+    logoSource: ASSETS.logoDigitalMedia,
     statusType: 'ditolak_red',
-    statusIcon: '⊗',
+    statusIcon: ASSETS.statusRejected,
     statusHeader: 'Belum Sesuai (Ditolak) •',
     statusDate: '15 Okt 2024',
     statusDesc:
@@ -85,9 +100,9 @@ const APPLICATION_LIST: ApplicationItem[] = [
     jobTitle: 'Fullstack Web Intern (Laravel & V',
     companyName: 'PT Nusantara Agro Industri',
     locationMode: 'Natar, Lampung Selatan • On-Site',
-    logoSource: require('../assets/kandidat/profile-rayhan.png'),
+    logoSource: ASSETS.logoNusantaraAgro,
     statusType: 'ditolak_closed',
-    statusIcon: '🗑',
+    statusIcon: ASSETS.statusClosed,
     statusHeader: 'Ditolak • Perekrutan Ditutup •',
     statusDate: '02 Okt 2024',
     statusDesc:
@@ -99,42 +114,47 @@ const APPLICATION_LIST: ApplicationItem[] = [
 export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
   const [selectedTab, setSelectedTab] = useState<FilterTabKey>('Semua');
 
-  const filteredApplications = APPLICATION_LIST.filter(item => {
-    if (selectedTab === 'Semua') return true;
-    return item.filterGroup === selectedTab;
-  });
+  const filteredApplications = useMemo(() => {
+    const list = Array.isArray(APPLICATION_LIST) ? APPLICATION_LIST : [];
+    if (selectedTab === 'Semua') return list;
+    return list.filter(item => item.filterGroup === selectedTab);
+  }, [selectedTab]);
 
   const getStatusBoxStyles = (type: ApplicationItem['statusType']) => {
     switch (type) {
       case 'terkirim':
         return {
-          boxBg: '#E8F3FC',
-          iconCircleBg: '#D0E7FA',
-          headerColor: '#1D4E6E',
-          dateColor: '#286184',
-          descColor: '#286184',
+          boxBg: '#E4F1FC',
+          iconCircleBg: '#C8E3FA',
+          iconTint: '#1D5C85',
+          headerColor: '#1B567C',
+          dateColor: '#3B6A88',
+          descColor: '#2A5572',
         };
       case 'dibaca':
         return {
-          boxBg: '#E6F7F5',
-          iconCircleBg: '#CCFBF1',
+          boxBg: '#E2F6F4',
+          iconCircleBg: '#BBECE8',
+          iconTint: '#0F766E',
           headerColor: '#0F766E',
-          dateColor: '#115E59',
-          descColor: '#115E59',
+          dateColor: '#1E6B64',
+          descColor: '#245E59',
         };
       case 'ditolak_red':
         return {
-          boxBg: '#FEEFEF',
-          iconCircleBg: '#FEE2E2',
-          headerColor: '#DC2626',
-          dateColor: '#7F1D1D',
-          descColor: '#7F1D1D',
+          boxBg: '#FDECEC',
+          iconCircleBg: '#FAD4D4',
+          iconTint: '#DC2626',
+          headerColor: '#D62828',
+          dateColor: '#6B3A3A',
+          descColor: '#5B3A3A',
         };
       case 'ditolak_closed':
       default:
         return {
-          boxBg: '#F1F5F9',
-          iconCircleBg: '#E2E8F0',
+          boxBg: '#E8F0F8',
+          iconCircleBg: '#D4E2F0',
+          iconTint: '#475569',
           headerColor: '#334155',
           dateColor: '#64748B',
           descColor: '#475569',
@@ -152,13 +172,17 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Lamaran Terkirim</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         {/* Sub-info Mahasiswa + Badge 4 Terdata */}
@@ -178,8 +202,8 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
         {/* Judul & Deskripsi Halaman */}
         <Text style={styles.pageTitle}>Lamaran Saya</Text>
         <Text style={styles.pageSubtitle}>
-          Pantau progres review berkas, status verifikasi akademik, dan{'\n'}
-          respon HRD secara real-time.
+          Pantau progres review berkas, status verifikasi akademik, dan respon
+          HRD secara real-time.
         </Text>
 
         {/* Segmented Filter Tabs */}
@@ -255,7 +279,11 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
                     styles.statusIconCircle,
                     { backgroundColor: theme.iconCircleBg },
                   ]}>
-                  <Text style={styles.statusIconText}>{item.statusIcon}</Text>
+                  <Image
+                    source={item.statusIcon}
+                    style={[styles.statusIconImage, { tintColor: theme.iconTint }]}
+                    resizeMode="contain"
+                  />
                 </View>
 
                 <View style={styles.statusTextCol}>
@@ -296,9 +324,12 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
                       application: item,
                     })
                   }>
-                  <Text style={styles.primaryDetailBtnText}>
-                    Detail Lamaran →
-                  </Text>
+                  <Text style={styles.primaryDetailBtnText}>Detail Lamaran</Text>
+                  <Image
+                    source={ASSETS.arrowRightWhite}
+                    style={styles.primaryDetailArrowIcon}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               )}
 
@@ -312,7 +343,11 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
                       'Menampilkan catatan evaluasi kualifikasi dan rekomendasi lowongan serupa di POLAR Hub.',
                     )
                   }>
-                  <Text style={styles.outlineEvalIcon}>💡</Text>
+                  <Image
+                    source={ASSETS.bulbIdea}
+                    style={styles.outlineEvalIcon}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.outlineEvalBtnText}>
                     Lihat Evaluasi & Rekomendasi
                   </Text>
@@ -324,7 +359,11 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
 
         {/* Footer Security Badge */}
         <View style={styles.footerShieldRow}>
-          <Text style={styles.footerShieldIcon}>🛡</Text>
+          <Image
+            source={ASSETS.shieldVerified}
+            style={styles.footerShieldIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.footerShieldText}>POLAR Career Shield</Text>
         </View>
       </ScrollView>
@@ -335,33 +374,39 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
+  },
+  scrollView: {
+    flex: 1,
   },
 
   // TOP BAR
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#E8EFF6',
     gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
   },
 
@@ -380,43 +425,43 @@ const styles = StyleSheet.create({
   studentInfoLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   tealDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#0D9488',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#148F77',
   },
   studentIdentityText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
-    color: '#286184',
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1E658E',
     letterSpacing: 0.3,
   },
   countBadge: {
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
   },
   countBadgeText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
-    color: '#1D4E6E',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1E658E',
   },
 
   pageTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 24,
-    color: '#0F172A',
+    fontSize: 25,
+    fontWeight: '800',
+    color: '#0B2545',
     marginBottom: 6,
+    letterSpacing: -0.3,
   },
   pageSubtitle: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
-    color: '#475569',
-    lineHeight: 18.5,
+    fontSize: 13.5,
+    color: '#526375',
+    lineHeight: 20,
     marginBottom: 16,
   },
 
@@ -424,49 +469,49 @@ const styles = StyleSheet.create({
   filterTabsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FC',
-    borderRadius: 14,
+    backgroundColor: '#EAF3FB',
+    borderRadius: 16,
     padding: 5,
     marginBottom: 16,
-    gap: 4,
+    gap: 6,
   },
   filterPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    borderRadius: 12,
   },
   filterPillActive: {
-    backgroundColor: '#05263B',
+    backgroundColor: '#07273C',
   },
   filterPillText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#475569',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#4B5D6E',
   },
   filterPillTextActive: {
-    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   // APPLICATION CARD
   applicationCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 18,
+    padding: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 14,
   },
   cardTopRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 13,
   },
   logoWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -482,95 +527,101 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   jobTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 16,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 2,
   },
   companyName: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
-    color: '#475569',
+    fontSize: 12.5,
+    color: '#5A6B7C',
     marginBottom: 3,
   },
   locationModeText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1E658E',
   },
 
   // STATUS BOX
   statusBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    gap: 10,
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 13,
+    gap: 11,
   },
   statusIconCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  statusIconText: {
-    fontSize: 12,
+  statusIconImage: {
+    width: 15,
+    height: 15,
   },
   statusTextCol: {
     flex: 1,
   },
   statusTitleLine: {
-    marginBottom: 3,
-    lineHeight: 16,
+    marginBottom: 4,
+    lineHeight: 18,
   },
   statusHeaderBold: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
+    fontWeight: '800',
   },
   statusDateText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '500',
   },
   statusDescText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
-    lineHeight: 17,
+    fontSize: 12.5,
+    lineHeight: 18.5,
   },
 
   // CARD ACTION BUTTONS
   primaryDetailBtn: {
-    backgroundColor: '#05263B',
-    borderRadius: 10,
-    paddingVertical: 12,
+    flexDirection: 'row',
+    backgroundColor: '#07273C',
+    borderRadius: 12,
+    paddingVertical: 13,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
   primaryDetailBtnText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#FFFFFF',
+  },
+  primaryDetailArrowIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#FFFFFF',
   },
   outlineEvalBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    paddingVertical: 11,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    gap: 6,
+    backgroundColor: '#E8F2FC',
+    borderRadius: 12,
+    paddingVertical: 12,
+    gap: 8,
   },
   outlineEvalIcon: {
-    fontSize: 13,
+    width: 16,
+    height: 16,
+    tintColor: '#1E658E',
   },
   outlineEvalBtnText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
-    color: '#0F2942',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E658E',
   },
 
   // FOOTER
@@ -578,16 +629,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 18,
-    gap: 6,
+    marginTop: 16,
+    gap: 7,
   },
   footerShieldIcon: {
-    fontSize: 13,
-    color: '#286184',
+    width: 16,
+    height: 16,
+    tintColor: '#1E658E',
   },
   footerShieldText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#64748B',
   },
 });

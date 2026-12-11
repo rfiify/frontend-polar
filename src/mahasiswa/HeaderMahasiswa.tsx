@@ -1,39 +1,81 @@
 import React from 'react';
 import {
-  View,
-  Text,
   Image,
-  TouchableOpacity,
-  StyleSheet,
+  ImageSourcePropType,
   Platform,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+const ASSETS: Record<string, ImageSourcePropType> = {
+  logoPolar: require('../assets/Mahasiswa/header/logo-polar.png'),
+  bell: require('../assets/Mahasiswa/header/ic-bell.png'),
+};
+
+const ROUTE_SUBTITLES: Record<string, string> = {
+  BerandaMahasiswa: 'Beranda',
+  DashboardMahasiswa: 'Beranda',
+  HomeMahasiswa: 'Beranda',
+  LowonganMahasiswa: 'Lowongan',
+  ProyekMahasiswa: 'Proyek Saya',
+  LamaranMahasiswa: 'Lamaran',
+  ChatMahasiswa: 'Pesan',
+  ProfilMahasiswa: 'Profil',
+  NotifikasiMahasiswa: 'Notifikasi',
+};
 
 type HeaderProps = {
   navigation?: any;
   subtitle?: string;
+  activeRoute?: string;
   hasUnreadNotification?: boolean;
 };
 
+function resolveSubtitle(
+  navigation?: any,
+  subtitle?: string,
+  activeRoute?: string,
+): string {
+  if (subtitle && subtitle.trim().length > 0) {
+    return subtitle;
+  }
+
+  const routeName =
+    activeRoute ||
+    navigation?.getState?.()?.routes?.[navigation.getState().index]?.name;
+
+  if (routeName && ROUTE_SUBTITLES[routeName]) {
+    return ROUTE_SUBTITLES[routeName];
+  }
+
+  return 'Beranda';
+}
+
 export default function HeaderMahasiswa({
   navigation,
-  subtitle = 'Lowongan',
+  subtitle,
+  activeRoute,
   hasUnreadNotification = true,
 }: HeaderProps) {
+  const currentSubtitle = resolveSubtitle(navigation, subtitle, activeRoute);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerContainer}>
         <View style={styles.leftSection}>
           <View style={styles.logoWrapper}>
             <Image
-             source={require('../assets/Mahasiswa/logo-polar.png')}
+              source={ASSETS.logoPolar}
               style={styles.logoImage}
               resizeMode="contain"
             />
           </View>
           <View>
             <Text style={styles.brandTitle}>POLAR</Text>
-            <Text style={styles.brandSubtitle}>{subtitle}</Text>
+            <Text style={styles.brandSubtitle}>{currentSubtitle}</Text>
           </View>
         </View>
 
@@ -43,7 +85,7 @@ export default function HeaderMahasiswa({
           onPress={() => navigation?.navigate('NotifikasiMahasiswa')}>
           {hasUnreadNotification && <View style={styles.redDot} />}
           <Image
-           source={require('../assets/Mahasiswa/ic-bell.png')}
+            source={ASSETS.bell}
             style={styles.bellImage}
             resizeMode="contain"
           />
@@ -56,7 +98,8 @@ export default function HeaderMahasiswa({
 const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: '#F8FAFC',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 12,
+    paddingTop:
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 12,
     paddingHorizontal: 16,
     paddingBottom: 6,
   },
@@ -65,7 +108,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F4F8FC',
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1,
@@ -79,8 +122,8 @@ const styles = StyleSheet.create({
   logoWrapper: {
     width: 40,
     height: 40,
-    borderRadius: 10,
-    backgroundColor: '#15344E',
+    borderRadius: 20,
+    backgroundColor: '#123447',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -90,14 +133,14 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   brandTitle: {
-    fontFamily: 'Inter-Bold',
     fontSize: 16,
+    fontWeight: '800',
     color: '#0F2942',
-    letterSpacing: 0.3,
+    letterSpacing: -0.2,
   },
   brandSubtitle: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 12,
+    fontSize: 12.5,
+    fontWeight: '600',
     color: '#3B6E94',
     marginTop: 1,
   },

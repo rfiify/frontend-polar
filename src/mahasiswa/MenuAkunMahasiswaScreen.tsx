@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -11,6 +12,21 @@ import {
 } from 'react-native';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 import HeaderMahasiswa from './HeaderMahasiswa';
+
+export const MENU_AKUN_ASSETS = {
+  shield: require('../assets/Mahasiswa/shield.png'),
+  avatar: require('../assets/kandidat/profile-rayhan.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  gradCap: require('../assets/Mahasiswa/grad-cap.png'),
+  star: require('../assets/Mahasiswa/star.png'),
+  user: require('../assets/Mahasiswa/user.png'),
+  receipt: require('../assets/Mahasiswa/receipt.png'),
+  wallet: require('../assets/Mahasiswa/wallet.png'),
+  desain: require('../assets/Mahasiswa/desain.png'),
+  support: require('../assets/Mahasiswa/support.png'),
+  chevronRight: require('../assets/Mahasiswa/senkanan.png'),
+  logout: require('../assets/Mahasiswa/logout.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -30,7 +46,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
     } else if (tab === 'Pesan') {
       navigation?.navigate('PesanMahasiswa');
     } else if (tab === 'Menu/Akun') {
-      navigation?.navigate('MenuAkunMahasiswa');
+      setActiveTab('Menu/Akun');
     }
   };
 
@@ -51,7 +67,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       {/* Header */}
       <HeaderMahasiswa navigation={navigation} subtitle="Menu & Akun" />
@@ -64,7 +80,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         <View style={styles.profileCard}>
           {/* Watermark Perisai Kanan Bawah dari Asset */}
           <Image
-            source={require('../assets/Mahasiswa/shield.png')}
+            source={MENU_AKUN_ASSETS.shield}
             style={styles.shieldWatermarkAsset}
             resizeMode="contain"
           />
@@ -73,13 +89,13 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             {/* Foto Profil dari Asset + Centang Hijau */}
             <View style={styles.avatarWrapper}>
               <Image
-                source={require('../assets/kandidat/profile-rayhan.png')}
+                source={MENU_AKUN_ASSETS.avatar}
                 style={styles.avatarImage}
                 resizeMode="cover"
               />
               <View style={styles.verifiedGreenBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={MENU_AKUN_ASSETS.checkbox}
                   style={styles.verifiedGreenAsset}
                   resizeMode="contain"
                 />
@@ -92,7 +108,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               <Text style={styles.userNpm}>NPM: 21753024</Text>
               <View style={styles.campusRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/grad-cap.png')}
+                  source={MENU_AKUN_ASSETS.gradCap}
                   style={styles.campusAssetIcon}
                   resizeMode="contain"
                 />
@@ -120,7 +136,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <View style={styles.ratingRow}>
             <Text style={styles.statsRating}>Rating 4.9</Text>
             <Image
-              source={require('../assets/Mahasiswa/star.png')}
+              source={MENU_AKUN_ASSETS.star}
               style={styles.statsStarAsset}
               resizeMode="contain"
             />
@@ -133,10 +149,12 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.menuRow}
             activeOpacity={0.75}
-            onPress={() => navigation?.navigate('InformasiPribadiAkademikMahasiswa')}>
+            onPress={() =>
+              navigation?.navigate('InformasiPribadiAkademikMahasiswa')
+            }>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/user.png')}
+                source={MENU_AKUN_ASSETS.user}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />
@@ -148,7 +166,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               </Text>
             </View>
             <Image
-              source={require('../assets/Mahasiswa/senkanan.png')}
+              source={MENU_AKUN_ASSETS.chevronRight}
               style={styles.menuChevronAsset}
               resizeMode="contain"
             />
@@ -165,7 +183,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             onPress={() => navigation?.navigate('PesananTransaksiMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/receipt.png')}
+                source={MENU_AKUN_ASSETS.receipt}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />
@@ -177,7 +195,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               </Text>
             </View>
             <Image
-              source={require('../assets/Mahasiswa/senkanan.png')}
+              source={MENU_AKUN_ASSETS.chevronRight}
               style={styles.menuChevronAsset}
               resizeMode="contain"
             />
@@ -190,7 +208,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             onPress={() => navigation?.navigate('MBankingEWalletMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/wallet.png')}
+                source={MENU_AKUN_ASSETS.wallet}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />
@@ -202,7 +220,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               </Text>
             </View>
             <Image
-              source={require('../assets/Mahasiswa/senkanan.png')}
+              source={MENU_AKUN_ASSETS.chevronRight}
               style={styles.menuChevronAsset}
               resizeMode="contain"
             />
@@ -215,7 +233,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/desain.png')}
+                source={MENU_AKUN_ASSETS.desain}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />
@@ -227,7 +245,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               </Text>
             </View>
             <Image
-              source={require('../assets/Mahasiswa/senkanan.png')}
+              source={MENU_AKUN_ASSETS.chevronRight}
               style={styles.menuChevronAsset}
               resizeMode="contain"
             />
@@ -243,7 +261,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             onPress={() => navigation?.navigate('PusatBantuanMahasiswa')}>
             <View style={styles.menuIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/support.png')}
+                source={MENU_AKUN_ASSETS.support}
                 style={styles.menuAssetIcon}
                 resizeMode="contain"
               />
@@ -255,7 +273,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
               </Text>
             </View>
             <Image
-              source={require('../assets/Mahasiswa/senkanan.png')}
+              source={MENU_AKUN_ASSETS.chevronRight}
               style={styles.menuChevronAsset}
               resizeMode="contain"
             />
@@ -268,7 +286,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
           activeOpacity={0.8}
           onPress={handleLogout}>
           <Image
-            source={require('../assets/Mahasiswa/logout.png')}
+            source={MENU_AKUN_ASSETS.logout}
             style={styles.logoutAssetIcon}
             resizeMode="contain"
           />
@@ -289,27 +307,32 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 10,
     paddingBottom: 32,
   },
 
   // HERO PROFILE CARD
   profileCard: {
-    backgroundColor: '#0A2942',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: '#06263D',
+    borderRadius: 18,
+    padding: 17,
     marginBottom: 14,
     overflow: 'hidden',
     position: 'relative',
+    shadowColor: '#06263D',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 7,
+    elevation: 2,
   },
   shieldWatermarkAsset: {
     position: 'absolute',
-    right: -12,
+    right: -14,
     bottom: -18,
-    width: 110,
-    height: 110,
+    width: 122,
+    height: 122,
     tintColor: '#FFFFFF',
-    opacity: 0.08,
+    opacity: 0.1,
   },
   profileTopRow: {
     flexDirection: 'row',
@@ -321,29 +344,29 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   avatarImage: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 2,
-    borderColor: '#3B6E94',
+    borderColor: '#4B82A8',
     backgroundColor: '#CBD5E1',
   },
   verifiedGreenBadge: {
     position: 'absolute',
     bottom: -2,
     right: -2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 21,
+    height: 21,
+    borderRadius: 10.5,
     backgroundColor: '#10B981',
     borderWidth: 2,
-    borderColor: '#0A2942',
+    borderColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifiedGreenAsset: {
-    width: 10,
-    height: 10,
+    width: 10.5,
+    height: 10.5,
     tintColor: '#FFFFFF',
   },
   profileInfo: {
@@ -351,30 +374,30 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 17,
+    fontSize: 18.5,
     color: '#FFFFFF',
   },
   userNpm: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13,
     color: '#CBD5E1',
     marginTop: 2,
   },
   campusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     marginTop: 4,
   },
   campusAssetIcon: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#94A3B8',
   },
   userCampus: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#94A3B8',
   },
   roleBadgePill: {
@@ -383,21 +406,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(16, 185, 129, 0.16)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+    paddingHorizontal: 11,
+    paddingVertical: 4.5,
     borderRadius: 20,
     gap: 6,
   },
   roleGreenDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#10B981',
+    width: 7.5,
+    height: 7.5,
+    borderRadius: 3.75,
+    backgroundColor: '#34D399',
   },
   roleBadgeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12,
     color: '#34D399',
   },
 
@@ -405,16 +428,22 @@ const styles = StyleSheet.create({
   statsCard: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 15,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#EEF2F6',
     marginBottom: 18,
+    minWidth: 122,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 5,
+    elevation: 1,
   },
   statsLabel: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   statsValueRow: {
@@ -425,12 +454,12 @@ const styles = StyleSheet.create({
   },
   statsNumber: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18,
+    fontSize: 20,
     color: '#0F172A',
   },
   statsUnit: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   ratingRow: {
@@ -441,67 +470,72 @@ const styles = StyleSheet.create({
   },
   statsRating: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12,
     color: '#2563EB',
   },
   statsStarAsset: {
-    width: 11,
-    height: 11,
+    width: 11.5,
+    height: 11.5,
     tintColor: '#2563EB',
   },
 
   // MENU GROUPS
   groupTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#64748B',
     letterSpacing: 0.6,
-    marginBottom: 8,
+    marginBottom: 9,
     marginTop: 4,
   },
   menuGroupCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#EEF2F6',
     marginBottom: 16,
     overflow: 'hidden',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 5,
+    elevation: 1,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 15,
+    gap: 13,
   },
   menuRowDivider: {
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
   },
   menuIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: '#EBF4FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuAssetIcon: {
-    width: 18,
-    height: 18,
-    tintColor: '#15344E',
+    width: 19,
+    height: 19,
+    tintColor: '#06263D',
   },
   menuTextCol: {
     flex: 1,
   },
   menuTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
     color: '#0F172A',
   },
   menuSubtitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
   },
@@ -516,20 +550,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEE2E2',
-    borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: '#FDE8E8',
+    borderRadius: 13,
+    paddingVertical: 14.5,
     marginTop: 6,
     gap: 8,
   },
   logoutAssetIcon: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#DC2626',
   },
   logoutText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
     color: '#DC2626',
   },
 });

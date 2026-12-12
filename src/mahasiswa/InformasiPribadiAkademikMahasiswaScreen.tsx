@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -12,6 +13,23 @@ import {
   Alert,
 } from 'react-native';
 
+export const INFO_PRIBADI_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  userBadge: require('../assets/Mahasiswa/user-badge.png'),
+  camera: require('../assets/Mahasiswa/camera.png'),
+  lock: require('../assets/Mahasiswa/lock.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  calendar: require('../assets/Mahasiswa/calendar.png'),
+  gradCap: require('../assets/Mahasiswa/grad-cap.png'),
+  checkBlue: require('../assets/Mahasiswa/checkb.png'),
+  checkGreen: require('../assets/Mahasiswa/checkg.png'),
+  mail: require('../assets/Mahasiswa/mail.png'),
+  phone: require('../assets/Mahasiswa/phone.png'),
+  location: require('../assets/Mahasiswa/location.png'),
+  document: require('../assets/Mahasiswa/document.png'),
+  clock: require('../assets/Mahasiswa/clock.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
 type Props = {
   navigation?: any;
   route?: any;
@@ -19,8 +37,12 @@ type Props = {
 
 export default function InformasiPribadiAkademikMahasiswaScreen({
   navigation,
+  route,
 }: Props) {
   const [isSaved, setIsSaved] = useState(false);
+  const [avatarUri, setAvatarUri] = useState<string | null>(
+    route?.params?.avatarUri || null,
+  );
   const [personalEmail, setPersonalEmail] = useState(
     'rayhanpratama.work@gmail.com',
   );
@@ -47,18 +69,21 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
   if (isSaved) {
     return (
       <View style={styles.successContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+        <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+        {/* Top Header */}
         <View style={styles.successTopBar}>
           <TouchableOpacity
             style={styles.backButton}
             activeOpacity={0.75}
             onPress={() => setIsSaved(false)}>
-            <Text style={styles.chevronBackIcon}>‹</Text>
+            <Image
+              source={INFO_PRIBADI_ASSETS.backArrow}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
-          <Text style={styles.successTopTitle}>
-            Informasi Pribadi & Akademik
-          </Text>
+          <Text style={styles.topHeaderTitle}>Informasi Pribadi & Akademik</Text>
         </View>
 
         <ScrollView
@@ -68,16 +93,18 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           <View style={styles.successSheetCard}>
             <View style={styles.sheetHandle} />
 
+            {/* Mint Success Circle */}
             <View style={styles.mintCircleOuter}>
               <View style={styles.darkGreenCircle}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={INFO_PRIBADI_ASSETS.checkBlue}
                   style={styles.whiteCheckAsset}
                   resizeMode="contain"
                 />
               </View>
             </View>
 
+            {/* Cloud Sync Pill */}
             <View style={styles.cloudSyncPill}>
               <View style={styles.cloudSyncDot} />
               <Text style={styles.cloudSyncText}>SIAKAD POLAR Cloud Sync</Text>
@@ -92,6 +119,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               disinkronkan ke sistem POLAR Politeknik Negeri Lampung.
             </Text>
 
+            {/* Student Identity Strip */}
             <View style={styles.studentStripCard}>
               <View style={styles.rpAvatarSquare}>
                 <Text style={styles.rpAvatarText}>RP</Text>
@@ -104,7 +132,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
               <View style={styles.activeStudentBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={INFO_PRIBADI_ASSETS.checkGreen}
                   style={styles.activeStudentAsset}
                   resizeMode="contain"
                 />
@@ -112,6 +140,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
+            {/* Summary Header */}
             <View style={styles.summaryHeaderRow}>
               <Text style={styles.summaryUpperLabel}>
                 RINGKASAN DATA{'\n'}TERBARU
@@ -119,7 +148,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
               <View style={styles.summaryTimeRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/clock.png')}
+                  source={INFO_PRIBADI_ASSETS.clock}
                   style={styles.summaryClockAsset}
                   resizeMode="contain"
                 />
@@ -129,6 +158,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
+            {/* Email Summary Card */}
             <View style={styles.summaryItemCard}>
               <View style={styles.summaryIconSquare}>
                 <Text style={styles.atSymbolText}>@</Text>
@@ -141,7 +171,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
                   </Text>
                   <View style={styles.verifiedPillMini}>
                     <Image
-                      source={require('../assets/Mahasiswa/checkg.png')}
+                      source={INFO_PRIBADI_ASSETS.checkGreen}
                       style={styles.verifiedMiniAsset}
                       resizeMode="contain"
                     />
@@ -153,10 +183,11 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
+            {/* WhatsApp Summary Card */}
             <View style={styles.summaryItemCard}>
               <View style={styles.summaryIconSquare}>
                 <Image
-                  source={require('../assets/Mahasiswa/mail.png')}
+                  source={INFO_PRIBADI_ASSETS.mail}
                   style={styles.summaryLeadAsset}
                   resizeMode="contain"
                 />
@@ -176,10 +207,11 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
+            {/* Address Summary Card */}
             <View style={styles.summaryItemCard}>
               <View style={styles.summaryIconSquare}>
                 <Image
-                  source={require('../assets/Mahasiswa/phone.png')}
+                  source={INFO_PRIBADI_ASSETS.location}
                   style={styles.summaryLeadAsset}
                   resizeMode="contain"
                 />
@@ -193,9 +225,10 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
+            {/* Security Notice */}
             <View style={styles.securityNoticeBlueCard}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={INFO_PRIBADI_ASSETS.tamengCeklis}
                 style={styles.securityNoticeAsset}
                 resizeMode="contain"
               />
@@ -205,6 +238,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </Text>
             </View>
 
+            {/* Finish Button */}
             <TouchableOpacity
               style={styles.finishNavyBtn}
               activeOpacity={0.85}
@@ -221,14 +255,19 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.chevronBackIcon}>‹</Text>
+          <Image
+            source={INFO_PRIBADI_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>Informasi Pribadi & Akademik</Text>
       </View>
@@ -237,14 +276,23 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Avatar Section */}
         <View style={styles.avatarSection}>
           <View style={styles.avatarRingWrapper}>
             <View style={styles.avatarCircleBg}>
-              <Image
-                source={require('../assets/Mahasiswa/user-badge.png')}
-                style={styles.avatarMainAsset}
-                resizeMode="contain"
-              />
+              {avatarUri ? (
+                <Image
+                  source={{ uri: avatarUri }}
+                  style={styles.avatarPhotoImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Image
+                  source={INFO_PRIBADI_ASSETS.userBadge}
+                  style={styles.avatarMainAsset}
+                  resizeMode="contain"
+                />
+              )}
             </View>
 
             <TouchableOpacity
@@ -254,10 +302,17 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
                 Alert.alert(
                   'Ubah Foto Profil',
                   'Pilih foto profil resmi mahasiswa dari galeri atau kamera.',
+                  [
+                    {
+                      text: 'Reset Placeholder',
+                      onPress: () => setAvatarUri(null),
+                    },
+                    { text: 'Tutup', style: 'cancel' },
+                  ],
                 )
               }>
               <Image
-                source={require('../assets/Mahasiswa/camera.png')}
+                source={INFO_PRIBADI_ASSETS.camera}
                 style={styles.cameraBadgeAsset}
                 resizeMode="contain"
               />
@@ -265,11 +320,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           </View>
         </View>
 
+        {/* Data Diri Mahasiswa Card */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleWithIcon}>
               <Image
-                source={require('../assets/Mahasiswa/user-badge.png')}
+                source={INFO_PRIBADI_ASSETS.userBadge}
                 style={styles.sectionHeaderAsset}
                 resizeMode="contain"
               />
@@ -292,25 +348,25 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           <View style={styles.lockedInputBox}>
             <Text style={styles.lockedInputText}>Rayhan Pratama</Text>
             <Image
-              source={require('../assets/Mahasiswa/lock.png')}
+              source={INFO_PRIBADI_ASSETS.lock}
               style={styles.trailingMutedAsset}
               resizeMode="contain"
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
+          <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
             Nomor Pokok Mahasiswa
           </Text>
           <View style={styles.lockedInputBox}>
             <Text style={styles.lockedInputText}>21753024</Text>
             <Image
-              source={require('../assets/Mahasiswa/tamengceklis.png')}
+              source={INFO_PRIBADI_ASSETS.tamengCeklis}
               style={styles.trailingMutedAsset}
               resizeMode="contain"
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
+          <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
             Tempat, Tanggal Lahir
           </Text>
           <View style={styles.lockedInputBox}>
@@ -318,7 +374,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               Bandar Lampung, 14 Mei 2003
             </Text>
             <Image
-              source={require('../assets/Mahasiswa/calendar.png')}
+              source={INFO_PRIBADI_ASSETS.calendar}
               style={styles.trailingMutedAsset}
               resizeMode="contain"
             />
@@ -341,11 +397,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           </View>
         </View>
 
+        {/* Informasi Akademik Card */}
         <View style={styles.sectionCard}>
           <View style={[styles.sectionHeaderRow, { marginBottom: 14 }]}>
             <View style={styles.sectionTitleWithIcon}>
               <Image
-                source={require('../assets/Mahasiswa/grad-cap.png')}
+                source={INFO_PRIBADI_ASSETS.gradCap}
                 style={styles.sectionHeaderAsset}
                 resizeMode="contain"
               />
@@ -358,12 +415,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             Politeknik Negeri Lampung (Polinela)
           </Text>
 
-          <Text style={[styles.academicSmallLabel, { marginTop: 12 }]}>
+          <Text style={[styles.academicSmallLabel, { marginTop: 13 }]}>
             Jurusan
           </Text>
           <Text style={styles.academicBoldValue}>Teknologi Informasi</Text>
 
-          <Text style={[styles.academicSmallLabel, { marginTop: 12 }]}>
+          <Text style={[styles.academicSmallLabel, { marginTop: 13 }]}>
             Program Studi & Jenjang
           </Text>
           <Text style={styles.academicBoldValue}>
@@ -374,11 +431,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           </Text>
         </View>
 
+        {/* Kontak & Domisili Card */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleWithIcon}>
               <Image
-                source={require('../assets/Mahasiswa/user-badge.png')}
+                source={INFO_PRIBADI_ASSETS.userBadge}
                 style={styles.sectionHeaderAsset}
                 resizeMode="contain"
               />
@@ -394,7 +452,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             <Text style={styles.fieldLabel}>Email Kampus Resmi (SSO)</Text>
             <View style={styles.institutionBadgeRow}>
               <Image
-                source={require('../assets/Mahasiswa/checkb.png')}
+                source={INFO_PRIBADI_ASSETS.checkBlue}
                 style={styles.institutionCheckAsset}
                 resizeMode="contain"
               />
@@ -407,18 +465,18 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               rayhan.p@student.polinela.ac.id
             </Text>
             <Image
-              source={require('../assets/Mahasiswa/lock.png')}
+              source={INFO_PRIBADI_ASSETS.lock}
               style={styles.trailingMutedAsset}
               resizeMode="contain"
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
+          <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
             Email Pribadi / Cadangan
           </Text>
           <View style={styles.editableInputBox}>
             <Image
-              source={require('../assets/Mahasiswa/mail.png')}
+              source={INFO_PRIBADI_ASSETS.mail}
               style={styles.leadingInputAsset}
               resizeMode="contain"
             />
@@ -433,12 +491,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
+          <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
             Nomor WhatsApp Aktif
           </Text>
           <View style={styles.editableInputBox}>
             <Image
-              source={require('../assets/Mahasiswa/phone.png')}
+              source={INFO_PRIBADI_ASSETS.phone}
               style={styles.leadingInputAsset}
               resizeMode="contain"
             />
@@ -452,12 +510,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
+          <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
             Alamat Domisili Saat Ini (Kosan / Rumah)
           </Text>
           <View style={styles.editableTextAreaBox}>
             <Image
-              source={require('../assets/Mahasiswa/location.png')}
+              source={INFO_PRIBADI_ASSETS.location}
               style={[styles.leadingInputAsset, { marginTop: 2 }]}
               resizeMode="contain"
             />
@@ -474,13 +532,14 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
         </View>
       </ScrollView>
 
+      {/* Bottom Footer */}
       <View style={styles.bottomFooter}>
         <TouchableOpacity
           style={styles.saveContactBtn}
           activeOpacity={0.85}
           onPress={handleSaveContact}>
           <Image
-            source={require('../assets/Mahasiswa/document.png')}
+            source={INFO_PRIBADI_ASSETS.document}
             style={styles.saveContactAsset}
             resizeMode="contain"
           />
@@ -494,33 +553,37 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
   },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chevronBackIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 24,
-    color: '#0A2942',
-    lineHeight: 24,
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
   scrollContent: {
@@ -534,49 +597,54 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   avatarRingWrapper: {
-    width: 84,
-    height: 84,
+    width: 96,
+    height: 96,
     position: 'relative',
   },
   avatarCircleBg: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: '#DCEBF7',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#DCEBF8',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     borderWidth: 2,
     borderColor: '#FFFFFF',
   },
+  avatarPhotoImage: {
+    width: '100%',
+    height: '100%',
+  },
   avatarMainAsset: {
-    width: 40,
-    height: 40,
-    tintColor: '#0A2942',
+    width: 42,
+    height: 42,
+    tintColor: '#06263D',
   },
   cameraBadgeCircle: {
     position: 'absolute',
     right: -2,
     bottom: -2,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#0A2942',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#1E3A52',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 2.5,
     borderColor: '#FFFFFF',
   },
   cameraBadgeAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#FFFFFF',
   },
 
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#E4EBF2',
     padding: 16,
     marginBottom: 16,
   },
@@ -592,229 +660,237 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionHeaderAsset: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#0284C7',
   },
   sectionHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   ubahMutedLink: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 12.5,
+    fontWeight: '600',
     color: '#64748B',
   },
 
   fieldLabel: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#475569',
-    marginBottom: 6,
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#334155',
+    marginBottom: 7,
   },
   lockedInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    minHeight: 44,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    minHeight: 48,
     gap: 8,
   },
   lockedInputText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '700',
     color: '#0F172A',
     flex: 1,
   },
   trailingMutedAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#64748B',
   },
   twoColRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 12,
+    marginTop: 14,
   },
 
   academicSmallLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginBottom: 2,
   },
   academicBoldValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 18,
+    lineHeight: 20.5,
   },
   academicDegreeSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
   },
 
   updatablePill: {
-    backgroundColor: '#E0F2FE',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 10,
+    backgroundColor: '#E5EEF8',
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: 12,
   },
   updatablePillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-    color: '#0369A1',
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#334155',
   },
   ssoLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 7,
   },
   institutionBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginBottom: 6,
   },
   institutionCheckAsset: {
-    width: 11,
-    height: 11,
-    tintColor: '#0284C7',
+    width: 12,
+    height: 12,
+    tintColor: '#1D70B8',
   },
   institutionText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#0284C7',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#1D70B8',
   },
 
   editableInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    height: 44,
-    gap: 9,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    height: 48,
+    gap: 10,
   },
   leadingInputAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#475569',
+    width: 15,
+    height: 15,
+    tintColor: '#64748B',
   },
   editableTextInput: {
     flex: 1,
     fontFamily: 'Inter-Medium',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#0F172A',
     paddingVertical: 0,
   },
   editableTextAreaBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    minHeight: 68,
-    gap: 9,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 74,
+    gap: 10,
   },
   editableTextArea: {
     flex: 1,
     fontFamily: 'Inter-Medium',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#0F172A',
-    lineHeight: 18,
+    lineHeight: 19.5,
     padding: 0,
   },
 
   bottomFooter: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 14,
+    paddingTop: 12,
+    paddingBottom: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#EEF2F6',
   },
   saveContactBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 13,
-    height: 48,
-    gap: 8,
+    backgroundColor: '#06263D',
+    borderRadius: 14,
+    height: 50,
+    gap: 9,
   },
   saveContactAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#FFFFFF',
   },
   saveContactText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   successContainer: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#EFF3F7',
   },
   successTopBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F7FAFD',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
-    gap: 14,
-  },
-  successTopTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
-    color: '#0F172A',
+    gap: 12,
   },
   successScrollContent: {
-    padding: 14,
+    paddingHorizontal: 14,
+    paddingTop: 10,
     paddingBottom: 30,
   },
   successSheetCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: 26,
     paddingHorizontal: 18,
     paddingTop: 12,
     paddingBottom: 22,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E8EEF5',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   sheetHandle: {
-    width: 38,
+    width: 40,
     height: 4,
     borderRadius: 2,
     backgroundColor: '#CBD5E1',
     marginBottom: 18,
   },
   mintCircleOuter: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 74,
+    height: 74,
+    borderRadius: 37,
     backgroundColor: '#A7F3D0',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   darkGreenCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#065F46',
     alignItems: 'center',
     justifyContent: 'center',
@@ -828,37 +904,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F1F5F9',
-    paddingHorizontal: 11,
-    paddingVertical: 4.5,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 5.5,
+    borderRadius: 14,
     gap: 6,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   cloudSyncDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 3.25,
     backgroundColor: '#10B981',
   },
   cloudSyncText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#334155',
   },
   successTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18.5,
+    fontSize: 21,
+    fontWeight: '800',
     color: '#0F172A',
     textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 8,
+    lineHeight: 27,
+    letterSpacing: -0.2,
+    marginBottom: 9,
   },
   successSubtitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
-    lineHeight: 17.5,
+    lineHeight: 19,
     marginBottom: 16,
   },
 
@@ -866,55 +945,58 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 14,
-    padding: 11,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 15,
+    padding: 12,
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   rpAvatarSquare: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#0A2942',
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   rpAvatarText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   stripName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   stripNpm: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
     marginTop: 1,
   },
   activeStudentBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#A7F3D0',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 12,
     gap: 4,
   },
   activeStudentAsset: {
-    width: 11,
-    height: 11,
+    width: 12,
+    height: 12,
     tintColor: '#059669',
   },
   activeStudentText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
+    fontWeight: '600',
     color: '#059669',
   },
 
@@ -923,61 +1005,63 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   summaryUpperLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#64748B',
-    lineHeight: 14,
-    letterSpacing: 0.3,
+    lineHeight: 15.5,
+    letterSpacing: 0.4,
   },
   summaryTimeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   summaryClockAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#64748B',
   },
   summaryTimeText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
-    lineHeight: 14,
+    lineHeight: 15.5,
   },
 
   summaryItemCard: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: '#FAFBFD',
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
-    padding: 12,
-    gap: 10,
-    marginBottom: 10,
+    borderColor: '#EEF2F6',
+    padding: 13,
+    gap: 11,
+    marginBottom: 11,
   },
   summaryIconSquare: {
-    width: 32,
-    height: 32,
-    borderRadius: 9,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     backgroundColor: '#EBF4FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   atSymbolText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#0A2942',
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
   summaryLeadAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#0A2942',
+    width: 15,
+    height: 15,
+    tintColor: '#06263D',
   },
   emailTopSplitRow: {
     flexDirection: 'row',
@@ -988,7 +1072,7 @@ const styles = StyleSheet.create({
   },
   summaryFieldLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
     marginBottom: 2,
   },
@@ -996,42 +1080,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ECFDF5',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    gap: 4,
   },
   verifiedMiniAsset: {
-    width: 10,
-    height: 10,
+    width: 11,
+    height: 11,
     tintColor: '#059669',
   },
   verifiedMiniText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 10.5,
+    fontWeight: '600',
     color: '#059669',
   },
   summaryFieldValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 17.5,
+    lineHeight: 18.5,
   },
   waNotifRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: 4,
+    marginTop: 5,
   },
   waGreenDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 5.5,
+    height: 5.5,
+    borderRadius: 2.75,
     backgroundColor: '#10B981',
   },
   waGreenText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
+    fontWeight: '600',
     color: '#059669',
   },
 
@@ -1039,40 +1126,41 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 14,
+    backgroundColor: '#EEF5FC',
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
-    padding: 12,
-    gap: 9,
-    marginTop: 4,
+    borderColor: '#DCE9F7',
+    padding: 13,
+    gap: 10,
+    marginTop: 3,
     marginBottom: 16,
   },
   securityNoticeAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#0284C7',
     marginTop: 2,
   },
   securityNoticeText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#334155',
-    lineHeight: 16.5,
+    lineHeight: 18,
     flex: 1,
   },
 
   finishNavyBtn: {
     width: '100%',
-    height: 48,
-    borderRadius: 13,
-    backgroundColor: '#0A2942',
+    height: 52,
+    borderRadius: 15,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   finishNavyBtnText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

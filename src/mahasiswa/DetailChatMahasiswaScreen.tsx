@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -12,6 +13,17 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+
+export const DETAIL_CHAT_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  myAvatar: require('../assets/kandidat/profile-rayhan.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  chevronRight: require('../assets/Mahasiswa/chevron-right.png'),
+  doubleCheck: require('../assets/Mahasiswa/double-check.png'),
+  attachment: require('../assets/Mahasiswa/attachment.png'),
+  smile: require('../assets/Mahasiswa/smile.png'),
+  send: require('../assets/Mahasiswa/send.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -38,12 +50,14 @@ export default function DetailChatMahasiswaScreen({
   const avatarImage = route?.params?.avatarImage;
   const avatarIcon = route?.params?.avatarIcon;
   const avatarText = route?.params?.avatarText || 'TLK';
-  const avatarBg = route?.params?.avatarBg || '#05263B';
+  const avatarBg = route?.params?.avatarBg || '#06263D';
   const avatarTextColor = route?.params?.avatarTextColor || '#FFFFFF';
   const isOnline = route?.params?.isOnline ?? true;
   const verifiedType = route?.params?.verifiedType ?? 'badge';
 
-  const myAvatarSource = require('../assets/kandidat/profile-rayhan.png');
+  const myAvatarSource: ImageSourcePropType | null =
+    route?.params?.myAvatarImage || null;
+  const myInitials = route?.params?.myInitials || 'MR';
 
   const handleSend = () => {
     const trimmed = inputText.trim();
@@ -87,11 +101,26 @@ export default function DetailChatMahasiswaScreen({
     </View>
   );
 
+  // Helper render avatar kecil di sebelah kanan bubble pesan keluar
+  const renderOutgoingSmallAvatar = () => (
+    <View style={styles.smallAvatarRight}>
+      {myAvatarSource ? (
+        <Image
+          source={myAvatarSource}
+          style={styles.smallAvatarImage}
+          resizeMode="cover"
+        />
+      ) : (
+        <Text style={styles.smallAvatarRightText}>{myInitials}</Text>
+      )}
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
       {/* Top Header Bar */}
       <View style={styles.topHeader}>
@@ -99,7 +128,11 @@ export default function DetailChatMahasiswaScreen({
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={DETAIL_CHAT_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         {/* Foto Profil Terbawa + Dot Online */}
@@ -136,7 +169,7 @@ export default function DetailChatMahasiswaScreen({
             {verifiedType === 'badge' && (
               <View style={styles.verifiedBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={DETAIL_CHAT_ASSETS.checkbox}
                   style={styles.verifiedAssetCheck}
                   resizeMode="contain"
                 />
@@ -144,7 +177,7 @@ export default function DetailChatMahasiswaScreen({
             )}
             {verifiedType === 'grad' && (
               <Image
-                source={require('../assets/Mahasiswa/chevron-right.png')}
+                source={DETAIL_CHAT_ASSETS.chevronRight}
                 style={styles.gradAssetIcon}
                 resizeMode="contain"
               />
@@ -180,7 +213,7 @@ export default function DetailChatMahasiswaScreen({
                 <Text style={styles.boldText}>
                   Frontend Web Developer Intern
                 </Text>{' '}
-                di {chatTitle}.
+                di PT Telkom Witel Lampung.
               </Text>
             </View>
             <Text style={styles.incomingTime}>14:15 WIB</Text>
@@ -213,26 +246,22 @@ export default function DetailChatMahasiswaScreen({
           <View style={styles.outgoingCol}>
             <View style={styles.outgoingBubble}>
               <Text style={styles.outgoingText}>
-                Selamat siang. Terima kasih banyak atas kesempatannya! Saya
-                sangat antusias untuk mengikuti tahap selanjutnya. Jadwal
+                Selamat siang Bpk. Dimas. Terima kasih banyak atas kesempatannya!
+                Saya sangat antusias untuk mengikuti tahap selanjutnya. Jadwal
                 Kamis, 20 Februari 2025 pukul 10:00 WIB sangat cocok untuk saya.
               </Text>
             </View>
             <View style={styles.outgoingTimeRow}>
               <Text style={styles.outgoingTime}>14:28 WIB</Text>
               <Image
-                source={require('../assets/Mahasiswa/double-check.png')}
+                source={DETAIL_CHAT_ASSETS.doubleCheck}
                 style={styles.doubleCheckAsset}
                 resizeMode="contain"
               />
             </View>
           </View>
 
-          <Image
-            source={myAvatarSource}
-            style={styles.smallAvatarRight}
-            resizeMode="cover"
-          />
+          {renderOutgoingSmallAvatar()}
         </View>
 
         {/* Pesan 4 */}
@@ -260,18 +289,14 @@ export default function DetailChatMahasiswaScreen({
             <View style={styles.outgoingTimeRow}>
               <Text style={styles.outgoingTime}>22.48 WIB</Text>
               <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
-                style={styles.singleCheckAsset}
+                source={DETAIL_CHAT_ASSETS.doubleCheck}
+                style={styles.doubleCheckAsset}
                 resizeMode="contain"
               />
             </View>
           </View>
 
-          <Image
-            source={myAvatarSource}
-            style={styles.smallAvatarRight}
-            resizeMode="cover"
-          />
+          {renderOutgoingSmallAvatar()}
         </View>
 
         {/* Pesan Baru yang Dikirim User */}
@@ -284,18 +309,14 @@ export default function DetailChatMahasiswaScreen({
               <View style={styles.outgoingTimeRow}>
                 <Text style={styles.outgoingTime}>{msg.time}</Text>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
-                  style={styles.singleCheckAsset}
+                  source={DETAIL_CHAT_ASSETS.doubleCheck}
+                  style={styles.doubleCheckAsset}
                   resizeMode="contain"
                 />
               </View>
             </View>
 
-            <Image
-              source={myAvatarSource}
-              style={styles.smallAvatarRight}
-              resizeMode="cover"
-            />
+            {renderOutgoingSmallAvatar()}
           </View>
         ))}
       </ScrollView>
@@ -309,7 +330,7 @@ export default function DetailChatMahasiswaScreen({
             Alert.alert('Lampirkan File', 'Pilih dokumen atau gambar.')
           }>
           <Image
-            source={require('../assets/Mahasiswa/attachment.png')}
+            source={DETAIL_CHAT_ASSETS.attachment}
             style={styles.attachAssetIcon}
             resizeMode="contain"
           />
@@ -326,7 +347,7 @@ export default function DetailChatMahasiswaScreen({
           />
           <TouchableOpacity activeOpacity={0.75}>
             <Image
-              source={require('../assets/Mahasiswa/smile.png')}
+              source={DETAIL_CHAT_ASSETS.smile}
               style={styles.emojiAssetIcon}
               resizeMode="contain"
             />
@@ -338,7 +359,7 @@ export default function DetailChatMahasiswaScreen({
           activeOpacity={0.85}
           onPress={handleSend}>
           <Image
-            source={require('../assets/Mahasiswa/send.png')}
+            source={DETAIL_CHAT_ASSETS.send}
             style={styles.sendAssetIcon}
             resizeMode="contain"
           />
@@ -358,30 +379,33 @@ const styles = StyleSheet.create({
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 18 : 20,
+    paddingBottom: 14,
     paddingHorizontal: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    gap: 10,
+    borderBottomColor: '#E8EFF6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   avatarContainer: {
     position: 'relative',
   },
   avatarCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -391,23 +415,23 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   avatarAssetIcon: {
-    width: 20,
-    height: 20,
+    width: 21,
+    height: 21,
   },
   avatarCircleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
   },
   onlineDot: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 11,
-    height: 11,
-    borderRadius: 5.5,
-    backgroundColor: '#6EE7B7',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#14B8A6',
+    borderWidth: 2,
+    borderColor: '#F4F8FC',
   },
   headerMeta: {
     flex: 1,
@@ -415,39 +439,38 @@ const styles = StyleSheet.create({
   titleVerifiedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   headerTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 16.5,
     color: '#0F172A',
     flexShrink: 1,
   },
   verifiedBadge: {
-    width: 15,
-    height: 15,
-    borderRadius: 7.5,
-    borderWidth: 1.5,
-    borderColor: '#286184',
+    width: 17,
+    height: 17,
+    borderRadius: 8.5,
+    backgroundColor: '#286184',
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifiedAssetCheck: {
-    width: 8.5,
-    height: 8.5,
-    tintColor: '#286184',
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
   },
   gradAssetIcon: {
-    width: 14,
-    height: 14,
-    tintColor: '#0F2942',
+    width: 15,
+    height: 15,
+    tintColor: '#06263D',
   },
   headerSubtitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 17,
   },
 
   // CHAT SCROLL AREA
@@ -458,17 +481,17 @@ const styles = StyleSheet.create({
   },
   datePillWrapper: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginVertical: 12,
   },
   datePill: {
-    backgroundColor: '#E2EDF7',
+    backgroundColor: '#EBF4FA',
     paddingHorizontal: 14,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
   },
   datePillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#286184',
   },
 
@@ -477,12 +500,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginBottom: 14,
-    gap: 8,
+    gap: 9,
   },
   smallAvatarLeft: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -493,30 +516,35 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   smallAvatarAssetIcon: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
   },
   smallAvatarText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
+    fontSize: 10,
   },
   incomingCol: {
-    maxWidth: '78%',
+    maxWidth: '80%',
   },
   incomingBubble: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderTopLeftRadius: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 20,
+    borderTopLeftRadius: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEF2F6',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   incomingText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 15,
     color: '#1E293B',
-    lineHeight: 19,
+    lineHeight: 22,
   },
   boldText: {
     fontFamily: 'Inter-Bold',
@@ -528,9 +556,9 @@ const styles = StyleSheet.create({
   },
   incomingTime: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
-    marginTop: 4,
+    marginTop: 6,
     marginLeft: 2,
   },
 
@@ -540,112 +568,120 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'flex-start',
     marginBottom: 14,
-    gap: 8,
+    gap: 9,
   },
   outgoingCol: {
-    maxWidth: '78%',
+    maxWidth: '80%',
     alignItems: 'flex-end',
   },
   outgoingBubble: {
-    backgroundColor: '#05263B',
-    borderRadius: 16,
-    borderTopRightRadius: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    backgroundColor: '#06263D',
+    borderRadius: 20,
+    borderTopRightRadius: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    shadowColor: '#06263D',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 2,
   },
   outgoingText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 15,
     color: '#FFFFFF',
-    lineHeight: 19,
+    lineHeight: 22,
   },
   outgoingTimeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: 5,
+    marginTop: 6,
     marginRight: 2,
   },
   outgoingTime: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
   },
   doubleCheckAsset: {
-    width: 12,
-    height: 12,
+    width: 14,
+    height: 14,
     tintColor: '#286184',
   },
-  singleCheckAsset: {
-    width: 11,
-    height: 11,
-    tintColor: '#64748B',
-  },
   smallAvatarRight: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#CBD5E1',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#1E6B94',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
     marginTop: 2,
+  },
+  smallAvatarRightText: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 10.5,
+    color: '#FFFFFF',
   },
 
   // INPUT BAR BOTTOM
   inputBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: '#F4F8FC',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
-    gap: 8,
+    borderTopColor: '#E8EFF6',
+    gap: 9,
   },
   attachButton: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   attachAssetIcon: {
-    width: 18,
-    height: 18,
+    width: 19,
+    height: 19,
     tintColor: '#64748B',
   },
   inputPill: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    paddingHorizontal: 14,
-    height: 44,
+    paddingHorizontal: 15,
+    height: 46,
   },
   textInput: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 14,
     color: '#0F172A',
     paddingVertical: 0,
   },
   emojiAssetIcon: {
-    width: 18,
-    height: 18,
+    width: 19,
+    height: 19,
     tintColor: '#94A3B8',
     marginLeft: 6,
   },
   sendCircleButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#05263B',
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendAssetIcon: {
-    width: 17,
-    height: 17,
+    width: 19,
+    height: 19,
     tintColor: '#FFFFFF',
   },
 });

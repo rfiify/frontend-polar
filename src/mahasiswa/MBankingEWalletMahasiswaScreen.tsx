@@ -3,13 +3,21 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Platform,
   StatusBar,
-  Alert,
 } from 'react-native';
+
+export const MBANKING_EWALLET_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  bank: require('../assets/Mahasiswa/bank.png'),
+  checkGreen: require('../assets/Mahasiswa/checkg.png'),
+  checkBlue: require('../assets/Mahasiswa/checkb.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -21,14 +29,19 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={MBANKING_EWALLET_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <View style={{ flex: 1 }}>
@@ -43,11 +56,12 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Hero Escrow Card */}
         <View style={styles.escrowHeroCard}>
           <View style={styles.escrowHeroRow}>
             <View style={styles.shieldSquareBox}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={MBANKING_EWALLET_ASSETS.tamengCeklis}
                 style={styles.shieldSquareAsset}
                 resizeMode="contain"
               />
@@ -66,7 +80,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
               </View>
 
               <Text style={styles.escrowHeroTitle}>
-                Rekening Resmi Penerima{'\n'}Pencairan{'\n'}Honor
+                Rekening Resmi Penerima{'\n'}Pencairan Honor
               </Text>
 
               <Text style={styles.escrowHeroDesc}>
@@ -80,6 +94,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           </View>
         </View>
 
+        {/* Section Heading */}
         <View style={styles.sectionHeadingBlock}>
           <View style={styles.sectionLabelRow}>
             <Text style={styles.sectionUpperLabel}>
@@ -93,6 +108,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           </Text>
         </View>
 
+        {/* Bank Mandiri Card */}
         <TouchableOpacity
           style={[
             styles.bankCard,
@@ -103,7 +119,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           <View style={styles.bankTopRow}>
             <View style={styles.bankIconSquare}>
               <Image
-                source={require('../assets/Mahasiswa/bank.png')}
+                source={MBANKING_EWALLET_ASSETS.bank}
                 style={styles.bankIconAsset}
                 resizeMode="contain"
               />
@@ -114,7 +130,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
 
               <View style={styles.verifiedDarkGreenPill}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkg.png')}
+                  source={MBANKING_EWALLET_ASSETS.checkGreen}
                   style={styles.verifiedCheckAsset}
                   resizeMode="contain"
                 />
@@ -130,7 +146,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
             {primaryBank === 'mandiri' ? (
               <View style={styles.radioSelectedBlue}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={MBANKING_EWALLET_ASSETS.checkBlue}
                   style={styles.radioCheckWhiteAsset}
                   resizeMode="contain"
                 />
@@ -172,6 +188,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           </View>
         </TouchableOpacity>
 
+        {/* Bank BCA Card */}
         <TouchableOpacity
           style={[
             styles.bankCard,
@@ -182,7 +199,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           <View style={styles.bankTopRow}>
             <View style={styles.bankIconSquare}>
               <Image
-                source={require('../assets/Mahasiswa/bank.png')}
+                source={MBANKING_EWALLET_ASSETS.bank}
                 style={styles.bankIconAsset}
                 resizeMode="contain"
               />
@@ -193,7 +210,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
                 <Text style={styles.bankName}>Bank BCA</Text>
                 <View style={styles.verifiedEmeraldPill}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkg.png')}
+                    source={MBANKING_EWALLET_ASSETS.checkGreen}
                     style={styles.verifiedCheckAsset}
                     resizeMode="contain"
                   />
@@ -210,7 +227,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
             {primaryBank === 'bca' ? (
               <View style={styles.radioSelectedBlue}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={MBANKING_EWALLET_ASSETS.checkBlue}
                   style={styles.radioCheckWhiteAsset}
                   resizeMode="contain"
                 />
@@ -252,11 +269,12 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           </View>
         </TouchableOpacity>
 
+        {/* Add Method Card */}
         <View style={styles.addMethodCard}>
           <View style={styles.addMethodTopRow}>
             <View style={styles.bankIconSquare}>
               <Image
-                source={require('../assets/Mahasiswa/bank.png')}
+                source={MBANKING_EWALLET_ASSETS.bank}
                 style={styles.bankIconAsset}
                 resizeMode="contain"
               />
@@ -264,10 +282,10 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
 
             <View style={{ flex: 1 }}>
               <Text style={styles.addMethodTitle}>
-                Tambah Rekening atau E-Wallet Baru
+                Tambah Rekening atau{'\n'}E-Wallet Baru
               </Text>
               <Text style={styles.addMethodDesc}>
-                Mendukung Bank Mandiri, BCA, BNI, BRI,{'\n'}BSI, Bank Lampung,
+                Mendukung Bank Mandiri, BCA, BNI, BRI, BSI, Bank Lampung,
                 ShopeePay, & LinkAja.
               </Text>
 
@@ -291,53 +309,6 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
             </View>
           </View>
         </View>
-
-        <View style={styles.csHelpCard}>
-          <View style={styles.csTopRow}>
-            <View style={styles.csHeadsetCircle}>
-              <Image
-                source={require('../assets/Mahasiswa/support.png')}
-                style={styles.csHeadsetAsset}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.csTitle}>
-                Kendala Rekening atau Salah Nomor?
-              </Text>
-              <Text style={styles.csSub}>
-                Layanan Finansial Kemahasiswaan POLAR
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.csBottomRow}>
-            <View style={styles.csOnlineRow}>
-              <View style={styles.csOnlineDot} />
-              <Text style={styles.csOnlineText}>
-                Online (08.00 - 16.00 WIB)
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.csChatBtn}
-              activeOpacity={0.85}
-              onPress={() =>
-                Alert.alert(
-                  'Chat CS Keuangan',
-                  'Menghubungkan ke Layanan Finansial Kemahasiswaan POLAR...',
-                )
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/mail.png')}
-                style={styles.csChatAsset}
-                resizeMode="contain"
-              />
-              <Text style={styles.csChatText}>Chat CS Keuangan</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
       </ScrollView>
     </View>
   );
@@ -346,7 +317,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
@@ -354,44 +325,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
   topHeaderSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 1,
   },
 
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 34,
   },
 
   escrowHeroCard: {
-    backgroundColor: '#F0F5FA',
-    borderRadius: 18,
+    backgroundColor: '#EFF5FB',
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2EDF7',
+    borderColor: '#E1ECF7',
     marginBottom: 20,
   },
   escrowHeroRow: {
@@ -400,68 +376,73 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   shieldSquareBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: '#DCEBF7',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#DCEBF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shieldSquareAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#0A2942',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   midtransPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#DCEBF7',
-    paddingHorizontal: 10,
-    paddingVertical: 3.5,
-    borderRadius: 8,
-    marginBottom: 7,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 11,
+    paddingVertical: 4.5,
+    borderRadius: 10,
+    marginBottom: 8,
   },
   midtransPillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#0369A1',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#0284C7',
   },
   escrowGreenPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#065F46',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
     gap: 6,
-    marginBottom: 9,
+    marginBottom: 10,
   },
   escrowGreenDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#34D399',
   },
   escrowGreenText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   escrowHeroTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 21,
-    marginBottom: 6,
+    lineHeight: 24,
+    letterSpacing: -0.25,
+    marginBottom: 8,
   },
   escrowHeroDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#475569',
-    lineHeight: 18,
+    lineHeight: 19.5,
   },
   escrowHeroDescBold: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
 
@@ -471,38 +452,39 @@ const styles = StyleSheet.create({
   sectionLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     marginBottom: 4,
   },
   sectionUpperLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '800',
     color: '#0F172A',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
   blueIndicatorDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#0284C7',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#1D8FE1',
   },
   sectionSubDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#64748B',
-    lineHeight: 16.5,
+    lineHeight: 18,
   },
 
   bankCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     padding: 15,
     marginBottom: 14,
   },
   bankCardSelected: {
-    borderWidth: 1.8,
+    borderWidth: 2,
     borderColor: '#0284C7',
   },
   bankTopRow: {
@@ -511,28 +493,29 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   bankIconSquare: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
-    backgroundColor: '#EBF4FA',
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#E8F2FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
   bankIconAsset: {
-    width: 19,
-    height: 19,
-    tintColor: '#0A2942',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   bankTitleInlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 7,
     marginBottom: 4,
   },
   bankName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 15.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 4,
   },
@@ -541,60 +524,62 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#065F46',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
-    gap: 4,
-    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 5,
+    marginBottom: 7,
   },
   verifiedEmeraldPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#047857',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
-    gap: 4,
+    backgroundColor: '#057A55',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 5,
   },
   verifiedCheckAsset: {
-    width: 10,
-    height: 10,
+    width: 11,
+    height: 11,
     tintColor: '#FFFFFF',
   },
   verifiedGreenText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 10.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   accountNumber: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 14,
+    fontWeight: '700',
     color: '#1E293B',
     letterSpacing: 0.4,
     marginBottom: 2,
   },
   accountHolder: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   radioSelectedBlue: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#0284C7',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#0369A1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioCheckWhiteAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#FFFFFF',
   },
   radioUnselected: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: '#CBD5E1',
     backgroundColor: '#FFFFFF',
@@ -602,7 +587,7 @@ const styles = StyleSheet.create({
   bankCardDivider: {
     height: 1,
     backgroundColor: '#F1F5F9',
-    marginVertical: 12,
+    marginVertical: 13,
   },
   bankBottomRow: {
     flexDirection: 'row',
@@ -613,70 +598,72 @@ const styles = StyleSheet.create({
   primaryActivePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E0F2FE',
-    paddingHorizontal: 10,
-    paddingVertical: 4.5,
-    borderRadius: 12,
+    backgroundColor: '#E1F0FC',
+    paddingHorizontal: 12,
+    paddingVertical: 5.5,
+    borderRadius: 14,
     gap: 6,
   },
   primaryBlueDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#0284C7',
   },
   primaryActiveText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#0369A1',
   },
   autoPayoutText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   secondaryAccountText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   setPrimaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
+    backgroundColor: '#F3F8FC',
     borderWidth: 1,
-    borderColor: '#DCE9F5',
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 10,
-    gap: 6,
+    borderColor: '#DCEAF7',
+    paddingHorizontal: 12,
+    paddingVertical: 6.5,
+    borderRadius: 12,
+    gap: 7,
   },
   setPrimaryRadioOuter: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.5,
+    width: 15,
+    height: 15,
+    borderRadius: 7.5,
+    borderWidth: 1.8,
     borderColor: '#0284C7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   setPrimaryRadioInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 3.25,
     backgroundColor: '#0284C7',
   },
   setPrimaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#0369A1',
   },
 
   addMethodCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     padding: 15,
     marginBottom: 18,
   },
@@ -687,128 +674,50 @@ const styles = StyleSheet.create({
   },
   addMethodTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 15.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 19,
-    marginBottom: 4,
+    lineHeight: 21,
+    marginBottom: 5,
   },
   addMethodDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#64748B',
-    lineHeight: 16.5,
-    marginBottom: 12,
+    lineHeight: 18.5,
+    marginBottom: 13,
   },
   addMethodActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 12,
   },
   addMethodDarkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 11,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    gap: 9,
+    backgroundColor: '#06263D',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 10,
   },
   addMethodPlus: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
     color: '#FFFFFF',
   },
   addMethodBtnText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#FFFFFF',
-    lineHeight: 15,
+    lineHeight: 16,
   },
   fastVerifyHint: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
-    lineHeight: 14.5,
+    lineHeight: 16.5,
     flex: 1,
-  },
-
-  csHelpCard: {
-    backgroundColor: '#F0F5FA',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E2EDF7',
-    padding: 15,
-  },
-  csTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    marginBottom: 13,
-  },
-  csHeadsetCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#0A2942',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  csHeadsetAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#FFFFFF',
-  },
-  csTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#0F172A',
-  },
-  csSub: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 1.5,
-  },
-  csBottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  csOnlineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    flex: 1,
-  },
-  csOnlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#10B981',
-  },
-  csOnlineText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 10.5,
-    color: '#475569',
-  },
-  csChatBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#026AA2',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8.5,
-    gap: 6,
-  },
-  csChatAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#FFFFFF',
-  },
-  csChatText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
-    color: '#FFFFFF',
   },
 });

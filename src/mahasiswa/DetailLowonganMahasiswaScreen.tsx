@@ -1,20 +1,105 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
+  ImageSourcePropType,
   Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+const ASSETS = {
+  backArrow: require('../assets/Mahasiswa/detaillowongan/ic-back.png'),
+  gradCap: require('../assets/Mahasiswa/detaillowongan/grad-cap.png'),
+  office: require('../assets/Mahasiswa/detaillowongan/office.png'),
+  location: require('../assets/Mahasiswa/detaillowongan/location.png'),
+  salaryCash: require('../assets/Mahasiswa/detaillowongan/ic-salary.png'),
+  checkbox: require('../assets/Mahasiswa/detaillowongan/checkbox.png'),
+  sector: require('../assets/Mahasiswa/detaillowongan/sector.png'),
+  idCard: require('../assets/Mahasiswa/detaillowongan/id-card.png'),
+  globe: require('../assets/Mahasiswa/detaillowongan/globe.png'),
+  user: require('../assets/Mahasiswa/detaillowongan/user.png'),
+  mapBalam: require('../assets/Mahasiswa/detaillowongan/mapbalam.png'),
+  send: require('../assets/Mahasiswa/detaillowongan/send.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
   route?: any;
 };
+
+type JobDetailData = {
+  id?: string;
+  initials?: string;
+  subInitials?: string;
+  badgePrimary?: string;
+  badgeSecondary?: string;
+  badges?: string[];
+  title: string;
+  company: string;
+  division?: string;
+  location: string;
+  salaryRange?: string;
+  skills: string[];
+};
+
+const DEFAULT_JOB: JobDetailData = {
+  id: 'telkom-fe',
+  initials: 'TI',
+  subInitials: 'TELKOM',
+  badgePrimary: 'Mitra Resmi Polinela',
+  badgeSecondary: 'Magang / Full-time',
+  badges: ['Mitra Resmi Polinela', 'Magang / Full-time'],
+  title: 'Frontend Web Developer Intern',
+  company: 'PT Telkom Indonesia (Persero) Tbk',
+  division: 'Witel Lampung • Divisi Digital Service',
+  location: 'Bandar Lampung (Hybrid)',
+  salaryRange: 'Rp 2.500.000 - Rp 3.500.000 / bln',
+  skills: ['React.js', 'Tailwind CSS', 'REST API'],
+};
+
+const RESPONSIBILITIES: string[] = [
+  'Mengembangkan antarmuka aplikasi web internal dan layanan pelanggan Telkom berbasis React.js / Next.js dan Tailwind CSS.',
+  'Berkolaborasi dengan UI/UX Designer untuk mengimplementasikan mockup desain menjadi komponen yang responsif dan interaktif.',
+  'Melakukan integrasi API RESTful dan penanganan state management menggunakan Redux Toolkit atau Zustand.',
+  'Membantu proses code review, debugging, dan optimalisasi performa frontend aplikasi web.',
+];
+
+const QUALIFICATIONS: { label: string; text: string }[] = [
+  {
+    label: 'Prestasi Akademik:',
+    text: 'Mahasiswa aktif Polinela semester 5 atau 7 jurusan Manajemen Informatika / TRPL dengan IPK minimal 3.25.',
+  },
+  {
+    label: 'Kemampuan Teknis:',
+    text: 'Menguasai HTML5, CSS3/Tailwind, JavaScript modern (ES6+), dan dasar TypeScript serta framework React.',
+  },
+  {
+    label: 'Portofolio:',
+    text: 'Memiliki proyek web mandiri atau tim yang dapat didemonstrasikan di GitHub.',
+  },
+  {
+    label: 'Administrasi Kampus:',
+    text: 'Mendapat surat rekomendasi magang/PKL dari jurusan dan bersedia mengonversi 20 SKS MBKM.',
+  },
+  {
+    label: 'Kecakapan Personal:',
+    text: 'Memiliki etos kerja tinggi, komunikasi proaktif, dan antusiasme belajar teknologi baru di lingkungan BUMN.',
+  },
+];
+
+const BENEFITS: string[] = [
+  'Uang Saku / Stipend resmi BUMN bulanan sesuai ketentuan Telkom Internship Program.',
+  'Sertifikat Industri Resmi Telkom Indonesia yang diakui secara nasional.',
+  'Terakreditasi konversi penuh 20 SKS terintegrasi sistem akademik kampus Polinela.',
+  'Mentoring 1-on-1 bersama Senior Software Engineer Telkom Digital Service.',
+  'Akses penuh ke pelatihan internal, lisensi software profesional, dan cloud lab Telkom.',
+  'Peluang fast-track rekrutmen pasca kelulusan untuk lulusan magang berkinerja terbaik.',
+];
 
 export default function DetailLowonganMahasiswaScreen({
   navigation,
@@ -24,15 +109,27 @@ export default function DetailLowonganMahasiswaScreen({
     'Deskripsi',
   );
 
-  const job = route?.params?.job || {
-    initials: 'TI',
-    subInitials: 'TELKOM',
-    badges: ['Mitra Resmi Polinela', 'Magang / Full-time'],
-    title: 'Frontend Web Developer Intern',
-    company: 'PT Telkom Indonesia (Persero) Tbk',
-    division: 'Witel Lampung • Divisi Digital Service',
-    location: 'Bandar Lampung (Hybrid)',
-    skills: ['React.js', 'Tailwind CSS', 'REST API'],
+  const paramJob = route?.params?.job;
+  const job: JobDetailData = {
+    ...DEFAULT_JOB,
+    ...(paramJob || {}),
+    initials:
+      paramJob?.initials ||
+      (typeof paramJob?.avatarCode === 'string'
+        ? paramJob.avatarCode
+        : DEFAULT_JOB.initials),
+    badgePrimary:
+      paramJob?.badgePrimary ||
+      paramJob?.badges?.[0] ||
+      DEFAULT_JOB.badgePrimary,
+    badgeSecondary:
+      paramJob?.badgeSecondary ||
+      paramJob?.badges?.[1] ||
+      DEFAULT_JOB.badgeSecondary,
+    skills:
+      Array.isArray(paramJob?.skills) && paramJob.skills.length > 0
+        ? paramJob.skills
+        : DEFAULT_JOB.skills,
   };
 
   const handleLamar = () => {
@@ -48,7 +145,11 @@ export default function DetailLowonganMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="dark-content"
+      />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>
@@ -56,39 +157,47 @@ export default function DetailLowonganMahasiswaScreen({
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Detail Lowongan</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         {/* Hero Card Info Lowongan */}
         <View style={styles.heroCard}>
           <View style={styles.heroRow}>
             <View style={styles.companyLogoBox}>
-              <Text style={styles.companyLogoMain}>{job.initials || 'TI'}</Text>
+              <Text style={styles.companyLogoMain}>
+                {job.initials || 'TI'}
+              </Text>
               <Text style={styles.companyLogoSub}>
                 {job.subInitials || 'TELKOM'}
               </Text>
             </View>
 
             <View style={styles.heroMeta}>
-              <View style={styles.badgeRow}>
+              <View style={styles.badgeStack}>
                 <View style={styles.badgeBlue}>
                   <Image
-                    source={require('../assets/Mahasiswa/grad-cap.png')}
+                    source={ASSETS.gradCap}
                     style={styles.badgeBlueAssetIcon}
                     resizeMode="contain"
                   />
                   <Text style={styles.badgeBlueText}>
-                    Mitra Resmi Polinela
+                    {job.badgePrimary || 'Mitra Resmi Polinela'}
                   </Text>
                 </View>
                 <View style={styles.badgeGray}>
-                  <Text style={styles.badgeGrayText}>Magang / Full-time</Text>
+                  <Text style={styles.badgeGrayText}>
+                    {job.badgeSecondary || 'Magang / Full-time'}
+                  </Text>
                 </View>
               </View>
 
@@ -96,11 +205,11 @@ export default function DetailLowonganMahasiswaScreen({
               <Text style={styles.heroCompanyName}>{job.company}</Text>
               <View style={styles.divisionRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/office.png')}
+                  source={ASSETS.office}
                   style={styles.divisionAssetIcon}
                   resizeMode="contain"
                 />
-                <Text style={styles.heroDivision}>
+                <Text style={styles.heroDivision} numberOfLines={1}>
                   {job.division || 'Witel Lampung • Divisi Digital Service'}
                 </Text>
               </View>
@@ -148,37 +257,12 @@ export default function DetailLowonganMahasiswaScreen({
             {/* Section: Tanggung Jawab Utama */}
             <Text style={styles.sectionHeading}>Tanggung Jawab Utama</Text>
             <View style={styles.bulletList}>
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  Mengembangkan antarmuka aplikasi web internal dan layanan
-                  pelanggan Telkom berbasis React.js / Next.js dan Tailwind CSS.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  Berkolaborasi dengan UI/UX Designer untuk mengimplementasikan
-                  mockup desain menjadi komponen yang responsif dan interaktif.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  Melakukan integrasi API RESTful dan penanganan state
-                  management menggunakan Redux Toolkit atau Zustand.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  Membantu proses code review, debugging, dan optimalisasi
-                  performa frontend aplikasi web.
-                </Text>
-              </View>
+              {RESPONSIBILITIES.map((item, idx) => (
+                <View key={idx} style={styles.bulletItem}>
+                  <View style={styles.dotBulletBlue} />
+                  <Text style={styles.bulletText}>{item}</Text>
+                </View>
+              ))}
             </View>
 
             {/* Section: Kualifikasi Khusus Mahasiswa */}
@@ -186,50 +270,15 @@ export default function DetailLowonganMahasiswaScreen({
               Kualifikasi Khusus Mahasiswa
             </Text>
             <View style={styles.bulletList}>
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bulletBold}>Prestasi Akademik:</Text>{' '}
-                  Mahasiswa aktif Polinela semester 5 atau 7 jurusan Manajemen
-                  Informatika / TRPL dengan IPK minimal 3.25.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bulletBold}>Kemampuan Teknis:</Text>{' '}
-                  Menguasai HTML5, CSS3/Tailwind, JavaScript modern (ES6+), dan
-                  dasar TypeScript serta framework React.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bulletBold}>Portofolio:</Text> Memiliki
-                  proyek web mandiri atau tim yang dapat didemonstrasikan di
-                  GitHub.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bulletBold}>Administrasi Kampus:</Text>{' '}
-                  Mendapat surat rekomendasi magang/PKL dari jurusan dan
-                  bersedia mengonversi 20 SKS MBKM.
-                </Text>
-              </View>
-
-              <View style={styles.bulletItem}>
-                <View style={styles.squareBullet} />
-                <Text style={styles.bulletText}>
-                  <Text style={styles.bulletBold}>Kecakapan Personal:</Text>{' '}
-                  Memiliki etos kerja tinggi, komunikasi proaktif, dan antusiasme
-                  belajar teknologi baru di lingkungan BUMN.
-                </Text>
-              </View>
+              {QUALIFICATIONS.map((qual, idx) => (
+                <View key={idx} style={styles.bulletItem}>
+                  <View style={styles.dotBulletBlue} />
+                  <Text style={styles.bulletText}>
+                    <Text style={styles.bulletBold}>{qual.label}</Text>{' '}
+                    {qual.text}
+                  </Text>
+                </View>
+              ))}
             </View>
 
             {/* Card: Benefit & Fasilitas Magang */}
@@ -238,70 +287,31 @@ export default function DetailLowonganMahasiswaScreen({
                 Benefit & Fasilitas Magang
               </Text>
 
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Uang Saku / Stipend resmi BUMN bulanan sesuai ketentuan Telkom
-                  Internship Program.
-                </Text>
-              </View>
-
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Sertifikat Industri Resmi Telkom Indonesia yang diakui secara
-                  nasional.
-                </Text>
-              </View>
-
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Terakreditasi konversi penuh 20 SKS terintegrasi sistem
-                  akademik kampus Polinela.
-                </Text>
-              </View>
-
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Mentoring 1-on-1 bersama Senior Software Engineer Telkom
-                  Digital Service.
-                </Text>
-              </View>
-
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Akses penuh ke pelatihan internal, lisensi software
-                  profesional, dan cloud lab Telkom.
-                </Text>
-              </View>
-
-              <View style={styles.benefitItem}>
-                <View style={styles.greenSquareBullet} />
-                <Text style={styles.bulletText}>
-                  Peluang fast-track rekrutmen pasca kelulusan untuk lulusan
-                  magang berkinerja terbaik.
-                </Text>
-              </View>
+              {BENEFITS.map((benefit, idx) => (
+                <View key={idx} style={styles.benefitItem}>
+                  <View style={styles.dotBulletTeal} />
+                  <Text style={styles.bulletText}>{benefit}</Text>
+                </View>
+              ))}
             </View>
 
             {/* Card Ringkasan Bawah */}
             <View style={styles.summaryCard}>
-              <View style={styles.badgeRow}>
+              <View style={styles.summaryBadgeRow}>
                 <View style={styles.badgeBlue}>
                   <Image
-                    source={require('../assets/Mahasiswa/grad-cap.png')}
+                    source={ASSETS.gradCap}
                     style={styles.badgeBlueAssetIcon}
                     resizeMode="contain"
                   />
                   <Text style={styles.badgeBlueText}>
-                    Mitra Resmi Polinela
+                    {job.badgePrimary || 'Mitra Resmi Polinela'}
                   </Text>
                 </View>
                 <View style={styles.badgeGray}>
-                  <Text style={styles.badgeGrayText}>Magang / Full-time</Text>
+                  <Text style={styles.badgeGrayText}>
+                    {job.badgeSecondary || 'Magang / Full-time'}
+                  </Text>
                 </View>
               </View>
 
@@ -321,25 +331,34 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              <View style={[styles.metaInlineRow, { marginBottom: 10 }]}>
+              <View style={styles.metaInlineRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/location.png')}
+                  source={ASSETS.location}
                   style={styles.summaryLocationAsset}
                   resizeMode="contain"
                 />
-                <Text style={styles.summaryLocation}>
+                <Text style={styles.summaryLocation} numberOfLines={1}>
                   {job.location || 'Bandar Lampung (Hybrid)'}
                 </Text>
               </View>
 
+              <View style={styles.salaryInlineRow}>
+                <Image
+                  source={ASSETS.salaryCash}
+                  style={styles.summarySalaryAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.summarySalaryText} numberOfLines={1}>
+                  {job.salaryRange || 'Rp 2.500.000 - Rp 3.500.000 / bln'}
+                </Text>
+              </View>
+
               <View style={styles.skillsRow}>
-                {(job.skills || ['React.js', 'Tailwind CSS', 'REST API']).map(
-                  (skill: string) => (
-                    <View key={skill} style={styles.skillPill}>
-                      <Text style={styles.skillPillText}>{skill}</Text>
-                    </View>
-                  ),
-                )}
+                {job.skills.map((skill: string) => (
+                  <View key={skill} style={styles.skillPill}>
+                    <Text style={styles.skillPillText}>{skill}</Text>
+                  </View>
+                ))}
               </View>
             </View>
           </>
@@ -360,7 +379,7 @@ export default function DetailLowonganMahasiswaScreen({
                 </Text>
                 <View style={styles.mitraVerifiedRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    source={ASSETS.checkbox}
                     style={styles.mitraCheckAsset}
                     resizeMode="contain"
                   />
@@ -384,10 +403,9 @@ export default function DetailLowonganMahasiswaScreen({
 
             {/* Box Info Detail Perusahaan */}
             <View style={styles.companyInfoCard}>
-              {/* Sektor Industri */}
               <View style={styles.infoItemRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/sector.png')}
+                  source={ASSETS.sector}
                   style={styles.infoAssetIcon}
                   resizeMode="contain"
                 />
@@ -399,10 +417,9 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              {/* Ukuran Perusahaan */}
               <View style={styles.infoItemRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/id-card.png')}
+                  source={ASSETS.idCard}
                   style={styles.infoAssetIcon}
                   resizeMode="contain"
                 />
@@ -414,10 +431,9 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              {/* Website Resmi */}
               <View style={styles.infoItemRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/globe.png')}
+                  source={ASSETS.globe}
                   style={styles.infoAssetIcon}
                   resizeMode="contain"
                 />
@@ -433,10 +449,9 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              {/* Budaya Kerja */}
               <View style={styles.infoItemRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/user.png')}
+                  source={ASSETS.user}
                   style={styles.infoAssetIcon}
                   resizeMode="contain"
                 />
@@ -449,10 +464,9 @@ export default function DetailLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              {/* Alamat Kantor Wilayah */}
               <View style={[styles.infoItemRow, { marginBottom: 0 }]}>
                 <Image
-                  source={require('../assets/Mahasiswa/location.png')}
+                  source={ASSETS.location}
                   style={styles.infoAssetIcon}
                   resizeMode="contain"
                 />
@@ -470,14 +484,14 @@ export default function DetailLowonganMahasiswaScreen({
             <View style={styles.mapOuterCard}>
               <View style={styles.mapPreviewBox}>
                 <Image
-                  source={require('../assets/Mahasiswa/mapbalam.png')}
+                  source={ASSETS.mapBalam}
                   style={styles.mapImage}
                   resizeMode="cover"
                 />
                 <View style={styles.mapBottomOverlay}>
                   <View style={styles.mapLabelRow}>
                     <Image
-                      source={require('../assets/Mahasiswa/location.png')}
+                      source={ASSETS.location}
                       style={styles.mapPinAssetIcon}
                       resizeMode="contain"
                     />
@@ -505,7 +519,7 @@ export default function DetailLowonganMahasiswaScreen({
           activeOpacity={0.85}
           onPress={handleLamar}>
           <Image
-            source={require('../assets/Mahasiswa/send.png')}
+            source={ASSETS.send}
             style={styles.applyButtonAssetIcon}
             resizeMode="contain"
           />
@@ -519,33 +533,41 @@ export default function DetailLowonganMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
+  },
+  scrollView: {
+    flex: 1,
   },
 
   // TOP APP BAR
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android'
+        ? Math.max(StatusBar.currentHeight || 0, 42) + 18
+        : 56,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    gap: 12,
+    borderBottomColor: '#E6EEF6',
+    gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
-    fontFamily: 'Inter-Bold',
     fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
   },
 
@@ -557,276 +579,295 @@ const styles = StyleSheet.create({
   // HERO CARD
   heroCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 18,
+    padding: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 14,
   },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 13,
   },
   companyLogoBox: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#0A2942',
+    width: 58,
+    height: 58,
+    borderRadius: 16,
+    backgroundColor: '#07273C',
     alignItems: 'center',
     justifyContent: 'center',
   },
   companyLogoMain: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#FFFFFF',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   companyLogoSub: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 7,
-    color: '#93C5FD',
-    letterSpacing: 0.5,
-    marginTop: 1,
+    fontSize: 8,
+    fontWeight: '700',
+    color: '#8EC5FC',
+    letterSpacing: 0.6,
+    marginTop: 2,
   },
   heroMeta: {
     flex: 1,
   },
-  badgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  badgeStack: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
     gap: 6,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   badgeBlue: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    gap: 5,
+    backgroundColor: '#E5F1FB',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   badgeBlueAssetIcon: {
-    width: 12,
-    height: 12,
-    tintColor: '#1D4E6E',
+    width: 13,
+    height: 13,
+    tintColor: '#1B6596',
   },
   badgeBlueText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-    color: '#1D4E6E',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1B6596',
   },
   badgeGray: {
     backgroundColor: '#F1F5F9',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   badgeGrayText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 10,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#475569',
   },
   heroJobTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 22,
+    lineHeight: 24,
   },
   heroCompanyName: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#286184',
-    marginTop: 3,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E658E',
+    marginTop: 4,
   },
   divisionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginTop: 3,
+    gap: 6,
+    marginTop: 5,
   },
   divisionAssetIcon: {
-    width: 12,
-    height: 12,
+    width: 14,
+    height: 14,
     tintColor: '#64748B',
   },
   heroDivision: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
+    flex: 1,
+    fontSize: 12,
+    color: '#5A6B7C',
   },
 
   // SEGMENTED TABS
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: '#EBF4FA',
-    borderRadius: 10,
+    backgroundColor: '#E5F1FB',
+    borderRadius: 14,
     padding: 4,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#DCE9F5',
+    marginBottom: 18,
   },
   segmentTab: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: 8,
+    paddingVertical: 10,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentTabActive: {
     backgroundColor: '#FFFFFF',
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06,
     shadowRadius: 3,
   },
   segmentText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 12,
-    color: '#475569',
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#4B5D6E',
   },
   segmentTextActive: {
-    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F2942',
   },
 
   // TAB DESKRIPSI & SYARAT
   sectionHeading: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#0F172A',
-    marginBottom: 10,
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0B2545',
+    marginBottom: 12,
     marginTop: 2,
   },
   bulletList: {
-    marginBottom: 16,
-    gap: 10,
+    marginBottom: 18,
+    gap: 12,
   },
   bulletItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: 11,
   },
-  squareBullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 1.5,
-    backgroundColor: '#1E40AF',
-    marginTop: 6,
+  dotBulletBlue: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#1E658E',
+    marginTop: 7,
   },
   bulletText: {
     flex: 1,
-    fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#334155',
-    lineHeight: 19,
+    lineHeight: 21,
   },
   bulletBold: {
-    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
   benefitCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 16,
-    gap: 10,
+    gap: 12,
   },
   benefitTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#0F172A',
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0B2545',
     marginBottom: 2,
   },
   benefitItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: 11,
   },
-  greenSquareBullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 1.5,
-    backgroundColor: '#0D9488',
-    marginTop: 6,
+  dotBulletTeal: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#1A7A6E',
+    marginTop: 7,
   },
   summaryCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 8,
+  },
+  summaryBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
   },
   summaryHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginTop: 4,
-    marginBottom: 8,
+    gap: 12,
+    marginBottom: 10,
   },
   summaryAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#0A2942',
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#07273C',
     alignItems: 'center',
     justifyContent: 'center',
   },
   summaryAvatarText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   summaryMeta: {
     flex: 1,
   },
   summaryTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   summaryCompany: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
   },
   metaInlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 3,
+    gap: 7,
+    marginBottom: 7,
   },
   summaryLocationAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#64748B',
+    width: 15,
+    height: 15,
+    tintColor: '#5A6B7C',
   },
   summaryLocation: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    flex: 1,
+    fontSize: 13,
     color: '#475569',
+  },
+  salaryInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginBottom: 12,
+  },
+  summarySalaryAsset: {
+    width: 15,
+    height: 15,
+    tintColor: '#15806B',
+  },
+  summarySalaryText: {
+    flex: 1,
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#15806B',
   },
   skillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
   },
   skillPill: {
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 6,
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
   skillPillText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 10,
-    color: '#1D4E6E',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#334155',
   },
 
   // ==================== TAB PERUSAHAAN ====================
@@ -840,30 +881,29 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   companySquareAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#0A2942',
+    width: 50,
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: '#07273C',
     alignItems: 'center',
     justifyContent: 'center',
   },
   companySquareAvatarText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 16,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   companyProfileMeta: {
     flex: 1,
   },
   companyProfileName: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 15.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 20,
+    lineHeight: 21,
   },
   companyProfileBranch: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
   },
@@ -874,26 +914,25 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   mitraCheckAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#0F2942',
   },
   mitraVerifiedText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#0F2942',
   },
   companyDescription: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 13,
     color: '#334155',
-    lineHeight: 19,
+    lineHeight: 20,
     marginBottom: 16,
   },
   companyInfoCard: {
-    backgroundColor: '#EBF4FA',
-    borderRadius: 14,
-    padding: 14,
+    backgroundColor: '#EAF3FB',
+    borderRadius: 16,
+    padding: 15,
     borderWidth: 1,
     borderColor: '#DCE9F5',
     marginBottom: 16,
@@ -901,33 +940,32 @@ const styles = StyleSheet.create({
   infoItemRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 13,
+    gap: 11,
+    marginBottom: 14,
   },
   infoAssetIcon: {
-    width: 16,
-    height: 16,
-    tintColor: '#286184',
+    width: 17,
+    height: 17,
+    tintColor: '#1E658E',
     marginTop: 2,
   },
   infoTextCol: {
     flex: 1,
   },
   infoLabel: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#64748B',
   },
   infoValue: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13,
+    fontWeight: '600',
     color: '#0F172A',
     marginTop: 2,
-    lineHeight: 18,
+    lineHeight: 18.5,
   },
   infoValueLink: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#0F2942',
     marginTop: 2,
   },
@@ -935,15 +973,15 @@ const styles = StyleSheet.create({
   // MAP CARD
   mapOuterCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 8,
   },
   mapPreviewBox: {
-    height: 155,
-    borderRadius: 10,
+    height: 160,
+    borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#E2E8F0',
     position: 'relative',
@@ -960,7 +998,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    backgroundColor: 'rgba(15, 23, 42, 0.75)',
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
@@ -978,8 +1016,8 @@ const styles = StyleSheet.create({
   },
   mapPinLabel: {
     flex: 1,
-    fontFamily: 'Inter-SemiBold',
     fontSize: 12,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   openMapsBtn: {
@@ -989,8 +1027,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   openMapsBtnText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#0F2942',
   },
 
@@ -1000,16 +1038,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#E5ECF2',
   },
   applyButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#07273C',
     borderRadius: 12,
     paddingVertical: 14,
-    gap: 8,
+    gap: 9,
   },
   applyButtonAssetIcon: {
     width: 16,
@@ -1017,8 +1055,8 @@ const styles = StyleSheet.create({
     tintColor: '#FFFFFF',
   },
   applyButtonText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 14,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

@@ -13,18 +13,18 @@ import {
 } from 'react-native';
 
 const ASSETS = {
-  backArrow: require('../assets/mahasiswa/lamaranmahasiswa/ic-back.png'),
-  logoTelkom: require('../assets/kandidat/avatar-telkom.png'),
-  logoBankLampung: require('../assets/kandidat/avatar-bank-lampung.png'),
-  logoDigitalMedia: require('../assets/kandidat/avatar-digital-media.png'),
-  logoNusantaraAgro: require('../assets/kandidat/avatar-nusantara-agro.png'),
-  statusHourglass: require('../assets/kandidat/ic-status-hourglass.png'),
-  statusEye: require('../assets/kandidat/ic-status-eye.png'),
-  statusRejected: require('../assets/kandidat/ic-status-rejected.png'),
-  statusClosed: require('../assets/kandidat/ic-status-closed.png'),
-  arrowRightWhite: require('../assets/kandidat/ic-arrow-right-white.png'),
-  bulbIdea: require('../assets/kandidat/ic-bulb.png'),
-  shieldVerified: require('../assets/kandidat/ic-shield-verified.png'),
+  backArrow: require('../assets/Mahasiswa/lamaranmahasiswa/ic-back.png'),
+  logoTelkom: require('../assets/Mahasiswa/lamaranmahasiswa/avatar-telkom.png'),
+  logoBankLampung: require('../assets/Mahasiswa/lamaranmahasiswa/avatar-bank-lampung.png'),
+  logoDigitalMedia: require('../assets/Mahasiswa/lamaranmahasiswa/avatar-digital-media.png'),
+  logoNusantaraAgro: require('../assets/Mahasiswa/lamaranmahasiswa/avatar-nusantara-agro.png'),
+  statusHourglass: require('../assets/Mahasiswa/lamaranmahasiswa/ic-status-hourglass.png'),
+  statusEye: require('../assets/Mahasiswa/lamaranmahasiswa/ic-status-eye.png'),
+  statusRejected: require('../assets/Mahasiswa/lamaranmahasiswa/ic-status-rejected.png'),
+  statusClosed: require('../assets/Mahasiswa/lamaranmahasiswa/ic-status-closed.png'),
+  arrowRightWhite: require('../assets/Mahasiswa/lamaranmahasiswa/ic-arrow-right-white.png'),
+  bulbIdea: require('../assets/Mahasiswa/lamaranmahasiswa/ic-bulb.png'),
+  shieldVerified: require('../assets/Mahasiswa/lamaranmahasiswa/ic-shield-verified.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 22 : 24,
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,

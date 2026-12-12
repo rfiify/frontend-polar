@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Modal,
   Platform,
   StatusBar,
   Alert,
@@ -21,32 +22,44 @@ export default function HapusPortofolioMahasiswaScreen({
   route,
 }: Props) {
   const [isDeleted, setIsDeleted] = useState(false);
+  const [isPopupVisible, setIsPopupVisible] = useState(true);
 
-  const projectTitle =
+  const projectTitle: string =
     route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
-  const majorYear =
+  const majorYear: string =
     route?.params?.majorYear || 'Teknologi Rekayasa Komputer • 2024';
-  const categoryLabel = route?.params?.category || 'IoT & Web';
+  const categoryLabel: string = route?.params?.category || 'IoT & Web';
+
+  const handleClosePopup = () => {
+    setIsPopupVisible(false);
+    navigation?.goBack();
+  };
 
   if (isDeleted) {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
+        {/* Top Header */}
         <View style={styles.topHeader}>
           <TouchableOpacity
             style={styles.backButton}
             activeOpacity={0.75}
             onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require('../assets/Mahasiswa/ic-back.png')}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
           <Text style={styles.topHeaderTitle}>Portofolio Mahasiswa</Text>
         </View>
 
         <ScrollView
-          style={{ flex: 1 }}
+          style={styles.scrollView}
           contentContainerStyle={styles.successScrollContent}
           showsVerticalScrollIndicator={false}>
+          {/* Layered Check & Trash Hero */}
           <View style={styles.successHeroWrapper}>
             <View style={styles.successOuterRing}>
               <View style={styles.successMiddleRing}>
@@ -77,16 +90,17 @@ export default function HapusPortofolioMahasiswaScreen({
             telah berhasil dihapus dari profil dan portofolio Anda.
           </Text>
 
+          {/* Sync Status Card */}
           <View style={styles.syncInfoCard}>
             <View style={styles.infoSquareBox}>
               <Image
-                               source={require('../assets/Mahasiswa/info.png')}
-                               style={styles.trashMiniAsset}
-                               resizeMode="contain"
-                             />
+                source={require('../assets/Mahasiswa/info.png')}
+                style={styles.infoAsset}
+                resizeMode="contain"
+              />
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.syncInfoTextCol}>
               <Text style={styles.syncInfoTitle}>Perubahan Tersinkronisasi</Text>
               <Text style={styles.syncInfoSub}>
                 Statistik profil dan riwayat portofolio telah otomatis
@@ -95,6 +109,7 @@ export default function HapusPortofolioMahasiswaScreen({
             </View>
           </View>
 
+          {/* Back to Portfolio CTA */}
           <TouchableOpacity
             style={styles.backToPortfolioBtn}
             activeOpacity={0.85}
@@ -110,11 +125,13 @@ export default function HapusPortofolioMahasiswaScreen({
             </Text>
           </TouchableOpacity>
 
+          {/* Undo Delete Action */}
           <TouchableOpacity
             style={styles.undoActionRow}
             activeOpacity={0.75}
             onPress={() => {
               setIsDeleted(false);
+              setIsPopupVisible(true);
               Alert.alert(
                 'Penghapusan Dibatalkan',
                 `Karya "${projectTitle}" telah dipulihkan kembali ke portofolio Anda.`,
@@ -136,169 +153,174 @@ export default function HapusPortofolioMahasiswaScreen({
 
   return (
     <View style={styles.confirmContainer}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
+      {/* Top Header */}
       <View style={styles.confirmTopBar}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
-          onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          onPress={handleClosePopup}>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
-        <Text style={styles.confirmHeaderTitle} numberOfLines={1}>
+        <Text style={styles.confirmHeaderTitle}>
           Konfirmasi Hapus Portofolio
         </Text>
-
-        <View style={styles.headerRightIcons}>
-          <TouchableOpacity
-            style={styles.helpCircleBtn}
-            activeOpacity={0.75}
-            onPress={() =>
-              Alert.alert(
-                'Bantuan Penghapusan',
-                'Portofolio yang dihapus masih dapat dipulihkan dalam waktu 24 jam.',
-              )
-            }>
-            <Text style={styles.helpQuestionText}>?</Text>
-          </TouchableOpacity>
-
-          <View style={styles.profileNavyCircle}>
-            <Image
-              source={require('../assets/Mahasiswa/user-badge.png')}
-              style={styles.profileNavyAsset}
-              resizeMode="contain"
-            />
-          </View>
-        </View>
       </View>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={styles.confirmScrollContent}
-        showsVerticalScrollIndicator={false}>
-        <View style={styles.sheetCard}>
-          <View style={styles.sheetHandle} />
-
-          <View style={styles.redTrashCircle}>
-            <Image
-              source={require('../assets/Mahasiswa/trash.png')}
-              style={styles.redTrashAsset}
-              resizeMode="contain"
-            />
-          </View>
-
-          <Text style={styles.sheetTitle}>Hapus Portofolio Karya?</Text>
-
-          <View style={styles.warningPinkPill}>
-            <Text style={styles.warningTriangle}>⚠</Text>
-            <Text style={styles.warningPinkText}>
-              Tindakan permanen dan tidak dapat dibatalkan
-            </Text>
-          </View>
-
-          <View style={styles.projectSummaryCard}>
-            <View style={styles.thumbWrapper}>
-              <Image
-                source={require('../assets/Mahasiswa/portfolio-smart-farming.png')}
-                style={styles.thumbImage}
-                resizeMode="cover"
-              />
-              <View style={styles.thumbTopTag}>
-                <Text style={styles.thumbTopTagText}>POLINELA</Text>
-              </View>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.summaryTitle}>{projectTitle}</Text>
-              <Text style={styles.summarySub}>{majorYear}</Text>
-
-              <View style={styles.summaryPillsRow}>
-                <View style={styles.pillBlue}>
-                  <Text style={styles.pillBlueText}>{categoryLabel}</Text>
-                </View>
-                <View style={styles.pillGray}>
-                  <Text style={styles.pillGrayText}>SIAKAD</Text>
-                </View>
-              </View>
-
-              <View style={styles.pillMediaRow}>
-                <Image
-                  source={require('../assets/Mahasiswa/image-gallery.png')}
-                  style={styles.pillMediaAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.pillMediaText}>2 Media</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.consequencesBox}>
-            <View style={styles.consequenceRow}>
-              <View style={styles.consequenceIconCircle}>
-                <Image
-                  source={require('../assets/Mahasiswa/eye-open.png')}
-                  style={styles.consequenceAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.consequenceText}>
-                Portofolio tidak lagi terlihat di etalase talenta mitra industri
-                & rekruter Polinela.
-              </Text>
-            </View>
-
-            <View style={styles.consequenceRow}>
-              <View style={styles.consequenceIconCircle}>
-                <Image
-                  source={require('../assets/Mahasiswa/link.png')}
-                  style={styles.consequenceAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.consequenceText}>
-                Tautan repositori GitHub, metrik publik, dan berkas arsip
-                pendukung akan dilepas.
-              </Text>
-            </View>
-
-            <View style={[styles.consequenceRow, { marginBottom: 0 }]}>
-              <View style={styles.consequenceMintCircle}>
-                <Image
-                  source={require('../assets/Mahasiswa/tamengceklis.png')}
-                  style={styles.consequenceMintAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.consequenceText}>
-                <Text style={styles.consequenceBold}>
-                  Nilai Tugas Akhir di portal SIAKAD
-                </Text>{' '}
-                tetap aman dan tidak terpengaruh oleh aksi ini.
-              </Text>
-            </View>
-          </View>
-
+      {/* Pop-Up Konfirmasi Hapus */}
+      <Modal
+        visible={isPopupVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={handleClosePopup}>
+        <View style={styles.modalBackdrop}>
           <TouchableOpacity
-            style={styles.deletePermanentBtn}
-            activeOpacity={0.85}
-            onPress={() => setIsDeleted(true)}>
-            <Image
-              source={require('../assets/Mahasiswa/trash.png')}
-              style={styles.deletePermanentAsset}
-              resizeMode="contain"
-            />
-            <Text style={styles.deletePermanentText}>Ya, Hapus Permanen</Text>
-          </TouchableOpacity>
+            style={styles.backdropTouchArea}
+            activeOpacity={1}
+            onPress={handleClosePopup}
+          />
 
-          <TouchableOpacity
-            style={styles.cancelLightBtn}
-            activeOpacity={0.8}
-            onPress={() => navigation?.goBack()}>
-            <Text style={styles.cancelLightText}>Batalkan</Text>
-          </TouchableOpacity>
+          <View style={styles.popupCard}>
+            <ScrollView
+              style={styles.popupScroll}
+              contentContainerStyle={styles.popupScrollContent}
+              showsVerticalScrollIndicator={false}>
+              {/* Red Trash Hero */}
+              <View style={styles.redTrashCircle}>
+                <Image
+                  source={require('../assets/Mahasiswa/trash.png')}
+                  style={styles.redTrashAsset}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <Text style={styles.popupTitle}>Hapus Portofolio Karya?</Text>
+
+              <View style={styles.warningPinkPill}>
+                <Text style={styles.warningTriangle}>⚠</Text>
+                <Text style={styles.warningPinkText}>
+                  Tindakan permanen dan tidak dapat dibatalkan
+                </Text>
+              </View>
+
+              {/* Project Summary Card */}
+              <View style={styles.projectSummaryCard}>
+                <View style={styles.thumbWrapper}>
+                  <Image
+                    source={require('../assets/Mahasiswa/portfolio-smart-farming.png')}
+                    style={styles.thumbImage}
+                    resizeMode="cover"
+                  />
+                  <View style={styles.thumbTopTag}>
+                    <Text style={styles.thumbTopTagText}>POLINELA</Text>
+                  </View>
+                </View>
+
+                <View style={styles.summaryTextCol}>
+                  <Text style={styles.summaryTitle}>{projectTitle}</Text>
+                  <Text style={styles.summarySub}>{majorYear}</Text>
+
+                  <View style={styles.summaryPillsRow}>
+                    <View style={styles.pillBlue}>
+                      <Text style={styles.pillBlueText}>{categoryLabel}</Text>
+                    </View>
+                    <View style={styles.pillGray}>
+                      <Text style={styles.pillGrayText}>SIAKAD</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.pillMediaRow}>
+                    <Image
+                      source={require('../assets/Mahasiswa/image-gallery.png')}
+                      style={styles.pillMediaAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.pillMediaText}>2 Media</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Consequences */}
+              <View style={styles.consequencesBox}>
+                <View style={styles.consequenceRow}>
+                  <View style={styles.consequenceIconCircle}>
+                    <Image
+                      source={require('../assets/Mahasiswa/eye-open.png')}
+                      style={styles.consequenceAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <Text style={styles.consequenceText}>
+                    Portofolio tidak lagi terlihat di etalase talenta mitra
+                    industri & rekruter Polinela.
+                  </Text>
+                </View>
+
+                <View style={styles.consequenceRow}>
+                  <View style={styles.consequenceIconCircle}>
+                    <Image
+                      source={require('../assets/Mahasiswa/link.png')}
+                      style={styles.consequenceAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <Text style={styles.consequenceText}>
+                    Tautan repositori GitHub, metrik publik, dan berkas arsip
+                    pendukung akan dilepas.
+                  </Text>
+                </View>
+
+                <View style={styles.consequenceRowLast}>
+                  <View style={styles.consequenceMintCircle}>
+                    <Image
+                      source={require('../assets/Mahasiswa/tamengceklis.png')}
+                      style={styles.consequenceMintAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <Text style={styles.consequenceText}>
+                    <Text style={styles.consequenceBold}>
+                      Nilai Tugas Akhir di portal SIAKAD
+                    </Text>{' '}
+                    tetap aman dan tidak terpengaruh oleh aksi ini.
+                  </Text>
+                </View>
+              </View>
+
+              {/* Actions */}
+              <TouchableOpacity
+                style={styles.deletePermanentBtn}
+                activeOpacity={0.85}
+                onPress={() => {
+                  setIsPopupVisible(false);
+                  setIsDeleted(true);
+                }}>
+                <Image
+                  source={require('../assets/Mahasiswa/trash.png')}
+                  style={styles.deletePermanentAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.deletePermanentText}>
+                  Ya, Hapus Permanen
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.cancelLightBtn}
+                activeOpacity={0.8}
+                onPress={handleClosePopup}>
+                <Text style={styles.cancelLightText}>Batalkan</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
         </View>
-      </ScrollView>
+      </Modal>
     </View>
   );
 }
@@ -308,55 +330,63 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
+  scrollView: {
+    flex: 1,
+  },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
   successScrollContent: {
     paddingHorizontal: 20,
-    paddingTop: 32,
+    paddingTop: 42,
     paddingBottom: 36,
     alignItems: 'center',
   },
   successHeroWrapper: {
-    marginBottom: 22,
+    marginBottom: 24,
   },
   successOuterRing: {
-    width: 108,
-    height: 108,
-    borderRadius: 54,
-    backgroundColor: '#E8F2FC',
+    width: 118,
+    height: 118,
+    borderRadius: 59,
+    backgroundColor: '#EBF4FC',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   successMiddleRing: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: '#B9DCFA',
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    backgroundColor: '#BFE0FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -364,7 +394,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -375,108 +405,124 @@ const styles = StyleSheet.create({
   },
   trashMiniBadge: {
     position: 'absolute',
-    right: 2,
-    bottom: 2,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    right: 4,
+    bottom: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 2,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
   },
   trashMiniAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#B91C1C',
+    width: 15,
+    height: 15,
+    tintColor: '#DC2626',
   },
   successHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 19.5,
+    fontSize: 22,
+    fontWeight: '800',
     color: '#0F172A',
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   successDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 13,
+    fontSize: 15,
     color: '#475569',
     textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 8,
-    marginBottom: 22,
+    lineHeight: 22.5,
+    paddingHorizontal: 10,
+    marginBottom: 26,
   },
   successDescBold: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
   syncInfoCard: {
     width: '100%',
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     padding: 14,
-    gap: 12,
-    marginBottom: 20,
+    gap: 13,
+    marginBottom: 22,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  syncInfoTextCol: {
+    flex: 1,
   },
   infoSquareBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#EBF4FA',
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: '#EBF2FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoIconText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    color: '#286184',
+  infoAsset: {
+    width: 17,
+    height: 17,
+    tintColor: '#1D4E6E',
   },
   syncInfoTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 3,
   },
   syncInfoSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
-    color: '#475569',
-    lineHeight: 16.5,
+    fontSize: 13.5,
+    color: '#64748B',
+    lineHeight: 19,
   },
   backToPortfolioBtn: {
     width: '100%',
-    height: 50,
+    height: 52,
     borderRadius: 14,
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    marginBottom: 18,
+    marginBottom: 20,
   },
   gridIconBox: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 2,
+    gap: 2.5,
   },
   gridDot: {
-    width: 6,
-    height: 6,
+    width: 6.5,
+    height: 6.5,
     borderRadius: 1.5,
-    borderWidth: 1.3,
+    borderWidth: 1.35,
     borderColor: '#FFFFFF',
   },
   backToPortfolioText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 15.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   undoActionRow: {
@@ -487,130 +533,113 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   undoAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#286184',
+    width: 16,
+    height: 16,
+    tintColor: '#1D70B8',
   },
   undoText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#286184',
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#1D70B8',
     textAlign: 'center',
-    lineHeight: 17,
+    lineHeight: 19,
   },
 
   confirmContainer: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F9FC',
   },
   confirmTopBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 14,
     paddingHorizontal: 16,
-    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   confirmHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
     flex: 1,
   },
-  headerRightIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  helpCircleBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1.5,
-    borderColor: '#475569',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  helpQuestionText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#334155',
-  },
-  profileNavyCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#0A2942',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileNavyAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#FFFFFF',
-  },
 
-  confirmScrollContent: {
-    padding: 14,
-    paddingBottom: 32,
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.52)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
   },
-  sheetCard: {
+  backdropTouchArea: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  popupCard: {
+    width: '100%',
+    maxHeight: '88%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: 26,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+  },
+  popupScroll: {
+    width: '100%',
+  },
+  popupScrollContent: {
     paddingHorizontal: 18,
-    paddingTop: 12,
+    paddingTop: 22,
     paddingBottom: 22,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
   },
-  sheetHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#CBD5E1',
-    marginBottom: 18,
-  },
+
   redTrashCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: '#FEE2E2',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    marginBottom: 15,
   },
   redTrashAsset: {
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     tintColor: '#B91C1C',
   },
-  sheetTitle: {
+  popupTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18,
+    fontSize: 22,
+    fontWeight: '800',
     color: '#0F172A',
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   warningPinkPill: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FEE2E2',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    gap: 6,
-    marginBottom: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 18,
+    gap: 7,
+    marginBottom: 18,
   },
   warningTriangle: {
-    fontSize: 11.5,
+    fontSize: 13.5,
     color: '#B91C1C',
   },
   warningPinkText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#B91C1C',
   },
 
@@ -618,16 +647,19 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 16,
-    padding: 12,
-    gap: 12,
-    marginBottom: 14,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 18,
+    padding: 13,
+    gap: 13,
+    marginBottom: 15,
+  },
+  summaryTextCol: {
+    flex: 1,
   },
   thumbWrapper: {
-    width: 74,
-    height: 82,
-    borderRadius: 12,
+    width: 82,
+    height: 92,
+    borderRadius: 13,
     overflow: 'hidden',
     backgroundColor: '#CBD5E1',
     position: 'relative',
@@ -638,58 +670,63 @@ const styles = StyleSheet.create({
   },
   thumbTopTag: {
     position: 'absolute',
-    top: 5,
-    left: 5,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 4,
+    top: 6,
+    left: 6,
+    backgroundColor: 'rgba(15, 23, 42, 0.74)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
   },
   thumbTopTagText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 7.5,
+    fontSize: 9.5,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   summaryTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 16,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 18.5,
-    marginBottom: 3,
+    lineHeight: 21.5,
+    marginBottom: 4,
   },
   summarySub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 13.5,
     color: '#64748B',
-    lineHeight: 15,
-    marginBottom: 7,
+    lineHeight: 18.5,
+    marginBottom: 8,
   },
   summaryPillsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
+    gap: 7,
+    marginBottom: 7,
+    flexWrap: 'wrap',
   },
   pillBlue: {
-    backgroundColor: '#DCEBF7',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 7,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   pillBlueText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#1D4E6E',
   },
   pillGray: {
     backgroundColor: '#E2E8F0',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   pillGrayText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#475569',
   },
   pillMediaRow: {
@@ -697,109 +734,117 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E2E8F0',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 7,
-    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
+    gap: 5,
   },
   pillMediaAsset: {
-    width: 10,
-    height: 10,
+    width: 12,
+    height: 12,
     tintColor: '#475569',
   },
   pillMediaText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#475569',
   },
 
   consequencesBox: {
     width: '100%',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 14,
-    marginBottom: 18,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 20,
   },
   consequenceRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 12,
+    gap: 11,
+    marginBottom: 13,
+  },
+  consequenceRowLast: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 11,
+    marginBottom: 0,
   },
   consequenceIconCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   consequenceAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#475569',
   },
   consequenceMintCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: '#CCFBF1',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   consequenceMintAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#0F766E',
   },
   consequenceText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 14,
     color: '#475569',
-    lineHeight: 16.5,
+    lineHeight: 20,
     flex: 1,
   },
   consequenceBold: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
 
   deletePermanentBtn: {
     width: '100%',
-    height: 48,
+    height: 52,
     borderRadius: 13,
     backgroundColor: '#B91C1C',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 11,
   },
   deletePermanentAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#FFFFFF',
   },
   deletePermanentText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 16,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   cancelLightBtn: {
     width: '100%',
-    height: 46,
+    height: 50,
     borderRadius: 13,
-    backgroundColor: '#EBF4FA',
+    backgroundColor: '#EBF2FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelLightText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0A2942',
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
 });

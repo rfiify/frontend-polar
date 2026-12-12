@@ -31,7 +31,8 @@ export default function LiveChatHelpdeskMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const initialTopic = route?.params?.topic || 'Kendala Pencairan Honor';
+  const initialTopic: string =
+    route?.params?.topic || 'Kendala Pencairan Honor';
   const scrollViewRef = useRef<ScrollView>(null);
 
   const [inputText, setInputText] = useState('');
@@ -104,12 +105,17 @@ export default function LiveChatHelpdeskMahasiswaScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <View style={styles.headerMetaCol}>
@@ -125,6 +131,7 @@ export default function LiveChatHelpdeskMahasiswaScreen({
         </View>
       </View>
 
+      {/* Topic Pill Bar */}
       <View style={styles.topicBannerRow}>
         <View style={styles.topicNavyPill}>
           <Image
@@ -136,9 +143,10 @@ export default function LiveChatHelpdeskMahasiswaScreen({
         </View>
       </View>
 
+      {/* Chat Messages */}
       <ScrollView
         ref={scrollViewRef}
-        style={{ flex: 1 }}
+        style={styles.chatScrollView}
         contentContainerStyle={styles.chatScrollContent}
         showsVerticalScrollIndicator={false}
         onContentSizeChange={() =>
@@ -190,7 +198,7 @@ export default function LiveChatHelpdeskMahasiswaScreen({
                       {msg.textParts.map((part, idx) => (
                         <Text
                           key={idx}
-                          style={part.bold && styles.csTextBold}>
+                          style={part.bold ? styles.csTextBold : undefined}>
                           {part.text}
                         </Text>
                       ))}
@@ -224,6 +232,7 @@ export default function LiveChatHelpdeskMahasiswaScreen({
         })}
       </ScrollView>
 
+      {/* Bottom Input Bar */}
       <View style={styles.inputBarContainer}>
         <TouchableOpacity
           style={styles.attachSquareBtn}
@@ -251,6 +260,7 @@ export default function LiveChatHelpdeskMahasiswaScreen({
             multiline
           />
           <TouchableOpacity
+            style={styles.templateLinesBtn}
             activeOpacity={0.75}
             onPress={() =>
               Alert.alert(
@@ -280,7 +290,10 @@ export default function LiveChatHelpdeskMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
+  },
+  chatScrollView: {
+    flex: 1,
   },
 
   topHeader: {
@@ -288,28 +301,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
     paddingBottom: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#EBF2FA',
-    gap: 14,
+    borderBottomColor: '#E4EBF2',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   headerMetaCol: {
     flex: 1,
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18.5,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
     marginBottom: 2,
   },
   onlineStatusRow: {
@@ -318,62 +336,64 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   onlineGreenDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 7.5,
+    height: 7.5,
+    borderRadius: 3.75,
     backgroundColor: '#10B981',
   },
   onlineStatusText: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12,
     color: '#475569',
   },
 
   topicBannerRow: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#EEF2F6',
     flexDirection: 'row',
   },
   topicNavyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 18,
-    gap: 7,
+    backgroundColor: '#06263D',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 8,
   },
   topicPillAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#FFFFFF',
   },
   topicPillText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   chatScrollContent: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 26,
   },
   datePillCenter: {
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   datePillBox: {
     backgroundColor: '#E6EFF8',
-    paddingHorizontal: 12,
-    paddingVertical: 4.5,
+    paddingHorizontal: 13,
+    paddingVertical: 5,
     borderRadius: 12,
   },
   datePillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#334155',
   },
 
@@ -381,20 +401,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+    borderRadius: 14,
     paddingHorizontal: 14,
-    gap: 7,
+    paddingVertical: 9,
+    gap: 8,
     marginBottom: 18,
   },
   privacyLockAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#0284C7',
   },
   privacyNoticeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#0284C7',
-    lineHeight: 15,
+    lineHeight: 16,
     flexShrink: 1,
   },
 
@@ -405,31 +431,31 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   csAvatarWrapper: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     position: 'relative',
     marginTop: 2,
   },
   csAvatarCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#DCEBF7',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   csAvatarAsset: {
     width: 17,
     height: 17,
-    tintColor: '#0A2942',
+    tintColor: '#06263D',
   },
   csOnlineDot: {
     position: 'absolute',
     right: -1,
     bottom: -1,
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: '#10B981',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -440,50 +466,53 @@ const styles = StyleSheet.create({
   csHeaderLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 5,
+    gap: 7,
+    marginBottom: 6,
   },
   csNameBold: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '800',
     color: '#0F172A',
   },
   csRoleBadge: {
     backgroundColor: '#E0F2FE',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: 7,
   },
   csRoleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9,
+    fontSize: 10,
+    fontWeight: '800',
     color: '#0284C7',
   },
   csBubbleCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderTopLeftRadius: 4,
+    borderRadius: 18,
+    borderTopLeftRadius: 5,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 13,
-    maxWidth: '94%',
+    borderColor: '#E4EBF2',
+    padding: 14,
+    maxWidth: '95%',
   },
   csBubbleText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#1E293B',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   csTextBold: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
   csTimeRight: {
     fontFamily: 'Inter-Regular',
-    fontSize: 9.5,
+    fontSize: 10.5,
     color: '#94A3B8',
     textAlign: 'right',
-    marginTop: 6,
+    marginTop: 7,
   },
 
   myMessageBlock: {
@@ -491,17 +520,17 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   myNavyBubble: {
-    backgroundColor: '#0A2942',
-    borderRadius: 16,
-    borderTopRightRadius: 4,
+    backgroundColor: '#06263D',
+    borderRadius: 18,
+    borderTopRightRadius: 5,
     padding: 14,
-    maxWidth: '86%',
+    maxWidth: '87%',
   },
   myBubbleText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#FFFFFF',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   myBubbleFooter: {
     flexDirection: 'row',
@@ -512,12 +541,12 @@ const styles = StyleSheet.create({
   },
   myBubbleTime: {
     fontFamily: 'Inter-Regular',
-    fontSize: 9.5,
+    fontSize: 10.5,
     color: '#CBD5E1',
   },
   readTickAsset: {
-    width: 11,
-    height: 11,
+    width: 12,
+    height: 12,
     tintColor: '#38BDF8',
   },
 
@@ -528,57 +557,60 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#EEF2F6',
     gap: 9,
   },
   attachSquareBtn: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     borderRadius: 12,
-    backgroundColor: '#E8F2FC',
+    backgroundColor: '#EBF2FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   attachAsset: {
-    width: 17,
-    height: 17,
-    tintColor: '#0A2942',
+    width: 18,
+    height: 18,
+    tintColor: '#06263D',
   },
   textInputBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 13,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    minHeight: 42,
-    maxHeight: 96,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    minHeight: 44,
+    maxHeight: 98,
     gap: 8,
   },
   chatTextInput: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#0F172A',
     padding: 0,
   },
+  templateLinesBtn: {
+    padding: 2,
+  },
   menuLinesIcon: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18,
-    color: '#0A2942',
+    fontSize: 19,
+    color: '#06263D',
   },
   sendSquareNavyBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: '#0A2942',
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendAsset: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#FFFFFF',
   },
 });

@@ -3,14 +3,25 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Platform,
   StatusBar,
-  Alert,
   Clipboard,
 } from 'react-native';
+
+export const BUKTI_RESI_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  shieldCheck: require('../assets/Mahasiswa/shield-check.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  flash: require('../assets/Mahasiswa/flash.png'),
+  copy: require('../assets/Mahasiswa/copy.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  gradCap: require('../assets/Mahasiswa/grad-cap.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -23,7 +34,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const amount = route?.params?.amount || '+Rp 2.000.000';
-  const cleanAmount = amount.replace('+', '');
+  const cleanAmount = amount.replace(/^\+/, '').trim() || 'Rp 2.000.000';
   const activityTitle =
     route?.params?.activityTitle ||
     'Pencairan Honor Web Proyek IoT Monitoring...';
@@ -31,10 +42,8 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
     route?.params?.clearingTime || '24 Feb 2025, 10:15:42 WIB';
   const midtransRef =
     route?.params?.midtransRef || 'TRX-POLAR-20250224-8821';
-  const bankRrn =
-    route?.params?.bankRrn || 'MANDIRI-2025022409152281';
-  const senderName =
-    route?.params?.senderName || 'PT Agro Digital Solusindo';
+  const bankRrn = route?.params?.bankRrn || 'MANDIRI-2025022409152281';
+  const senderName = route?.params?.senderName || 'PT Agro Digital Solusindo';
   const grossAmount = route?.params?.grossAmount || 'Rp 2.050.000';
 
   const handleCopy = (
@@ -56,6 +65,10 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
     }, 2400);
   };
 
+  const handleOke = () => {
+    navigation?.navigate('BerandaMahasiswa');
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -65,7 +78,11 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={BUKTI_RESI_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <View>
           <Text style={styles.topBarTitle}>Riwayat & Bukti Transaksi</Text>
@@ -81,14 +98,14 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
           <View style={styles.successHalo}>
             <View style={styles.successCircle}>
               <Image
-                source={require('../assets/Mahasiswa/shield-check.png')}
+                source={BUKTI_RESI_ASSETS.shieldCheck}
                 style={styles.successCheckAsset}
                 resizeMode="contain"
               />
             </View>
             <View style={styles.miniShieldBadge}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={BUKTI_RESI_ASSETS.tamengCeklis}
                 style={styles.miniShieldAsset}
                 resizeMode="contain"
               />
@@ -106,7 +123,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
 
           <View style={styles.nettoBankRow}>
             <Image
-              source={require('../assets/Mahasiswa/office.png')}
+              source={BUKTI_RESI_ASSETS.office}
               style={styles.nettoBankAsset}
               resizeMode="contain"
             />
@@ -119,7 +136,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
         <View style={styles.receiptCard}>
           <View style={styles.receiptTopAccent} />
 
-          <View style={styles.receiptBody}>
+          <View style={styles.receiptTintHeader}>
             <View style={styles.polarHeaderRow}>
               <View style={styles.polarSquare}>
                 <Text style={styles.polarLetter}>P</Text>
@@ -134,7 +151,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
 
               <View style={styles.midtransBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/flash.png')}
+                  source={BUKTI_RESI_ASSETS.flash}
                   style={styles.midtransBoltAsset}
                   resizeMode="contain"
                 />
@@ -144,13 +161,15 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
               </View>
             </View>
 
-            <View style={styles.divider} />
+            <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
+              Kegiatan / Proyek
+            </Text>
+            <Text style={styles.projectTitleText} numberOfLines={1}>
+              {activityTitle}
+            </Text>
+          </View>
 
-            <Text style={styles.fieldLabel}>Kegiatan / Proyek</Text>
-            <Text style={styles.projectTitleText}>{activityTitle}</Text>
-
-            <View style={styles.divider} />
-
+          <View style={styles.receiptBody}>
             <View style={styles.inlineRow}>
               <Text style={styles.fieldLabelInline}>Waktu Kliring</Text>
               <Text style={styles.clearingValue}>{clearingTime}</Text>
@@ -174,8 +193,8 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
                 <Image
                   source={
                     copiedKey === 'midtrans'
-                      ? require('../assets/Mahasiswa/checkbox.png')
-                      : require('../assets/Mahasiswa/copy.png')
+                      ? BUKTI_RESI_ASSETS.checkbox
+                      : BUKTI_RESI_ASSETS.copy
                   }
                   style={[
                     styles.copyChipAsset,
@@ -211,8 +230,8 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
                 <Image
                   source={
                     copiedKey === 'bank'
-                      ? require('../assets/Mahasiswa/checkbox.png')
-                      : require('../assets/Mahasiswa/copy.png')
+                      ? BUKTI_RESI_ASSETS.checkbox
+                      : BUKTI_RESI_ASSETS.copy
                   }
                   style={[
                     styles.copyChipAsset,
@@ -239,7 +258,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
             <View style={styles.partyRow}>
               <View style={styles.partyIconBox}>
                 <Image
-                  source={require('../assets/Mahasiswa/office.png')}
+                  source={BUKTI_RESI_ASSETS.office}
                   style={styles.partyIconAsset}
                   resizeMode="contain"
                 />
@@ -256,7 +275,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
             <View style={styles.partyRow}>
               <View style={styles.partyIconBox}>
                 <Image
-                  source={require('../assets/Mahasiswa/grad-cap.png')}
+                  source={BUKTI_RESI_ASSETS.gradCap}
                   style={styles.partyIconAsset}
                   resizeMode="contain"
                 />
@@ -297,7 +316,9 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
                 </Text>
               </View>
 
-              <Text style={styles.freeGreenText}>Rp 0{'\n'}(Gratis)</Text>
+              <Text style={styles.freeGreenText}>
+                Rp 0{'\n'}(Gratis)
+              </Text>
             </View>
 
             <View style={styles.totalNetBox}>
@@ -321,20 +342,10 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
         </View>
 
         <TouchableOpacity
-          style={styles.downloadButton}
+          style={styles.okeButton}
           activeOpacity={0.85}
-          onPress={() =>
-            Alert.alert(
-              'Unduh Resi PDF',
-              `Resi resmi ${midtransRef}.pdf berhasil disimpan ke perangkat Anda.`,
-            )
-          }>
-          <Image
-            source={require('../assets/Mahasiswa/download.png')}
-            style={styles.downloadAsset}
-            resizeMode="contain"
-          />
-          <Text style={styles.downloadButtonText}>Unduh Resi PDF Resmi</Text>
+          onPress={handleOke}>
+          <Text style={styles.okeButtonText}>Oke</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -342,7 +353,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
         <View style={styles.toastWrapper} pointerEvents="none">
           <View style={styles.toastBox}>
             <Image
-              source={require('../assets/Mahasiswa/checkbox.png')}
+              source={BUKTI_RESI_ASSETS.checkbox}
               style={styles.toastIcon}
               resizeMode="contain"
             />
@@ -357,7 +368,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
 
   topBar: {
@@ -365,29 +376,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18,
+    fontWeight: '700',
     color: '#0F172A',
   },
   topBarSub: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12,
     color: '#286184',
     marginTop: 1,
   },
@@ -403,35 +418,37 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   successHalo: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: '#E6F7EF',
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    backgroundColor: '#E1F6EC',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   successCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: '#057A4B',
     alignItems: 'center',
     justifyContent: 'center',
   },
   successCheckAsset: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     tintColor: '#FFFFFF',
   },
   miniShieldBadge: {
     position: 'absolute',
     right: 2,
     bottom: 2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 2,
@@ -444,43 +461,44 @@ const styles = StyleSheet.create({
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E6F7EF',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
-    gap: 6,
+    backgroundColor: '#E6F4EE',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 7,
     marginBottom: 10,
   },
   statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#057A4B',
   },
   statusPillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#057A4B',
   },
   heroAmount: {
     fontFamily: 'Inter-Bold',
-    fontSize: 27,
-    color: '#0A2942',
-    marginBottom: 6,
+    fontSize: 31,
+    fontWeight: '800',
+    color: '#06263D',
+    marginBottom: 7,
   },
   nettoBankRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   nettoBankAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#286184',
   },
   nettoBankText: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#475569',
   },
 
@@ -494,7 +512,13 @@ const styles = StyleSheet.create({
   },
   receiptTopAccent: {
     height: 5,
-    backgroundColor: '#064E3B',
+    backgroundColor: '#059669',
+  },
+  receiptTintHeader: {
+    backgroundColor: '#F3F7FB',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EEF5',
   },
   receiptBody: {
     padding: 16,
@@ -502,51 +526,52 @@ const styles = StyleSheet.create({
   polarHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 11,
   },
   polarSquare: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#0A2942',
+    width: 42,
+    height: 42,
+    borderRadius: 11,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   polarLetter: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
     color: '#FFFFFF',
   },
   polarBrandTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0A2942',
+    fontSize: 14.5,
+    color: '#06263D',
   },
   polarBrandSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
-    lineHeight: 14,
+    lineHeight: 15,
+    marginTop: 1,
   },
   midtransBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF4FA',
+    backgroundColor: '#E3EFFA',
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 10,
     gap: 6,
   },
   midtransBoltAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#286184',
+    width: 14,
+    height: 14,
+    tintColor: '#1D4E6E',
   },
   midtransBadgeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#1D4E6E',
-    lineHeight: 13,
+    lineHeight: 14.5,
   },
 
   divider: {
@@ -557,13 +582,13 @@ const styles = StyleSheet.create({
 
   fieldLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginBottom: 3,
   },
   projectTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
     color: '#0F172A',
   },
 
@@ -575,12 +600,12 @@ const styles = StyleSheet.create({
   },
   fieldLabelInline: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   clearingValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#0F172A',
   },
 
@@ -589,38 +614,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 12,
+    marginBottom: 13,
   },
   refCodeText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#0F172A',
     letterSpacing: 0.3,
   },
   copyChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 5,
+    backgroundColor: '#EBF4FC',
+    paddingHorizontal: 12,
+    paddingVertical: 7.5,
+    borderRadius: 9,
+    gap: 6,
   },
   copyChipSuccess: {
     backgroundColor: '#D1FAE5',
-    borderColor: '#6EE7B7',
   },
   copyChipAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#286184',
+    width: 13,
+    height: 13,
+    tintColor: '#1D4E6E',
   },
   copyChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 12,
+    color: '#1D4E6E',
   },
 
   ticketNotchRow: {
@@ -633,7 +655,7 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -641,14 +663,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 1,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#CBD5E1',
     borderStyle: 'dashed',
   },
   notchRight: {
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -656,32 +678,32 @@ const styles = StyleSheet.create({
   partyRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: 11,
     marginBottom: 14,
   },
   partyIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    backgroundColor: '#EBF4FA',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#EBF4FC',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   partyIconAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#286184',
+    width: 18,
+    height: 18,
+    tintColor: '#1D4E6E',
   },
   partyName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
     color: '#0F172A',
   },
   partyBlueNote: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11,
-    color: '#286184',
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12,
+    color: '#1D4E6E',
     marginTop: 2,
   },
   beneficiaryTopRow: {
@@ -691,67 +713,68 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   npmPill: {
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 6,
+    backgroundColor: '#E3EFFA',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 7,
   },
   npmPillText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    color: '#286184',
+    fontSize: 11,
+    color: '#1D4E6E',
   },
   partySubBank: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#475569',
     marginTop: 2,
   },
 
   sectionCaps: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
-    color: '#0F172A',
-    letterSpacing: 0.4,
-    marginBottom: 10,
+    fontSize: 11.5,
+    color: '#64748B',
+    letterSpacing: 0.5,
+    marginBottom: 11,
   },
   financialRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 12,
     gap: 8,
   },
   financialLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
     flex: 1,
-    lineHeight: 16,
+    lineHeight: 17.5,
   },
   financialValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#0F172A',
   },
   subsidiBadge: {
     backgroundColor: '#6EE7B7',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 7,
   },
   subsidiBadgeText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9,
+    fontSize: 10,
     color: '#064E3B',
-    lineHeight: 11.5,
+    lineHeight: 13,
+    textAlign: 'center',
   },
   freeGreenText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#057A4B',
     textAlign: 'right',
-    lineHeight: 15,
+    lineHeight: 17,
   },
 
   totalNetBox: {
@@ -760,51 +783,46 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: '#F4F8FC',
     borderRadius: 12,
-    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 13,
     marginTop: 4,
     gap: 8,
   },
   totalNetTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: '#0A2942',
+    fontSize: 13.5,
+    color: '#06263D',
   },
   totalNetSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
     marginTop: 2,
   },
   totalNetAmount: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
-    color: '#0A2942',
+    fontSize: 17,
+    color: '#06263D',
   },
 
   legalFooterNote: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
-    color: '#94A3B8',
+    fontSize: 12,
+    color: '#64748B',
     textAlign: 'center',
   },
 
-  downloadButton: {
-    flexDirection: 'row',
+  okeButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     borderRadius: 14,
-    paddingVertical: 14,
-    gap: 8,
+    paddingVertical: 14.5,
   },
-  downloadAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#FFFFFF',
-  },
-  downloadButtonText: {
+  okeButtonText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
     color: '#FFFFFF',
   },
 
@@ -818,7 +836,7 @@ const styles = StyleSheet.create({
   toastBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 12,
@@ -836,7 +854,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13,
     color: '#FFFFFF',
   },
 });

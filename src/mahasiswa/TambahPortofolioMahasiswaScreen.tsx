@@ -10,7 +10,24 @@ import {
   Platform,
   StatusBar,
   Alert,
+  ImageSourcePropType,
 } from 'react-native';
+
+export const TAMBAH_PORTOFOLIO_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  thumbSmartFarming: require('../assets/Mahasiswa/portfolio-smart-farming.png'),
+  thumbUiuxTani: require('../assets/Mahasiswa/portfolio-uiux-tani.png'),
+  camera: require('../assets/Mahasiswa/camera.png'),
+  imageGallery: require('../assets/Mahasiswa/image-gallery.png'),
+  upload: require('../assets/Mahasiswa/upload.png'),
+  link: require('../assets/Mahasiswa/link.png'),
+  vidio: require('../assets/Mahasiswa/vidio.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  document: require('../assets/Mahasiswa/document.png'),
+  eyeOpen: require('../assets/Mahasiswa/eye-open.png'),
+  externalLink: require('../assets/Mahasiswa/external-link.png'),
+  checkCircle: require('../assets/Mahasiswa/checkb.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -55,12 +72,17 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={TAMBAH_PORTOFOLIO_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>Tambah Portofolio</Text>
       </View>
@@ -69,7 +91,8 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        <View style={styles.sectionBlock}>
+        {/* Step 1: Foto / Video */}
+        <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.numberBadge}>
               <Text style={styles.numberBadgeText}>1</Text>
@@ -87,7 +110,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             <View style={styles.mediaThumbCol}>
               <View style={styles.mediaThumbCard}>
                 <Image
-                  source={require('../assets/Mahasiswa/portfolio-smart-farming.png')}
+                  source={TAMBAH_PORTOFOLIO_ASSETS.thumbSmartFarming}
                   style={styles.mediaThumbImg}
                   resizeMode="cover"
                 />
@@ -101,12 +124,12 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             <View style={styles.mediaThumbCol}>
               <View style={styles.mediaThumbCard}>
                 <Image
-                  source={require('../assets/Mahasiswa/portfolio-uiux-tani.png')}
+                  source={TAMBAH_PORTOFOLIO_ASSETS.thumbUiuxTani}
                   style={styles.mediaThumbImg}
                   resizeMode="cover"
                 />
-                <View style={styles.coverBadgeTeal}>
-                  <Text style={styles.coverBadgeText}>Sistem UI</Text>
+                <View style={styles.coverBadgeSlate}>
+                  <Text style={styles.coverBadgeText}>Screen</Text>
                 </View>
               </View>
               <Text style={styles.mediaThumbCaption}>Sistem UI</Text>
@@ -119,11 +142,13 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
                 onPress={() =>
                   Alert.alert('Tambah Media', 'Pilih foto atau video tambahan.')
                 }>
-                <Image
-                  source={require('../assets/Mahasiswa/image-gallery.png')}
-                  style={styles.addThumbAsset}
-                  resizeMode="contain"
-                />
+                <View style={styles.addThumbIconCircle}>
+                  <Image
+                    source={TAMBAH_PORTOFOLIO_ASSETS.camera}
+                    style={styles.addThumbAsset}
+                    resizeMode="contain"
+                  />
+                </View>
                 <Text style={styles.addThumbText}>+ Tambah</Text>
               </TouchableOpacity>
               <Text style={styles.mediaThumbCaption}>Video / Foto</Text>
@@ -133,7 +158,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
           <View style={styles.uploadDropzone}>
             <View style={styles.dropzoneCircle}>
               <Image
-                source={require('../assets/Mahasiswa/image-gallery.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.imageGallery}
                 style={styles.dropzoneCircleAsset}
                 resizeMode="contain"
               />
@@ -152,7 +177,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
                 Alert.alert('Pilih Berkas Media', 'Membuka galeri perangkat...')
               }>
               <Image
-                source={require('../assets/Mahasiswa/upload.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.upload}
                 style={styles.pickMediaAsset}
                 resizeMode="contain"
               />
@@ -162,7 +187,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.inlineLabelRow}>
             <Image
-              source={require('../assets/Mahasiswa/link.png')}
+              source={TAMBAH_PORTOFOLIO_ASSETS.link}
               style={styles.miniLabelAsset}
               resizeMode="contain"
             />
@@ -173,7 +198,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.inputBox}>
             <Image
-              source={require('../assets/Mahasiswa/vidio.png')}
+              source={TAMBAH_PORTOFOLIO_ASSETS.vidio}
               style={styles.inputLeadAsset}
               resizeMode="contain"
             />
@@ -187,9 +212,8 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <View style={styles.sectionDivider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Step 2: Curriculum Vitae (CV) */}
+        <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.numberBadge}>
               <Text style={styles.numberBadgeText}>2</Text>
@@ -224,7 +248,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
               <View style={styles.verifiedGreenPill}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={TAMBAH_PORTOFOLIO_ASSETS.checkbox}
                   style={styles.verifiedCheckAsset}
                   resizeMode="contain"
                 />
@@ -235,7 +259,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             <View style={styles.radioBodyIndent}>
               <View style={styles.pdfInlineRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/document.png')}
+                  source={TAMBAH_PORTOFOLIO_ASSETS.document}
                   style={styles.pdfSmallRedAsset}
                   resizeMode="contain"
                 />
@@ -255,7 +279,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
                     )
                   }>
                   <Image
-                    source={require('../assets/Mahasiswa/eye-open.png')}
+                    source={TAMBAH_PORTOFOLIO_ASSETS.eyeOpen}
                     style={styles.previewCvAsset}
                     resizeMode="contain"
                   />
@@ -300,18 +324,18 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
               <View style={styles.pickPdfRow}>
                 <TouchableOpacity
-                  style={styles.pickPdfDarkBtn}
+                  style={styles.pickPdfBlueBtn}
                   activeOpacity={0.8}
                   onPress={() => {
                     setCvMode('custom');
                     setCustomCvName('CV_Khusus_Proyek.pdf');
                   }}>
                   <Image
-                    source={require('../assets/Mahasiswa/upload.png')}
-                    style={styles.pickPdfDarkAsset}
+                    source={TAMBAH_PORTOFOLIO_ASSETS.upload}
+                    style={styles.pickPdfBlueAsset}
                     resizeMode="contain"
                   />
-                  <Text style={styles.pickPdfDarkText}>Pilih File PDF</Text>
+                  <Text style={styles.pickPdfBlueText}>Pilih File PDF</Text>
                 </TouchableOpacity>
 
                 <Text style={styles.noFileText} numberOfLines={1}>
@@ -322,9 +346,8 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.sectionDivider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Step 3: Karya */}
+        <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.numberBadge}>
               <Text style={styles.numberBadgeText}>3</Text>
@@ -350,7 +373,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.inputBox}>
             <Image
-              source={require('../assets/Mahasiswa/link.png')}
+              source={TAMBAH_PORTOFOLIO_ASSETS.link}
               style={styles.inputLeadAsset}
               resizeMode="contain"
             />
@@ -363,10 +386,10 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             />
           </View>
 
-          <View style={[styles.fieldHeaderSplit, { marginTop: 14 }]}>
+          <View style={[styles.fieldHeaderSplit, { marginTop: 16 }]}>
             <View style={styles.inlineLabelRow}>
               <Image
-                source={require('../assets/Mahasiswa/external-link.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.externalLink}
                 style={styles.miniLabelAsset}
                 resizeMode="contain"
               />
@@ -379,7 +402,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 
           <View style={styles.inputBox}>
             <Image
-              source={require('../assets/Mahasiswa/external-link.png')}
+              source={TAMBAH_PORTOFOLIO_ASSETS.externalLink}
               style={styles.inputLeadAsset}
               resizeMode="contain"
             />
@@ -392,10 +415,10 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             />
           </View>
 
-          <View style={[styles.fieldHeaderSplit, { marginTop: 14 }]}>
+          <View style={[styles.fieldHeaderSplit, { marginTop: 16 }]}>
             <View style={styles.inlineLabelRow}>
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.document}
                 style={styles.miniLabelAsset}
                 resizeMode="contain"
               />
@@ -409,7 +432,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
           <View style={styles.archiveFileCard}>
             <View style={styles.archiveSquareIcon}>
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.document}
                 style={styles.archiveSquareAsset}
                 resizeMode="contain"
               />
@@ -434,7 +457,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
                 )
               }>
               <Image
-                source={require('../assets/Mahasiswa/upload.png')}
+                source={TAMBAH_PORTOFOLIO_ASSETS.upload}
                 style={styles.pickDocAsset}
                 resizeMode="contain"
               />
@@ -443,9 +466,8 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <View style={styles.sectionDivider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Step 4: Deskripsi */}
+        <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.numberBadge}>
               <Text style={styles.numberBadgeText}>4</Text>
@@ -474,7 +496,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             />
           </View>
 
-          <View style={[styles.fieldHeaderSplit, { marginTop: 14 }]}>
+          <View style={[styles.fieldHeaderSplit, { marginTop: 16 }]}>
             <Text style={styles.fieldLabel}>
               Kategori Karya <Text style={styles.requiredStar}>*</Text>
             </Text>
@@ -502,7 +524,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             <Text style={styles.dropdownChevron}>⌄</Text>
           </TouchableOpacity>
 
-          <View style={[styles.fieldHeaderSplit, { marginTop: 14 }]}>
+          <View style={[styles.fieldHeaderSplit, { marginTop: 16 }]}>
             <Text style={styles.fieldLabel}>
               Peran Anda dalam Karya <Text style={styles.requiredStar}>*</Text>
             </Text>
@@ -518,17 +540,20 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             />
           </View>
 
-          <View style={[styles.fieldHeaderSplit, { marginTop: 14 }]}>
+          <View style={[styles.fieldHeaderSplit, { marginTop: 16 }]}>
             <Text style={styles.fieldLabel}>
               Deskripsi Lengkap Karya <Text style={styles.requiredStar}>*</Text>
             </Text>
-            <Text style={styles.optionalTag}>Min. 50 Karakter</Text>
+            <Text style={styles.charCountText}>
+              {description.length}/500 karakter
+            </Text>
           </View>
           <View style={styles.textAreaBox}>
             <TextInput
               style={styles.textAreaInput}
               value={description}
               onChangeText={setDescription}
+              maxLength={500}
               multiline
               textAlignVertical="top"
               placeholder="Tuliskan latar belakang dan hasil karya..."
@@ -536,28 +561,29 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
             />
           </View>
         </View>
+
+        {/* Bottom Action Bar (ikut di-scroll sampai paling bawah) */}
+        <View style={styles.bottomBar}>
+          <TouchableOpacity
+            style={styles.cancelButton}
+            activeOpacity={0.8}
+            onPress={() => navigation?.goBack()}>
+            <Text style={styles.cancelButtonText}>Batal</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.saveButton}
+            activeOpacity={0.85}
+            onPress={handleSave}>
+            <Image
+              source={TAMBAH_PORTOFOLIO_ASSETS.checkCircle}
+              style={styles.saveButtonAsset}
+              resizeMode="contain"
+            />
+            <Text style={styles.saveButtonText}>Simpan Portofolio</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
-
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={styles.cancelButton}
-          activeOpacity={0.8}
-          onPress={() => navigation?.goBack()}>
-          <Text style={styles.cancelButtonText}>Batal</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.saveButton}
-          activeOpacity={0.85}
-          onPress={handleSave}>
-          <Image
-            source={require('../assets/Mahasiswa/shield-check.png')}
-            style={styles.saveButtonAsset}
-            resizeMode="contain"
-          />
-          <Text style={styles.saveButtonText}>Simpan Portofolio</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 }
@@ -565,7 +591,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
@@ -573,77 +599,84 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 13 : 15,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 22,
+    height: 22,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 20,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.25,
   },
 
   scrollContent: {
     padding: 16,
-    paddingBottom: 28,
+    paddingBottom: 32,
   },
 
-  sectionBlock: {
-    marginBottom: 4,
+  sectionCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+    padding: 17,
+    marginBottom: 16,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 16,
   },
   numberBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    backgroundColor: '#0A2942',
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   numberBadgeText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
   },
   sectionSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 14,
     color: '#64748B',
-    lineHeight: 16,
-    marginTop: 2,
-  },
-  sectionDivider: {
-    height: 1,
-    backgroundColor: '#F1F5F9',
-    marginVertical: 20,
+    lineHeight: 20,
+    marginTop: 3,
   },
 
   mediaThumbRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 14,
+    marginBottom: 15,
   },
   mediaThumbCol: {
     flex: 1,
@@ -651,10 +684,12 @@ const styles = StyleSheet.create({
   },
   mediaThumbCard: {
     width: '100%',
-    height: 82,
-    borderRadius: 12,
+    height: 100,
+    borderRadius: 15,
     overflow: 'hidden',
     backgroundColor: '#E2E8F0',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     position: 'relative',
   },
   mediaThumbImg: {
@@ -663,136 +698,148 @@ const styles = StyleSheet.create({
   },
   coverBadgeDark: {
     position: 'absolute',
-    top: 5,
-    left: 5,
-    backgroundColor: 'rgba(15, 23, 42, 0.78)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 5,
+    top: 7,
+    left: 7,
+    backgroundColor: 'rgba(15, 23, 42, 0.84)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 7,
   },
-  coverBadgeTeal: {
+  coverBadgeSlate: {
     position: 'absolute',
-    top: 5,
-    left: 5,
-    backgroundColor: '#1E5B7A',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 5,
+    top: 7,
+    left: 7,
+    backgroundColor: 'rgba(30, 58, 82, 0.88)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 7,
   },
   coverBadgeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 8.5,
+    fontSize: 11,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   addThumbCard: {
     width: '100%',
-    height: 82,
-    borderRadius: 12,
-    backgroundColor: '#F4F8FC',
-    borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    height: 100,
+    borderRadius: 15,
+    backgroundColor: '#F3F7FB',
+    borderWidth: 1.4,
+    borderColor: '#C5D5E6',
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 6,
+  },
+  addThumbIconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#DCEBFA',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   addThumbAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#286184',
+    width: 16,
+    height: 16,
+    tintColor: '#06263D',
   },
   addThumbText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#286184',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1D4E6E',
   },
   mediaThumbCaption: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#475569',
-    marginTop: 5,
+    marginTop: 6,
   },
 
   uploadDropzone: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 14,
-    borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    backgroundColor: '#F3F7FB',
+    borderRadius: 17,
+    borderWidth: 1.4,
+    borderColor: '#C5D5E6',
     borderStyle: 'dashed',
-    paddingVertical: 18,
+    paddingVertical: 22,
     paddingHorizontal: 16,
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   dropzoneCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#0A2942',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   dropzoneCircleAsset: {
-    width: 18,
-    height: 18,
+    width: 22,
+    height: 22,
     tintColor: '#FFFFFF',
   },
   dropzoneTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15.5,
+    fontWeight: '800',
     color: '#0F172A',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   dropzoneSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 13,
     color: '#64748B',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   pickMediaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 9,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    gap: 6,
+    backgroundColor: '#DCEBFA',
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    gap: 8,
   },
   pickMediaAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#0A2942',
+    width: 15,
+    height: 15,
+    tintColor: '#06263D',
   },
   pickMediaText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#0A2942',
+    fontFamily: 'Inter-Bold',
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
 
   inlineLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
+    gap: 7,
     flex: 1,
   },
   miniLabelAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#286184',
+    width: 15,
+    height: 15,
+    tintColor: '#1D70B8',
   },
   codeBracketIcon: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#1D70B8',
   },
   fieldLabel: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#0F172A',
+    lineHeight: 20,
   },
   requiredStar: {
     color: '#DC2626',
@@ -802,125 +849,131 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   optionalTag: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
+    color: '#94A3B8',
+  },
+  charCountText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 12.5,
     color: '#94A3B8',
   },
   formatHintText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 9.5,
+    fontSize: 12,
     color: '#94A3B8',
     textAlign: 'right',
-    lineHeight: 12.5,
+    lineHeight: 16,
   },
 
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 52,
+    gap: 10,
+    marginTop: 6,
   },
   inputLeadAsset: {
-    width: 14,
-    height: 14,
+    width: 17,
+    height: 17,
     tintColor: '#64748B',
   },
   textInput: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 14.5,
     color: '#0F172A',
     paddingVertical: 0,
   },
 
   radioCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 13,
+    borderColor: '#E4EBF2',
+    padding: 15,
     marginBottom: 12,
   },
   radioCardActive: {
-    backgroundColor: '#F4F8FC',
-    borderColor: '#BFD8EE',
+    backgroundColor: '#F3F7FB',
+    borderColor: '#DCE9F7',
   },
   radioTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 10,
   },
   radioOuter: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
+    width: 21,
+    height: 21,
+    borderRadius: 10.5,
+    borderWidth: 1.6,
     borderColor: '#CBD5E1',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
   },
   radioOuterActive: {
-    borderColor: '#0A2942',
+    borderColor: '#06263D',
   },
   radioInner: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
-    backgroundColor: '#0A2942',
+    width: 10.5,
+    height: 10.5,
+    borderRadius: 5.25,
+    backgroundColor: '#06263D',
   },
   radioTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
     flex: 1,
-    lineHeight: 17,
+    lineHeight: 20.5,
   },
   verifiedGreenPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#10B981',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
-    gap: 4,
+    backgroundColor: '#065F46',
+    paddingHorizontal: 10,
+    paddingVertical: 4.5,
+    borderRadius: 12,
+    gap: 5,
   },
   verifiedCheckAsset: {
-    width: 9,
-    height: 9,
+    width: 11,
+    height: 11,
     tintColor: '#FFFFFF',
   },
   verifiedGreenText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   radioBodyIndent: {
-    paddingLeft: 27,
-    marginTop: 6,
+    paddingLeft: 31,
+    marginTop: 8,
   },
   pdfInlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
+    gap: 7,
+    marginBottom: 10,
   },
   pdfSmallRedAsset: {
-    width: 13,
-    height: 13,
+    width: 15,
+    height: 15,
     tintColor: '#DC2626',
   },
   pdfInlineName: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 13.5,
     color: '#334155',
     flex: 1,
   },
@@ -928,67 +981,70 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flexWrap: 'wrap',
   },
   previewCvBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 7,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    gap: 5,
+    borderColor: '#E2E8F0',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    gap: 6,
   },
   previewCvAsset: {
-    width: 11,
-    height: 11,
-    tintColor: '#0A2942',
+    width: 14,
+    height: 14,
+    tintColor: '#06263D',
   },
   previewCvText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#0A2942',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
   syncDateText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 12,
     color: '#64748B',
   },
   radioDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 13,
     color: '#64748B',
-    lineHeight: 15.5,
-    marginBottom: 10,
+    lineHeight: 18.5,
+    marginBottom: 12,
   },
   pickPdfRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  pickPdfDarkBtn: {
+  pickPdfBlueBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 8,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    gap: 5,
+    backgroundColor: '#0369A1',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    gap: 7,
   },
-  pickPdfDarkAsset: {
-    width: 12,
-    height: 12,
+  pickPdfBlueAsset: {
+    width: 14,
+    height: 14,
     tintColor: '#FFFFFF',
   },
-  pickPdfDarkText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+  pickPdfBlueText: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   noFileText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#94A3B8',
     fontStyle: 'italic',
     flex: 1,
@@ -997,36 +1053,35 @@ const styles = StyleSheet.create({
   archiveFileCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 11,
-    gap: 10,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 15,
+    padding: 13,
+    gap: 11,
   },
   archiveSquareIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
-    backgroundColor: '#E2EDF7',
+    width: 44,
+    height: 44,
+    borderRadius: 11,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   archiveSquareAsset: {
-    width: 17,
-    height: 17,
-    tintColor: '#286184',
+    width: 20,
+    height: 20,
+    tintColor: '#1D70B8',
   },
   archiveFileName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   archiveFileMeta: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 12,
     color: '#64748B',
-    lineHeight: 13.5,
+    lineHeight: 16.5,
     marginTop: 2,
   },
   pickDocBtn: {
@@ -1034,57 +1089,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    gap: 5,
+    borderColor: '#E2E8F0',
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    gap: 6,
   },
   pickDocAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#0A2942',
+    width: 14,
+    height: 14,
+    tintColor: '#06263D',
   },
   pickDocText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#0A2942',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
 
   dropdownBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    height: 44,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 52,
+    marginTop: 6,
   },
   dropdownText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 12,
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#0F172A',
   },
   dropdownChevron: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 18,
     color: '#64748B',
   },
   textAreaBox: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 12,
-    minHeight: 104,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    padding: 15,
+    minHeight: 140,
+    marginTop: 6,
   },
   textAreaInput: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 14.5,
     color: '#0F172A',
-    lineHeight: 18,
+    lineHeight: 21.5,
     padding: 0,
   },
 
@@ -1092,43 +1147,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-    gap: 10,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+    marginTop: 4,
+    gap: 11,
   },
   cancelButton: {
-    flex: 0.36,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    flex: 0.34,
+    height: 54,
+    borderRadius: 15,
+    backgroundColor: '#EBF1F7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelButtonText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 13,
-    color: '#475569',
+    fontFamily: 'Inter-Bold',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#334155',
   },
   saveButton: {
-    flex: 0.64,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#0A2942',
+    flex: 0.66,
+    height: 54,
+    borderRadius: 15,
+    backgroundColor: '#06263D',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: 8,
   },
   saveButtonAsset: {
-    width: 15,
-    height: 15,
+    width: 18,
+    height: 18,
     tintColor: '#FFFFFF',
   },
   saveButtonText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

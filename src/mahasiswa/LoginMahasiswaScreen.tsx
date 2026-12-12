@@ -25,6 +25,8 @@ const COLORS = {
   accentBlue: '#286184',
 };
 
+const STUDENT_DOMAIN = '@student.polinela.ac.id';
+
 type Props = {
   navigation: any;
 };
@@ -37,8 +39,18 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
   const [rememberMe, setRememberMe] = useState(false);
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail || !password.trim()) {
       Alert.alert('Login Gagal', 'Email dan kata sandi wajib diisi.');
+      return;
+    }
+
+    if (!normalizedEmail.endsWith(STUDENT_DOMAIN)) {
+      Alert.alert(
+        'Domain Email Tidak Sesuai',
+        `Gunakan email mahasiswa aktif berakhiran ${STUDENT_DOMAIN}.`,
+      );
       return;
     }
 
@@ -50,7 +62,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email.trim(),
+          email: normalizedEmail,
           password: password,
         }),
       });
@@ -77,7 +89,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.keyboardAvoid}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {/* HEADER */}
         <View style={styles.header}>
@@ -134,7 +146,7 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
             {/* EMAIL */}
             <View style={styles.labelRow}>
               <Text style={styles.label}>Email Kampus</Text>
-              <Text style={styles.domainText}>@polinela.ac.id</Text>
+              <Text style={styles.domainText}>{STUDENT_DOMAIN}</Text>
             </View>
 
             <View style={styles.inputWrapper}>
@@ -146,10 +158,11 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
               />
               <TextInput
                 style={styles.input}
-                placeholder="Masukkan email kampus"
+                placeholder={`nama${STUDENT_DOMAIN}`}
                 placeholderTextColor="#8A9BAA"
                 value={email}
                 onChangeText={setEmail}
+                keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -160,12 +173,15 @@ export default function LoginMahasiswaScreen({ navigation }: Props) {
                 <Text style={styles.infoI}>i</Text>
               </View>
               <Text style={styles.helperText}>
-                Gunakan alamat email resmi institusi kampus Anda.
+                Gunakan email mahasiswa resmi {STUDENT_DOMAIN} yang menerima
+                kode OTP.
               </Text>
             </View>
 
             {/* PASSWORD */}
-            <Text style={[styles.label, { marginTop: 15 }]}>Kata Sandi</Text>
+            <Text style={[styles.label, styles.passwordLabel]}>
+              Kata Sandi
+            </Text>
             <View style={styles.inputWrapper}>
               {/* Elemen Ikon Gembok dari Asset */}
               <Image
@@ -258,6 +274,9 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.white,
+  },
+  keyboardAvoid: {
+    flex: 1,
   },
   container: {
     flexGrow: 1,
@@ -388,6 +407,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Bold',
     color: COLORS.navy,
     fontSize: 14,
+  },
+  passwordLabel: {
+    marginTop: 15,
+    marginBottom: 8,
   },
   domainText: {
     fontFamily: 'Inter-Bold',

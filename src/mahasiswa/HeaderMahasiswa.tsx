@@ -10,10 +10,10 @@ import {
   View,
 } from 'react-native';
 
-const ASSETS: Record<string, ImageSourcePropType> = {
+const ASSETS = {
   logoPolar: require('../assets/Mahasiswa/header/logo-polar.png'),
   bell: require('../assets/Mahasiswa/header/ic-bell.png'),
-};
+} satisfies Record<string, ImageSourcePropType>;
 
 const ROUTE_SUBTITLES: Record<string, string> = {
   BerandaMahasiswa: 'Beranda',
@@ -64,6 +64,11 @@ export default function HeaderMahasiswa({
 
   return (
     <View style={styles.wrapper}>
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="dark-content"
+      />
       <View style={styles.headerContainer}>
         <View style={styles.leftSection}>
           <View style={styles.logoWrapper}>
@@ -99,7 +104,9 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: '#F8FAFC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 12,
+      Platform.OS === 'android'
+        ? Math.max(StatusBar.currentHeight || 0, 42) + 18
+        : 56,
     paddingHorizontal: 16,
     paddingBottom: 6,
   },

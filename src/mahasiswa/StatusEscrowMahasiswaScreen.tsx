@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -11,6 +12,23 @@ import {
   Alert,
   Clipboard,
 } from 'react-native';
+
+export const STATUS_ESCROW_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  shieldCheck: require('../assets/Mahasiswa/shield-check.png'),
+  clock: require('../assets/Mahasiswa/clock.png'),
+  link: require('../assets/Mahasiswa/link.png'),
+  refresh: require('../assets/Mahasiswa/refresh.png'),
+  hourglassEscrow: require('../assets/Mahasiswa/hourglassescrowmahasiswa.png'),
+  money: require('../assets/Mahasiswa/money.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  copy: require('../assets/Mahasiswa/copy.png'),
+  tamengKaca: require('../assets/Mahasiswa/tamengkaca.png'),
+  chat: require('../assets/Mahasiswa/chat.png'),
+  warning: require('../assets/Mahasiswa/warning.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -39,14 +57,19 @@ export default function StatusEscrowMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={STATUS_ESCROW_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <View>
           <Text style={styles.topHeaderSub}>POLAR POLINELA</Text>
@@ -58,6 +81,7 @@ export default function StatusEscrowMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Summary Card */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryBadgeRow}>
             <View style={styles.approvalPill}>
@@ -67,7 +91,7 @@ export default function StatusEscrowMahasiswaScreen({
 
             <View style={styles.safeAccountRow}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={STATUS_ESCROW_ASSETS.tamengCeklis}
                 style={styles.safeShieldAsset}
                 resizeMode="contain"
               />
@@ -84,7 +108,7 @@ export default function StatusEscrowMahasiswaScreen({
           <View style={styles.verifiedPartnerPill}>
             <View style={styles.verifiedMiniCircle}>
               <Image
-                source={require('../assets/Mahasiswa/shield-check.png')}
+                source={STATUS_ESCROW_ASSETS.shieldCheck}
                 style={styles.verifiedMiniCheck}
                 resizeMode="contain"
               />
@@ -97,7 +121,7 @@ export default function StatusEscrowMahasiswaScreen({
           <View style={styles.countdownBox}>
             <View style={styles.countdownClockCircle}>
               <Image
-                source={require('../assets/Mahasiswa/clock.png')}
+                source={STATUS_ESCROW_ASSETS.clock}
                 style={styles.countdownClockAsset}
                 resizeMode="contain"
               />
@@ -112,10 +136,13 @@ export default function StatusEscrowMahasiswaScreen({
               </Text>
             </View>
 
-            <Text style={styles.countdownTimer}>47j : 59m</Text>
+            <View style={styles.countdownTimerBadge}>
+              <Text style={styles.countdownTimer}>47j : 59m</Text>
+            </View>
           </View>
         </View>
 
+        {/* Progress Section Header */}
         <View style={styles.progressSectionHeader}>
           <Text style={styles.progressSectionTitle}>
             Progres Serah Terima{'\n'}Dana
@@ -125,12 +152,14 @@ export default function StatusEscrowMahasiswaScreen({
           </View>
         </View>
 
+        {/* Timeline Card */}
         <View style={styles.timelineCard}>
+          {/* Step 1 */}
           <View style={styles.timelineRow}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.stepCircleDone}>
                 <Image
-                  source={require('../assets/Mahasiswa/shield-check.png')}
+                  source={STATUS_ESCROW_ASSETS.shieldCheck}
                   style={styles.stepDoneAsset}
                   resizeMode="contain"
                 />
@@ -153,7 +182,7 @@ export default function StatusEscrowMahasiswaScreen({
 
               <View style={styles.repoChip}>
                 <Image
-                  source={require('../assets/Mahasiswa/link.png')}
+                  source={STATUS_ESCROW_ASSETS.link}
                   style={styles.repoLinkAsset}
                   resizeMode="contain"
                 />
@@ -164,12 +193,13 @@ export default function StatusEscrowMahasiswaScreen({
             </View>
           </View>
 
+          {/* Step 2 */}
           <View style={styles.timelineRow}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.stepCircleActiveOuter}>
                 <View style={styles.stepCircleActiveInner}>
                   <Image
-                    source={require('../assets/Mahasiswa/refresh.png')}
+                    source={STATUS_ESCROW_ASSETS.refresh}
                     style={styles.stepActiveAsset}
                     resizeMode="contain"
                   />
@@ -200,7 +230,7 @@ export default function StatusEscrowMahasiswaScreen({
 
                 <View style={styles.autoReleaseWarningRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/hourglassescrowmahasiswa.png')}
+                    source={STATUS_ESCROW_ASSETS.hourglassEscrow}
                     style={styles.warningHourglassAsset}
                     resizeMode="contain"
                   />
@@ -212,11 +242,12 @@ export default function StatusEscrowMahasiswaScreen({
             </View>
           </View>
 
+          {/* Step 3 */}
           <View style={[styles.timelineRow, { marginBottom: 0 }]}>
             <View style={styles.timelineLeftCol}>
               <View style={styles.stepCirclePending}>
                 <Image
-                  source={require('../assets/Mahasiswa/money.png')}
+                  source={STATUS_ESCROW_ASSETS.money}
                   style={styles.stepPendingAsset}
                   resizeMode="contain"
                 />
@@ -236,17 +267,18 @@ export default function StatusEscrowMahasiswaScreen({
                 <Text style={styles.boldInline}>{escrowAmount}</Text>) otomatis
                 langsung masuk ke rekening{' '}
                 <Text style={styles.boldInline}>Bank Mandiri (•••• 8291)</Text>{' '}
-                mahasiswa tanpa penundaan..
+                mahasiswa tanpa penundaan.
               </Text>
             </View>
           </View>
         </View>
 
+        {/* Auto-Release System Card */}
         <View style={styles.autoReleaseInfoCard}>
           <View style={styles.autoReleaseTopRow}>
             <View style={styles.shieldBlueSquare}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={STATUS_ESCROW_ASSETS.tamengCeklis}
                 style={styles.shieldWhiteAsset}
                 resizeMode="contain"
               />
@@ -273,10 +305,11 @@ export default function StatusEscrowMahasiswaScreen({
           </Text>
         </View>
 
+        {/* Bank Escrow Info Card */}
         <View style={styles.bankInfoCard}>
           <View style={styles.bankHeaderRow}>
             <Image
-              source={require('../assets/Mahasiswa/office.png')}
+              source={STATUS_ESCROW_ASSETS.office}
               style={styles.bankOfficeAsset}
               resizeMode="contain"
             />
@@ -316,8 +349,8 @@ export default function StatusEscrowMahasiswaScreen({
                 <Image
                   source={
                     copiedToast
-                      ? require('../assets/Mahasiswa/checkbox.png')
-                      : require('../assets/Mahasiswa/copy.png')
+                      ? STATUS_ESCROW_ASSETS.checkbox
+                      : STATUS_ESCROW_ASSETS.copy
                   }
                   style={[
                     styles.copyAsset,
@@ -331,7 +364,7 @@ export default function StatusEscrowMahasiswaScreen({
 
           <View style={styles.supervisionRow}>
             <Image
-              source={require('../assets/Mahasiswa/tamengkaca.png')}
+              source={STATUS_ESCROW_ASSETS.tamengKaca}
               style={styles.supervisionAsset}
               resizeMode="contain"
             />
@@ -341,6 +374,7 @@ export default function StatusEscrowMahasiswaScreen({
           </View>
         </View>
 
+        {/* Chat CTA */}
         <TouchableOpacity
           style={styles.chatPrimaryButton}
           activeOpacity={0.85}
@@ -356,7 +390,7 @@ export default function StatusEscrowMahasiswaScreen({
             })
           }>
           <Image
-            source={require('../assets/Mahasiswa/chat.png')}
+            source={STATUS_ESCROW_ASSETS.chat}
             style={styles.chatButtonAsset}
             resizeMode="contain"
           />
@@ -365,6 +399,7 @@ export default function StatusEscrowMahasiswaScreen({
           </Text>
         </TouchableOpacity>
 
+        {/* Mediation Link */}
         <TouchableOpacity
           style={styles.mediationLinkBtn}
           activeOpacity={0.75}
@@ -375,7 +410,7 @@ export default function StatusEscrowMahasiswaScreen({
             )
           }>
           <Image
-            source={require('../assets/Mahasiswa/warning.png')}
+            source={STATUS_ESCROW_ASSETS.warning}
             style={styles.warningRedAsset}
             resizeMode="contain"
           />
@@ -389,7 +424,7 @@ export default function StatusEscrowMahasiswaScreen({
         <View style={styles.toastWrapper} pointerEvents="none">
           <View style={styles.toastBox}>
             <Image
-              source={require('../assets/Mahasiswa/checkbox.png')}
+              source={STATUS_ESCROW_ASSETS.checkbox}
               style={styles.toastIcon}
               resizeMode="contain"
             />
@@ -406,39 +441,45 @@ export default function StatusEscrowMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
     paddingBottom: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#E8EEF5',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderSub: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11,
     color: '#64748B',
-    letterSpacing: 0.4,
+    letterSpacing: 0.6,
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.25,
+    marginTop: 1,
   },
 
   scrollContent: {
@@ -448,243 +489,265 @@ const styles = StyleSheet.create({
 
   summaryCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     marginBottom: 20,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   summaryBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   approvalPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 5,
+    backgroundColor: '#FEF4DC',
+    paddingHorizontal: 11,
+    paddingVertical: 5.5,
+    borderRadius: 14,
+    gap: 6,
   },
   approvalDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#D97706',
   },
   approvalPillText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
-    color: '#92400E',
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#A16207',
+    letterSpacing: 0.3,
   },
   safeAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   safeShieldAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#0F766E',
   },
   safeAccountText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 12,
+    fontWeight: '600',
     color: '#0F766E',
   },
   projectHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 22.5,
-    marginBottom: 4,
+    lineHeight: 25,
+    letterSpacing: -0.3,
+    marginBottom: 6,
   },
   clientLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 14,
     color: '#475569',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   verifiedPartnerPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    backgroundColor: '#E8F2FC',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 10,
     gap: 6,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   verifiedMiniCircle: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.3,
-    borderColor: '#286184',
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifiedMiniCheck: {
-    width: 8,
-    height: 8,
-    tintColor: '#286184',
+    width: 14,
+    height: 14,
+    tintColor: '#1D4ED8',
   },
   verifiedPartnerText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#1E40AF',
   },
 
   countdownBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFBEB',
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#FDE68A',
-    padding: 12,
-    gap: 10,
+    borderColor: '#FCE9B2',
+    padding: 13,
+    gap: 11,
   },
   countdownClockCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#FEF3C7',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FDE9B0',
     alignItems: 'center',
     justifyContent: 'center',
   },
   countdownClockAsset: {
-    width: 17,
-    height: 17,
-    tintColor: '#B45309',
+    width: 20,
+    height: 20,
+    tintColor: '#92400E',
   },
   countdownMeta: {
     flex: 1,
   },
   countdownCapTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    color: '#92400E',
-    lineHeight: 13.5,
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#78350F',
+    lineHeight: 15.5,
   },
   countdownSubText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
-    color: '#B45309',
-    marginTop: 2,
-    lineHeight: 13.5,
+    fontSize: 12,
+    color: '#92400E',
+    marginTop: 3,
+    lineHeight: 16,
+  },
+  countdownTimerBadge: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F7E1A4',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   countdownTimer: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
-    color: '#92400E',
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#78350F',
   },
 
   progressSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   progressSectionTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 21,
+    lineHeight: 24,
+    letterSpacing: -0.25,
   },
   stepPill: {
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
+    backgroundColor: '#E3EFFA',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 16,
   },
   stepPillText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#1D4E6E',
     textAlign: 'center',
-    lineHeight: 13.5,
+    lineHeight: 15.5,
   },
 
   timelineCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 16,
+    borderColor: '#E4EBF2',
+    marginBottom: 18,
   },
   timelineRow: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   timelineLeftCol: {
     alignItems: 'center',
-    width: 34,
+    width: 38,
   },
   stepCircleDone: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#6EE7B7',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#D1FAE5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepDoneAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#064E3B',
+    width: 16,
+    height: 16,
+    tintColor: '#047857',
   },
   timelineLineDone: {
     width: 2,
     flex: 1,
-    backgroundColor: '#6EE7B7',
-    marginTop: 4,
+    backgroundColor: '#DCE8F5',
+    marginTop: 6,
   },
   stepCircleActiveOuter: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#E2EDF7',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E3EFFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepCircleActiveInner: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#0A2942',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#1B5E8A',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepActiveAsset: {
-    width: 13,
-    height: 13,
+    width: 15,
+    height: 15,
     tintColor: '#FFFFFF',
   },
   timelineLinePending: {
     width: 2,
     flex: 1,
     backgroundColor: '#E2E8F0',
-    marginTop: 4,
+    marginTop: 6,
   },
   stepCirclePending: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F1F5F9',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#EEF3F8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepPendingAsset: {
-    width: 14,
-    height: 14,
+    width: 16,
+    height: 16,
     tintColor: '#64748B',
   },
 
@@ -695,239 +758,246 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 6,
-    marginBottom: 5,
+    gap: 8,
+    marginBottom: 6,
   },
   stepTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 18,
+    lineHeight: 20.5,
     flex: 1,
   },
   badgeDone: {
-    backgroundColor: '#6EE7B7',
-    paddingHorizontal: 9,
-    paddingVertical: 2.5,
-    borderRadius: 10,
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
   badgeDoneText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-    color: '#064E3B',
+    fontFamily: 'Inter-Bold',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#047857',
   },
   badgeActive: {
     backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
   badgeActiveText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
-    color: '#92400E',
+    fontFamily: 'Inter-Bold',
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#A16207',
   },
   autoLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   stepDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13.5,
     color: '#64748B',
-    lineHeight: 17,
+    lineHeight: 19.5,
   },
   stepDescDark: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13.5,
     color: '#334155',
-    lineHeight: 17.5,
+    lineHeight: 20,
   },
   boldInline: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
 
   repoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    marginTop: 8,
-    gap: 6,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8.5,
+    marginTop: 10,
+    gap: 7,
   },
   repoLinkAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#286184',
+    width: 14,
+    height: 14,
+    tintColor: '#334155',
   },
   repoLinkText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#334155',
     flex: 1,
   },
 
   activeStepBox: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 14,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#DCEBF7',
+    backgroundColor: '#F3F7FB',
+    borderRadius: 16,
+    padding: 13,
   },
   autoReleaseWarningRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 10,
-    paddingTop: 8,
+    gap: 7,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#E2E8F0',
   },
   warningHourglassAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#B45309',
+    width: 14,
+    height: 14,
+    tintColor: '#92400E',
   },
   warningHourglassText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#92400E',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#78350F',
     flex: 1,
   },
 
   autoReleaseInfoCard: {
-    backgroundColor: '#EBF4FA',
-    borderRadius: 18,
+    backgroundColor: '#EBF4FC',
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#D0E4F5',
-    marginBottom: 16,
+    borderColor: '#D6E7F7',
+    marginBottom: 18,
   },
   autoReleaseTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
+    gap: 11,
+    marginBottom: 12,
   },
   shieldBlueSquare: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#0A2942',
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#0284C7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shieldWhiteAsset: {
-    width: 17,
-    height: 17,
+    width: 20,
+    height: 20,
     tintColor: '#FFFFFF',
   },
   autoReleaseTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0A2942',
-    lineHeight: 18,
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: '#06263D',
+    lineHeight: 20.5,
     flex: 1,
   },
   guaranteeInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   guaranteeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#15803D',
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#16A34A',
   },
   guaranteeText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#15803D',
-    lineHeight: 13.5,
+    lineHeight: 15.5,
   },
   autoReleaseDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13.5,
     color: '#334155',
-    lineHeight: 17.5,
+    lineHeight: 20,
   },
 
   bankInfoCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 18,
+    borderColor: '#E4EBF2',
+    marginBottom: 20,
   },
   bankHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    gap: 9,
+    marginBottom: 13,
   },
   bankOfficeAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#0A2942',
+    width: 18,
+    height: 18,
+    tintColor: '#0F172A',
   },
   bankHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
   },
   bankInnerBox: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 14,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 16,
     padding: 14,
-    marginBottom: 12,
+    marginBottom: 13,
   },
   bankSmallLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
-    marginBottom: 2,
+    marginBottom: 3,
   },
   bankName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
   },
   bankSubNote: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 13,
     color: '#475569',
     marginTop: 2,
   },
   bankDivider: {
     height: 1,
     backgroundColor: '#E2E8F0',
-    marginVertical: 10,
+    marginVertical: 12,
   },
   accountRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 10,
   },
   accountNumberText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    color: '#0A2942',
-    letterSpacing: 0.5,
+    fontSize: 17.5,
+    fontWeight: '800',
+    color: '#06263D',
+    letterSpacing: 0.4,
     marginTop: 2,
   },
   copyButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -939,26 +1009,26 @@ const styles = StyleSheet.create({
     borderColor: '#6EE7B7',
   },
   copyAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#0A2942',
+    width: 17,
+    height: 17,
+    tintColor: '#1D4E6E',
   },
   supervisionRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 6,
+    gap: 8,
   },
   supervisionAsset: {
-    width: 13,
-    height: 13,
+    width: 15,
+    height: 15,
     tintColor: '#64748B',
-    marginTop: 1,
+    marginTop: 2,
   },
   supervisionText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#64748B',
-    lineHeight: 15,
+    lineHeight: 17.5,
     flex: 1,
   },
 
@@ -966,20 +1036,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 14,
-    paddingVertical: 14,
-    gap: 8,
-    marginBottom: 14,
+    backgroundColor: '#06263D',
+    borderRadius: 15,
+    paddingVertical: 15,
+    gap: 9,
+    marginBottom: 15,
   },
   chatButtonAsset: {
-    width: 17,
-    height: 17,
+    width: 18,
+    height: 18,
     tintColor: '#FFFFFF',
   },
   chatPrimaryButtonText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
@@ -987,18 +1058,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 4,
+    gap: 7,
+    paddingVertical: 6,
   },
   warningRedAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#B91C1C',
+    width: 16,
+    height: 16,
+    tintColor: '#DC2626',
   },
   mediationLinkText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#B91C1C',
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#DC2626',
   },
 
   toastWrapper: {
@@ -1011,7 +1083,7 @@ const styles = StyleSheet.create({
   toastBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 12,
@@ -1029,7 +1101,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13,
     color: '#FFFFFF',
   },
 });

@@ -1,110 +1,363 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
+  ImageSourcePropType,
   Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+const ASSETS = {
+  backArrow: require('../assets/Mahasiswa/lamarlowongan/ic-back.png'),
+  building: require('../assets/Mahasiswa/lamarlowongan/ic-building.png'),
+  laptopSync: require('../assets/Mahasiswa/lamarlowongan/ic-laptop-sync.png'),
+  arrowRight: require('../assets/Mahasiswa/lamarlowongan/arrow-right.png'),
+  idBadge: require('../assets/Mahasiswa/lamarlowongan/ic-id-badge.png'),
+  verifiedBadge: require('../assets/Mahasiswa/lamarlowongan/ic-verified.png'),
+  checkDark: require('../assets/Mahasiswa/lamarlowongan/checkb.png'),
+  avatarPhoto: require('../assets/Mahasiswa/lamarlowongan/avatar-rayhan.png'),
+  folderDocs: require('../assets/Mahasiswa/lamarlowongan/ic-folder-docs.png'),
+  docFile: require('../assets/Mahasiswa/lamarlowongan/document.png'),
+  eyeOpen: require('../assets/Mahasiswa/lamarlowongan/eye-open.png'),
+  globe: require('../assets/Mahasiswa/lamarlowongan/globe.png'),
+  terminalCode: require('../assets/Mahasiswa/lamarlowongan/ic-terminal.png'),
+  externalLink: require('../assets/Mahasiswa/lamarlowongan/external-link.png'),
+  plusCircle: require('../assets/Mahasiswa/lamarlowongan/ic-plus-circle.png'),
+  reviewChat: require('../assets/Mahasiswa/lamarlowongan/ic-review-chat.png'),
+  starGold: require('../assets/Mahasiswa/lamarlowongan/ic-star.png'),
+  starOutline: require('../assets/Mahasiswa/lamarlowongan/ic-star-outline.png'),
+  calendar: require('../assets/Mahasiswa/lamarlowongan/calendar.png'),
+  sendWhite: require('../assets/Mahasiswa/lamarlowongan/send.png'),
+  salaryCash: require('../assets/Mahasiswa/lamarlowongan/ic-salary.png'),
+  folderStar: require('../assets/Mahasiswa/lamarlowongan/ic-folder-star.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
   route?: any;
 };
 
+type DocumentItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  iconType: 'doc' | 'globe' | 'terminal';
+  actionType: 'preview' | 'url';
+  url?: string;
+  uri?: string;
+};
+
+type ReviewItem = {
+  id: string;
+  rating: string;
+  initials: string;
+  avatarBg: string;
+  authorName: string;
+  authorMeta: string;
+  quote: string;
+  timeAgo: string;
+};
+
+const INITIAL_DOCS: DocumentItem[] = [
+  {
+    id: 'cv',
+    title: 'CV_Muhammad_Rayhan_2025.',
+    subtitle: '2.4 MB • Terverifikasi Akademik\nKampus',
+    iconType: 'doc',
+    actionType: 'preview',
+  },
+  {
+    id: 'portfolio',
+    title: 'rayhanpratama.dev',
+    subtitle: 'Web Portfolio Interaktif (Next.js 14)',
+    iconType: 'globe',
+    actionType: 'url',
+    url: 'https://rayhanpratama.dev',
+  },
+  {
+    id: 'github',
+    title: 'github.com/rayhan-pratama',
+    subtitle: '18 Repositori Publik • Kontributor Aktif',
+    iconType: 'terminal',
+    actionType: 'url',
+    url: 'https://github.com/rayhan-pratama',
+  },
+];
+
+const CLIENT_REVIEWS: ReviewItem[] = [
+  {
+    id: 'rev-1',
+    rating: '5.0',
+    initials: 'KL',
+    avatarBg: '#1D435A',
+    authorName: 'Koperasi Kopi Lambar',
+    authorMeta: 'Klien UMKM • Proyek Mobile Dashboard',
+    quote:
+      '"Karya mas Rian sangat rapi. Struktur Auto-Layout\ndi Figma sangat memudahkan tim developer kami di\nBandar Lampung. Komunikasi santun dan selalu\ntepat waktu sesuai deadline."',
+    timeAgo: '12 hari yang lalu',
+  },
+  {
+    id: 'rev-2',
+    rating: '4.9',
+    initials: 'KD',
+    avatarBg: '#2C6975',
+    authorName: 'PT Kreasi Digital Sumatra',
+    authorMeta: 'Industri Kreatif • UI Redesign',
+    quote:
+      '"Mahasiswa vokasi Polinela terbukti punya skill set\nstandar industri. Riset layout ringkas dan hasil\nhandoff komponen token CSS sangat memuaskan."',
+    timeAgo: '3 minggu yang lalu',
+  },
+];
+
+function formatFileSize(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) {
+    return 'Berkas Lokal';
+  }
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 0.1) {
+    return `${mb.toFixed(1)} MB`;
+  }
+  const kb = Math.max(1, Math.round(bytes / 1024));
+  return `${kb} KB`;
+}
+
 export default function LamarLowonganMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const paramJob = route?.params?.job;
+  const jobTitle = paramJob?.title || 'Frontend Web Developer Intern';
+  const companyShort =
+    paramJob?.companyShort || 'PT Telkom Indonesia (Persero) Tbk - Witel Lam';
+  const salaryRange =
+    paramJob?.salaryRange || 'Rp 3.500.000 - Rp 4.500.000 /bln';
+
+  const [documents, setDocuments] = useState<DocumentItem[]>(INITIAL_DOCS);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const job = route?.params?.job || {
-    title: 'Frontend Web Developer Intern',
-    shortCompany: 'PT Telkom',
-    company: 'PT Telkom Indonesia (Persero) Tbk - Witel Lam',
+  const appendPickedFile = (
+    name: string,
+    sizeLabel: string,
+    uri?: string,
+  ) => {
+    setDocuments(prev => [
+      ...prev,
+      {
+        id: `picked-${Date.now()}-${prev.length}`,
+        title: name,
+        subtitle: `${sizeLabel} • File dari Perangkat`,
+        iconType: 'doc',
+        actionType: 'preview',
+        uri,
+      },
+    ]);
   };
 
-  const handleKirimLamaran = () => {
+  const handleAddDocument = async () => {
+    try {
+      const docPickerModule: any = await import(
+        '@react-native-documents/picker'
+      );
+      const pickFn = docPickerModule?.pick || docPickerModule?.default?.pick;
+      if (typeof pickFn === 'function') {
+        const results = await pickFn({
+          allowMultiSelection: false,
+        });
+        const picked = Array.isArray(results) ? results[0] : results;
+        if (picked?.name || picked?.uri) {
+          appendPickedFile(
+            picked.name || 'Dokumen_Terpilih.pdf',
+            formatFileSize(picked.size),
+            picked.uri,
+          );
+          return;
+        }
+      }
+    } catch (err: any) {
+      const message = String(err?.message || '').toLowerCase();
+      if (
+        message.includes('cancel') ||
+        err?.code === 'DOCUMENT_PICKER_CANCELED' ||
+        err?.code === 'OPERATION_CANCELED'
+      ) {
+        return;
+      }
+    }
+
+    try {
+      const expoPicker: any = await import('expo-document-picker');
+      const getDocAsync =
+        expoPicker?.getDocumentAsync || expoPicker?.default?.getDocumentAsync;
+      if (typeof getDocAsync === 'function') {
+        const res = await getDocAsync({ copyToCacheDirectory: false });
+        if (!res?.canceled && res?.assets?.[0]) {
+          const asset = res.assets[0];
+          appendPickedFile(
+            asset.name || 'Dokumen_Terpilih.pdf',
+            formatFileSize(asset.size),
+            asset.uri,
+          );
+          return;
+        }
+        return;
+      }
+    } catch {
+      // Fallback ke simulasi pilihan berkas jika paket picker belum terpasang
+    }
+
+    Alert.alert(
+      'Pilih File dari Emulator',
+      'Paket document picker belum terpasang. Pilih berkas contoh dari penyimpanan emulator:',
+      [
+        {
+          text: 'Transkrip_Nilai_Polinela.pdf',
+          onPress: () =>
+            appendPickedFile('Transkrip_Nilai_Polinela.pdf', '840 KB'),
+        },
+        {
+          text: 'Sertifikat_Kompetensi.pdf',
+          onPress: () =>
+            appendPickedFile('Sertifikat_Kompetensi.pdf', '1.4 MB'),
+        },
+        { text: 'Batal', style: 'cancel' },
+      ],
+    );
+  };
+
+  const handleSubmitApplication = () => {
     setIsSubmitted(true);
   };
 
+  const renderDocIcon = (type: DocumentItem['iconType']) => {
+    if (type === 'globe') {
+      return (
+        <Image
+          source={ASSETS.globe}
+          style={styles.docLeadIcon}
+          resizeMode="contain"
+        />
+      );
+    }
+    if (type === 'terminal') {
+      return (
+        <Image
+          source={ASSETS.terminalCode}
+          style={styles.docLeadIcon}
+          resizeMode="contain"
+        />
+      );
+    }
+    return (
+      <Image
+        source={ASSETS.docFile}
+        style={styles.docLeadIcon}
+        resizeMode="contain"
+      />
+    );
+  };
+
+  const submittedAttachmentCount = Math.max(4, documents.length + 1);
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="dark-content"
+      />
 
-      {/* Top App Bar */}
+      {/* Top Header */}
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
-          onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          onPress={() => {
+            if (isSubmitted) {
+              setIsSubmitted(false);
+            } else {
+              navigation?.goBack();
+            }
+          }}>
+          <Image
+            source={ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
-        <View style={styles.topBarTextCol}>
-          <Text style={styles.topBarTitle}>Lamar Lowongan</Text>
+        <View style={styles.topBarTitleCol}>
+          <Text style={styles.topBarTitle} numberOfLines={1}>
+            Lamar Lowongan
+          </Text>
           <Text style={styles.topBarSubtitle} numberOfLines={1}>
-            {job.title} - {job.shortCompany || 'PT Telkom'}
+            {jobTitle} - PT Telkom
           </Text>
         </View>
       </View>
 
       {isSubmitted ? (
-        /* ==================== TAMPILAN SETELAH LAMARAN TERKIRIM ==================== */
+        /* ==================== HALAMAN LAMARAN TERKIRIM ==================== */
         <>
           <ScrollView
-            style={{ flex: 1 }}
+            style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
-            {/* Banner Navy: Lamaran Terkirim */}
-            <View style={styles.submittedTopBanner}>
-              <View style={styles.submittedMintCircle}>
+            {/* Banner Status Terkirim */}
+            <View style={styles.submittedBanner}>
+              <View style={styles.submittedBadgeCircle}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
-                  style={styles.submittedMintCheckAsset}
+                  source={ASSETS.checkDark}
+                  style={styles.submittedBadgeIcon}
                   resizeMode="contain"
                 />
               </View>
               <Text style={styles.submittedBannerText}>Lamaran Terkirim</Text>
             </View>
 
-            {/* Kartu Ringkasan Lowongan */}
-            <View style={styles.jobSummaryCard}>
-              <View style={[styles.jobSummaryTop, { marginBottom: 0 }]}>
-                <View style={styles.buildingIconBox}>
+            {/* Kartu Posisi, Perusahaan & Estimasi Gaji/Stipend */}
+            <View style={styles.submittedJobCard}>
+              <View style={styles.submittedJobTopRow}>
+                <View style={styles.jobIconBox}>
                   <Image
-                    source={require('../assets/Mahasiswa/office.png')}
-                    style={styles.buildingAssetIcon}
+                    source={ASSETS.building}
+                    style={styles.jobIconImage}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={styles.jobSummaryMeta}>
-                  <Text style={styles.jobTitle} numberOfLines={1}>
-                    {job.title}
+                <View style={styles.jobSummaryTextCol}>
+                  <Text style={styles.jobCardTitle} numberOfLines={1}>
+                    {jobTitle}
                   </Text>
-                  <Text style={styles.jobCompany} numberOfLines={1}>
-                    {job.company}
+                  <Text style={styles.jobCardCompany} numberOfLines={1}>
+                    {companyShort}
                   </Text>
                 </View>
+              </View>
+
+              <View style={styles.salaryPill}>
+                <Image
+                  source={ASSETS.salaryCash}
+                  style={styles.salaryPillIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.salaryPillText}>{salaryRange}</Text>
               </View>
             </View>
 
-            {/* Kartu Konfirmasi: Lamaran Berhasil Terkirim! */}
-            <View style={styles.successConfirmCard}>
+            {/* Kartu Konfirmasi Berhasil Terkirim */}
+            <View style={styles.successCard}>
               <View style={styles.successBigCircle}>
-                <View style={styles.successInnerRing}>
-                  <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
-                    style={styles.successBigCheckAsset}
-                    resizeMode="contain"
-                  />
-                </View>
+                <Image
+                  source={ASSETS.checkDark}
+                  style={styles.successBigCheckIcon}
+                  resizeMode="contain"
+                />
               </View>
-
               <View style={styles.successTextCol}>
                 <Text style={styles.successTitle}>
                   Lamaran Berhasil Terkirim!
@@ -117,32 +370,42 @@ export default function LamarLowonganMahasiswaScreen({
               </View>
             </View>
 
-            {/* Kartu: Berkas yang Diserahkan */}
-            <View style={styles.cardSection}>
-              <View style={styles.sectionHeaderRow}>
-                <View style={styles.sectionTitleLeft}>
+            {/* Bagian Berkas yang Diserahkan */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderBetween}>
+                <View style={styles.sectionTitleRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/folder.png')}
-                    style={styles.sectionHeaderAssetIcon}
+                    source={ASSETS.folderDocs}
+                    style={styles.sectionHeaderIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.sectionHeaderTitle}>
+                  <Text style={styles.sectionTitleText}>
                     Berkas yang Diserahkan
                   </Text>
                 </View>
-                <Text style={styles.fourItemsText}>4 Item Terlampir</Text>
+                <Text style={styles.submittedCountText}>
+                  {submittedAttachmentCount} Item Terlampir
+                </Text>
               </View>
 
               {/* Item 1: CV */}
-              <TouchableOpacity style={styles.docItemBox} activeOpacity={0.8}>
-                <View style={styles.docIconBox}>
+              <TouchableOpacity
+                style={styles.docItemCard}
+                activeOpacity={0.8}
+                onPress={() =>
+                  Alert.alert(
+                    'Pratinjau Dokumen',
+                    'Membuka CV_Muhammad_Rayhan_2025.pdf',
+                  )
+                }>
+                <View style={styles.docLeadIconBox}>
                   <Image
-                    source={require('../assets/Mahasiswa/document.png')}
-                    style={styles.docAssetIcon}
+                    source={ASSETS.docFile}
+                    style={styles.docLeadIcon}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={styles.docMeta}>
+                <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
                     CV_Muhammad_Rayhan_2025.
                   </Text>
@@ -150,25 +413,25 @@ export default function LamarLowonganMahasiswaScreen({
                     2.4 MB • Terverifikasi Akademik{'\n'}Kampus
                   </Text>
                 </View>
-                <View style={styles.roundActionCircle}>
+                <View style={styles.docActionCircle}>
                   <Image
-                    source={require('../assets/Mahasiswa/eye-open.png')}
-                    style={styles.docActionAssetIcon}
+                    source={ASSETS.eyeOpen}
+                    style={styles.docActionIcon}
                     resizeMode="contain"
                   />
                 </View>
               </TouchableOpacity>
 
-              {/* Item 2: 3 Proyek Terverifikasi POLAR */}
-              <View style={styles.docItemBox}>
-                <View style={styles.docIconBox}>
+              {/* Item 2: Proyek Terverifikasi POLAR */}
+              <View style={styles.docItemCard}>
+                <View style={styles.docLeadIconBox}>
                   <Image
-                    source={require('../assets/Mahasiswa/verified.png')}
-                    style={styles.docAssetIcon}
+                    source={ASSETS.verifiedBadge}
+                    style={styles.docLeadIcon}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={styles.docMeta}>
+                <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
                     3 Proyek Terverifikasi POLAR
                   </Text>
@@ -176,39 +439,39 @@ export default function LamarLowonganMahasiswaScreen({
                     Rating 5.0 • Web Portal Alumni &{'\n'}AgroTech IoT
                   </Text>
                 </View>
-                <View style={styles.darkCheckCircle}>
+                <View style={styles.submittedSolidCheck}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
-                    style={styles.darkCheckAssetIcon}
+                    source={ASSETS.checkDark}
+                    style={styles.submittedSolidCheckIcon}
                     resizeMode="contain"
                   />
                 </View>
               </View>
 
-              {/* Item 3: rayhanpratama.dev & GitHub */}
+              {/* Item 3: Portfolio & GitHub */}
               <TouchableOpacity
-                style={[styles.docItemBox, { marginBottom: 0 }]}
+                style={[styles.docItemCard, { marginBottom: 0 }]}
                 activeOpacity={0.8}
                 onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
-                <View style={styles.docIconBox}>
+                <View style={styles.docLeadIconBox}>
                   <Image
-                    source={require('../assets/Mahasiswa/laptop.png')}
-                    style={styles.docAssetIcon}
+                    source={ASSETS.terminalCode}
+                    style={styles.docLeadIcon}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={styles.docMeta}>
+                <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
                     rayhanpratama.dev & GitHub
                   </Text>
-                  <Text style={styles.docSubtitle}>
+                  <Text style={styles.docSubtitle} numberOfLines={1}>
                     Tautan web live & 18 repositori publik
                   </Text>
                 </View>
-                <View style={styles.roundActionCircle}>
+                <View style={styles.docActionCircle}>
                   <Image
-                    source={require('../assets/Mahasiswa/external-link.png')}
-                    style={styles.docActionAssetIcon}
+                    source={ASSETS.externalLink}
+                    style={styles.docActionIcon}
                     resizeMode="contain"
                   />
                 </View>
@@ -216,15 +479,14 @@ export default function LamarLowonganMahasiswaScreen({
             </View>
           </ScrollView>
 
-          {/* Bottom Bar: LIHAT STATUS DI MENU PROYEK SAYA */}
           <View style={styles.bottomBar}>
             <TouchableOpacity
               style={styles.submitButton}
               activeOpacity={0.85}
               onPress={() => navigation?.navigate('ProyekMahasiswa')}>
               <Image
-                source={require('../assets/Mahasiswa/folder.png')}
-                style={styles.submitButtonAssetIcon}
+                source={ASSETS.folderStar}
+                style={styles.submitButtonIcon}
                 resizeMode="contain"
               />
               <Text style={styles.submitButtonText}>
@@ -234,414 +496,342 @@ export default function LamarLowonganMahasiswaScreen({
           </View>
         </>
       ) : (
-        /* ==================== TAMPILAN FORM LAMAR LOWONGAN ==================== */
+        /* ==================== HALAMAN FORM LAMAR LOWONGAN ==================== */
         <>
           <ScrollView
-            style={{ flex: 1 }}
+            style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
-            {/* Kartu Ringkasan Lowongan */}
+            {/* Kartu Posisi & Perusahaan */}
             <View style={styles.jobSummaryCard}>
-              <View style={[styles.jobSummaryTop, { marginBottom: 0 }]}>
-                <View style={styles.buildingIconBox}>
-                  <Image
-                    source={require('../assets/Mahasiswa/office.png')}
-                    style={styles.buildingAssetIcon}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.jobSummaryMeta}>
-                  <Text style={styles.jobTitle} numberOfLines={1}>
-                    {job.title}
-                  </Text>
-                  <Text style={styles.jobCompany} numberOfLines={1}>
-                    {job.company}
-                  </Text>
-                </View>
+              <View style={styles.jobIconBox}>
+                <Image
+                  source={ASSETS.building}
+                  style={styles.jobIconImage}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.jobSummaryTextCol}>
+                <Text style={styles.jobCardTitle} numberOfLines={1}>
+                  {jobTitle}
+                </Text>
+                <Text style={styles.jobCardCompany} numberOfLines={1}>
+                  {companyShort}
+                </Text>
               </View>
             </View>
 
-            {/* Banner Info Sinkronisasi Otomatis */}
+            {/* Banner Sinkronisasi Profil */}
             <View style={styles.syncBanner}>
               <View style={styles.syncIconCircle}>
                 <Image
-                  source={require('../assets/Mahasiswa/laptopceklis.png')}
-                  style={styles.syncAssetIcon}
+                  source={ASSETS.laptopSync}
+                  style={styles.syncIconImage}
                   resizeMode="contain"
                 />
               </View>
               <View style={styles.syncTextCol}>
-                <Text style={styles.syncBodyText}>
+                <Text style={styles.syncDescription}>
                   Data diri, portofolio, dan riwayat proyek telah disinkronkan
-                  secara otomatis dari profil mahasiswa{' '}
-                  <Text style={styles.syncBoldText}>POLAR</Text> Anda.
+                  secara otomatis dari profil mahasiswa POLAR Anda.
                 </Text>
                 <TouchableOpacity
+                  style={styles.updateProfileLinkRow}
                   activeOpacity={0.75}
-                  onPress={() => navigation?.navigate('MenuAkunMahasiswa')}>
-                  <Text style={styles.syncLinkText}>
-                    Perbarui Data Profil →
+                  onPress={() => navigation?.navigate('ProfilMahasiswa')}>
+                  <Text style={styles.updateProfileLinkText}>
+                    Perbarui Data Profil
                   </Text>
+                  <Image
+                    source={ASSETS.arrowRight}
+                    style={styles.updateProfileArrow}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* SECTION: DATA PRIBADI & AKADEMIK */}
-            <View style={styles.cardSection}>
-              <View style={styles.sectionHeaderRow}>
-                <View style={styles.sectionTitleLeft}>
+            {/* Section: Data Pribadi & Akademik */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderBetween}>
+                <View style={styles.sectionTitleRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/id-card.png')}
-                    style={styles.sectionHeaderAssetIcon}
+                    source={ASSETS.idBadge}
+                    style={styles.sectionHeaderIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.sectionHeaderTitle}>
+                  <Text style={styles.sectionTitleText}>
                     Data Pribadi & Akademik
                   </Text>
                 </View>
-                <View style={styles.autoFilledBadge}>
+                <View style={styles.autoFillPill}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
-                    style={styles.autoFilledCheckAsset}
+                    source={ASSETS.verifiedBadge}
+                    style={styles.autoFillPillIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.autoFilledText}>Otomatis Terisi</Text>
+                  <Text style={styles.autoFillPillText}>Otomatis Terisi</Text>
                 </View>
               </View>
 
-              <View style={styles.studentInnerCard}>
-                <View style={styles.avatarWrapper}>
+              <View style={styles.candidateProfileBox}>
+                <View style={styles.avatarWithBadge}>
                   <Image
-                    source={require('../assets/kandidat/profile-rayhan.png')}
-                    style={styles.avatarImage}
+                    source={ASSETS.avatarPhoto}
+                    style={styles.candidateAvatar}
                     resizeMode="cover"
                   />
-                  <View style={styles.verifiedCheckBadge}>
+                  <View style={styles.avatarCheckBadge}>
                     <Image
-                      source={require('../assets/Mahasiswa/checkbox.png')}
-                      style={styles.verifiedCheckAsset}
+                      source={ASSETS.checkDark}
+                      style={styles.avatarCheckIcon}
                       resizeMode="contain"
                     />
                   </View>
                 </View>
 
-                <View style={styles.studentInfo}>
-                  <Text style={styles.studentName}>
+                <View style={styles.candidateMetaCol}>
+                  <Text style={styles.candidateName}>
                     Muhammad Rayhan Pratama
                   </Text>
-                  <Text style={styles.studentNim}>NIM: 21753088</Text>
-                  <Text style={styles.studentMajor}>
+                  <Text style={styles.candidateNim}>NIM: 21753088</Text>
+                  <Text style={styles.candidateMajor}>
                     D4 Rekayasa Perangkat Lunak (TRPL)
                   </Text>
                 </View>
               </View>
 
-              <View style={styles.detailRows}>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Email Kampus</Text>
-                  <Text style={styles.detailValue} numberOfLines={1}>
-                    yhan.pratama@mhs.polinela.ac.id
+              <View style={styles.infoRowsGroup}>
+                <View style={styles.infoKvRow}>
+                  <Text style={styles.infoKvLabel}>Email Kampus</Text>
+                  <Text style={styles.infoKvValueRight}>
+                    rayhan.pratama@mhs.polinela.ac{'\n'}.id
                   </Text>
                 </View>
 
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>WhatsApp</Text>
-                  <Text style={styles.detailValue}>+62 812-7890-4321</Text>
+                <View style={styles.infoKvRow}>
+                  <Text style={styles.infoKvLabel}>Whatsapp</Text>
+                  <Text style={styles.infoKvValueSingle}>+62 812-7890-4321</Text>
                 </View>
 
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Domisili</Text>
-                  <Text style={styles.detailValue}>
+                <View style={[styles.infoKvRow, { marginBottom: 0 }]}>
+                  <Text style={styles.infoKvLabel}>Domisili</Text>
+                  <Text style={styles.infoKvValueSingle}>
                     Bandar Lampung, Lampung
                   </Text>
                 </View>
               </View>
             </View>
 
-            {/* SECTION: DOKUMEN & PORTOFOLIO UTAMA */}
-            <View style={styles.cardSection}>
-              <View style={styles.sectionHeaderRow}>
-                <View style={styles.sectionTitleLeft}>
+            {/* Section: Dokumen & Portofolio Utama */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderBetween}>
+                <View style={styles.sectionTitleRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/folder.png')}
-                    style={styles.sectionHeaderAssetIcon}
+                    source={ASSETS.folderDocs}
+                    style={styles.sectionHeaderIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.sectionHeaderTitle}>
+                  <Text style={styles.sectionTitleText}>
                     Dokumen & Portofolio Utama
                   </Text>
                 </View>
-                <Text style={styles.filesReadyText}>3 Berkas Siap</Text>
+                <Text style={styles.docCountLabel}>
+                  {documents.length} Berkas Siap
+                </Text>
               </View>
 
-              <TouchableOpacity style={styles.docItemBox} activeOpacity={0.8}>
-                <View style={styles.docIconBox}>
-                  <Image
-                    source={require('../assets/Mahasiswa/document.png')}
-                    style={styles.docAssetIcon}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.docMeta}>
-                  <Text style={styles.docTitle} numberOfLines={1}>
-                    CV_Muhammad_Rayhan_2025.
-                  </Text>
-                  <Text style={styles.docSubtitle}>
-                    2.4 MB • Terverifikasi Akademik{'\n'}Kampus
-                  </Text>
-                </View>
-                <Image
-                  source={require('../assets/Mahasiswa/eye-open.png')}
-                  style={styles.docActionAssetIcon}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
+              {documents.map(doc => (
+                <TouchableOpacity
+                  key={doc.id}
+                  style={styles.docItemCard}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (doc.actionType === 'url' && doc.url) {
+                      Linking.openURL(doc.url);
+                    } else if (doc.uri) {
+                      Linking.openURL(doc.uri).catch(() =>
+                        Alert.alert('Pratinjau Dokumen', `Berkas: ${doc.title}`),
+                      );
+                    } else {
+                      Alert.alert('Pratinjau Dokumen', `Membuka ${doc.title}`);
+                    }
+                  }}>
+                  <View style={styles.docLeadIconBox}>
+                    {renderDocIcon(doc.iconType)}
+                  </View>
 
-              <TouchableOpacity
-                style={styles.docItemBox}
-                activeOpacity={0.8}
-                onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
-                <View style={styles.docIconBox}>
-                  <Image
-                    source={require('../assets/Mahasiswa/globe.png')}
-                    style={styles.docAssetIcon}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.docMeta}>
-                  <Text style={styles.docTitle} numberOfLines={1}>
-                    rayhanpratama.dev
-                  </Text>
-                  <Text style={styles.docSubtitle}>
-                    Web Portfolio Interaktif (Next.js 14)
-                  </Text>
-                </View>
-                <Image
-                  source={require('../assets/Mahasiswa/external-link.png')}
-                  style={styles.docActionAssetIcon}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
+                  <View style={styles.docTextCol}>
+                    <Text style={styles.docTitle} numberOfLines={1}>
+                      {doc.title}
+                    </Text>
+                    <Text style={styles.docSubtitle} numberOfLines={2}>
+                      {doc.subtitle}
+                    </Text>
+                  </View>
 
-              <TouchableOpacity
-                style={styles.docItemBox}
-                activeOpacity={0.8}
-                onPress={() =>
-                  Linking.openURL('https://github.com/rayhan-pratama')
-                }>
-                <View style={styles.docIconBox}>
-                  <Image
-                    source={require('../assets/Mahasiswa/laptop.png')}
-                    style={styles.docAssetIcon}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.docMeta}>
-                  <Text style={styles.docTitle} numberOfLines={1}>
-                    github.com/rayhan-pratama
-                  </Text>
-                  <Text style={styles.docSubtitle}>
-                    18 Repositori Publik • Kontributor Aktif
-                  </Text>
-                </View>
-                <Image
-                  source={require('../assets/Mahasiswa/external-link.png')}
-                  style={styles.docActionAssetIcon}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
+                  <View style={styles.docActionCircle}>
+                    <Image
+                      source={
+                        doc.actionType === 'preview'
+                          ? ASSETS.eyeOpen
+                          : ASSETS.externalLink
+                      }
+                      style={styles.docActionIcon}
+                      resizeMode="contain"
+                    />
+                  </View>
+                </TouchableOpacity>
+              ))}
 
               <TouchableOpacity
                 style={styles.addDocButton}
-                activeOpacity={0.8}
-                onPress={() =>
-                  Alert.alert(
-                    'Tambah Dokumen',
-                    'Pilih file PDF/dokumen pendukung.',
-                  )
-                }>
+                activeOpacity={0.85}
+                onPress={handleAddDocument}>
                 <Image
-                  source={require('../assets/Mahasiswa/plus-circle.png')}
-                  style={styles.addDocAssetIcon}
+                  source={ASSETS.plusCircle}
+                  style={styles.addDocIcon}
                   resizeMode="contain"
                 />
                 <Text style={styles.addDocText}>Tambah Dokumen Tambahan</Text>
               </TouchableOpacity>
             </View>
 
-            {/* SECTION: ULASAN & TESTIMONI KLIEN */}
-            <View style={styles.cardSection}>
-              <View style={styles.sectionHeaderRow}>
-                <View style={styles.sectionTitleLeft}>
+            {/* Section: Ulasan & Testimoni Klien */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderBetween}>
+                <View style={styles.sectionTitleRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/chat-review.png')}
-                    style={styles.sectionHeaderAssetIcon}
+                    source={ASSETS.reviewChat}
+                    style={styles.sectionHeaderIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.sectionHeaderTitle}>
+                  <Text style={styles.sectionTitleText}>
                     Ulasan & Testimoni Klien
                   </Text>
                 </View>
-                <View style={styles.starScorePill}>
+                <View style={styles.ratingBadgePill}>
                   <Image
-                    source={require('../assets/Mahasiswa/star.png')}
-                    style={styles.starPillAssetIcon}
+                    source={ASSETS.starGold}
+                    style={styles.ratingBadgeStar}
                     resizeMode="contain"
                   />
-                  <Text style={styles.starScorePillText}>5.0</Text>
+                  <Text style={styles.ratingBadgeScore}>5.0</Text>
                 </View>
               </View>
 
-              <View style={styles.reviewsInnerContainer}>
-                <View style={styles.subReviewHeader}>
-                  <View style={styles.subReviewTitleRow}>
+              <View style={styles.reviewsInnerBox}>
+                <View style={styles.reviewsBoxTopRow}>
+                  <View style={styles.reviewsBoxTitleLeft}>
                     <Image
-                      source={require('../assets/Mahasiswa/star.png')}
-                      style={styles.subReviewStarAsset}
+                      source={ASSETS.starOutline}
+                      style={styles.reviewsBoxStarIcon}
                       resizeMode="contain"
                     />
-                    <Text style={styles.subReviewTitle}>
+                    <Text style={styles.reviewsBoxHeading}>
                       Rating & Ulasan Klien
                     </Text>
                   </View>
-                  <TouchableOpacity activeOpacity={0.75}>
-                    <Text style={styles.seeAllReviewsText}>
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={() =>
+                      Alert.alert(
+                        'Semua Ulasan (28)',
+                        'Menampilkan seluruh 28 ulasan klien.',
+                      )
+                    }>
+                    <Text style={styles.seeAllReviewsLink}>
                       Lihat Semua (28)
                     </Text>
                   </TouchableOpacity>
                 </View>
 
-                <View style={styles.ratingSummaryBox}>
-                  <View style={styles.ratingLeftCol}>
+                <View style={styles.scoreSummaryBox}>
+                  <View style={styles.scoreLeftCol}>
                     <Text style={styles.bigScoreText}>4.9</Text>
-                    <View style={styles.fiveStarsRow}>
-                      {[1, 2, 3, 4, 5].map(idx => (
+                    <View style={styles.starsRow}>
+                      {[1, 2, 3, 4, 5].map(star => (
                         <Image
-                          key={idx}
-                          source={require('../assets/Mahasiswa/star.png')}
-                          style={styles.fiveStarAssetIcon}
+                          key={star}
+                          source={ASSETS.starGold}
+                          style={styles.miniStarIcon}
                           resizeMode="contain"
                         />
                       ))}
                     </View>
-                    <Text style={styles.totalReviewsText}>28 Ulasan</Text>
+                    <Text style={styles.totalReviewsCaption}>28 Ulasan</Text>
                   </View>
 
-                  <View style={styles.ratingDivider} />
-
-                  <View style={styles.ratingRightCol}>
-                    <View style={styles.metricRow}>
+                  <View style={styles.scoreRightCol}>
+                    <View style={styles.metricLabelRow}>
                       <Text style={styles.metricLabel}>Kualitas Desain</Text>
                       <Text style={styles.metricValue}>5.0</Text>
                     </View>
-                    <View style={styles.progressBarTrack}>
-                      <View style={styles.progressBarFill} />
+                    <View style={styles.progressTrack}>
+                      <View style={styles.progressFill} />
                     </View>
                   </View>
                 </View>
 
-                <View style={styles.testimonialCard}>
-                  <View style={styles.singleStarRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/star.png')}
-                      style={styles.singleStarAssetIcon}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.singleStarScore}>5.0</Text>
-                  </View>
-
-                  <View style={styles.clientHeaderRow}>
-                    <View style={styles.clientAvatarCircle}>
-                      <Text style={styles.clientAvatarText}>KL</Text>
+                {CLIENT_REVIEWS.map(rev => (
+                  <View key={rev.id} style={styles.reviewItemCard}>
+                    <View style={styles.reviewTopRatingRow}>
+                      <Image
+                        source={ASSETS.starGold}
+                        style={styles.reviewItemStar}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.reviewItemScore}>{rev.rating}</Text>
                     </View>
-                    <View style={styles.clientMeta}>
-                      <Text style={styles.clientName}>
-                        Koperasi Kopi Lambar
-                      </Text>
-                      <Text style={styles.clientProject}>
-                        Klien UMKM • Proyek Mobile Dashboard
-                      </Text>
+
+                    <View style={styles.reviewerHeaderRow}>
+                      <View
+                        style={[
+                          styles.reviewerAvatar,
+                          { backgroundColor: rev.avatarBg },
+                        ]}>
+                        <Text style={styles.reviewerAvatarText}>
+                          {rev.initials}
+                        </Text>
+                      </View>
+                      <View style={styles.reviewerMetaCol}>
+                        <Text style={styles.reviewerName} numberOfLines={1}>
+                          {rev.authorName}
+                        </Text>
+                        <Text style={styles.reviewerSub} numberOfLines={1}>
+                          {rev.authorMeta}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
 
-                  <Text style={styles.testimonialQuote}>
-                    "Karya mas Rian sangat rapi. Struktur Auto-Layout{'\n'}di
-                    Figma sangat memudahkan tim developer kami di{'\n'}Bandar
-                    Lampung. Komunikasi santun dan selalu{'\n'}tepat waktu
-                    sesuai deadline."
-                  </Text>
+                    <Text style={styles.reviewQuoteText}>{rev.quote}</Text>
 
-                  <View style={styles.testimonialDateRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/calendar.png')}
-                      style={styles.testimonialCalendarAsset}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.testimonialDate}>
-                      12 hari yang lalu
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.testimonialCard, { marginBottom: 0 }]}>
-                  <View style={styles.singleStarRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/star.png')}
-                      style={styles.singleStarAssetIcon}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.singleStarScore}>4.9</Text>
-                  </View>
-
-                  <View style={styles.clientHeaderRow}>
-                    <View style={styles.clientAvatarCircle}>
-                      <Text style={styles.clientAvatarText}>KD</Text>
-                    </View>
-                    <View style={styles.clientMeta}>
-                      <Text style={styles.clientName}>
-                        PT Kreasi Digital Sumatra
-                      </Text>
-                      <Text style={styles.clientProject}>
-                        Industri Kreatif • UI Redesign
-                      </Text>
+                    <View style={styles.reviewDateRow}>
+                      <Image
+                        source={ASSETS.calendar}
+                        style={styles.reviewDateIcon}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.reviewDateText}>{rev.timeAgo}</Text>
                     </View>
                   </View>
-
-                  <Text style={styles.testimonialQuote}>
-                    "Mahasiswa vokasi Polinela terbukti punya skill set{'\n'}
-                    standar industri. Riset layout ringkas dan hasil{'\n'}
-                    handoff komponen token CSS sangat memuaskan."
-                  </Text>
-
-                  <View style={styles.testimonialDateRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/calendar.png')}
-                      style={styles.testimonialCalendarAsset}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.testimonialDate}>
-                      3 minggu yang lalu
-                    </Text>
-                  </View>
-                </View>
+                ))}
               </View>
             </View>
           </ScrollView>
 
-          {/* Bottom Bar: KIRIM LAMARAN SEKARANG */}
+          {/* Bottom CTA: KIRIM LAMARAN SEKARANG */}
           <View style={styles.bottomBar}>
             <TouchableOpacity
               style={styles.submitButton}
               activeOpacity={0.85}
-              onPress={handleKirimLamaran}>
+              onPress={handleSubmitApplication}>
               <Image
-                source={require('../assets/Mahasiswa/send.png')}
-                style={styles.submitButtonAssetIcon}
+                source={ASSETS.sendWhite}
+                style={styles.submitButtonIcon}
                 resizeMode="contain"
               />
-              <Text style={styles.submitButtonText}>
-                KIRIM LAMARAN SEKARANG
-              </Text>
+              <Text style={styles.submitButtonText}>KIRIM LAMARAN SEKARANG</Text>
             </TouchableOpacity>
           </View>
         </>
@@ -653,81 +843,118 @@ export default function LamarLowonganMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
-
-  // TOP BAR
+  scrollView: {
+    flex: 1,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android'
+        ? Math.max(StatusBar.currentHeight || 0, 42) + 18
+        : 56,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    gap: 12,
+    borderBottomColor: '#E6EEF6',
+    gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
-  topBarTextCol: {
+  topBarTitleCol: {
     flex: 1,
   },
   topBarTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
   },
   topBarSubtitle: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 12.5,
+    color: '#5A6B7C',
     marginTop: 1,
   },
-
   scrollContent: {
     padding: 16,
     paddingBottom: 28,
   },
 
-  // ==================== SUBMITTED STATE STYLES ====================
-  submittedTopBanner: {
+  // SUBMITTED VIEW
+  submittedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0F2942',
-    borderRadius: 10,
-    paddingVertical: 11,
-    marginBottom: 14,
+    backgroundColor: '#0A273B',
+    borderRadius: 12,
+    paddingVertical: 12,
+    marginBottom: 12,
     gap: 8,
   },
-  submittedMintCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#99F6E4',
+  submittedBadgeCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#8CE0C8',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  submittedMintCheckAsset: {
-    width: 10,
-    height: 10,
-    tintColor: '#0F2942',
+  submittedBadgeIcon: {
+    width: 11,
+    height: 11,
+    tintColor: '#0A273B',
   },
   submittedBannerText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
-
-  successConfirmCard: {
+  submittedJobCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E5ECF2',
+    marginBottom: 12,
+  },
+  submittedJobTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  salaryPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E3F1FC',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    marginTop: 12,
+    gap: 6,
+  },
+  salaryPillIcon: {
+    width: 15,
+    height: 15,
+    tintColor: '#196494',
+  },
+  salaryPillText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#196494',
+  },
+  successCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FFFFFF',
@@ -735,597 +962,566 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: '#CBE0F2',
-    marginBottom: 16,
+    marginBottom: 14,
     gap: 14,
   },
   successBigCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#0F2942',
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: '#0A273B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  successInnerRing: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: '#99F6E4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  successBigCheckAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#99F6E4',
+  successBigCheckIcon: {
+    width: 24,
+    height: 24,
+    tintColor: '#8CE0C8',
   },
   successTextCol: {
     flex: 1,
   },
   successTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 6,
   },
   successDesc: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 13,
     color: '#475569',
     lineHeight: 19,
   },
-
-  fourItemsText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+  submittedCountText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1E658E',
   },
-  roundActionCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#E2EDF7',
+  submittedSolidCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#0A273B',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  darkCheckCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#0F2942',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  darkCheckAssetIcon: {
-    width: 11,
-    height: 11,
+  submittedSolidCheckIcon: {
+    width: 12,
+    height: 12,
     tintColor: '#FFFFFF',
   },
 
-  // JOB SUMMARY CARD
+  // FORM VIEW
   jobSummaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 12,
-  },
-  jobSummaryTop: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E5ECF2',
+    marginBottom: 12,
     gap: 12,
-    marginBottom: 10,
   },
-  buildingIconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
-    backgroundColor: '#EBF4FA',
+  jobIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#E4F1FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buildingAssetIcon: {
-    width: 20,
-    height: 20,
-    tintColor: '#0F2942',
+  jobIconImage: {
+    width: 22,
+    height: 22,
+    tintColor: '#0B2545',
   },
-  jobSummaryMeta: {
+  jobSummaryTextCol: {
     flex: 1,
   },
-  jobTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
+  jobCardTitle: {
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
-  jobCompany: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
-    color: '#64748B',
+  jobCardCompany: {
+    fontSize: 12.5,
+    color: '#5A6B7C',
     marginTop: 2,
   },
-
-  // SYNC BANNER
   syncBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#EBF4FA',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: '#EAF3FB',
+    borderRadius: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: '#D6E6F4',
+    borderColor: '#DCEAF7',
     marginBottom: 14,
-    gap: 10,
+    gap: 12,
   },
   syncIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#DBEAFE',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#CBE4FA',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  syncAssetIcon: {
-    width: 14,
-    height: 14,
-    tintColor: '#0F2942',
+  syncIconImage: {
+    width: 20,
+    height: 20,
+    tintColor: '#0B2545',
   },
   syncTextCol: {
     flex: 1,
   },
-  syncBodyText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
-    color: '#1E3A5F',
-    lineHeight: 17,
+  syncDescription: {
+    fontSize: 13,
+    color: '#2B3E50',
+    lineHeight: 19,
   },
-  syncBoldText: {
-    fontFamily: 'Inter-Bold',
-    color: '#0F2942',
+  updateProfileLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 8,
   },
-  syncLinkText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#0F2942',
-    marginTop: 5,
+  updateProfileLinkText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#1E658E',
   },
-
-  // CARD SECTIONS
-  cardSection: {
+  updateProfileArrow: {
+    width: 14,
+    height: 14,
+    tintColor: '#1E658E',
+  },
+  sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 14,
   },
-  sectionHeaderRow: {
+  sectionHeaderBetween: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 14,
   },
-  sectionTitleLeft: {
+  sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
+    flexShrink: 1,
   },
-  sectionHeaderAssetIcon: {
-    width: 16,
-    height: 16,
-    tintColor: '#0F2942',
+  sectionHeaderIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#0B2545',
   },
-  sectionHeaderTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0F172A',
+  sectionTitleText: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: '#0B2545',
   },
-  autoFilledBadge: {
+  autoFillPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    gap: 5,
   },
-  autoFilledCheckAsset: {
-    width: 10,
-    height: 10,
-    tintColor: '#1D4E6E',
+  autoFillPillIcon: {
+    width: 13,
+    height: 13,
+    tintColor: '#1B6596',
   },
-  autoFilledText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-    color: '#1D4E6E',
+  autoFillPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1B6596',
   },
-
-  // STUDENT INNER CARD
-  studentInnerCard: {
+  candidateProfileBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    padding: 12,
-    gap: 12,
-    marginBottom: 12,
+    backgroundColor: '#EDF5FC',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+    gap: 14,
   },
-  avatarWrapper: {
+  avatarWithBadge: {
+    width: 68,
+    height: 68,
     position: 'relative',
   },
-  avatarImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#CBD5E1',
+  candidateAvatar: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
   },
-  verifiedCheckBadge: {
+  avatarCheckBadge: {
     position: 'absolute',
-    bottom: -1,
-    right: -1,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#15344E',
-    borderWidth: 1.5,
+    right: 0,
+    bottom: 0,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#07273C',
+    borderWidth: 2,
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedCheckAsset: {
-    width: 8,
-    height: 8,
+  avatarCheckIcon: {
+    width: 11,
+    height: 11,
     tintColor: '#FFFFFF',
   },
-  studentInfo: {
+  candidateMetaCol: {
     flex: 1,
   },
-  studentName: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
+  candidateName: {
+    fontSize: 16,
+    fontWeight: '800',
     color: '#0F172A',
   },
-  studentNim: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
-    color: '#64748B',
-    marginTop: 1,
-  },
-  studentMajor: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+  candidateNim: {
+    fontSize: 13,
+    color: '#475569',
     marginTop: 2,
   },
-
-  detailRows: {
-    gap: 9,
+  candidateMajor: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1E658E',
+    marginTop: 3,
   },
-  detailRow: {
+  infoRowsGroup: {
+    gap: 12,
+  },
+  infoKvRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 12,
   },
-  detailLabel: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 12,
+  infoKvLabel: {
+    fontSize: 13,
     color: '#64748B',
   },
-  detailValue: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
+  infoKvValueRight: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#0F172A',
-    maxWidth: '65%',
+    textAlign: 'right',
+    lineHeight: 18,
+  },
+  infoKvValueSingle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
     textAlign: 'right',
   },
-
-  // DOKUMEN & PORTOFOLIO
-  filesReadyText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
+  docCountLabel: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#5A6B7C',
   },
-  docItemBox: {
+  docItemCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
+    backgroundColor: '#EDF5FC',
+    borderRadius: 14,
     padding: 12,
     marginBottom: 10,
     gap: 12,
   },
-  docIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: '#E2EDF7',
+  docLeadIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#D6E8F8',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  docAssetIcon: {
-    width: 17,
-    height: 17,
-    tintColor: '#0F2942',
+  docLeadIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#0B2545',
   },
-  docMeta: {
+  docTextCol: {
     flex: 1,
   },
   docTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   docSubtitle: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 12,
+    color: '#526375',
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 17,
   },
-  docActionAssetIcon: {
-    width: 16,
-    height: 16,
-    tintColor: '#286184',
+  docActionCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#DCEBFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  docActionIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#0B2545',
   },
   addDocButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: '#94A3B8',
-    borderRadius: 10,
-    paddingVertical: 11,
-    gap: 6,
-    marginTop: 2,
+    backgroundColor: '#E5F1FB',
+    borderRadius: 14,
+    paddingVertical: 14,
+    marginTop: 4,
+    gap: 8,
   },
-  addDocAssetIcon: {
-    width: 15,
-    height: 15,
-    tintColor: '#0F2942',
+  addDocIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#0B2545',
   },
   addDocText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#0F2942',
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#0B2545',
   },
-
-  // ULASAN & TESTIMONI KLIEN
-  starScorePill: {
+  ratingBadgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+    backgroundColor: '#E8F2FC',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    gap: 5,
   },
-  starPillAssetIcon: {
-    width: 11,
-    height: 11,
-    tintColor: '#D97706',
+  ratingBadgeStar: {
+    width: 13,
+    height: 13,
   },
-  starScorePillText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#D97706',
+  ratingBadgeScore: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#0F172A',
   },
-  reviewsInnerContainer: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    padding: 12,
+  reviewsInnerBox: {
+    backgroundColor: '#F8FBFE',
+    borderRadius: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#E8EFF6',
   },
-  subReviewHeader: {
+  reviewsBoxTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 12,
   },
-  subReviewTitleRow: {
+  reviewsBoxTitleLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
-  subReviewStarAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#0F172A',
+  reviewsBoxStarIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#0B2545',
   },
-  subReviewTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
-    color: '#0F172A',
+  reviewsBoxHeading: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#0B2545',
   },
-  seeAllReviewsText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#0284C7',
+  seeAllReviewsLink: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1E658E',
   },
-  ratingSummaryBox: {
+  scoreSummaryBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 12,
+    backgroundColor: '#EDF5FC',
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 14,
+    gap: 16,
   },
-  ratingLeftCol: {
+  scoreLeftCol: {
     alignItems: 'center',
-    paddingRight: 12,
+    minWidth: 78,
   },
   bigScoreText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 22,
-    color: '#0F172A',
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#0B2545',
+    lineHeight: 32,
   },
-  fiveStarsRow: {
+  starsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    marginTop: 2,
+    marginTop: 4,
   },
-  fiveStarAssetIcon: {
-    width: 11,
-    height: 11,
-    tintColor: '#F59E0B',
+  miniStarIcon: {
+    width: 12,
+    height: 12,
   },
-  totalReviewsText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 10,
-    color: '#64748B',
-    marginTop: 2,
+  totalReviewsCaption: {
+    fontSize: 11.5,
+    color: '#5A6B7C',
+    marginTop: 4,
   },
-  ratingDivider: {
-    width: 1,
-    height: 44,
-    backgroundColor: '#E2E8F0',
-    marginRight: 12,
-  },
-  ratingRightCol: {
+  scoreRightCol: {
     flex: 1,
   },
-  metricRow: {
+  metricLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   metricLabel: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#475569',
+    fontWeight: '600',
   },
   metricValue: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0B2545',
   },
-  progressBarTrack: {
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#E2E8F0',
+  progressTrack: {
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#D6E6F4',
     overflow: 'hidden',
   },
-  progressBarFill: {
+  progressFill: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#15344E',
-    borderRadius: 3,
+    borderRadius: 4,
+    backgroundColor: '#07273C',
   },
-
-  // TESTIMONIAL CARDS
-  testimonialCard: {
+  reviewItemCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 14,
+    padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 10,
+    borderColor: '#E5ECF2',
+    marginBottom: 12,
   },
-  singleStarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 8,
-  },
-  singleStarAssetIcon: {
-    width: 12,
-    height: 12,
-    tintColor: '#F59E0B',
-  },
-  singleStarScore: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#F59E0B',
-  },
-  clientHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 8,
-  },
-  clientAvatarCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#15344E',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clientAvatarText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: '#FFFFFF',
-  },
-  clientMeta: {
-    flex: 1,
-  },
-  clientName: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#0F172A',
-  },
-  clientProject: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 1,
-  },
-  testimonialQuote: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
-    color: '#334155',
-    lineHeight: 17,
-    marginBottom: 8,
-  },
-  testimonialDateRow: {
+  reviewTopRatingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    marginBottom: 10,
   },
-  testimonialCalendarAsset: {
-    width: 12,
-    height: 12,
+  reviewItemStar: {
+    width: 14,
+    height: 14,
+  },
+  reviewItemScore: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  reviewerHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  reviewerAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reviewerAvatarText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  reviewerMetaCol: {
+    flex: 1,
+  },
+  reviewerName: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  reviewerSub: {
+    fontSize: 11.5,
+    color: '#5A6B7C',
+    marginTop: 2,
+  },
+  reviewQuoteText: {
+    fontSize: 12.5,
+    color: '#2B3E50',
+    lineHeight: 19,
+    marginBottom: 10,
+  },
+  reviewDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  reviewDateIcon: {
+    width: 13,
+    height: 13,
     tintColor: '#64748B',
   },
-  testimonialDate: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+  reviewDateText: {
+    fontSize: 11.5,
     color: '#64748B',
   },
-
-  // BOTTOM BAR
   bottomBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#E6EEF6',
   },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#07273C',
     borderRadius: 12,
-    paddingVertical: 14,
-    gap: 8,
+    paddingVertical: 15,
+    gap: 9,
   },
-  submitButtonAssetIcon: {
-    width: 15,
-    height: 15,
+  submitButtonIcon: {
+    width: 16,
+    height: 16,
     tintColor: '#FFFFFF',
   },
   submitButtonText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.4,
   },

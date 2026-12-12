@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -10,36 +11,45 @@ import {
   StatusBar,
 } from 'react-native';
 
+export const PESANAN_TRANSAKSI_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  inbox: require('../assets/Mahasiswa/inbox.png'),
+  userBadge: require('../assets/Mahasiswa/user-badge.png'),
+  clipboardCheck: require('../assets/Mahasiswa/clipboard-check.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  wallet: require('../assets/Mahasiswa/wallet.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
 type Props = {
   navigation?: any;
 };
 
-export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
+export default function PesananTransaksiMahasiswaScreen({
+  navigation,
+}: Props) {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+
+      {/* Top App Bar */}
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.backButton}
+          activeOpacity={0.75}
+          onPress={() => navigation?.goBack()}>
+          <Image
+            source={PESANAN_TRANSAKSI_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+        <Text style={styles.topBarTitle}>Pesanan & Transaksi</Text>
+      </View>
 
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Header Brand POLAR */}
-        <View style={styles.brandHeader}>
-          <View style={styles.brandLogoBox}>
-            <Image
-              source={require('../assets/Mahasiswa/wallet.png')}
-              style={styles.brandLogoAsset}
-              resizeMode="contain"
-            />
-          </View>
-          <View>
-            <Text style={styles.brandTitle}>POLAR</Text>
-            <Text style={styles.brandSub}>Politeknik Negeri Lampung</Text>
-          </View>
-        </View>
-
-        {/* Judul Halaman */}
-        <Text style={styles.pageTitle}>Pesanan & Transaksi</Text>
         <Text style={styles.pageSubtitle}>
           Kelola penawaran proyek, pantau pengerjaan freelance, dan riwayat
           keuangan resmi kampus.
@@ -50,7 +60,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
           <View style={styles.cardTopRow}>
             <View style={styles.cardIconBoxBlue}>
               <Image
-                source={require('../assets/Mahasiswa/inbox.png')}
+                source={PESANAN_TRANSAKSI_ASSETS.inbox}
                 style={styles.cardIconBlueAsset}
                 resizeMode="contain"
               />
@@ -76,7 +86,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
             <View style={styles.previewTopRow}>
               <View style={styles.previewClientRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/user-badge.png')}
+                  source={PESANAN_TRANSAKSI_ASSETS.userBadge}
                   style={styles.previewUserAsset}
                   resizeMode="contain"
                 />
@@ -115,7 +125,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
           <View style={styles.cardTopRow}>
             <View style={styles.cardIconBoxTeal}>
               <Image
-                source={require('../assets/Mahasiswa/clipboard-check.png')}
+                source={PESANAN_TRANSAKSI_ASSETS.clipboardCheck}
                 style={styles.cardIconTealAsset}
                 resizeMode="contain"
               />
@@ -143,7 +153,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
             <View style={styles.previewTopRow}>
               <View style={styles.previewClientRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/office.png')}
+                  source={PESANAN_TRANSAKSI_ASSETS.office}
                   style={styles.previewOfficeAsset}
                   resizeMode="contain"
                 />
@@ -181,11 +191,11 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
         </View>
 
         {/* ==================== CARD 3: KEUANGAN & MIDTRANS ==================== */}
-        <View style={styles.menuCard}>
+        <View style={[styles.menuCard, { marginBottom: 0 }]}>
           <View style={styles.cardTopRow}>
             <View style={styles.cardIconBoxBlue}>
               <Image
-                source={require('../assets/Mahasiswa/wallet.png')}
+                source={PESANAN_TRANSAKSI_ASSETS.wallet}
                 style={styles.cardIconDarkAsset}
                 resizeMode="contain"
               />
@@ -227,78 +237,73 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
-  scrollContent: {
-    paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 14 : 18,
-    paddingHorizontal: 18,
-    paddingBottom: 32,
-  },
 
-  // BRAND HEADER
-  brandHeader: {
+  // TOP BAR
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 16,
+    backgroundColor: '#F4F8FC',
+    paddingTop:
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 18 : 20,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EFF6',
+    gap: 14,
   },
-  brandLogoBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#0A2942',
+  backButton: {
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandLogoAsset: {
+  backIcon: {
     width: 20,
     height: 20,
-    tintColor: '#FFFFFF',
+    tintColor: '#0F172A',
   },
-  brandTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
-    color: '#0A2942',
-    lineHeight: 19,
-  },
-  brandSub: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
-    color: '#475569',
-    marginTop: 1,
+  topBarTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#0F172A',
   },
 
-  // PAGE HEADING
-  pageTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0A2942',
-    marginBottom: 6,
+  scrollContent: {
+    paddingTop: 14,
+    paddingHorizontal: 16,
+    paddingBottom: 34,
   },
+
   pageSubtitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#475569',
-    lineHeight: 18.5,
-    marginBottom: 20,
+    lineHeight: 20,
+    marginBottom: 18,
   },
 
   // MENU CARD
   menuCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    padding: 16,
+    padding: 17,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     marginBottom: 16,
     overflow: 'hidden',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   cardAccentBlue: {
-    borderLeftWidth: 3.5,
+    borderLeftWidth: 4,
     borderLeftColor: '#0284C7',
   },
   cardAccentTeal: {
-    borderLeftWidth: 3.5,
-    borderLeftColor: '#064E3B',
+    borderLeftWidth: 4,
+    borderLeftColor: '#0D9488',
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -307,34 +312,34 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardIconBoxBlue: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: '#EBF4FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardIconBlueAsset: {
-    width: 20,
-    height: 20,
+    width: 21,
+    height: 21,
     tintColor: '#0284C7',
   },
   cardIconDarkAsset: {
-    width: 20,
-    height: 20,
-    tintColor: '#0A2942',
+    width: 21,
+    height: 21,
+    tintColor: '#06263D',
   },
   cardIconBoxTeal: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: '#ECFDF5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardIconTealAsset: {
-    width: 20,
-    height: 20,
+    width: 21,
+    height: 21,
     tintColor: '#0D9488',
   },
   cardTitleCol: {
@@ -342,53 +347,55 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 16,
     color: '#0F172A',
   },
   cardSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
-    marginTop: 1,
+    marginTop: 2,
   },
 
   // BADGES
   badgePillBlue: {
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: '#DCEBF7',
+    paddingHorizontal: 11,
+    paddingVertical: 4.5,
     borderRadius: 12,
   },
   badgeTextBlue: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#1D4E6E',
   },
   badgePillMint: {
     backgroundColor: '#6EE7B7',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 4.5,
     borderRadius: 12,
   },
   badgeTextMint: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#064E3B',
   },
 
   cardDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#475569',
-    lineHeight: 18,
+    lineHeight: 19.5,
     marginBottom: 14,
   },
 
   // PREVIEW BOX
   previewBox: {
     backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 14,
+    padding: 13,
+    borderWidth: 1,
+    borderColor: '#E8EFF6',
     marginBottom: 14,
   },
   previewTopRow: {
@@ -401,45 +408,45 @@ const styles = StyleSheet.create({
   previewClientRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     flex: 1,
   },
   previewUserAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#1D4E6E',
   },
   previewOfficeAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#0D9488',
   },
   previewClientName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
     color: '#0F172A',
     flexShrink: 1,
   },
   statusSubPill: {
     backgroundColor: '#DCEBF7',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
     borderRadius: 8,
   },
   statusSubPillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#1D4E6E',
   },
   sisaHariPill: {
     backgroundColor: '#064E3B',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 3.5,
     borderRadius: 8,
   },
   sisaHariText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#FFFFFF',
   },
   previewBottomRow: {
@@ -450,17 +457,17 @@ const styles = StyleSheet.create({
   },
   previewOrgBlue: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#286184',
   },
   previewBudget: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12,
     color: '#475569',
   },
   previewProjectTitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#475569',
     flex: 1,
   },
@@ -470,14 +477,14 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   milestoneDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#286184',
   },
   milestoneText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12,
     color: '#334155',
   },
 
@@ -490,25 +497,25 @@ const styles = StyleSheet.create({
   },
   footerLinkBlue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
     color: '#286184',
   },
   footerLinkDark: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
     color: '#0F172A',
   },
   arrowCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: '#EDF5FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
   arrowText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#0A2942',
+    fontSize: 15,
+    color: '#06263D',
   },
 });

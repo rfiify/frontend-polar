@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   Image,
   ImageSourcePropType,
   ScrollView,
@@ -12,7 +13,7 @@ import {
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
-const ASSETS = {
+export const ASSETS = {
   clipboardCheck: require('../assets/Mahasiswa/beranda/ic-clipboard-check.png'),
   search: require('../assets/Mahasiswa/beranda/ic-search.png'),
   closeCircle: require('../assets/Mahasiswa/beranda/ic-close-circle.png'),
@@ -26,6 +27,14 @@ const ASSETS = {
   wifi: require('../assets/Mahasiswa/beranda/ic-wifi.png'),
   iotSignal: require('../assets/Mahasiswa/beranda/ic-iot.png'),
   arrowRight: require('../assets/Mahasiswa/beranda/arrow-right.png'),
+  chevronRight: require('../assets/Mahasiswa/senkanan.png'),
+  user: require('../assets/Mahasiswa/user.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  calendar: require('../assets/Mahasiswa/calendar.png'),
+  eye: require('../assets/Mahasiswa/eye.png'),
+  editNote: require('../assets/Mahasiswa/edit-doc.png'),
+  checkCircle: require('../assets/Mahasiswa/checkg.png'),
+  bulb: require('../assets/Mahasiswa/bulb.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 type LowonganItem = {
@@ -54,7 +63,7 @@ const INITIAL_LOWONGAN: LowonganItem[] = [
     badgePrimaryIcon: ASSETS.graduationCap,
     badgeSecondary: 'Magang / Full-time',
     avatarCode: 'TI',
-    avatarBg: '#0F2942',
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
     title: 'Frontend Web Developer Intern',
     company: 'PT Telkom Indonesia (Persero) Tbk • Witel Lampung',
@@ -86,7 +95,7 @@ const INITIAL_LOWONGAN: LowonganItem[] = [
     badgePrimaryIcon: ASSETS.building,
     badgeSecondary: 'Kontrak 6 Bulan',
     avatarCode: 'BSI',
-    avatarBg: '#0D3B3E',
+    avatarBg: '#0B383B',
     avatarTextColor: '#FFFFFF',
     title: 'Staff Administrasi Digital & Data',
     company: 'Bank Syariah Indonesia (BSI) KC Lampung Diponegoro',
@@ -102,8 +111,8 @@ const INITIAL_LOWONGAN: LowonganItem[] = [
     badgePrimaryIcon: ASSETS.wifi,
     badgeSecondary: 'Terbuka Semester 5 & 7',
     avatarCode: 'NL',
-    avatarBg: '#A4D4F2',
-    avatarTextColor: '#0F2942',
+    avatarBg: '#A9D6F5',
+    avatarTextColor: '#06263D',
     title: 'Junior QA Tester (Manual & Auto)',
     company: 'Nusantara Labs Techindo',
     location: 'Kerja Fleksibel dari Rumah / Kampus',
@@ -118,7 +127,7 @@ const INITIAL_LOWONGAN: LowonganItem[] = [
     badgePrimaryIcon: ASSETS.iotSignal,
     badgeSecondary: 'Pertanian / TRPL',
     avatarCode: 'SA',
-    avatarBg: '#0B243B',
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
     title: 'IoT & Smart Farming Assistant',
     company: 'PT Sinergi Agro Digital Lampung • Branti, Lampung Selatan',
@@ -136,12 +145,13 @@ type Props = {
 
 export default function BerandaMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<FilterKey>('Semua');
+  const [selectedCategory, setSelectedCategory] =
+    useState<FilterKey>('Bandar Lampung');
   const [sortOrder, setSortOrder] = useState<'Terbaru' | 'Terlama'>('Terbaru');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Beranda');
   const [jobs, setJobs] = useState<LowonganItem[]>(INITIAL_LOWONGAN);
 
-  const activeFilterCount = selectedCategory !== 'Semua' ? 2 : 1;
+  const activeFilterCount = selectedCategory !== 'Semua' ? 3 : 2;
 
   const filteredJobs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -190,7 +200,10 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
   };
 
   const renderLocationIcon = (type: LowonganItem['locationIconType']) => {
-    const iconMap: Record<LowonganItem['locationIconType'], ImageSourcePropType> = {
+    const iconMap: Record<
+      LowonganItem['locationIconType'],
+      ImageSourcePropType
+    > = {
       pin: ASSETS.location,
       building: ASSETS.building,
       wifi: ASSETS.wifi,
@@ -208,7 +221,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <HeaderMahasiswa navigation={navigation} subtitle="Lowongan" />
+      <HeaderMahasiswa navigation={navigation} activeRoute="BerandaMahasiswa" />
 
       <ScrollView
         style={styles.scrollView}
@@ -233,11 +246,9 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.statusInfo}>
-            <View style={styles.statusTitleRow}>
-              <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
-              <View style={styles.activePill}>
-                <Text style={styles.activePillText}>4 Aktif</Text>
-              </View>
+            <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
+            <View style={styles.activePill}>
+              <Text style={styles.activePillText}>4 Aktif</Text>
             </View>
             <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
           </View>
@@ -346,7 +357,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
             style={[
               styles.chip,
               styles.locationChip,
-              selectedCategory === 'Bandar Lampung' && styles.chipActive,
+              selectedCategory === 'Bandar Lampung' && styles.locationChipActive,
             ]}
             activeOpacity={0.85}
             onPress={() =>
@@ -358,10 +369,14 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
               style={[
                 styles.chipText,
                 styles.locationChipText,
-                selectedCategory === 'Bandar Lampung' && styles.chipTextActive,
+                selectedCategory === 'Bandar Lampung' &&
+                  styles.locationChipTextActive,
               ]}>
               Bandar Lampung
             </Text>
+            {selectedCategory === 'Bandar Lampung' && (
+              <Text style={styles.locationChipClose}>×</Text>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -423,7 +438,10 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
 
             <View style={styles.jobHeader}>
               <View
-                style={[styles.companyAvatar, { backgroundColor: item.avatarBg }]}>
+                style={[
+                  styles.companyAvatar,
+                  { backgroundColor: item.avatarBg },
+                ]}>
                 <Text
                   style={[
                     styles.companyAvatarText,
@@ -479,6 +497,186 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
             </View>
           </View>
         ))}
+
+        {/* ==================== PROYEK SAYA (DASHBOARD) ==================== */}
+        <View style={styles.proyekSectionHeader}>
+          <View style={styles.proyekHeaderLeft}>
+            <Text style={styles.proyekSectionTitle}>Proyek Saya</Text>
+            <Text style={styles.proyekSectionSub}>
+              Pantau pesanan jasa freelance yang sedang{'\n'}kamu kerjakan
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.riwayatLinkBtn}
+            activeOpacity={0.75}
+            onPress={() => navigation?.navigate('RiwayatProyekMahasiswa')}>
+            <Text style={styles.riwayatLinkText}>Riwayat{'\n'}Proyek</Text>
+            <Image
+              source={ASSETS.chevronRight}
+              style={styles.riwayatChevron}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Proyek 1: Berjalan */}
+        <View style={styles.card}>
+          <View style={styles.proyekTopRow}>
+            <Text style={styles.proyekCardTitle}>
+              Redesain UI/UX Landing Page{'\n'}Wisata Pahawang
+            </Text>
+            <View style={styles.berjalanPill}>
+              <View style={styles.berjalanDot} />
+              <Text style={styles.berjalanText}>Berjalan</Text>
+            </View>
+          </View>
+
+          <View style={styles.klienRow}>
+            <Image
+              source={ASSETS.user}
+              style={styles.klienIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.klienText}>
+              Klien: Dinas Pariwisata Kab.{'\n'}Pesawaran (Bpk. Hendra)
+            </Text>
+          </View>
+
+          <View style={styles.tenggatBox}>
+            <Image
+              source={ASSETS.calendar}
+              style={styles.tenggatIconBlue}
+              resizeMode="contain"
+            />
+            <Text style={styles.tenggatText}>
+              Tenggat: <Text style={styles.tenggatBold}>28 Okt 2024</Text>{' '}
+              (3 hari lagi)
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.detailProyekBtn}
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation?.navigate('DetailProyekMahasiswa', {
+                projectId: 'pahawang-uiux',
+              })
+            }>
+            <Image
+              source={ASSETS.eye}
+              style={styles.detailProyekIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.detailProyekText}>Detail Proyek</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Proyek 2: Perlu Revisi */}
+        <View style={styles.card}>
+          <View style={styles.proyekTopRow}>
+            <Text style={styles.proyekCardTitle}>
+              Pembuatan Modul REST API{'\n'}Sistem Presensi Mahasiswa
+            </Text>
+            <View style={styles.revisiPill}>
+              <Text style={styles.revisiExclaim}>!</Text>
+              <Text style={styles.revisiText}>Perlu Revisi</Text>
+            </View>
+          </View>
+
+          <View style={styles.klienRow}>
+            <Image
+              source={ASSETS.office}
+              style={styles.klienIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.klienText}>
+              Klien: Startup AgriTech Solusindo
+            </Text>
+          </View>
+
+          <View style={styles.tenggatBox}>
+            <Image
+              source={ASSETS.calendar}
+              style={styles.tenggatIconRed}
+              resizeMode="contain"
+            />
+            <Text style={styles.tenggatText}>
+              Tenggat: <Text style={styles.tenggatBold}>31 Okt 2024</Text>
+            </Text>
+          </View>
+
+          <View style={styles.catatanRevisiBox}>
+            <Text style={styles.catatanExclaim}>!</Text>
+            <Text style={styles.catatanRevisiText}>
+              Catatan klien: Perlu penyesuaian endpoint{'\n'}otentikasi JWT dan
+              respons QR Code.
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.feedbackDarkBtn}
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation?.navigate('RevisiProyekMahasiswa', {
+                projectId: 'presensi-api',
+              })
+            }>
+            <Image
+              source={ASSETS.editNote}
+              style={styles.feedbackDarkIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.feedbackDarkText}>Lihat Feedback & Revisi</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Banner Riwayat Pengerjaan Jasa */}
+        <TouchableOpacity
+          style={styles.riwayatBanner}
+          activeOpacity={0.85}
+          onPress={() =>
+            navigation?.navigate('RiwayatTransaksiMahasiswa', {
+              from: 'BerandaMahasiswa',
+            })
+          }>
+
+          <View style={styles.riwayatBannerTextCol}>
+            <Text style={styles.riwayatBannerTitle}>
+              Riwayat Pengerjaan Jasa
+            </Text>
+            <Text style={styles.riwayatBannerSub}>
+              8 proyek telah selesai dikerjakan & terbayar
+            </Text>
+          </View>
+
+          <Image
+            source={ASSETS.arrowRight}
+            style={styles.riwayatBannerArrow}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+
+        {/* Tips POLAR */}
+        <TouchableOpacity
+          style={styles.tipsBox}
+          activeOpacity={0.85}
+          onPress={() =>
+            Alert.alert(
+              'Tips POLAR',
+              'Lengkapi deskripsi modul pada portofoliomu agar peluang diterima proyek freelance naik hingga 65%.',
+            )
+          }>
+          <Image
+            source={ASSETS.bulb}
+            style={styles.tipsBulbIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.tipsText}>
+            Tips POLAR: Lengkapi deskripsi modul pada{'\n'}portofoliomu agar
+            peluang diterima proyek freelance{'\n'}naik hingga 65%!
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <NavbarMahasiswa
@@ -498,7 +696,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F4F8FC',
   },
   scrollView: {
     flex: 1,
@@ -509,10 +707,10 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   pageTitle: {
-    fontSize: 23,
+    fontSize: 24,
     fontWeight: '800',
-    color: '#0B2545',
-    letterSpacing: -0.3,
+    color: '#06263D',
+    letterSpacing: -0.4,
   },
   pageSubtitle: {
     fontSize: 13.5,
@@ -524,7 +722,7 @@ const styles = StyleSheet.create({
   statusBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EDF5FC',
+    backgroundColor: '#EBF4FC',
     borderRadius: 16,
     padding: 13,
     marginBottom: 13,
@@ -535,7 +733,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#0F2942',
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -548,21 +746,18 @@ const styles = StyleSheet.create({
   statusInfo: {
     flex: 1,
   },
-  statusTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
   statusTitle: {
     fontSize: 15,
     fontWeight: '700',
     color: '#0F2942',
   },
   activePill: {
+    alignSelf: 'flex-start',
     backgroundColor: '#D6EAFC',
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 2.5,
     borderRadius: 10,
+    marginTop: 4,
   },
   activePillText: {
     fontSize: 11,
@@ -572,7 +767,7 @@ const styles = StyleSheet.create({
   statusDesc: {
     fontSize: 12.5,
     color: '#4F6272',
-    marginTop: 3,
+    marginTop: 4,
   },
   bannerArrowIcon: {
     width: 18,
@@ -590,6 +785,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 48,
     marginBottom: 12,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
   searchIcon: {
     width: 18,
@@ -665,9 +865,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 22,
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingVertical: 8,
-    gap: 7,
+    gap: 6,
   },
   filterSlidersIcon: {
     width: 15,
@@ -680,7 +880,7 @@ const styles = StyleSheet.create({
     color: '#0F2942',
   },
   filterCountBadge: {
-    backgroundColor: '#0F2942',
+    backgroundColor: '#06263D',
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -696,20 +896,25 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingHorizontal: 15,
+    paddingVertical: 8.5,
     borderRadius: 22,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   chipActive: {
-    backgroundColor: '#0F2942',
-    borderColor: '#0F2942',
+    backgroundColor: '#06263D',
+    borderColor: '#06263D',
   },
   locationChip: {
-    backgroundColor: '#E8F2FA',
-    borderColor: '#D6E7F5',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
+    gap: 6,
+  },
+  locationChipActive: {
+    backgroundColor: '#DCEBFA',
+    borderColor: '#C5DEF5',
   },
   chipText: {
     fontSize: 13,
@@ -717,7 +922,17 @@ const styles = StyleSheet.create({
     color: '#334155',
   },
   locationChipText: {
+    color: '#334155',
+  },
+  locationChipTextActive: {
+    fontWeight: '700',
     color: '#1A6291',
+  },
+  locationChipClose: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1A6291',
+    lineHeight: 15,
   },
   chipTextActive: {
     color: '#FFFFFF',
@@ -729,6 +944,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E8EEF3',
     marginBottom: 14,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -780,10 +1000,10 @@ const styles = StyleSheet.create({
   bookmarkIcon: {
     width: 18,
     height: 18,
-    tintColor: '#64748B',
+    tintColor: '#0F172A',
   },
   bookmarkIconActive: {
-    tintColor: '#0F2942',
+    tintColor: '#06263D',
   },
   jobHeader: {
     flexDirection: 'row',
@@ -878,5 +1098,271 @@ const styles = StyleSheet.create({
     width: 15,
     height: 15,
     tintColor: '#1A6291',
+  },
+
+  // PROYEK SAYA SECTION
+  proyekSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    marginBottom: 14,
+    gap: 12,
+  },
+  proyekHeaderLeft: {
+    flex: 1,
+  },
+  proyekSectionTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#0F172A',
+    letterSpacing: -0.3,
+  },
+  proyekSectionSub: {
+    fontSize: 13,
+    color: '#64748B',
+    lineHeight: 18,
+    marginTop: 3,
+  },
+  riwayatLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingTop: 2,
+  },
+  riwayatLinkText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#286184',
+    textAlign: 'right',
+    lineHeight: 18,
+  },
+  riwayatChevron: {
+    width: 14,
+    height: 14,
+    tintColor: '#286184',
+  },
+  proyekTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 10,
+  },
+  proyekCardTitle: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0F172A',
+    lineHeight: 23,
+    letterSpacing: -0.25,
+  },
+  berjalanPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#D6ECFA',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    gap: 5,
+  },
+  berjalanDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#1B689B',
+  },
+  berjalanText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1B689B',
+  },
+  revisiPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FDE8E8',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    gap: 5,
+  },
+  revisiExclaim: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#DC2626',
+  },
+  revisiText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#DC2626',
+  },
+  klienRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginBottom: 12,
+  },
+  klienIcon: {
+    width: 16,
+    height: 16,
+    tintColor: '#64748B',
+    marginTop: 2,
+  },
+  klienText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#64748B',
+    lineHeight: 19,
+  },
+  tenggatBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EEF5FC',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    gap: 9,
+    marginBottom: 12,
+  },
+  tenggatIconBlue: {
+    width: 17,
+    height: 17,
+    tintColor: '#1B689B',
+  },
+  tenggatIconRed: {
+    width: 17,
+    height: 17,
+    tintColor: '#DC2626',
+  },
+  tenggatText: {
+    fontSize: 13.5,
+    color: '#334155',
+  },
+  tenggatBold: {
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  detailProyekBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E7F2FB',
+    borderRadius: 12,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  detailProyekIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#0F172A',
+  },
+  detailProyekText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  catatanRevisiBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FDF2F2',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    gap: 9,
+    marginBottom: 12,
+  },
+  catatanExclaim: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#DC2626',
+    lineHeight: 19,
+  },
+  catatanRevisiText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#B91C1C',
+    lineHeight: 18.5,
+  },
+  feedbackDarkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#06263D',
+    borderRadius: 12,
+    paddingVertical: 13,
+    gap: 8,
+  },
+  feedbackDarkIcon: {
+    width: 17,
+    height: 17,
+    tintColor: '#FFFFFF',
+  },
+  feedbackDarkText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  riwayatBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EBF4FC',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#DCEBFA',
+    gap: 12,
+  },
+  riwayatCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#DCEBFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  riwayatCheckIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#286184',
+  },
+  riwayatBannerTextCol: {
+    flex: 1,
+  },
+  riwayatBannerTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  riwayatBannerSub: {
+    fontSize: 13,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  riwayatBannerArrow: {
+    width: 18,
+    height: 18,
+    tintColor: '#1E293B',
+  },
+  tipsBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EBF4FC',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#DCEBFA',
+    gap: 12,
+  },
+  tipsBulbIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#286184',
+  },
+  tipsText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#475569',
+    lineHeight: 18.5,
   },
 });

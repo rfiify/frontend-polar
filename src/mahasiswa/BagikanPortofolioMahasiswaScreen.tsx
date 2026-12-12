@@ -20,7 +20,6 @@ type Props = {
 
 export default function BagikanPortofolioMahasiswaScreen({
   navigation,
-  route,
 }: Props) {
   const [isPublicVisible, setIsPublicVisible] = useState(true);
   const portfolioUrl = 'polar.polinela.ac.id/p/rayhan-pratama';
@@ -32,31 +31,40 @@ export default function BagikanPortofolioMahasiswaScreen({
         url: `https://${portfolioUrl}`,
       });
     } catch {
-      Alert.alert('Gagal Membagikan', 'Tidak dapat membuka menu berbagi sistem.');
+      Alert.alert(
+        'Gagal Membagikan',
+        'Tidak dapat membuka menu berbagi sistem.',
+      );
     }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>Bagikan Portofolio</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         <View style={styles.sheetContainer}>
           <View style={styles.sheetHandle} />
 
+          {/* Sheet Header */}
           <View style={styles.sheetHeaderRow}>
             <View style={styles.shareLeadCircle}>
               <Image
@@ -66,7 +74,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               />
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.sheetHeaderTextCol}>
               <Text style={styles.sheetMainTitle}>Bagikan Portofolio</Text>
               <Text style={styles.sheetSubTitle}>
                 POLAR • Talenta Vokasi Polinela
@@ -81,6 +89,7 @@ export default function BagikanPortofolioMahasiswaScreen({
             </TouchableOpacity>
           </View>
 
+          {/* Profile Card */}
           <View style={styles.profileCard}>
             <View style={styles.avatarWrapper}>
               <Image
@@ -91,7 +100,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               <View style={styles.onlineGreenDot} />
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.profileInfoCol}>
               <View style={styles.nameVerifiedRow}>
                 <Text style={styles.profileName}>Rayhan Pratama</Text>
                 <Image
@@ -111,7 +120,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               onPress={() =>
                 Alert.alert(
                   'Kode QR Portofolio',
-                  'Tampilkan QR Code untuk polar.polinela.ac.id/p/rayhan-pratama',
+                  `Tampilkan QR Code untuk ${portfolioUrl}`,
                 )
               }>
               <View style={styles.qrMiniGrid}>
@@ -123,6 +132,7 @@ export default function BagikanPortofolioMahasiswaScreen({
             </TouchableOpacity>
           </View>
 
+          {/* Tautan & Opsi Berbagi */}
           <Text style={styles.groupSectionLabel}>TAUTAN & OPSI BERBAGI</Text>
 
           <View style={styles.groupedListCard}>
@@ -135,15 +145,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   `https://${portfolioUrl} berhasil disalin ke clipboard.`,
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#DCEBF7' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareLink]}>
                 <Image
                   source={require('../assets/Mahasiswa/link.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0A2942' }]}
+                  style={[styles.itemLeadAsset, styles.tintNavy]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>Salin Tautan Portofolio</Text>
                 <Text style={styles.itemSub} numberOfLines={1}>
                   {portfolioUrl}
@@ -151,7 +161,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               </View>
 
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={require('../assets/Mahasiswa/copy.png')}
                 style={styles.trailingCopyAsset}
                 resizeMode="contain"
               />
@@ -168,15 +178,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   `Mengirim tautan https://${portfolioUrl} via WhatsApp...`,
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#DCFCE7' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareWa]}>
                 <Image
                   source={require('../assets/Mahasiswa/mail.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#15803D' }]}
+                  style={[styles.itemLeadAsset, styles.tintGreen]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>WhatsApp</Text>
                 <Text style={styles.itemSub}>
                   Kirim ke Dosen Pembimbing atau Klien
@@ -197,15 +207,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   `Membagikan https://${portfolioUrl} ke jaringan profesional LinkedIn...`,
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#E0F2FE' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareBlueSoft]}>
                 <Image
                   source={require('../assets/Mahasiswa/briefcase.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0369A1' }]}
+                  style={[styles.itemLeadAsset, styles.tintBlue]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>LinkedIn</Text>
                 <Text style={styles.itemSub}>
                   Bagikan ke jaringan profesional & rekruter
@@ -226,15 +236,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   `Mengirim tautan https://${portfolioUrl} ke grup proyek & tim...`,
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#E0F2FE' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareBlueSoft]}>
                 <Image
                   source={require('../assets/Mahasiswa/share.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0284C7' }]}
+                  style={[styles.itemLeadAsset, styles.tintSky]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>Telegram</Text>
                 <Text style={styles.itemSub}>
                   Kirim ke grup proyek vokasi & tim
@@ -250,15 +260,15 @@ export default function BagikanPortofolioMahasiswaScreen({
               style={styles.listItemRow}
               activeOpacity={0.75}
               onPress={handleNativeShare}>
-              <View style={[styles.iconSquare, { backgroundColor: '#EBF4FA' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareNavySoft]}>
                 <Image
-                  source={require('../assets/Mahasiswa/external-link.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0A2942' }]}
+                  source={require('../assets/Mahasiswa/upload.png')}
+                  style={[styles.itemLeadAsset, styles.tintNavy]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>Opsi Lainnya</Text>
                 <Text style={styles.itemSub}>
                   Buka menu berbagi bawaan sistem HP
@@ -269,7 +279,8 @@ export default function BagikanPortofolioMahasiswaScreen({
             </TouchableOpacity>
           </View>
 
-          <Text style={[styles.groupSectionLabel, { marginTop: 18 }]}>
+          {/* Dokumen & Akademik */}
+          <Text style={[styles.groupSectionLabel, styles.groupSectionSpaced]}>
             DOKUMEN & AKADEMIK
           </Text>
 
@@ -283,15 +294,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   'Mengunduh CV_Rayhan_Pratama_ATS_Polinela.pdf...',
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#EBF4FA' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareNavySoft]}>
                 <Image
                   source={require('../assets/Mahasiswa/document.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0A2942' }]}
+                  style={[styles.itemLeadAsset, styles.tintNavy]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>Unduh Ringkasan CV (PDF)</Text>
                 <Text style={styles.itemSub}>
                   Format ATS Polinela • Siap Lamaran
@@ -299,7 +310,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               </View>
 
               <Image
-                source={require('../assets/Mahasiswa/download.png')}
+                source={require('../assets/Mahasiswa/upload.png')}
                 style={styles.trailingDownloadAsset}
                 resizeMode="contain"
               />
@@ -316,15 +327,15 @@ export default function BagikanPortofolioMahasiswaScreen({
                   'Kode embed SKPI & Magang Industri telah disalin.',
                 )
               }>
-              <View style={[styles.iconSquare, { backgroundColor: '#EBF4FA' }]}>
+              <View style={[styles.iconSquare, styles.iconSquareNavySoft]}>
                 <Image
                   source={require('../assets/Mahasiswa/grad-cap.png')}
-                  style={[styles.itemLeadAsset, { tintColor: '#0A2942' }]}
+                  style={[styles.itemLeadAsset, styles.tintNavy]}
                   resizeMode="contain"
                 />
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={styles.listItemTextCol}>
                 <Text style={styles.itemTitle}>
                   Sematkan ke SIAKAD Polinela
                 </Text>
@@ -333,20 +344,21 @@ export default function BagikanPortofolioMahasiswaScreen({
                 </Text>
               </View>
 
-              <Text style={styles.codeBracketsIcon}>{'< >'}</Text>
+              <Text style={styles.codeBracketsIcon}>{'<>'}</Text>
             </TouchableOpacity>
           </View>
 
+          {/* Visibilitas Publik */}
           <View style={styles.visibilityCard}>
-            <View style={[styles.iconSquare, { backgroundColor: '#DCEBF7' }]}>
+            <View style={[styles.iconSquare, styles.iconSquareLink]}>
               <Image
                 source={require('../assets/Mahasiswa/lock.png')}
-                style={[styles.itemLeadAsset, { tintColor: '#0A2942' }]}
+                style={[styles.itemLeadAsset, styles.tintNavy]}
                 resizeMode="contain"
               />
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.listItemTextCol}>
               <Text style={styles.itemTitle}>Visibilitas Publik Aktif</Text>
               <Text style={styles.itemSub}>
                 Dapat diakses rekruter tanpa login SSO
@@ -356,11 +368,12 @@ export default function BagikanPortofolioMahasiswaScreen({
             <Switch
               value={isPublicVisible}
               onValueChange={setIsPublicVisible}
-              trackColor={{ false: '#CBD5E1', true: '#0A2942' }}
+              trackColor={{ false: '#CBD5E1', true: '#06263D' }}
               thumbColor="#FFFFFF"
             />
           </View>
 
+          {/* Tutup Menu Berbagi */}
           <TouchableOpacity
             style={styles.closeBottomTextBtn}
             activeOpacity={0.75}
@@ -376,115 +389,128 @@ export default function BagikanPortofolioMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F9FC',
   },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 14,
     paddingHorizontal: 16,
-    gap: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
+  scrollView: {
+    flex: 1,
+  },
   scrollContent: {
-    paddingTop: 4,
-    paddingBottom: 24,
+    paddingTop: 8,
+    paddingBottom: 28,
   },
   sheetContainer: {
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 26,
-    borderTopWidth: 1,
-    borderColor: '#E2E8F0',
+    paddingTop: 11,
+    paddingBottom: 24,
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
   },
   sheetHandle: {
     alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
+    width: 44,
+    height: 4.5,
+    borderRadius: 2.5,
     backgroundColor: '#CBD5E1',
-    marginBottom: 14,
+    marginBottom: 16,
   },
 
   sheetHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 16,
   },
   shareLeadCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#EBF4FA',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#EBF2FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shareLeadAsset: {
-    width: 17,
-    height: 17,
-    tintColor: '#0A2942',
+    width: 18,
+    height: 18,
+    tintColor: '#06263D',
+  },
+  sheetHeaderTextCol: {
+    flex: 1,
   },
   sheetMainTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18.5,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.15,
   },
   sheetSubTitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
-    marginTop: 1,
+    marginTop: 2,
   },
   closeCircleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#F1F5F9',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F3F7FB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeXText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13,
     color: '#334155',
   },
 
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#DCE9F5',
-    padding: 12,
-    gap: 11,
-    marginBottom: 18,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 18,
+    padding: 13,
+    gap: 12,
+    marginBottom: 20,
   },
   avatarWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#0A2942',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -498,12 +524,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     bottom: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 13,
+    height: 13,
+    borderRadius: 6.5,
     backgroundColor: '#16A34A',
     borderWidth: 2,
     borderColor: '#FFFFFF',
+  },
+  profileInfoCol: {
+    flex: 1,
   },
   nameVerifiedRow: {
     flexDirection: 'row',
@@ -512,139 +541,172 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
   },
   verifiedBadgeAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#0284C7',
   },
   profileMajor: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
   },
   qrCodeSquareBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: '#E2EFF9',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   qrMiniGrid: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 2,
   },
   qrCornerBox: {
-    width: 7,
-    height: 7,
-    borderWidth: 1.5,
-    borderColor: '#0A2942',
-    borderRadius: 1,
+    width: 7.5,
+    height: 7.5,
+    borderWidth: 1.6,
+    borderColor: '#06263D',
+    borderRadius: 1.5,
   },
   qrDotMini: {
-    width: 7,
-    height: 7,
-    backgroundColor: '#0A2942',
-    borderRadius: 1,
+    width: 7.5,
+    height: 7.5,
+    backgroundColor: '#06263D',
+    borderRadius: 1.5,
   },
 
   groupSectionLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
+    fontSize: 11,
+    fontWeight: '800',
     color: '#64748B',
-    letterSpacing: 0.4,
-    marginBottom: 8,
+    letterSpacing: 0.45,
+    marginBottom: 9,
+  },
+  groupSectionSpaced: {
+    marginTop: 20,
   },
   groupedListCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     overflow: 'hidden',
   },
   listItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 13,
-    paddingVertical: 12,
-    gap: 11,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 12,
+  },
+  listItemTextCol: {
+    flex: 1,
   },
   iconSquare: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconSquareLink: {
+    backgroundColor: '#DCEBFA',
+  },
+  iconSquareWa: {
+    backgroundColor: '#DCFCE7',
+  },
+  iconSquareBlueSoft: {
+    backgroundColor: '#E0F2FE',
+  },
+  iconSquareNavySoft: {
+    backgroundColor: '#EBF2FA',
+  },
   itemLeadAsset: {
-    width: 17,
-    height: 17,
+    width: 18,
+    height: 18,
+  },
+  tintNavy: {
+    tintColor: '#06263D',
+  },
+  tintGreen: {
+    tintColor: '#15803D',
+  },
+  tintBlue: {
+    tintColor: '#0369A1',
+  },
+  tintSky: {
+    tintColor: '#0284C7',
   },
   itemTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   itemSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
-    marginTop: 1.5,
+    marginTop: 2,
   },
   rowSeparator: {
     height: 1,
     backgroundColor: '#F1F5F9',
-    marginLeft: 62,
+    marginLeft: 68,
   },
   trailingCopyAsset: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#94A3B8',
   },
   trailingDownloadAsset: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#94A3B8',
   },
   chevronRight: {
     fontFamily: 'Inter-Bold',
-    fontSize: 19,
+    fontSize: 21,
     color: '#94A3B8',
   },
   codeBracketsIcon: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 12.5,
+    fontWeight: '800',
     color: '#94A3B8',
   },
 
   visibilityCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#DCE9F5',
-    padding: 13,
-    gap: 11,
-    marginTop: 16,
-    marginBottom: 18,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 18,
+    padding: 14,
+    gap: 12,
+    marginTop: 18,
+    marginBottom: 20,
   },
 
   closeBottomTextBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   closeBottomText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#334155',
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#0F172A',
   },
 });

@@ -12,6 +12,26 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 
+export const PORTFOLIO_OVERVIEW_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  profileAvatar: require('../assets/kandidat/profile-rayhan.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  share: require('../assets/Mahasiswa/share.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  plusCircle: require('../assets/Mahasiswa/plus-circle.png'),
+  document: require('../assets/Mahasiswa/document.png'),
+  eyeOpen: require('../assets/Mahasiswa/eye-open.png'),
+  refresh: require('../assets/Mahasiswa/refresh.png'),
+  leaf: require('../assets/Mahasiswa/leaf.png'),
+  imageGallery: require('../assets/Mahasiswa/image-gallery.png'),
+  desain: require('../assets/Mahasiswa/desain.png'),
+  vidio: require('../assets/Mahasiswa/vidio.png'),
+  phone: require('../assets/Mahasiswa/phone.png'),
+  editDoc: require('../assets/Mahasiswa/edit-doc.png'),
+  externalLink: require('../assets/Mahasiswa/external-link.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
 type Props = {
   navigation?: any;
 };
@@ -34,9 +54,9 @@ const PORTFOLIO_LIST: PortfolioItem[] = [
     id: '1',
     thumbnail: require('../assets/Mahasiswa/portfolio-smart-farming.png'),
     categoryLabel: 'IoT & Web',
-    categoryIcon: require('../assets/Mahasiswa/leaf.png'),
+    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.leaf,
     mediaBadge: '3 Media',
-    mediaIcon: require('../assets/Mahasiswa/image-gallery.png'),
+    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.imageGallery,
     title: 'Sistem Monitoring Smart Farming Polinela',
     description:
       'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela....',
@@ -46,10 +66,10 @@ const PORTFOLIO_LIST: PortfolioItem[] = [
     id: '2',
     thumbnail: require('../assets/Mahasiswa/portfolio-uiux-tani.png'),
     categoryLabel: 'Desain UI/UX',
-    categoryIcon: require('../assets/Mahasiswa/desain.png'),
+    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.desain,
     partnerBadge: 'Mitra MBKM',
     mediaBadge: 'Video (0:45) + 4 Layar',
-    mediaIcon: require('../assets/Mahasiswa/vidio.png'),
+    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.vidio,
     title: 'Redesain UI/UX Marketplace Hasil Tani Lampung',
     description:
       'Riset pengguna dan prototipe mobile app berfokus pada kemudahan akses petani lokal',
@@ -59,10 +79,10 @@ const PORTFOLIO_LIST: PortfolioItem[] = [
     id: '3',
     thumbnail: require('../assets/Mahasiswa/portfolio-rekam-medis.png'),
     categoryLabel: 'Mobile App',
-    categoryIcon: require('../assets/Mahasiswa/phone.png'),
+    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.phone,
     partnerBadge: 'Proyek D3/D4 Veteriner',
     mediaBadge: 'APK v1.2 Build',
-    mediaIcon: require('../assets/Mahasiswa/image-gallery.png'),
+    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.imageGallery,
     title: 'Aplikasi Rekam Medis Hewan Klinik Polinela',
     description:
       'Aplikasi pencatatan rekam medis hewan terintegrasi barcode scan pasien, rekam...',
@@ -75,42 +95,40 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
-        </TouchableOpacity>
-
-        <View style={styles.headerLogoSquare}>
           <Image
-            source={require('../assets/Mahasiswa/grad-cap.png')}
-            style={styles.headerLogoAsset}
+            source={PORTFOLIO_OVERVIEW_ASSETS.backArrow}
+            style={styles.backIcon}
             resizeMode="contain"
           />
-        </View>
+        </TouchableOpacity>
 
-        <Text style={styles.topHeaderTitle}>Portfolio Overview</Text>
+        <Text style={styles.topHeaderTitle}>Portofolio dan Karya Saya</Text>
       </View>
 
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Profile Card */}
         <View style={styles.profileCard}>
           <View style={styles.profileTopRow}>
             <View style={styles.avatarWrapper}>
               <Image
-                source={require('../assets/kandidat/profile-rayhan.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.profileAvatar}
                 style={styles.avatarImage}
                 resizeMode="cover"
               />
               <View style={styles.avatarVerifiedDot}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={PORTFOLIO_OVERVIEW_ASSETS.checkbox}
                   style={styles.avatarCheckAsset}
                   resizeMode="contain"
                 />
@@ -122,7 +140,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 
               <View style={styles.verifiedGreenPill}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  source={PORTFOLIO_OVERVIEW_ASSETS.checkbox}
                   style={styles.verifiedPillCheck}
                   resizeMode="contain"
                 />
@@ -135,7 +153,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 
               <View style={styles.campusRow}>
                 <Image
-                  source={require('../assets/Mahasiswa/office.png')}
+                  source={PORTFOLIO_OVERVIEW_ASSETS.office}
                   style={styles.campusAsset}
                   resizeMode="contain"
                 />
@@ -155,7 +173,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                 )
               }>
               <Image
-                source={require('../assets/Mahasiswa/share.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.share}
                 style={styles.shareAsset}
                 resizeMode="contain"
               />
@@ -164,7 +182,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 
           <View style={styles.syncBar}>
             <Image
-              source={require('../assets/Mahasiswa/tamengceklis.png')}
+              source={PORTFOLIO_OVERVIEW_ASSETS.tamengCeklis}
               style={styles.syncShieldAsset}
               resizeMode="contain"
             />
@@ -179,18 +197,20 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </View>
         </View>
 
+        {/* Add Portfolio Button */}
         <TouchableOpacity
           style={styles.addPortfolioButton}
           activeOpacity={0.85}
           onPress={() => navigation?.navigate('TambahPortofolioMahasiswa')}>
           <Image
-            source={require('../assets/Mahasiswa/plus-circle.png')}
+            source={PORTFOLIO_OVERVIEW_ASSETS.plusCircle}
             style={styles.addPortfolioAsset}
             resizeMode="contain"
           />
           <Text style={styles.addPortfolioText}>+ Tambah Portofolio</Text>
         </TouchableOpacity>
 
+        {/* Filter Tabs */}
         <View style={styles.filterTabRow}>
           <TouchableOpacity
             style={[
@@ -238,11 +258,12 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </TouchableOpacity>
         </View>
 
+        {/* Integrated CV Card */}
         <View style={styles.cvCard}>
           <View style={styles.cvTopRow}>
             <View style={styles.cvDocIconBox}>
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.document}
                 style={styles.cvDocAsset}
                 resizeMode="contain"
               />
@@ -265,7 +286,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           <View style={styles.cvFileBox}>
             <View style={styles.pdfRedSquare}>
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.document}
                 style={styles.pdfRedAsset}
                 resizeMode="contain"
               />
@@ -290,7 +311,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                 )
               }>
               <Image
-                source={require('../assets/Mahasiswa/eye-open.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.eyeOpen}
                 style={styles.cvOpenAsset}
                 resizeMode="contain"
               />
@@ -307,7 +328,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                 )
               }>
               <Image
-                source={require('../assets/Mahasiswa/refresh.png')}
+                source={PORTFOLIO_OVERVIEW_ASSETS.refresh}
                 style={styles.cvSyncAsset}
                 resizeMode="contain"
               />
@@ -315,6 +336,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </View>
         </View>
 
+        {/* Portfolio List Section */}
         <Text style={styles.sectionHeading}>Daftar Karya & Portofolio</Text>
 
         {PORTFOLIO_LIST.map(item => (
@@ -341,7 +363,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                 {item.partnerBadge && (
                   <View style={styles.partnerMintChip}>
                     <Image
-                      source={require('../assets/Mahasiswa/checkbox.png')}
+                      source={PORTFOLIO_OVERVIEW_ASSETS.checkbox}
                       style={styles.partnerMintCheck}
                       resizeMode="contain"
                     />
@@ -398,7 +420,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                     })
                   }>
                   <Image
-                    source={require('../assets/Mahasiswa/edit-doc.png')}
+                    source={PORTFOLIO_OVERVIEW_ASSETS.editDoc}
                     style={styles.editBtnAsset}
                     resizeMode="contain"
                   />
@@ -415,7 +437,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                     })
                   }>
                   <Image
-                    source={require('../assets/Mahasiswa/external-link.png')}
+                    source={PORTFOLIO_OVERVIEW_ASSETS.externalLink}
                     style={styles.detailBtnAsset}
                     resizeMode="contain"
                   />
@@ -433,7 +455,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
@@ -441,38 +463,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#EEF2F6',
     gap: 12,
   },
   backButton: {
-    padding: 4,
-  },
-  backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
-  },
-  headerLogoSquare: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    backgroundColor: '#0A2942',
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerLogoAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#FFFFFF',
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
   scrollContent: {
@@ -481,8 +495,8 @@ const styles = StyleSheet.create({
   },
 
   profileCard: {
-    backgroundColor: '#EEF5FC',
-    borderRadius: 20,
+    backgroundColor: '#EAF2FC',
+    borderRadius: 22,
     padding: 16,
     borderWidth: 1,
     borderColor: '#DCE9F7',
@@ -495,9 +509,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   avatarWrapper: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 2,
     borderColor: '#FFFFFF',
     position: 'relative',
@@ -505,16 +519,16 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 27,
+    borderRadius: 32,
     backgroundColor: '#CBD5E1',
   },
   avatarVerifiedDot: {
     position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    right: -1,
+    bottom: -1,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#10B981',
     borderWidth: 2,
     borderColor: '#FFFFFF',
@@ -522,8 +536,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarCheckAsset: {
-    width: 9,
-    height: 9,
+    width: 11,
+    height: 11,
     tintColor: '#FFFFFF',
   },
   profileMetaCol: {
@@ -531,85 +545,89 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
-    color: '#0A2942',
-    marginBottom: 4,
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#06263D',
+    marginBottom: 5,
   },
   verifiedGreenPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#6EE7B7',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 10,
-    gap: 4,
-    marginBottom: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 3.5,
+    borderRadius: 12,
+    gap: 5,
+    marginBottom: 6,
   },
   verifiedPillCheck: {
-    width: 10,
-    height: 10,
+    width: 11,
+    height: 11,
     tintColor: '#064E3B',
   },
   verifiedPillText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#064E3B',
   },
   majorText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#475569',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   campusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   campusAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#286184',
+    width: 14,
+    height: 14,
+    tintColor: '#1D70B8',
   },
   campusText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#1D70B8',
     flexShrink: 1,
   },
   shareCircleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#E1EDF9',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shareAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#0A2942',
+    width: 17,
+    height: 17,
+    tintColor: '#06263D',
   },
 
   syncBar: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    gap: 6,
-    marginBottom: 12,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    gap: 7,
+    marginBottom: 14,
   },
   syncShieldAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#286184',
+    width: 15,
+    height: 15,
+    tintColor: '#1D70B8',
   },
   syncText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 12,
+    fontWeight: '600',
     color: '#1E293B',
     flex: 1,
   },
@@ -617,204 +635,207 @@ const styles = StyleSheet.create({
   totalWorkBox: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    borderRadius: 14,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
     alignItems: 'center',
-    minWidth: 96,
+    minWidth: 112,
   },
   totalWorkNumber: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18,
-    color: '#0A2942',
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#06263D',
   },
   totalWorkLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
-    marginTop: 1,
+    marginTop: 2,
   },
 
   addPortfolioButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 13,
-    paddingVertical: 13,
-    gap: 8,
+    backgroundColor: '#06263D',
+    borderRadius: 15,
+    height: 52,
+    gap: 9,
     marginBottom: 14,
   },
   addPortfolioAsset: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     tintColor: '#FFFFFF',
   },
   addPortfolioText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   filterTabRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     marginBottom: 16,
   },
   filterTabPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    gap: 6,
+    backgroundColor: '#EBF1F7',
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    gap: 8,
   },
   filterTabPillActive: {
-    backgroundColor: '#E8F1FA',
-    borderColor: '#C5DCF2',
+    backgroundColor: '#E4EDF6',
   },
   filterTabText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#475569',
+    fontFamily: 'Inter-Bold',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
   },
   filterTabTextActive: {
-    color: '#0A2942',
+    color: '#06263D',
   },
   filterCountBadge: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 9,
   },
   filterCountBadgeActive: {
     backgroundColor: '#FFFFFF',
   },
   filterCountText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    color: '#64748B',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
   filterCountTextActive: {
-    color: '#0A2942',
+    color: '#06263D',
   },
 
   cvCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 18,
+    padding: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     marginBottom: 20,
   },
   cvTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 12,
+    gap: 11,
+    marginBottom: 13,
   },
   cvDocIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 11,
     backgroundColor: '#EBF4FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cvDocAsset: {
-    width: 17,
-    height: 17,
-    tintColor: '#286184',
+    width: 18,
+    height: 18,
+    tintColor: '#1D70B8',
   },
   cvTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   cvSubtitle: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 2,
+    lineHeight: 16.5,
+  },
+  pdfSizePill: {
+    backgroundColor: '#EBF4FA',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  pdfSizeText: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#1D70B8',
+    textAlign: 'center',
+    lineHeight: 14,
+  },
+
+  cvFileBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    padding: 11,
+    gap: 9,
+  },
+  pdfRedSquare: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: '#FEE2E2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pdfRedAsset: {
+    width: 16,
+    height: 16,
+    tintColor: '#DC2626',
+  },
+  cvFileName: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  cvFileMeta: {
     fontFamily: 'Inter-Regular',
     fontSize: 11,
     color: '#64748B',
     marginTop: 2,
     lineHeight: 15,
   },
-  pdfSizePill: {
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  pdfSizeText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
-    color: '#286184',
-    textAlign: 'center',
-    lineHeight: 12.5,
-  },
-
-  cvFileBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 10,
-    gap: 8,
-  },
-  pdfRedSquare: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    backgroundColor: '#FEE2E2',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pdfRedAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#DC2626',
-  },
-  cvFileName: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#0F172A',
-  },
-  cvFileMeta: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 9.5,
-    color: '#64748B',
-    marginTop: 1,
-    lineHeight: 13,
-  },
   cvOpenBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 4,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 10,
+    gap: 5,
   },
   cvOpenAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#0A2942',
+    width: 13,
+    height: 13,
+    tintColor: '#06263D',
   },
   cvOpenText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
-    color: '#0A2942',
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#06263D',
   },
   cvSyncBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -822,29 +843,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cvSyncAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#475569',
   },
 
   sectionHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 14,
   },
 
   portfolioCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     overflow: 'hidden',
     marginBottom: 16,
   },
   coverWrapper: {
     width: '100%',
-    height: 156,
+    height: 175,
     backgroundColor: '#E2E8F0',
     position: 'relative',
   },
@@ -859,45 +881,47 @@ const styles = StyleSheet.create({
     right: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     flexWrap: 'wrap',
   },
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
     gap: 5,
   },
   categoryChipAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#0A2942',
+    width: 13,
+    height: 13,
+    tintColor: '#1D70B8',
   },
   categoryChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#0F172A',
   },
   partnerMintChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#6EE7B7',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
     gap: 4,
   },
   partnerMintCheck: {
-    width: 10,
-    height: 10,
+    width: 11,
+    height: 11,
     tintColor: '#064E3B',
   },
   partnerMintText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11,
+    fontWeight: '700',
     color: '#064E3B',
   },
   mediaCountPill: {
@@ -906,25 +930,26 @@ const styles = StyleSheet.create({
     bottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.78)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
+    backgroundColor: 'rgba(15, 23, 42, 0.76)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 9,
     gap: 5,
   },
   mediaCountAsset: {
-    width: 11,
-    height: 11,
+    width: 12,
+    height: 12,
     tintColor: '#FFFFFF',
   },
   mediaCountText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 
   portfolioBody: {
-    padding: 14,
+    padding: 15,
   },
   portfolioTitleRow: {
     flexDirection: 'row',
@@ -935,9 +960,10 @@ const styles = StyleSheet.create({
   },
   portfolioTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 20.5,
+    lineHeight: 22.5,
     flex: 1,
   },
   moreMenuBtn: {
@@ -946,31 +972,32 @@ const styles = StyleSheet.create({
   },
   moreMenuDots: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
-    color: '#64748B',
+    fontSize: 17,
+    color: '#475569',
   },
   portfolioDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
-    lineHeight: 17,
-    marginBottom: 10,
+    lineHeight: 18.5,
+    marginBottom: 12,
   },
   tagsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 7,
     marginBottom: 14,
   },
   techTagPill: {
-    backgroundColor: '#EBF4FA',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 7,
+    backgroundColor: '#EBF3FA',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   techTagText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#1D4E6E',
   },
 
@@ -984,41 +1011,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 11,
-    paddingVertical: 10,
+    backgroundColor: '#EBF2FA',
+    borderRadius: 12,
+    height: 44,
     gap: 6,
   },
   editBtnAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#0F172A',
+    width: 14,
+    height: 14,
+    tintColor: '#06263D',
   },
   editBtnText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
-    color: '#0F172A',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#06263D',
   },
   detailBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 11,
-    paddingVertical: 10,
+    backgroundColor: '#06263D',
+    borderRadius: 12,
+    height: 44,
     gap: 6,
   },
   detailBtnAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#FFFFFF',
   },
   detailBtnText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

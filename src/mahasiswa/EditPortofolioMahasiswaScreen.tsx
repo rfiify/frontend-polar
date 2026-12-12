@@ -52,7 +52,7 @@ export default function EditPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const initialTitle =
+  const initialTitle: string =
     route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
 
   const [projectTitle, setProjectTitle] = useState(initialTitle);
@@ -126,23 +126,29 @@ export default function EditPortofolioMahasiswaScreen({
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>Edit Portofolio</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        <View style={styles.sectionBlock}>
+        {/* Dokumentasi Visual & Media */}
+        <View style={styles.sectionCard}>
           <View style={styles.mediaHeaderRow}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.mediaHeaderLeft}>
               <Text style={styles.sectionTitle}>
                 Dokumentasi Visual & Media
               </Text>
@@ -226,9 +232,8 @@ export default function EditPortofolioMahasiswaScreen({
           </View>
         </View>
 
-        <View style={styles.divider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Informasi Karya */}
+        <View style={styles.sectionCard}>
           <View style={styles.iconSectionHeader}>
             <Image
               source={require('../assets/Mahasiswa/edit-doc.png')}
@@ -255,7 +260,7 @@ export default function EditPortofolioMahasiswaScreen({
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 14, marginBottom: 8 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>
             Kategori Utama
           </Text>
           <View style={styles.categoryWrap}>
@@ -274,7 +279,7 @@ export default function EditPortofolioMahasiswaScreen({
                     source={cat.icon}
                     style={[
                       styles.categoryChipAsset,
-                      isSelected && { tintColor: '#FFFFFF' },
+                      isSelected && styles.categoryChipAssetActive,
                     ]}
                     resizeMode="contain"
                   />
@@ -290,7 +295,7 @@ export default function EditPortofolioMahasiswaScreen({
             })}
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 14, marginBottom: 6 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>
             Peran / Kontribusi Utama
           </Text>
           <View style={styles.inputBox}>
@@ -303,7 +308,7 @@ export default function EditPortofolioMahasiswaScreen({
             />
           </View>
 
-          <View style={[styles.labelCounterRow, { marginTop: 14 }]}>
+          <View style={[styles.labelCounterRow, styles.fieldLabelSpaced]}>
             <Text style={styles.fieldLabel}>
               Deskripsi & Dampak Karya <Text style={styles.requiredStar}>*</Text>
             </Text>
@@ -325,9 +330,8 @@ export default function EditPortofolioMahasiswaScreen({
           </View>
         </View>
 
-        <View style={styles.divider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Tech Stack & Peralatan */}
+        <View style={styles.sectionCard}>
           <View style={styles.stackHeaderRow}>
             <View style={styles.iconSectionHeaderInline}>
               <Image
@@ -363,9 +367,8 @@ export default function EditPortofolioMahasiswaScreen({
           </View>
         </View>
 
-        <View style={styles.divider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Tautan & Berkas Riset */}
+        <View style={styles.sectionCard}>
           <View style={styles.iconSectionHeader}>
             <Image
               source={require('../assets/Mahasiswa/link.png')}
@@ -375,7 +378,7 @@ export default function EditPortofolioMahasiswaScreen({
             <Text style={styles.sectionTitle}>Tautan & Berkas Riset</Text>
           </View>
 
-          <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelCompact]}>
             Repository Source Code
           </Text>
           <View style={styles.inputBox}>
@@ -389,12 +392,12 @@ export default function EditPortofolioMahasiswaScreen({
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 14, marginBottom: 6 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>
             Live Demo / Dashboard URL
           </Text>
           <View style={styles.inputBox}>
             <Image
-              source={require('../assets/Mahasiswa/external-link.png')}
+              source={require('../assets/Mahasiswa/globe.png')}
               style={styles.inputLeadAsset}
               resizeMode="contain"
             />
@@ -407,7 +410,7 @@ export default function EditPortofolioMahasiswaScreen({
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 14, marginBottom: 6 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>
             Dokumen Pendukung / Jurnal
           </Text>
           <TouchableOpacity
@@ -430,9 +433,8 @@ export default function EditPortofolioMahasiswaScreen({
           </TouchableOpacity>
         </View>
 
-        <View style={styles.divider} />
-
-        <View style={styles.sectionBlock}>
+        {/* Visibilitas & Kolaborasi */}
+        <View style={styles.sectionCard}>
           <View style={styles.iconSectionHeader}>
             <Image
               source={require('../assets/Mahasiswa/share.png')}
@@ -443,7 +445,7 @@ export default function EditPortofolioMahasiswaScreen({
           </View>
 
           <View style={styles.recruiterSwitchRow}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.recruiterTextCol}>
               <Text style={styles.recruiterTitle}>
                 Tampilkan ke Rekruter Industri
               </Text>
@@ -456,12 +458,12 @@ export default function EditPortofolioMahasiswaScreen({
             <Switch
               value={showToRecruiter}
               onValueChange={setShowToRecruiter}
-              trackColor={{ false: '#CBD5E1', true: '#0A2942' }}
+              trackColor={{ false: '#CBD5E1', true: '#06263D' }}
               thumbColor="#FFFFFF"
             />
           </View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 14, marginBottom: 8 }]}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>
             Rekan Tim & Kontributor Kampus
           </Text>
 
@@ -470,7 +472,7 @@ export default function EditPortofolioMahasiswaScreen({
               <Text style={styles.memberInitials}>RP</Text>
             </View>
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.memberInfoCol}>
               <Text style={styles.memberName}>Rayhan Pratama</Text>
               <Text style={styles.memberRole}>Ketua Proyek (Anda)</Text>
             </View>
@@ -499,42 +501,43 @@ export default function EditPortofolioMahasiswaScreen({
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
 
-      <View style={styles.bottomFooter}>
-        <TouchableOpacity
-          style={styles.savePrimaryBtn}
-          activeOpacity={0.85}
-          onPress={handleSaveChanges}>
-          <Image
-            source={require('../assets/Mahasiswa/shield-check.png')}
-            style={styles.savePrimaryAsset}
-            resizeMode="contain"
-          />
-          <Text style={styles.savePrimaryText}>Simpan Perubahan</Text>
-        </TouchableOpacity>
-
-        <View style={styles.bottomSecondaryRow}>
+        {/* Bottom Action Footer (ikut di-scroll sampai paling bawah) */}
+        <View style={styles.bottomFooter}>
           <TouchableOpacity
-            style={styles.cancelSecondaryBtn}
-            activeOpacity={0.8}
-            onPress={() => navigation?.goBack()}>
-            <Text style={styles.cancelSecondaryText}>Batal</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.deleteSecondaryBtn}
-            activeOpacity={0.8}
-            onPress={handleDeletePortfolio}>
+            style={styles.savePrimaryBtn}
+            activeOpacity={0.85}
+            onPress={handleSaveChanges}>
             <Image
-              source={require('../assets/Mahasiswa/trash.png')}
-              style={styles.deleteSecondaryAsset}
+              source={require('../assets/Mahasiswa/checkb.png')}
+              style={styles.savePrimaryAsset}
               resizeMode="contain"
             />
-            <Text style={styles.deleteSecondaryText}>Hapus Karya</Text>
+            <Text style={styles.savePrimaryText}>Simpan Perubahan</Text>
           </TouchableOpacity>
+
+          <View style={styles.bottomSecondaryRow}>
+            <TouchableOpacity
+              style={styles.cancelSecondaryBtn}
+              activeOpacity={0.8}
+              onPress={() => navigation?.goBack()}>
+              <Text style={styles.cancelSecondaryText}>Batal</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.deleteSecondaryBtn}
+              activeOpacity={0.8}
+              onPress={handleDeletePortfolio}>
+              <Image
+                source={require('../assets/Mahasiswa/trash.png')}
+                style={styles.deleteSecondaryAsset}
+                resizeMode="contain"
+              />
+              <Text style={styles.deleteSecondaryText}>Hapus Karya</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -542,7 +545,7 @@ export default function EditPortofolioMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
@@ -550,50 +553,60 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
+  scrollView: {
+    flex: 1,
+  },
   scrollContent: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 32,
+    gap: 14,
   },
 
-  sectionBlock: {
-    marginBottom: 2,
+  sectionCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+    padding: 16,
   },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 17.5,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.15,
   },
   sectionSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#F1F5F9',
-    marginVertical: 18,
   },
 
   mediaHeaderRow: {
@@ -601,32 +614,36 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 13,
+  },
+  mediaHeaderLeft: {
+    flex: 1,
   },
   sortOrderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingTop: 2,
+    gap: 5,
+    paddingTop: 3,
   },
   sortOrderIcon: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: '#286184',
+    fontSize: 13,
+    color: '#1D70B8',
   },
   sortOrderText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#286184',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1D70B8',
   },
   mediaCarousel: {
-    gap: 10,
-    paddingBottom: 10,
+    gap: 11,
+    paddingBottom: 12,
   },
   mediaSlideCard: {
-    width: 174,
-    height: 114,
-    borderRadius: 14,
+    width: 194,
+    height: 128,
+    borderRadius: 15,
     overflow: 'hidden',
     backgroundColor: '#E2E8F0',
     position: 'relative',
@@ -637,32 +654,33 @@ const styles = StyleSheet.create({
   },
   mainCoverPill: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: 'rgba(10, 41, 66, 0.85)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    top: 9,
+    left: 9,
+    backgroundColor: 'rgba(6, 38, 61, 0.88)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 9,
   },
   mainCoverText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 10.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   removeMediaCircle: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    top: 9,
+    right: 9,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   removeMediaX: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#0F172A',
   },
   mediaCaptionBar: {
@@ -673,20 +691,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    backgroundColor: 'rgba(15, 23, 42, 0.68)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     gap: 6,
   },
   mediaFileName: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 10.5,
+    fontWeight: '600',
     color: '#FFFFFF',
     flex: 1,
   },
   mediaFileSize: {
     fontFamily: 'Inter-Regular',
-    fontSize: 9,
+    fontSize: 10,
     color: '#E2E8F0',
   },
   mediaBottomHintRow: {
@@ -698,119 +717,128 @@ const styles = StyleSheet.create({
   mediaFormatRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     flex: 1,
   },
   mediaFormatAsset: {
-    width: 12,
-    height: 12,
+    width: 14,
+    height: 14,
     tintColor: '#64748B',
   },
   mediaFormatText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
     flexShrink: 1,
   },
   changeCoverLink: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#286184',
+    fontFamily: 'Inter-Bold',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1D70B8',
   },
 
   iconSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 14,
   },
   iconSectionHeaderInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   sectionLeadAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#286184',
+    width: 18,
+    height: 18,
+    tintColor: '#1D4E6E',
   },
 
   labelCounterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 7,
   },
   fieldLabel: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 13,
+    fontWeight: '700',
     color: '#0F172A',
+  },
+  fieldLabelCompact: {
+    marginBottom: 7,
+  },
+  fieldLabelSpaced: {
+    marginTop: 15,
+    marginBottom: 8,
   },
   requiredStar: {
     color: '#DC2626',
   },
   counterText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#94A3B8',
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    height: 48,
+    gap: 9,
   },
   textInput: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#0F172A',
     paddingVertical: 0,
   },
   codeBracketLead: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '800',
     color: '#64748B',
   },
   inputLeadAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#64748B',
+    width: 16,
+    height: 16,
+    tintColor: '#334155',
   },
 
   categoryWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 9,
   },
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 6,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingVertical: 9.5,
+    gap: 7,
   },
   categoryChipActive: {
-    backgroundColor: '#0A2942',
-    borderColor: '#0A2942',
+    backgroundColor: '#06263D',
   },
   categoryChipAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#286184',
+    width: 15,
+    height: 15,
+    tintColor: '#1D4E6E',
+  },
+  categoryChipAssetActive: {
+    tintColor: '#FFFFFF',
   },
   categoryChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#1E293B',
   },
   categoryChipTextActive: {
@@ -818,18 +846,16 @@ const styles = StyleSheet.create({
   },
 
   textAreaBox: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 12,
-    minHeight: 78,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    padding: 13,
+    minHeight: 88,
   },
   textAreaInput: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#0F172A',
-    lineHeight: 17.5,
+    lineHeight: 20,
     padding: 0,
   },
 
@@ -837,71 +863,71 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   stackCountText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   stackChipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 9,
   },
   stackChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF4FA',
-    borderRadius: 9,
-    paddingHorizontal: 11,
-    paddingVertical: 6.5,
-    gap: 7,
+    backgroundColor: '#EBF2FA',
+    borderRadius: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
   },
   stackChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#1D4E6E',
   },
   stackRemoveX: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
+    fontSize: 11,
     color: '#475569',
   },
   addStackBtn: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 9,
+    borderRadius: 11,
     borderWidth: 1,
     borderColor: '#CBD5E1',
     borderStyle: 'dashed',
-    paddingHorizontal: 11,
-    paddingVertical: 6.5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   addStackText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#475569',
   },
 
   docFileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    height: 48,
+    gap: 9,
   },
   docFileAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#286184',
+    width: 17,
+    height: 17,
+    tintColor: '#1D70B8',
   },
   docFileName: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#0F172A',
     flex: 1,
   },
@@ -912,49 +938,58 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  recruiterTextCol: {
+    flex: 1,
+  },
   recruiterTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   recruiterSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
-    lineHeight: 15.5,
+    lineHeight: 17.5,
     marginTop: 2,
   },
 
   memberCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    padding: 11,
-    gap: 10,
-    marginBottom: 10,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    padding: 12,
+    gap: 11,
+    marginBottom: 11,
   },
   memberAvatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#0A2942',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   memberInitials: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '800',
     color: '#FFFFFF',
+  },
+  memberInfoCol: {
+    flex: 1,
   },
   memberName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   memberRole: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
     marginTop: 1,
   },
@@ -962,13 +997,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9,
   },
   ownerBadgeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#475569',
   },
 
@@ -976,51 +1012,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 11,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
     borderWidth: 1,
     borderColor: '#CBD5E1',
     borderStyle: 'dashed',
-    paddingVertical: 11,
-    gap: 7,
+    paddingVertical: 12.5,
+    gap: 8,
   },
   inviteMemberAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#0A2942',
+    width: 16,
+    height: 16,
+    tintColor: '#06263D',
   },
   inviteMemberText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#0A2942',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#06263D',
   },
 
   bottomFooter: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 14,
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-    gap: 8,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E4EBF2',
+    gap: 10,
   },
   savePrimaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 12,
-    height: 46,
-    gap: 7,
+    backgroundColor: '#06263D',
+    borderRadius: 13,
+    height: 50,
+    gap: 8,
   },
   savePrimaryAsset: {
-    width: 15,
-    height: 15,
+    width: 14,
+    height: 14,
     tintColor: '#FFFFFF',
   },
   savePrimaryText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   bottomSecondaryRow: {
@@ -1030,35 +1067,37 @@ const styles = StyleSheet.create({
   },
   cancelSecondaryBtn: {
     flex: 1,
-    height: 42,
-    borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#EBF1F7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelSecondaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#475569',
   },
   deleteSecondaryBtn: {
     flex: 1,
-    height: 42,
-    borderRadius: 11,
+    height: 46,
+    borderRadius: 12,
     backgroundColor: '#FEF2F2',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 7,
   },
   deleteSecondaryAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#DC2626',
   },
   deleteSecondaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#DC2626',
   },
 });

@@ -12,6 +12,20 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 
+export const RIWAYAT_TRANSAKSI_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  calendar: require('../assets/Mahasiswa/calendar.png'),
+  money: require('../assets/Mahasiswa/money.png'),
+  wallet: require('../assets/Mahasiswa/wallet.png'),
+  editDoc: require('../assets/Mahasiswa/edit-doc.png'),
+  hourglass: require('../assets/Mahasiswa/hourglass.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  ceklisGerigi: require('../assets/Mahasiswa/ceklisgerigi.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  clock: require('../assets/Mahasiswa/clock.png'),
+  document: require('../assets/Mahasiswa/document.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
 type Props = {
   navigation?: any;
 };
@@ -44,7 +58,7 @@ const TRANSACTIONS: TransactionItem[] = [
     id: '1',
     accentColor: '#064E3B',
     iconBg: '#DCFCE7',
-    iconAsset: require('../assets/Mahasiswa/money.png'),
+    iconAsset: RIWAYAT_TRANSAKSI_ASSETS.money,
     iconTint: '#15803D',
     title: 'Pencairan Honor Web l',
     amount: '+Rp 2.000.000',
@@ -57,7 +71,7 @@ const TRANSACTIONS: TransactionItem[] = [
     boxAmount: 'Rp 2.050.000',
     refId: 'Ref ID: TRX-POLAR-20250224-\n8821',
     dateTime: '24 Feb 2025 • 10:15\nWIB',
-    footerIcon: require('../assets/Mahasiswa/office.png'),
+    footerIcon: RIWAYAT_TRANSAKSI_ASSETS.office,
     footerLabel: 'Midtrans Iris Payout',
     actionType: 'receipt',
   },
@@ -65,7 +79,7 @@ const TRANSACTIONS: TransactionItem[] = [
     id: '2',
     accentColor: '#064E3B',
     iconBg: '#E2EDF7',
-    iconAsset: require('../assets/Mahasiswa/wallet.png'),
+    iconAsset: RIWAYAT_TRANSAKSI_ASSETS.wallet,
     iconTint: '#1D4E6E',
     title: 'Pembayaran DP Proyek l',
     amount: '+Rp 900.000',
@@ -78,7 +92,7 @@ const TRANSACTIONS: TransactionItem[] = [
     boxAmount: 'Rp 900.000',
     refId: 'Ref ID: TRX-POLAR-20250218-\n7714',
     dateTime: '18 Feb 2025 • 14:20\nWIB',
-    footerIcon: require('../assets/Mahasiswa/ceklisgerigi.png'),
+    footerIcon: RIWAYAT_TRANSAKSI_ASSETS.ceklisGerigi,
     footerLabel: 'Dana Kliring Otomatis',
     actionType: 'receipt',
   },
@@ -86,7 +100,7 @@ const TRANSACTIONS: TransactionItem[] = [
     id: '3',
     accentColor: '#064E3B',
     iconBg: '#DCFCE7',
-    iconAsset: require('../assets/Mahasiswa/edit-doc.png'),
+    iconAsset: RIWAYAT_TRANSAKSI_ASSETS.editDoc,
     iconTint: '#15803D',
     title: 'Pencairan Milestone 2',
     amount: '+Rp 1.350.000',
@@ -99,7 +113,7 @@ const TRANSACTIONS: TransactionItem[] = [
     boxAmount: 'Rp 1.350.000',
     refId: 'Ref ID: TRX-POLAR-20250212-\n6502',
     dateTime: '12 Feb 2025 • 09:30\nWIB',
-    footerIcon: require('../assets/Mahasiswa/checkbox.png'),
+    footerIcon: RIWAYAT_TRANSAKSI_ASSETS.checkbox,
     footerLabel: 'Kliring Bank Berhasil',
     actionType: 'receipt',
   },
@@ -107,7 +121,7 @@ const TRANSACTIONS: TransactionItem[] = [
     id: '4',
     accentColor: '#38BDF8',
     iconBg: '#E0F2FE',
-    iconAsset: require('../assets/Mahasiswa/hourglass.png'),
+    iconAsset: RIWAYAT_TRANSAKSI_ASSETS.hourglass,
     iconTint: '#0284C7',
     title: 'Penahanan Escrow S',
     amount: 'Rp 1.500.000',
@@ -120,7 +134,7 @@ const TRANSACTIONS: TransactionItem[] = [
       'Otomatis masuk ke rekening Anda setelah klien\nmelakukan approval.',
     refId: 'Ref ID: ESC-POLAR-20250225-\n0091',
     dateTime: '25 Feb 2025 • 08:00\nWIB',
-    footerIcon: require('../assets/Mahasiswa/clock.png'),
+    footerIcon: RIWAYAT_TRANSAKSI_ASSETS.clock,
     footerLabel: 'Estimasi cair: 1-2 hari kerja',
     actionType: 'escrow',
   },
@@ -136,7 +150,11 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={RIWAYAT_TRANSAKSI_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <View>
           <Text style={styles.topBarTitle}>Riwayat & Bukti Transaksi</Text>
@@ -156,7 +174,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
               Alert.alert('Filter Periode', 'Menampilkan periode Februari 2025')
             }>
             <Image
-              source={require('../assets/Mahasiswa/calendar.png')}
+              source={RIWAYAT_TRANSAKSI_ASSETS.calendar}
               style={styles.calendarAsset}
               resizeMode="contain"
             />
@@ -185,7 +203,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
             key={item.id}
             style={[
               styles.trxCard,
-              { borderLeftWidth: 3.5, borderLeftColor: item.accentColor },
+              { borderLeftWidth: 4, borderLeftColor: item.accentColor },
             ]}>
             <View style={styles.trxTopRow}>
               <View
@@ -293,7 +311,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
                     })
                   }>
                   <Image
-                    source={require('../assets/Mahasiswa/document.png')}
+                    source={RIWAYAT_TRANSAKSI_ASSETS.document}
                     style={styles.receiptAsset}
                     resizeMode="contain"
                   />
@@ -325,7 +343,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
 
   topBar: {
@@ -333,36 +351,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18.5,
+    fontWeight: '700',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
   topBarSub: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '500',
     color: '#286184',
-    marginTop: 1,
+    marginTop: 2,
   },
 
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 34,
   },
 
   filterTopRow: {
@@ -370,26 +394,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 12,
+    gap: 8,
   },
   monthFilterPill: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9.5,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     gap: 8,
   },
   calendarAsset: {
-    width: 14,
-    height: 14,
+    width: 16,
+    height: 16,
     tintColor: '#286184',
   },
   monthFilterText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '600',
     color: '#0F172A',
   },
   countBadgePill: {
@@ -397,19 +423,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9.5,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   countBadgeBold: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#0F172A',
   },
   countBadgeText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
   },
 
@@ -420,63 +447,72 @@ const styles = StyleSheet.create({
   activeStatusChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
+    backgroundColor: '#06263D',
     borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 15,
+    paddingVertical: 8.5,
     gap: 8,
   },
   activeStatusChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   chipCountCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: '#286184',
     alignItems: 'center',
     justifyContent: 'center',
   },
   chipCountText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   sectionHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
+    fontSize: 17.5,
+    fontWeight: '700',
     color: '#0F172A',
     marginBottom: 14,
+    letterSpacing: -0.2,
   },
 
   trxCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E6EDF3',
     marginBottom: 14,
     overflow: 'hidden',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
   },
   trxTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    marginBottom: 12,
+    gap: 11,
+    marginBottom: 13,
   },
   trxIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   trxIconAsset: {
-    width: 19,
-    height: 19,
+    width: 21,
+    height: 21,
   },
   trxMetaCol: {
     flex: 1,
@@ -486,22 +522,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-    marginBottom: 3,
+    marginBottom: 4,
   },
   trxTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0F172A',
     flex: 1,
   },
   trxAmountGreen: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '700',
     color: '#15803D',
   },
   trxAmountDark: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0F172A',
   },
   trxClientStatusRow: {
@@ -509,11 +548,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-    marginBottom: 3,
+    marginBottom: 4,
   },
   trxClientBlue: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '500',
     color: '#286184',
     flex: 1,
   },
@@ -521,77 +561,81 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#DCFCE7',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 10,
-    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 11,
+    gap: 5,
   },
   dotSuccess: {
-    width: 5.5,
-    height: 5.5,
-    borderRadius: 2.75,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#15803D',
   },
   textSuccess: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#166534',
   },
   pillPending: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E0F2FE',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 10,
-    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 11,
+    gap: 5,
   },
   dotPending: {
-    width: 5.5,
-    height: 5.5,
-    borderRadius: 2.75,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#0284C7',
   },
   textPending: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#0369A1',
   },
   trxProjectName: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
-    lineHeight: 15.5,
+    lineHeight: 17.5,
   },
 
   trxDetailBox: {
-    backgroundColor: '#F4F8FC',
+    backgroundColor: '#F3F7FB',
     borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
+    padding: 13,
+    marginBottom: 13,
   },
   trxBrutoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 9,
   },
   trxBrutoLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
   },
   trxBrutoValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#0F172A',
   },
   trxBoxNote: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '500',
     color: '#0F172A',
-    lineHeight: 16.5,
-    marginBottom: 8,
+    lineHeight: 18.5,
+    marginBottom: 9,
   },
   trxRefRow: {
     flexDirection: 'row',
@@ -600,15 +644,15 @@ const styles = StyleSheet.create({
   },
   trxRefText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
-    lineHeight: 14,
+    lineHeight: 16,
   },
   trxDateText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
-    lineHeight: 14,
+    lineHeight: 16,
     textAlign: 'left',
   },
 
@@ -621,41 +665,44 @@ const styles = StyleSheet.create({
   trxFooterLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     flex: 1,
   },
   trxFooterAsset: {
-    width: 14,
-    height: 14,
+    width: 15.5,
+    height: 15.5,
     tintColor: '#286184',
   },
   trxFooterLabel: {
     fontFamily: 'Inter-Medium',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '500',
     color: '#475569',
   },
   receiptButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 5,
+    backgroundColor: '#E3EFFA',
+    paddingHorizontal: 12,
+    paddingVertical: 7.5,
+    borderRadius: 9,
+    gap: 6,
   },
   receiptAsset: {
-    width: 12,
-    height: 12,
+    width: 13.5,
+    height: 13.5,
     tintColor: '#0A2942',
   },
   receiptButtonText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#0A2942',
   },
   escrowLinkText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#286184',
   },
 });

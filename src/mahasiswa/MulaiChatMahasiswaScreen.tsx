@@ -12,6 +12,21 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 
+export const MULAI_CHAT_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  search: require('../assets/Mahasiswa/search.png'),
+  support: require('../assets/Mahasiswa/support.png'),
+  user: require('../assets/Mahasiswa/user.png'),
+  briefcase: require('../assets/Mahasiswa/briefcase.png'),
+  office: require('../assets/Mahasiswa/office.png'),
+  checkbox: require('../assets/Mahasiswa/checkbox.png'),
+  chevronRight: require('../assets/Mahasiswa/chevron-right.png'),
+  chat: require('../assets/Mahasiswa/chat.png'),
+  daffaAvatar: require('../assets/kandidat/dimasAryaSaputra.png'),
+  fajarAvatar: require('../assets/kandidat/bagusPratama.png'),
+  putriAvatar: require('../assets/kandidat/sitiRahmawati.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
 type Props = {
   navigation?: any;
 };
@@ -37,7 +52,7 @@ const FREQUENT_CONTACTS: ContactItem[] = [
     name: 'Daffa R.',
     subLine1: 'Gemastik',
     subLine2: 'Rekan Tim Gemastik Divisi UI/UX',
-    avatarImage: require('../assets/kandidat/dimasAryaSaputra.png'),
+    avatarImage: MULAI_CHAT_ASSETS.daffaAvatar,
     isOnline: true,
   },
   {
@@ -45,7 +60,7 @@ const FREQUENT_CONTACTS: ContactItem[] = [
     name: 'Bpk. Fajar',
     subLine1: 'Koperasi Kopi',
     subLine2: 'Koperasi Kopi Tanggamus',
-    avatarImage: require('../assets/kandidat/bagusPratama.png'),
+    avatarImage: MULAI_CHAT_ASSETS.fajarAvatar,
     verifiedType: 'badge',
     isOnline: true,
   },
@@ -54,7 +69,7 @@ const FREQUENT_CONTACTS: ContactItem[] = [
     name: 'Putri Amanda',
     subLine1: "TRPL '22",
     subLine2: 'NIM 21753058 • D4 TRPL Polinela',
-    avatarImage: require('../assets/kandidat/sitiRahmawati.png'),
+    avatarImage: MULAI_CHAT_ASSETS.putriAvatar,
   },
   {
     id: 'f4',
@@ -62,7 +77,7 @@ const FREQUENT_CONTACTS: ContactItem[] = [
     subLine1: 'Pembimbing',
     subLine2: 'Dosen Pembimbing PKL & MBKM',
     avatarText: 'EP',
-    avatarBg: '#0F2942',
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
     verifiedType: 'grad',
   },
@@ -76,14 +91,14 @@ const REKAN_MAHASISWA: ContactItem[] = [
     subLine2: 'Rekan Tim Gemastik Divisi UI/UX',
     subLine2IsBlue: true,
     isOnline: true,
-    avatarImage: require('../assets/kandidat/dimasAryaSaputra.png'),
+    avatarImage: MULAI_CHAT_ASSETS.daffaAvatar,
   },
   {
     id: 'm2',
     name: 'Putri Amanda',
     subLine1: 'NIM 21753058 • D4 TRPL Polinela •',
     subLine2: 'Aktif 15 menit lalu',
-    avatarImage: require('../assets/kandidat/sitiRahmawati.png'),
+    avatarImage: MULAI_CHAT_ASSETS.putriAvatar,
   },
   {
     id: 'm3',
@@ -92,7 +107,7 @@ const REKAN_MAHASISWA: ContactItem[] = [
     subLine2: 'UI/UX Designer Magang',
     avatarText: 'BP',
     avatarBg: '#60A5FA',
-    avatarTextColor: '#0F2942',
+    avatarTextColor: '#06263D',
   },
   {
     id: 'm4',
@@ -101,7 +116,7 @@ const REKAN_MAHASISWA: ContactItem[] = [
     subLine2: 'Backend Developer • Proyek Capstone',
     avatarText: 'NS',
     avatarBg: '#E2EDF7',
-    avatarTextColor: '#0F2942',
+    avatarTextColor: '#06263D',
   },
 ];
 
@@ -114,7 +129,7 @@ const MITRA_INDUSTRI: ContactItem[] = [
     subLine2IsBlue: true,
     verifiedType: 'badge',
     isOnline: true,
-    avatarImage: require('../assets/kandidat/bagusPratama.png'),
+    avatarImage: MULAI_CHAT_ASSETS.fajarAvatar,
   },
   {
     id: 'k2',
@@ -123,8 +138,8 @@ const MITRA_INDUSTRI: ContactItem[] = [
     subLine2: 'Rekruter Industri Magang MBKM',
     verifiedType: 'badge',
     isOnline: true,
-    avatarIcon: require('../assets/Mahasiswa/office.png'),
-    avatarBg: '#0F2942',
+    avatarIcon: MULAI_CHAT_ASSETS.office,
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
   },
   {
@@ -135,7 +150,7 @@ const MITRA_INDUSTRI: ContactItem[] = [
     verifiedType: 'badge',
     avatarText: 'RM',
     avatarBg: '#E2EDF7',
-    avatarTextColor: '#0F2942',
+    avatarTextColor: '#06263D',
   },
 ];
 
@@ -147,7 +162,7 @@ const DOSEN_PEMBIMBING: ContactItem[] = [
     subLine2: 'Dosen Pembimbing PKL & MBKM',
     verifiedType: 'grad',
     avatarText: 'EP',
-    avatarBg: '#0F2942',
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
   },
   {
@@ -157,7 +172,7 @@ const DOSEN_PEMBIMBING: ContactItem[] = [
     subLine2: 'Koordinator Magang & Kerjasama\nIndustri',
     verifiedType: 'grad',
     avatarText: 'SR',
-    avatarBg: '#0F2942',
+    avatarBg: '#06263D',
     avatarTextColor: '#FFFFFF',
   },
 ];
@@ -175,7 +190,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
       avatarImage: item.avatarImage,
       avatarIcon: item.avatarIcon,
       avatarText: item.avatarText,
-      avatarBg: item.avatarBg || '#05263B',
+      avatarBg: item.avatarBg || '#06263D',
       avatarTextColor: item.avatarTextColor || '#FFFFFF',
       isOnline: item.isOnline ?? false,
       verifiedType: item.verifiedType ?? null,
@@ -230,7 +245,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
             <Text
               style={[
                 styles.rowAvatarInitials,
-                { color: item.avatarTextColor || '#0F2942' },
+                { color: item.avatarTextColor || '#06263D' },
               ]}>
               {item.avatarText}
             </Text>
@@ -240,7 +255,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         {item.verifiedType === 'grad' && (
           <View style={styles.gradMiniBadge}>
             <Image
-              source={require('../assets/Mahasiswa/chevron-right.png')}
+              source={MULAI_CHAT_ASSETS.chevronRight}
               style={styles.gradMiniAssetIcon}
               resizeMode="contain"
             />
@@ -262,7 +277,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
           {item.verifiedType === 'badge' && (
             <View style={styles.blueVerifiedBadge}>
               <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
+                source={MULAI_CHAT_ASSETS.checkbox}
                 style={styles.blueVerifiedAssetCheck}
                 resizeMode="contain"
               />
@@ -291,7 +306,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         activeOpacity={0.8}
         onPress={() => openChatWithContact(item)}>
         <Image
-          source={require('../assets/Mahasiswa/chat.png')}
+          source={MULAI_CHAT_ASSETS.chat}
           style={styles.chatSquareAssetIcon}
           resizeMode="contain"
         />
@@ -301,7 +316,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>
@@ -309,7 +324,11 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>‹</Text>
+          <Image
+            source={MULAI_CHAT_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Mulai Chat Baru</Text>
       </View>
@@ -318,7 +337,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
       <View style={styles.searchWrapper}>
         <View style={styles.searchBox}>
           <Image
-            source={require('../assets/Mahasiswa/search.png')}
+            source={MULAI_CHAT_ASSETS.search}
             style={styles.searchAssetIcon}
             resizeMode="contain"
           />
@@ -346,14 +365,14 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
               name: 'POLAR Care',
               subLine1: 'Bantuan resmi Customer Service',
               verifiedType: 'badge',
-              avatarIcon: require('../assets/Mahasiswa/support.png'),
+              avatarIcon: MULAI_CHAT_ASSETS.support,
               avatarBg: '#DCEBF7',
-              avatarTextColor: '#0F2942',
+              avatarTextColor: '#06263D',
             })
           }>
           <View style={styles.polarCareIconBox}>
             <Image
-              source={require('../assets/Mahasiswa/support.png')}
+              source={MULAI_CHAT_ASSETS.support}
               style={styles.polarCareAssetIcon}
               resizeMode="contain"
             />
@@ -377,27 +396,52 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
               style={styles.frequentItem}
               activeOpacity={0.8}
               onPress={() => openChatWithContact(item)}>
-              <View
-                style={[
-                  styles.frequentCircle,
-                  { backgroundColor: item.avatarBg || '#CBD5E1' },
-                ]}>
-                {item.avatarImage ? (
-                  <Image
-                    source={item.avatarImage}
-                    style={styles.frequentImage}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text
-                    style={[
-                      styles.frequentInitials,
-                      { color: item.avatarTextColor || '#FFFFFF' },
-                    ]}>
-                    {item.avatarText}
-                  </Text>
+              <View style={styles.frequentAvatarOuter}>
+                <View
+                  style={[
+                    styles.frequentCircle,
+                    { backgroundColor: item.avatarBg || '#CBD5E1' },
+                  ]}>
+                  {item.avatarImage ? (
+                    <Image
+                      source={item.avatarImage}
+                      style={styles.frequentImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text
+                      style={[
+                        styles.frequentInitials,
+                        { color: item.avatarTextColor || '#FFFFFF' },
+                      ]}>
+                      {item.avatarText}
+                    </Text>
+                  )}
+                </View>
+
+                {item.isOnline && <View style={styles.frequentOnlineDot} />}
+
+                {item.verifiedType === 'badge' && (
+                  <View style={styles.frequentBlueBadge}>
+                    <Image
+                      source={MULAI_CHAT_ASSETS.checkbox}
+                      style={styles.frequentBlueCheckIcon}
+                      resizeMode="contain"
+                    />
+                  </View>
+                )}
+
+                {item.verifiedType === 'grad' && (
+                  <View style={styles.frequentGradBadge}>
+                    <Image
+                      source={MULAI_CHAT_ASSETS.chevronRight}
+                      style={styles.frequentGradIcon}
+                      resizeMode="contain"
+                    />
+                  </View>
                 )}
               </View>
+
               <Text style={styles.frequentName} numberOfLines={1}>
                 {item.name}
               </Text>
@@ -412,7 +456,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
             <Image
-              source={require('../assets/Mahasiswa/user.png')}
+              source={MULAI_CHAT_ASSETS.user}
               style={styles.groupAssetIcon}
               resizeMode="contain"
             />
@@ -431,7 +475,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
             <Image
-              source={require('../assets/Mahasiswa/briefcase.png')}
+              source={MULAI_CHAT_ASSETS.briefcase}
               style={styles.groupAssetIcon}
               resizeMode="contain"
             />
@@ -454,7 +498,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         <View style={styles.groupHeaderRow}>
           <View style={styles.groupTitleLeft}>
             <Image
-              source={require('../assets/Mahasiswa/chevron-right.png')}
+              source={MULAI_CHAT_ASSETS.chevronRight}
               style={styles.groupAssetIcon}
               resizeMode="contain"
             />
@@ -485,25 +529,27 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 18 : 20,
+    paddingBottom: 14,
     paddingHorizontal: 16,
-    gap: 12,
+    gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 26,
-    color: '#0F172A',
-    lineHeight: 26,
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 17,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
   },
 
@@ -511,75 +557,86 @@ const styles = StyleSheet.create({
   searchWrapper: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
+    paddingTop: 10,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#EEF2F6',
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     paddingHorizontal: 14,
-    height: 44,
+    height: 48,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 5,
+    elevation: 1,
   },
   searchAssetIcon: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     tintColor: '#64748B',
     marginRight: 10,
   },
   searchInput: {
     flex: 1,
     fontFamily: 'Inter-Regular',
-    fontSize: 13,
+    fontSize: 14.5,
     color: '#0F172A',
     paddingVertical: 0,
   },
 
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 34,
   },
 
   // POLAR CARE CARD
   polarCareCard: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    marginBottom: 20,
-    minWidth: 142,
+    marginBottom: 22,
+    minWidth: 158,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   polarCareIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: '#DCEBF7',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   polarCareAssetIcon: {
-    width: 18,
-    height: 18,
-    tintColor: '#0F2942',
+    width: 21,
+    height: 21,
+    tintColor: '#06263D',
   },
   polarCareTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15.5,
     color: '#0F172A',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   polarCareSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 13,
     color: '#64748B',
-    lineHeight: 15.5,
+    lineHeight: 18,
   },
 
   // SERING DIHUBUNGI
@@ -587,37 +644,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   capsSectionLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
+    fontSize: 12,
     color: '#475569',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
   quickHistoryLink: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#286184',
   },
   frequentRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 22,
+    marginBottom: 24,
     gap: 8,
   },
   frequentItem: {
     flex: 1,
     alignItems: 'center',
   },
+  frequentAvatarOuter: {
+    position: 'relative',
+    marginBottom: 8,
+  },
   frequentCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    marginBottom: 6,
   },
   frequentImage: {
     width: '100%',
@@ -625,20 +685,67 @@ const styles = StyleSheet.create({
   },
   frequentInitials: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
+  },
+  frequentOnlineDot: {
+    position: 'absolute',
+    bottom: 1,
+    right: 1,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#34D399',
+    borderWidth: 2,
+    borderColor: '#F8FAFC',
+  },
+  frequentBlueBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#2563EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#F8FAFC',
+  },
+  frequentBlueCheckIcon: {
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
+  },
+  frequentGradBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#06263D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#F8FAFC',
+  },
+  frequentGradIcon: {
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
   },
   frequentName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#0F172A',
     textAlign: 'center',
   },
   frequentSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
     textAlign: 'center',
-    marginTop: 1,
+    marginTop: 2,
   },
 
   // GROUP SECTION HEADERS
@@ -646,49 +753,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   groupTitleLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   groupAssetIcon: {
-    width: 14,
-    height: 14,
-    tintColor: '#0F2942',
+    width: 16,
+    height: 16,
+    tintColor: '#06263D',
   },
   groupRightCount: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12.5,
     color: '#64748B',
   },
   verifiedTagPill: {
     backgroundColor: '#DCEBF7',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: 11,
   },
   verifiedTagText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#1D4E6E',
   },
 
   // GROUP CARD & CONTACT ROWS
   groupCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 14,
+    borderRadius: 18,
+    paddingHorizontal: 15,
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    marginBottom: 20,
+    marginBottom: 22,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   contactRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
     gap: 12,
@@ -697,9 +809,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   rowAvatarCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -709,30 +821,30 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   rowAvatarAssetIcon: {
-    width: 20,
-    height: 20,
+    width: 22,
+    height: 22,
   },
   rowAvatarInitials: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 15.5,
   },
   gradMiniBadge: {
     position: 'absolute',
     bottom: -2,
     right: -2,
-    width: 17,
-    height: 17,
-    borderRadius: 8.5,
-    backgroundColor: '#FFFFFF',
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   gradMiniAssetIcon: {
-    width: 11,
-    height: 11,
-    tintColor: '#0F2942',
+    width: 10,
+    height: 10,
+    tintColor: '#FFFFFF',
   },
   rowMeta: {
     flex: 1,
@@ -741,65 +853,65 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   rowName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15.5,
     color: '#0F172A',
     flexShrink: 1,
   },
   onlinePill: {
     backgroundColor: '#CCFBF1',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 7,
   },
   onlinePillText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 11,
     color: '#0F766E',
   },
   blueVerifiedBadge: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: '#2563EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   blueVerifiedAssetCheck: {
-    width: 8,
-    height: 8,
+    width: 9,
+    height: 9,
     tintColor: '#FFFFFF',
   },
   rowSubLine1: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#64748B',
   },
   rowSubLine2: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 17.5,
   },
   rowSubLine2Blue: {
     fontFamily: 'Inter-SemiBold',
     color: '#286184',
   },
   chatSquareBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: '#EDF5FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
   chatSquareAssetIcon: {
-    width: 16,
-    height: 16,
-    tintColor: '#0F2942',
+    width: 18,
+    height: 18,
+    tintColor: '#06263D',
   },
 });

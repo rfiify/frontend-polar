@@ -1,28 +1,55 @@
 import React from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
+  ImageSourcePropType,
   Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export const DETAIL_LOWONGAN_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/detaillamaran/ic-back.png'),
+  companyLogoTelkom: require('../assets/Mahasiswa/detaillamaran/logo-telkom.png'),
+  verifiedCheck: require('../assets/Mahasiswa/detaillamaran/ic-verified.png'),
+  gradCap: require('../assets/Mahasiswa/detaillamaran/ic-grad-cap.png'),
+  copy: require('../assets/Mahasiswa/detaillamaran/ic-copy.png'),
+  calendar: require('../assets/Mahasiswa/detaillamaran/ic-calendar.png'),
+  statusRefresh: require('../assets/Mahasiswa/detaillamaran/ic-status-refresh.png'),
+  stepCheck: require('../assets/Mahasiswa/detaillamaran/ic-step-check.png'),
+  siakadShield: require('../assets/Mahasiswa/detaillamaran/ic-siakad-shield.png'),
+  stepEye: require('../assets/Mahasiswa/detaillamaran/ic-step-eye.png'),
+  stepHourglass: require('../assets/Mahasiswa/detaillamaran/ic-step-hourglass.png'),
+  stepFlag: require('../assets/Mahasiswa/detaillamaran/ic-step-flag.png'),
+  sectionDocs: require('../assets/Mahasiswa/detaillamaran/ic-section-docs.png'),
+  docPdf: require('../assets/Mahasiswa/detaillamaran/ic-doc-pdf.png'),
+  docPortfolio: require('../assets/Mahasiswa/detaillamaran/ic-doc-portfolio.png'),
+  docCode: require('../assets/Mahasiswa/detaillamaran/ic-doc-code.png'),
+  docRecommendation: require('../assets/Mahasiswa/detaillamaran/ic-doc-recommendation.png'),
+  externalLink: require('../assets/Mahasiswa/detaillamaran/ic-external-link.png'),
+  chevronRight: require('../assets/Mahasiswa/detaillamaran/ic-chevron-right.png'),
+  linkChain: require('../assets/Mahasiswa/detaillamaran/ic-link-chain.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
   route?: any;
 };
 
-const COMPANY_LOGOS: Record<string, any> = {
-  telkom: require('../assets/kandidat/avatar-telkom.png'),
-
+const COMPANY_LOGOS: Record<string, ImageSourcePropType> = {
+  telkom: DETAIL_LOWONGAN_ASSETS.companyLogoTelkom,
 };
 
-const resolveCompanyLogo = (application: any, companyName: string) => {
+const resolveCompanyLogo = (
+  application: any,
+  companyName: string,
+): ImageSourcePropType => {
   if (application?.logoSource) {
     return application.logoSource;
   }
@@ -33,7 +60,7 @@ const resolveCompanyLogo = (application: any, companyName: string) => {
   if (matchedKey) {
     return COMPANY_LOGOS[matchedKey];
   }
-  return require('../assets/kandidat/avatar-telkom.png');
+  return DETAIL_LOWONGAN_ASSETS.companyLogoTelkom;
 };
 
 export default function DetailLamaranMahasiswaScreen({
@@ -44,33 +71,37 @@ export default function DetailLamaranMahasiswaScreen({
 
   const companyName =
     application?.companyName || 'PT Telkom Indonesia (Persero) Tbk';
-  const jobTitle =
-    application?.jobTitle || 'Frontend Web Developer Intern';
+  const jobTitle = application?.jobTitle || 'Frontend Web Developer Intern';
+  const regCode = application?.regCode || '#PLR-TLK-2025-0842';
   const logoSource = resolveCompanyLogo(application, companyName);
 
   const handleCopyReg = () => {
     Alert.alert(
       'Disalin',
-      'No. Registrasi SIAKAD #PLR-TLK-2025-8842 berhasil disalin.',
+      `No. Registrasi SIAKAD ${regCode} berhasil disalin.`,
     );
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={DETAIL_LOWONGAN_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Lamaran Terkirim</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         <View style={styles.estimateBanner}>
@@ -98,7 +129,7 @@ export default function DetailLamaranMahasiswaScreen({
                 </Text>
                 <View style={styles.verifiedBadge}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkg.png')}
+                    source={DETAIL_LOWONGAN_ASSETS.verifiedCheck}
                     style={styles.verifiedCheckAsset}
                     resizeMode="contain"
                   />
@@ -115,7 +146,7 @@ export default function DetailLamaranMahasiswaScreen({
           <View style={styles.innerGrayBox}>
             <View style={styles.innerLabelRow}>
               <Image
-                source={require('../assets/Mahasiswa/grad-cap.png')}
+                source={DETAIL_LOWONGAN_ASSETS.gradCap}
                 style={styles.innerLabelAsset}
                 resizeMode="contain"
               />
@@ -131,7 +162,7 @@ export default function DetailLamaranMahasiswaScreen({
               <Text style={[styles.innerBoxLabel, { marginBottom: 4 }]}>
                 No. Registrasi SIAKAD
               </Text>
-              <Text style={styles.regCodeText}>#PLR-TLK-2025-8842</Text>
+              <Text style={styles.regCodeText}>{regCode}</Text>
             </View>
 
             <TouchableOpacity
@@ -139,7 +170,7 @@ export default function DetailLamaranMahasiswaScreen({
               activeOpacity={0.8}
               onPress={handleCopyReg}>
               <Image
-                source={require('../assets/Mahasiswa/copy.png')}
+                source={DETAIL_LOWONGAN_ASSETS.copy}
                 style={styles.copyAsset}
                 resizeMode="contain"
               />
@@ -149,7 +180,7 @@ export default function DetailLamaranMahasiswaScreen({
 
           <View style={styles.submittedFooterRow}>
             <Image
-              source={require('../assets/Mahasiswa/calendar.png')}
+              source={DETAIL_LOWONGAN_ASSETS.calendar}
               style={styles.submittedCalendarAsset}
               resizeMode="contain"
             />
@@ -163,7 +194,7 @@ export default function DetailLamaranMahasiswaScreen({
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleLeft}>
             <Image
-              source={require('../assets/Mahasiswa/refresh.png')}
+              source={DETAIL_LOWONGAN_ASSETS.statusRefresh}
               style={styles.sectionHeaderAsset}
               resizeMode="contain"
             />
@@ -180,7 +211,7 @@ export default function DetailLamaranMahasiswaScreen({
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleNavySolid}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={DETAIL_LOWONGAN_ASSETS.stepCheck}
                   style={styles.circleWhiteAsset}
                   resizeMode="contain"
                 />
@@ -201,7 +232,7 @@ export default function DetailLamaranMahasiswaScreen({
 
               <View style={styles.siakadBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/tamengceklis.png')}
+                  source={DETAIL_LOWONGAN_ASSETS.siakadShield}
                   style={styles.siakadBadgeAsset}
                   resizeMode="contain"
                 />
@@ -216,7 +247,7 @@ export default function DetailLamaranMahasiswaScreen({
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleNavySolid}>
                 <Image
-                  source={require('../assets/Mahasiswa/eye-open.png')}
+                  source={DETAIL_LOWONGAN_ASSETS.stepEye}
                   style={styles.circleWhiteAsset}
                   resizeMode="contain"
                 />
@@ -246,7 +277,7 @@ export default function DetailLamaranMahasiswaScreen({
               <View style={styles.circleActiveHalo}>
                 <View style={styles.circleActiveInner}>
                   <Image
-                    source={require('../assets/Mahasiswa/clock.png')}
+                    source={DETAIL_LOWONGAN_ASSETS.stepHourglass}
                     style={styles.circleWhiteAsset}
                     resizeMode="contain"
                   />
@@ -270,13 +301,13 @@ export default function DetailLamaranMahasiswaScreen({
 
                 <Text style={styles.activeStepDesc}>
                   Tim Lead Frontend Engineer sedang memvalidasi kecocokan skill
-                  (React.js, Tailwind{'\n'}CSS, REST API). Undangan wawancara
-                  Google{'\n'}Meet akan dikirimkan via notifikasi aplikasi POLAR.
+                  (React.js, Tailwind CSS, REST API). Undangan wawancara Google
+                  Meet akan dikirimkan via notifikasi aplikasi POLAR.
                 </Text>
 
                 <View style={styles.targetDateRow}>
                   <Image
-                    source={require('../assets/Mahasiswa/calendar.png')}
+                    source={DETAIL_LOWONGAN_ASSETS.calendar}
                     style={styles.targetDateAsset}
                     resizeMode="contain"
                   />
@@ -292,7 +323,7 @@ export default function DetailLamaranMahasiswaScreen({
             <View style={styles.timelineLeftCol}>
               <View style={styles.circleMutedGray}>
                 <Image
-                  source={require('../assets/Mahasiswa/shield-check.png')}
+                  source={DETAIL_LOWONGAN_ASSETS.stepFlag}
                   style={styles.circleGrayAsset}
                   resizeMode="contain"
                 />
@@ -308,9 +339,9 @@ export default function DetailLamaranMahasiswaScreen({
               <Text style={styles.stepDescMuted}>
                 Penetapan status resmi:{'\n'}•{' '}
                 <Text style={styles.mutedBold}>Diterima:</Text> Penerbitan surat
-                penerimaan magang{'\n'}(LoA) & panduan onboarding kampus.{'\n'}•{' '}
+                penerimaan magang (LoA) & panduan onboarding kampus.{'\n'}•{' '}
                 <Text style={styles.mutedBold}>Belum Lolos:</Text> Laporan
-                evaluasi keahlian & rujukan{'\n'}lowongan sejenis.
+                evaluasi keahlian & rujukan lowongan sejenis.
               </Text>
             </View>
           </View>
@@ -319,7 +350,7 @@ export default function DetailLamaranMahasiswaScreen({
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleLeft}>
             <Image
-              source={require('../assets/Mahasiswa/document.png')}
+              source={DETAIL_LOWONGAN_ASSETS.sectionDocs}
               style={styles.sectionHeaderAsset}
               resizeMode="contain"
             />
@@ -332,11 +363,14 @@ export default function DetailLamaranMahasiswaScreen({
           style={styles.attachmentCard}
           activeOpacity={0.8}
           onPress={() =>
-            Alert.alert('Pratinjau Dokumen', 'Membuka CV_Muhammad_Rayhan_2025.pdf')
+            Alert.alert(
+              'Pratinjau Dokumen',
+              'Membuka CV_Muhammad_Rayhan_2025.pdf',
+            )
           }>
           <View style={styles.iconBoxPdf}>
             <Image
-              source={require('../assets/Mahasiswa/document.png')}
+              source={DETAIL_LOWONGAN_ASSETS.docPdf}
               style={[styles.attachmentLeadAsset, { tintColor: '#DC2626' }]}
               resizeMode="contain"
             />
@@ -350,7 +384,7 @@ export default function DetailLamaranMahasiswaScreen({
             </Text>
           </View>
           <Image
-            source={require('../assets/Mahasiswa/external-link.png')}
+            source={DETAIL_LOWONGAN_ASSETS.externalLink}
             style={styles.attachmentTrailingAsset}
             resizeMode="contain"
           />
@@ -367,8 +401,8 @@ export default function DetailLamaranMahasiswaScreen({
           }>
           <View style={styles.iconBoxBlue}>
             <Image
-              source={require('../assets/Mahasiswa/phone.png')}
-              style={[styles.attachmentLeadAsset, { tintColor: '#0284C7' }]}
+              source={DETAIL_LOWONGAN_ASSETS.docPortfolio}
+              style={[styles.attachmentLeadAsset, { tintColor: '#2570A3' }]}
               resizeMode="contain"
             />
           </View>
@@ -380,7 +414,11 @@ export default function DetailLamaranMahasiswaScreen({
               Smart Farming IoT, Portal Alumni, AgroGatew
             </Text>
           </View>
-          <Text style={styles.attachmentActionChevron}>›</Text>
+          <Image
+            source={DETAIL_LOWONGAN_ASSETS.chevronRight}
+            style={styles.attachmentChevronAsset}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -388,7 +426,11 @@ export default function DetailLamaranMahasiswaScreen({
           activeOpacity={0.8}
           onPress={() => Linking.openURL('https://github.com')}>
           <View style={styles.iconBoxTeal}>
-            <Text style={styles.iconCodeText}>{'<>'}</Text>
+            <Image
+              source={DETAIL_LOWONGAN_ASSETS.docCode}
+              style={[styles.attachmentLeadAsset, { tintColor: '#178A7C' }]}
+              resizeMode="contain"
+            />
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
@@ -399,7 +441,7 @@ export default function DetailLamaranMahasiswaScreen({
             </Text>
           </View>
           <Image
-            source={require('../assets/Mahasiswa/link.png')}
+            source={DETAIL_LOWONGAN_ASSETS.linkChain}
             style={styles.attachmentTrailingAsset}
             resizeMode="contain"
           />
@@ -414,10 +456,10 @@ export default function DetailLamaranMahasiswaScreen({
               'Membuka Rekomendasi_Magang_TRPL_Polinela.pdf',
             )
           }>
-          <View style={styles.iconBoxGray}>
+          <View style={styles.iconBoxBlue}>
             <Image
-              source={require('../assets/Mahasiswa/pdf.png')}
-              style={[styles.attachmentLeadAsset, { tintColor: '#475569' }]}
+              source={DETAIL_LOWONGAN_ASSETS.docRecommendation}
+              style={[styles.attachmentLeadAsset, { tintColor: '#2570A3' }]}
               resizeMode="contain"
             />
           </View>
@@ -430,7 +472,7 @@ export default function DetailLamaranMahasiswaScreen({
             </Text>
           </View>
           <Image
-            source={require('../assets/Mahasiswa/external-link.png')}
+            source={DETAIL_LOWONGAN_ASSETS.externalLink}
             style={styles.attachmentTrailingAsset}
             resizeMode="contain"
           />
@@ -449,87 +491,88 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
 
           <Image
-            source={require('../assets/Mahasiswa/grad-cap.png')}
+            source={DETAIL_LOWONGAN_ASSETS.gradCap}
             style={styles.gradCapAsset}
             resizeMode="contain"
           />
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
-
+  scrollView: {
+    flex: 1,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 22 : 24,
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#E8EFF6',
     gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topBarTitle: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#0F172A',
   },
-
   scrollContent: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     paddingBottom: 34,
   },
-
   estimateBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F3FC',
-    borderRadius: 12,
+    backgroundColor: '#E5F0FB',
+    borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: '#D4E6F7',
-    gap: 8,
+    paddingVertical: 11,
+    gap: 9,
     marginBottom: 14,
   },
   estimateDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#286184',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#256F9E',
   },
   estimateText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#1D4E6E',
   },
   estimateBold: {
     fontFamily: 'Inter-Bold',
-    color: '#0F2942',
+    color: '#0B243B',
   },
-
   mainInfoCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 18,
   },
   companyHeaderRow: {
@@ -539,12 +582,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   logoBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: '#EBF3FA',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -560,75 +601,75 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   companyNameText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#475569',
     flexShrink: 1,
   },
   verifiedBadge: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#286184',
+    width: 15,
+    height: 15,
+    borderRadius: 7.5,
+    backgroundColor: '#2B729E',
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifiedCheckAsset: {
-    width: 8,
-    height: 8,
+    width: 9,
+    height: 9,
     tintColor: '#FFFFFF',
   },
   jobTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
-    color: '#0F172A',
+    fontSize: 16,
+    color: '#0B243B',
     marginBottom: 3,
+    lineHeight: 22,
   },
   branchText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#64748B',
-    lineHeight: 15.5,
+    lineHeight: 16,
   },
-
   innerGrayBox: {
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    padding: 13,
     marginBottom: 10,
   },
   innerLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginBottom: 4,
+    gap: 6,
+    marginBottom: 5,
   },
   innerLabelAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#64748B',
   },
   innerBoxLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11,
     color: '#64748B',
   },
   innerBoxValueBold: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
-    color: '#0F172A',
-    lineHeight: 17.5,
+    fontSize: 13,
+    color: '#0B243B',
+    lineHeight: 18,
   },
   innerRegBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#EDF5FC',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: '#EAF3FC',
+    borderRadius: 14,
+    padding: 13,
     marginBottom: 12,
   },
   regLeft: {
@@ -637,54 +678,53 @@ const styles = StyleSheet.create({
   regCodeText: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     fontWeight: '700',
-    fontSize: 12.5,
-    color: '#0F2942',
+    fontSize: 13,
+    color: '#0B243B',
   },
   copyButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#D6E6F4',
-    gap: 5,
+    gap: 6,
   },
   copyAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#1D4E6E',
   },
   copyText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#0F2942',
+    fontSize: 12,
+    color: '#0B243B',
   },
   submittedFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    paddingTop: 10,
-    gap: 6,
+    paddingTop: 11,
+    gap: 7,
   },
   submittedCalendarAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#64748B',
   },
   submittedDateText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#64748B',
     flex: 1,
   },
   semesterBold: {
     fontFamily: 'Inter-Bold',
-    color: '#1D4E6E',
+    color: '#2570A3',
   },
-
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -694,36 +734,35 @@ const styles = StyleSheet.create({
   sectionTitleLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   sectionHeaderAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#0A2942',
+    width: 17,
+    height: 17,
+    tintColor: '#0B243B',
   },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: 15.5,
+    color: '#0B243B',
   },
   stepPill: {
-    backgroundColor: '#E2EDF7',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: 12,
   },
   stepPillText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
-    color: '#1D4E6E',
+    fontSize: 11,
+    color: '#236D9E',
   },
-
   timelineCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5ECF2',
     marginBottom: 18,
   },
   timelineStepRow: {
@@ -732,66 +771,63 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   timelineLeftCol: {
-    width: 30,
+    width: 34,
     alignItems: 'center',
   },
   circleNavySolid: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#05263B',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#256E9D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   circleWhiteAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#FFFFFF',
   },
   lineSolidNavy: {
     flex: 1,
     width: 2,
-    backgroundColor: '#05263B',
+    backgroundColor: '#256E9D',
     marginVertical: 3,
   },
   circleActiveHalo: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#D6E8F8',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   circleActiveInner: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#05263B',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#256E9D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   lineMutedGray: {
     flex: 1,
     width: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#DCE6F0',
     marginVertical: 3,
   },
   circleMutedGray: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: '#F1F5F9',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   circleGrayAsset: {
-    width: 12,
-    height: 12,
+    width: 13,
+    height: 13,
     tintColor: '#94A3B8',
   },
-
   timelineRightCol: {
     flex: 1,
     paddingBottom: 18,
@@ -805,201 +841,184 @@ const styles = StyleSheet.create({
   },
   stepTitleDark: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0F172A',
+    fontSize: 14,
+    color: '#0B243B',
     flexShrink: 1,
   },
   stepTimeText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11,
     color: '#64748B',
     textAlign: 'right',
   },
   stepDescText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#475569',
-    lineHeight: 17.5,
+    lineHeight: 18,
   },
   siakadBadge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EDF5FC',
+    backgroundColor: '#EAF3FC',
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 8,
     marginTop: 8,
-    gap: 5,
+    gap: 6,
   },
   siakadBadgeAsset: {
-    width: 11,
-    height: 11,
-    tintColor: '#1D4E6E',
+    width: 12,
+    height: 12,
+    tintColor: '#236D9E',
   },
   siakadBadgeText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#1D4E6E',
+    fontSize: 11,
+    color: '#236D9E',
   },
-
   activeStepBox: {
-    backgroundColor: '#EDF5FC',
+    backgroundColor: '#EAF3FC',
     borderRadius: 14,
-    padding: 12,
+    padding: 13,
     borderWidth: 1,
-    borderColor: '#D4E6F7',
+    borderColor: '#D6E7F7',
   },
   activeStepHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     gap: 6,
-    marginBottom: 6,
+    marginBottom: 7,
   },
   activeStepTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0F2942',
+    fontSize: 14,
+    color: '#0B243B',
     flexShrink: 1,
   },
   sedangBerjalanPill: {
-    backgroundColor: '#05263B',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    backgroundColor: '#256E9D',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: 10,
   },
   sedangBerjalanText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontSize: 10,
     color: '#FFFFFF',
   },
   activeStepDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#1E293B',
-    lineHeight: 17.5,
-    marginBottom: 8,
+    lineHeight: 18,
+    marginBottom: 9,
   },
   targetDateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   targetDateAsset: {
-    width: 12,
-    height: 12,
-    tintColor: '#1D4E6E',
+    width: 13,
+    height: 13,
+    tintColor: '#236D9E',
   },
   targetDecisionText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-    color: '#1D4E6E',
+    fontSize: 11.5,
+    color: '#236D9E',
   },
-
   stepTitleMuted: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14,
     color: '#94A3B8',
   },
   stepTimeMuted: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11,
     color: '#94A3B8',
   },
   stepDescMuted: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#94A3B8',
-    lineHeight: 17.5,
+    lineHeight: 18,
   },
   mutedBold: {
     fontFamily: 'Inter-Bold',
     color: '#64748B',
   },
-
   docCountText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12,
     color: '#64748B',
   },
   attachmentCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 12,
+    borderRadius: 16,
+    padding: 13,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 10,
+    borderColor: '#E5ECF2',
+    marginBottom: 11,
     gap: 12,
   },
   iconBoxPdf: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: '#FEE2E2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBoxBlue: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#DBEAFE',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#E3F0FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBoxTeal: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#CCFBF1',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconBoxGray: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#D5F3EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
   attachmentLeadAsset: {
-    width: 17,
-    height: 17,
-  },
-  iconCodeText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: '#0F766E',
+    width: 18,
+    height: 18,
   },
   attachmentMeta: {
     flex: 1,
   },
   attachmentTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#0F172A',
+    fontSize: 13.5,
+    color: '#0B243B',
   },
   attachmentSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#64748B',
     marginTop: 2,
   },
   attachmentTrailingAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
+    tintColor: '#2570A3',
+  },
+  attachmentChevronAsset: {
+    width: 14,
+    height: 14,
     tintColor: '#64748B',
   },
-  attachmentActionChevron: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 18,
-    color: '#64748B',
-  },
-
   profileFooterCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1007,21 +1026,21 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginTop: 8,
+    borderColor: '#E5ECF2',
+    marginTop: 6,
     gap: 12,
   },
   rpAvatarCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#05263B',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#0A273B',
     alignItems: 'center',
     justifyContent: 'center',
   },
   rpAvatarText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 14.5,
     color: '#FFFFFF',
   },
   rpMeta: {
@@ -1029,19 +1048,19 @@ const styles = StyleSheet.create({
   },
   rpName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
-    color: '#0F172A',
+    fontSize: 14,
+    color: '#0B243B',
   },
   rpSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 11.5,
     color: '#64748B',
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 16,
   },
   gradCapAsset: {
-    width: 20,
-    height: 20,
-    tintColor: '#0A2942',
+    width: 21,
+    height: 21,
+    tintColor: '#2570A3',
   },
 });

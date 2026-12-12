@@ -15,48 +15,92 @@ type Props = {
   route?: any;
 };
 
+type SummaryChecklistItem = {
+  id: string;
+  label: string;
+  meta: string;
+};
+
 export default function StatusPengajuanPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const mode = route?.params?.mode || 'edit';
-  const projectTitle =
-    route?.params?.title ||
-    'Sistem Monitoring IoT Smart Greenhouse Polinela';
-  const roleTitle =
-    route?.params?.role || 'Lead Frontend Developer & IoT Integrator';
-  const categoryBadge =
-    route?.params?.category || 'IOT & WEB APPLICATION';
-  const charCount = route?.params?.charCount || 238;
+  const params = route?.params || {};
+  const mode: 'add' | 'edit' = params.mode === 'add' ? 'add' : 'edit';
+  const projectTitle: string =
+    params.title || 'Sistem Monitoring IoT Smart Greenhouse Polinela';
+  const roleTitle: string =
+    params.role || 'Lead Frontend Developer & IoT Integrator';
+  const categoryBadge: string = (
+    params.category || 'IOT & WEB APPLICATION'
+  ).toUpperCase();
+  const charCount: number =
+    typeof params.charCount === 'number' ? params.charCount : 238;
 
-  const headingTitle =
-    mode === 'add'
-      ? 'Portofolio Berhasil\nDitambahkan!'
-      : 'Portofolio Berhasil\nDiperbarui!';
+  const isAddMode = mode === 'add';
 
-  const headingSubtitle =
-    mode === 'add'
-      ? 'Data karya baru dan berkas pendukung Anda telah berhasil disimpan dan disinkronkan ke profil resmi POLAR Politeknik Negeri Lampung.'
-      : 'Perubahan data karya dan berkas pendukung Anda telah berhasil disimpan dan disinkronkan ke profil resmi POLAR Politeknik Negeri Lampung.';
+  const headingTitle = isAddMode
+    ? 'Portofolio Berhasil\nDitambahkan!'
+    : 'Portofolio Berhasil\nDiperbarui!';
+
+  const headingSubtitle = isAddMode
+    ? 'Data karya baru dan berkas pendukung Anda telah berhasil disimpan dan disinkronkan ke profil resmi POLAR Politeknik Negeri Lampung.'
+    : 'Perubahan data karya dan berkas pendukung Anda telah berhasil disimpan dan disinkronkan ke profil resmi POLAR Politeknik Negeri Lampung.';
+
+  const checklistItems: SummaryChecklistItem[] = [
+    {
+      id: 'media',
+      label: '3 Media Visual Terlampir (Foto & Video)',
+      meta: 'JPG/MP4',
+    },
+    {
+      id: 'cv',
+      label: 'CV_Rayhan_Pratama_Fullstack_2025.pdf',
+      meta: '1.4 MB',
+    },
+    {
+      id: 'links',
+      label: 'GitHub Repo, Live Demo Web, & Arsip ZIP',
+      meta: '3 Tautan',
+    },
+    {
+      id: 'detail',
+      label: 'Rincian & Metrik Peran Lengkap',
+      meta: `${charCount} Karakter`,
+    },
+  ];
+
+  const handleBackToBeranda = () => {
+    navigation?.reset({
+      index: 0,
+      routes: [{ name: 'BerandaMahasiswa' }],
+    });
+  };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>Status Pengajuan</Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Hero Status */}
         <View style={styles.heroBanner}>
           <View style={styles.haloOuter}>
             <View style={styles.haloInner}>
@@ -76,6 +120,7 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
           <Text style={styles.heroDesc}>{headingSubtitle}</Text>
         </View>
 
+        {/* Saved Data Card */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryTopRow}>
             <Text style={styles.summaryTopLabel}>DATA TERBARU TERSIMPAN</Text>
@@ -86,6 +131,7 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
             </View>
           </View>
 
+          {/* Project Preview */}
           <View style={styles.projectPreviewBox}>
             <Image
               source={require('../assets/Mahasiswa/portfolio-smart-farming.png')}
@@ -93,90 +139,65 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
               resizeMode="cover"
             />
 
-            <View style={{ flex: 1 }}>
+            <View style={styles.projectInfoCol}>
               <View style={styles.categoryTagPill}>
-                <Text style={styles.categoryTagText}>{categoryBadge}</Text>
+                <Text style={styles.categoryTagText} numberOfLines={1}>
+                  {categoryBadge}
+                </Text>
               </View>
 
               <Text style={styles.projectTitleText}>{projectTitle}</Text>
-              <Text style={styles.projectRoleText} numberOfLines={1}>
+              <Text style={styles.projectRoleText} numberOfLines={2}>
                 {roleTitle}
               </Text>
             </View>
           </View>
 
+          {/* Checklist Summary */}
           <View style={styles.checklistGroup}>
-            <View style={styles.checkRow}>
-              <View style={styles.checkCircleLight}>
-                <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
-                  style={styles.checkCircleAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.checkLabelText} numberOfLines={1}>
-                3 Media Visual Terlampir (Foto & Video)
-              </Text>
-              <Text style={styles.checkRightMeta}>JPG/MP4</Text>
-            </View>
+            {checklistItems.map((item, idx) => {
+              const isLast = idx === checklistItems.length - 1;
+              return (
+                <View
+                  key={item.id}
+                  style={[styles.checkRow, isLast && styles.checkRowLast]}>
+                  <View style={styles.checkCircleLight}>
+                    <Image
+                      source={require('../assets/Mahasiswa/checkb.png')}
+                      style={styles.checkCircleAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-            <View style={styles.checkRow}>
-              <View style={styles.checkCircleLight}>
-                <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
-                  style={styles.checkCircleAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.checkLabelText} numberOfLines={1}>
-                CV_Rayhan_Pratama_Fullstack_2025.pdf
-              </Text>
-              <Text style={styles.checkRightMeta}>1.4 MB</Text>
-            </View>
+                  <Text style={styles.checkLabelText} numberOfLines={1}>
+                    {item.label}
+                  </Text>
 
-            <View style={styles.checkRow}>
-              <View style={styles.checkCircleLight}>
-                <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
-                  style={styles.checkCircleAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.checkLabelText} numberOfLines={1}>
-                GitHub Repo, Live Demo Web, & Arsip ZIP
-              </Text>
-              <Text style={styles.checkRightMeta}>3 Tautan</Text>
-            </View>
-
-            <View style={[styles.checkRow, { marginBottom: 0 }]}>
-              <View style={styles.checkCircleLight}>
-                <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
-                  style={styles.checkCircleAsset}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.checkLabelText} numberOfLines={1}>
-                Rincian & Metrik Peran Lengkap
-              </Text>
-              <Text style={styles.checkRightMeta}>{charCount} Karakter</Text>
-            </View>
+                  <Text style={styles.checkRightMeta}>{item.meta}</Text>
+                </View>
+              );
+            })}
           </View>
         </View>
 
+        {/* Primary CTA */}
         <TouchableOpacity
           style={styles.primaryButton}
           activeOpacity={0.85}
           onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
-          <Text style={styles.primaryButtonText}>
-            Lihat di Portofolio Saya →
-          </Text>
+          <Text style={styles.primaryButtonText}>Lihat di Portofolio Saya</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.forwardArrowAsset}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
+        {/* Secondary Home Link */}
         <TouchableOpacity
           style={styles.homeLinkButton}
           activeOpacity={0.75}
-          onPress={() => navigation?.popToTop()}>
+          onPress={handleBackToBeranda}>
           <Image
             source={require('../assets/Mahasiswa/ic-beranda.png')}
             style={styles.homeLinkAsset}
@@ -192,7 +213,7 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
   },
 
   topHeader: {
@@ -200,172 +221,201 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
 
+  scrollView: {
+    flex: 1,
+  },
   scrollContent: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 18,
     paddingBottom: 36,
   },
 
   heroBanner: {
     alignItems: 'center',
-    paddingTop: 14,
-    paddingBottom: 20,
-    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingBottom: 22,
+    paddingHorizontal: 6,
   },
   haloOuter: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: '#E6F7EF',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: 'rgba(167, 243, 208, 0.34)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
   },
   haloInner: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#057A4B',
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: '#065F46',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#065F46',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
   },
   heroCheckAsset: {
-    width: 24,
-    height: 24,
+    width: 30,
+    height: 30,
     tintColor: '#FFFFFF',
   },
   indicatorPill: {
-    backgroundColor: '#E6F7EF',
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#D1FAE5',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
+    marginTop: -6,
     marginBottom: 14,
   },
   indicatorDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#057A4B',
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#10B981',
   },
   heroTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 21,
+    fontSize: 24,
+    fontWeight: '800',
     color: '#0A2942',
     textAlign: 'center',
-    lineHeight: 28,
-    marginBottom: 8,
+    lineHeight: 31,
+    letterSpacing: -0.25,
+    marginBottom: 10,
   },
   heroDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#475569',
     textAlign: 'center',
-    lineHeight: 18,
-    paddingHorizontal: 10,
+    lineHeight: 20,
+    paddingHorizontal: 8,
   },
 
   summaryCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4EBF2',
     marginBottom: 20,
   },
   summaryTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
     gap: 8,
   },
   summaryTopLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    color: '#64748B',
-    letterSpacing: 0.4,
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#475569',
+    letterSpacing: 0.45,
+    flex: 1,
   },
   activePublicPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E6F7EF',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 12,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 14,
     gap: 5,
   },
   activePublicDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#057A4B',
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 3.25,
+    backgroundColor: '#10B981',
   },
   activePublicText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-    color: '#057A4B',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#059669',
   },
 
   projectPreviewBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 14,
-    padding: 11,
-    gap: 11,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 15,
+    padding: 12,
+    gap: 12,
     marginBottom: 16,
   },
   projectThumb: {
-    width: 58,
-    height: 58,
-    borderRadius: 11,
+    width: 72,
+    height: 72,
+    borderRadius: 12,
     backgroundColor: '#CBD5E1',
+  },
+  projectInfoCol: {
+    flex: 1,
   },
   categoryTagPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#DCEBF7',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 6,
-    marginBottom: 4,
+    backgroundColor: '#DCEBFA',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 7,
+    marginBottom: 5,
   },
   categoryTagText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    color: '#1D4E6E',
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#0369A1',
     letterSpacing: 0.3,
   },
   projectTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14.5,
+    fontWeight: '800',
     color: '#0F172A',
-    lineHeight: 17.5,
+    lineHeight: 19.5,
     marginBottom: 2,
   },
   projectRoleText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
+    lineHeight: 16.5,
   },
 
   checklistGroup: {
@@ -374,63 +424,77 @@ const styles = StyleSheet.create({
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
-    marginBottom: 12,
+    gap: 10,
+    marginBottom: 13,
+  },
+  checkRowLast: {
+    marginBottom: 0,
   },
   checkCircleLight: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#EBF4FA',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#EBF3FA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkCircleAsset: {
-    width: 10,
-    height: 10,
-    tintColor: '#286184',
+    width: 11,
+    height: 11,
+    tintColor: '#059669',
   },
   checkLabelText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 11.5,
-    color: '#1E293B',
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0F172A',
     flex: 1,
   },
   checkRightMeta: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
   },
 
   primaryButton: {
-    backgroundColor: '#0A2942',
-    borderRadius: 13,
-    height: 48,
+    backgroundColor: '#06263D',
+    borderRadius: 14,
+    height: 52,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
     marginBottom: 14,
   },
   primaryButtonText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '700',
     color: '#FFFFFF',
+  },
+  forwardArrowAsset: {
+    width: 17,
+    height: 17,
+    tintColor: '#FFFFFF',
+    transform: [{ rotate: '180deg' }],
   },
 
   homeLinkButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: 8,
     paddingVertical: 6,
   },
   homeLinkAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#0A2942',
   },
   homeLinkText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '700',
     color: '#0A2942',
   },
 });

@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  ImageSourcePropType,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -11,7 +12,22 @@ import {
   Platform,
   StatusBar,
   Alert,
+  Clipboard,
 } from 'react-native';
+
+export const TAMBAH_METODE_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  tamengCeklis: require('../assets/Mahasiswa/tamengceklis.png'),
+  userBadge: require('../assets/Mahasiswa/user-badge.png'),
+  bank: require('../assets/Mahasiswa/bank.png'),
+  refresh: require('../assets/Mahasiswa/refresh.png'),
+  checkBlue: require('../assets/Mahasiswa/checkb.png'),
+  lock: require('../assets/Mahasiswa/lock.png'),
+  phone: require('../assets/Mahasiswa/phone.png'),
+  document: require('../assets/Mahasiswa/document.png'),
+  clock: require('../assets/Mahasiswa/clock.png'),
+  beranda: require('../assets/Mahasiswa/ic-beranda.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -33,7 +49,7 @@ const BANK_OPTIONS: BankOption[] = [
     shortName: 'BCA',
     fullName: 'Bank BCA (PT Bank Central Asia Tbk)',
     branchShort: 'BCA - Kantor Cabang Teluk Betung',
-    branch: 'KCP Teluk Betung, Bandar Lampung',
+    branch: 'KCP Teluk Betung, Bandar\nLampung',
     refPrefix: 'BCA',
   },
   {
@@ -41,7 +57,7 @@ const BANK_OPTIONS: BankOption[] = [
     shortName: 'Mandiri',
     fullName: 'Bank Mandiri (PT Bank Mandiri Persero Tbk)',
     branchShort: 'Mandiri - Kantor Cabang Malahayati',
-    branch: 'KC Bandar Lampung Malahayati',
+    branch: 'KC Bandar Lampung\nMalahayati',
     refPrefix: 'MDR',
   },
   {
@@ -49,7 +65,7 @@ const BANK_OPTIONS: BankOption[] = [
     shortName: 'Bank Lampung',
     fullName: 'Bank Lampung (PT Bank Pembangunan Daerah Lampung)',
     branchShort: 'Bank Lampung - Kantor Pusat',
-    branch: 'Kantor Pusat Wolter Monginsidi',
+    branch: 'Kantor Pusat Wolter\nMonginsidi',
     refPrefix: 'LMP',
   },
   {
@@ -57,7 +73,7 @@ const BANK_OPTIONS: BankOption[] = [
     shortName: 'BSI',
     fullName: 'Bank Syariah Indonesia (PT Bank Syariah Indonesia Tbk)',
     branchShort: 'BSI - Kantor Cabang Kedaton',
-    branch: 'KC Bandar Lampung Kedaton',
+    branch: 'KC Bandar Lampung\nKedaton',
     refPrefix: 'BSI',
   },
 ];
@@ -78,9 +94,9 @@ export default function TambahMetodePembayaranMahasiswaScreen({
   const formatAccountDisplay = (raw: string) => {
     const digits = raw.replace(/\D/g, '');
     if (digits.length === 11) {
-      return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+      return `${digits.slice(0, 3)} - ${digits.slice(3, 7)} - ${digits.slice(7)}`;
     }
-    return digits.replace(/(\d{4})(?=\d)/g, '$1-');
+    return digits.replace(/(\d{4})(?=\d)/g, '$1 - ');
   };
 
   const handleCheckAccount = () => {
@@ -111,27 +127,33 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
     return (
       <View style={styles.successContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+        <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+        {/* Top Header */}
         <View style={styles.successTopBar}>
           <TouchableOpacity
             style={styles.backButton}
             activeOpacity={0.75}
             onPress={() => setIsSaved(false)}>
-            <Text style={styles.chevronBackIcon}>‹</Text>
+            <Image
+              source={TAMBAH_METODE_ASSETS.backArrow}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
-          <Text style={styles.successTopTitle}>Simpan Nomor Rekenin</Text>
+          <Text style={styles.successTopTitle}>Simpan Nomor Rekening</Text>
         </View>
 
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={styles.successScrollContent}
           showsVerticalScrollIndicator={false}>
+          {/* Success Check Badge */}
           <View style={styles.mintRingOuter}>
             <View style={styles.mintRingInner}>
               <View style={styles.darkGreenCircle}>
                 <Image
-                  source={require('../assets/Mahasiswa/checkb.png')}
+                  source={TAMBAH_METODE_ASSETS.checkBlue}
                   style={styles.mintCheckAsset}
                   resizeMode="contain"
                 />
@@ -146,6 +168,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             Rekening Bank {selectedBank.shortName} Anda telah divalidasi.
           </Text>
 
+          {/* Receipt Detail Card */}
           <View style={styles.receiptCard}>
             <View style={styles.receiptTopAccentBar} />
 
@@ -163,7 +186,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
                     Bank {selectedBank.shortName}
                   </Text>
                   <Image
-                    source={require('../assets/Mahasiswa/bank.png')}
+                    source={TAMBAH_METODE_ASSETS.bank}
                     style={styles.bankSmallBlueAsset}
                     resizeMode="contain"
                   />
@@ -175,7 +198,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
               <View style={styles.verifiedMintBadge}>
                 <Image
-                  source={require('../assets/Mahasiswa/tamengceklis.png')}
+                  source={TAMBAH_METODE_ASSETS.tamengCeklis}
                   style={styles.verifiedMintAsset}
                   resizeMode="contain"
                 />
@@ -203,14 +226,15 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               <TouchableOpacity
                 style={styles.copyWhiteBtn}
                 activeOpacity={0.8}
-                onPress={() =>
+                onPress={() => {
+                  Clipboard.setString(accountNumber);
                   Alert.alert(
                     'Nomor Disalin',
                     `${accountNumber} berhasil disalin ke clipboard.`,
-                  )
-                }>
+                  );
+                }}>
                 <Image
-                  source={require('../assets/Mahasiswa/document.png')}
+                  source={TAMBAH_METODE_ASSETS.document}
                   style={styles.copyWhiteAsset}
                   resizeMode="contain"
                 />
@@ -221,7 +245,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             <View style={styles.ownerDetailRow}>
               <View style={styles.ownerLabelSide}>
                 <Image
-                  source={require('../assets/Mahasiswa/user-badge.png')}
+                  source={TAMBAH_METODE_ASSETS.userBadge}
                   style={styles.detailLeadAsset}
                   resizeMode="contain"
                 />
@@ -236,7 +260,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
             <View style={styles.branchGrayBox}>
               <Image
-                source={require('../assets/Mahasiswa/document.png')}
+                source={TAMBAH_METODE_ASSETS.bank}
                 style={styles.branchBuildingAsset}
                 resizeMode="contain"
               />
@@ -249,7 +273,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             <View style={styles.metaLineRow}>
               <View style={styles.metaLineLeft}>
                 <Image
-                  source={require('../assets/Mahasiswa/clock.png')}
+                  source={TAMBAH_METODE_ASSETS.clock}
                   style={styles.detailLeadAsset}
                   resizeMode="contain"
                 />
@@ -267,22 +291,24 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             </View>
           </View>
 
+          {/* Secondary Pill */}
           <TouchableOpacity
-            style={styles.backToBankListBtn}
+            style={styles.secondaryPlaceholderPill}
             activeOpacity={0.8}
             onPress={() => navigation?.navigate('MBankingEWalletMahasiswa')}>
-            <Text style={styles.backToBankListText}>
+            <Text style={styles.secondaryPlaceholderText}>
               Lihat Daftar Rekening
             </Text>
           </TouchableOpacity>
 
+          {/* Primary Home Button */}
           <TouchableOpacity
             style={styles.backToHomePolarBtn}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
             onPress={() => navigation?.navigate('BerandaMahasiswa')}>
             <Image
-              source={require('../assets/Mahasiswa/ic-beranda.png')}
-              style={styles.homeBlueAsset}
+              source={TAMBAH_METODE_ASSETS.beranda}
+              style={styles.homeDarkAsset}
               resizeMode="contain"
             />
             <Text style={styles.backToHomePolarText}>
@@ -296,14 +322,19 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={TAMBAH_METODE_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <View style={{ flex: 1 }}>
@@ -316,11 +347,12 @@ export default function TambahMetodePembayaranMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
+        {/* Integrasi Banner Card */}
         <View style={styles.irisBannerCard}>
           <View style={styles.irisTopRow}>
             <View style={styles.irisShieldSquare}>
               <Image
-                source={require('../assets/Mahasiswa/tamengceklis.png')}
+                source={TAMBAH_METODE_ASSETS.tamengCeklis}
                 style={styles.irisShieldAsset}
                 resizeMode="contain"
               />
@@ -347,7 +379,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
           <View style={styles.studentIdentityBox}>
             <Image
-              source={require('../assets/Mahasiswa/user-badge.png')}
+              source={TAMBAH_METODE_ASSETS.userBadge}
               style={styles.studentIdAsset}
               resizeMode="contain"
             />
@@ -366,15 +398,17 @@ export default function TambahMetodePembayaranMahasiswaScreen({
           </View>
         </View>
 
+        {/* Rekening Bank Pill */}
         <View style={styles.bankTabPill}>
           <Image
-            source={require('../assets/Mahasiswa/bank.png')}
+            source={TAMBAH_METODE_ASSETS.bank}
             style={styles.bankTabAsset}
             resizeMode="contain"
           />
           <Text style={styles.bankTabText}>Rekening Bank</Text>
         </View>
 
+        {/* Form Card */}
         <View style={styles.formCard}>
           <View style={styles.labelSplitRow}>
             <Text style={styles.formLabel}>Pilih Bank Tujuan</Text>
@@ -408,7 +442,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
                       styles.dropdownMenuText,
                       bank.id === selectedBankId && {
                         fontFamily: 'Inter-Bold',
-                        color: '#0A2942',
+                        color: '#06263D',
                       },
                     ]}>
                     {bank.fullName}
@@ -445,7 +479,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             })}
           </View>
 
-          <View style={[styles.labelSplitRow, { marginTop: 14 }]}>
+          <View style={[styles.labelSplitRow, { marginTop: 16 }]}>
             <Text style={styles.formLabel}>Nomor Rekening</Text>
             <Text style={styles.digitHintMuted}>Hanya digit angka</Text>
           </View>
@@ -481,7 +515,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               activeOpacity={0.85}
               onPress={handleCheckAccount}>
               <Image
-                source={require('../assets/Mahasiswa/refresh.png')}
+                source={TAMBAH_METODE_ASSETS.refresh}
                 style={styles.cekRefreshAsset}
                 resizeMode="contain"
               />
@@ -494,7 +528,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               <View style={styles.verifiedResultTopRow}>
                 <View style={styles.mintCheckCircle}>
                   <Image
-                    source={require('../assets/Mahasiswa/checkb.png')}
+                    source={TAMBAH_METODE_ASSETS.checkBlue}
                     style={styles.mintCheckSmallAsset}
                     resizeMode="contain"
                   />
@@ -529,7 +563,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
                   </Text>
                   <View style={styles.siakadOfficialRow}>
                     <Image
-                      source={require('../assets/Mahasiswa/checkb.png')}
+                      source={TAMBAH_METODE_ASSETS.checkBlue}
                       style={styles.siakadOfficialAsset}
                       resizeMode="contain"
                     />
@@ -555,16 +589,17 @@ export default function TambahMetodePembayaranMahasiswaScreen({
             <Switch
               value={isPrimary}
               onValueChange={setIsPrimary}
-              trackColor={{ false: '#CBD5E1', true: '#0A2942' }}
+              trackColor={{ false: '#CBD5E1', true: '#06263D' }}
               thumbColor="#FFFFFF"
             />
           </View>
         </View>
 
+        {/* Security Notice Card */}
         <View style={styles.securityNoticeCard}>
           <View style={styles.securityTitleRow}>
             <Image
-              source={require('../assets/Mahasiswa/lock.png')}
+              source={TAMBAH_METODE_ASSETS.lock}
               style={styles.securityLockAsset}
               resizeMode="contain"
             />
@@ -581,13 +616,14 @@ export default function TambahMetodePembayaranMahasiswaScreen({
         </View>
       </ScrollView>
 
+      {/* Bottom Footer */}
       <View style={styles.bottomFooter}>
         <TouchableOpacity
           style={styles.submitPrimaryBtn}
           activeOpacity={0.85}
           onPress={handleSaveAccount}>
           <Image
-            source={require('../assets/Mahasiswa/phone.png')}
+            source={TAMBAH_METODE_ASSETS.phone}
             style={styles.submitPhoneAsset}
             resizeMode="contain"
           />
@@ -608,36 +644,41 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6F9FC',
   },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
+    borderBottomColor: '#EEF2F6',
+    gap: 12,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 18,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
   topHeaderSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#64748B',
     marginTop: 1,
   },
@@ -648,8 +689,8 @@ const styles = StyleSheet.create({
   },
 
   irisBannerCard: {
-    backgroundColor: '#E8F2FC',
-    borderRadius: 18,
+    backgroundColor: '#EAF3FC',
+    borderRadius: 20,
     padding: 15,
     borderWidth: 1,
     borderColor: '#D6E8F9',
@@ -658,53 +699,56 @@ const styles = StyleSheet.create({
   irisTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 11,
+    gap: 12,
     marginBottom: 13,
   },
   irisShieldSquare: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: '#0A2942',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   irisShieldAsset: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     tintColor: '#FFFFFF',
   },
   irisTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 7,
     marginBottom: 5,
   },
   irisTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   otomatisMintPill: {
     backgroundColor: '#6EE7B7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 2.5,
+    borderRadius: 10,
   },
   otomatisMintText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
+    fontSize: 10.5,
+    fontWeight: '700',
     color: '#065F46',
   },
   irisDescText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#334155',
-    lineHeight: 17,
+    lineHeight: 18.5,
   },
   irisDescBold: {
     fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: '#0F172A',
   },
 
@@ -712,35 +756,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 10,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    gap: 11,
   },
   studentIdAsset: {
-    width: 17,
-    height: 17,
+    width: 19,
+    height: 19,
     tintColor: '#0284C7',
   },
   studentIdLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11,
     color: '#64748B',
   },
   studentIdName: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginTop: 1,
   },
   studentNpmLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11,
     color: '#64748B',
   },
   studentNpmValue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#026AA2',
     marginTop: 1,
   },
@@ -750,28 +796,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#EBF2FA',
-    borderRadius: 13,
-    paddingVertical: 11,
+    borderRadius: 14,
+    paddingVertical: 12,
     gap: 8,
     marginBottom: 14,
   },
   bankTabAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#0F172A',
   },
   bankTabText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#0F172A',
   },
 
   formCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 15,
+    borderColor: '#E4EBF2',
+    padding: 16,
     marginBottom: 14,
   },
   labelSplitRow: {
@@ -782,56 +829,58 @@ const styles = StyleSheet.create({
   },
   formLabel: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   partnerBlueText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 11.5,
+    fontWeight: '600',
     color: '#0284C7',
   },
   dropdownBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 13,
-    height: 46,
+    borderColor: '#E4EBF2',
+    paddingHorizontal: 14,
+    height: 48,
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 11,
   },
   dropdownSelectedText: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 12.5,
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 13.5,
     color: '#0F172A',
     flex: 1,
   },
   dropdownArrow: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
     color: '#475569',
     marginTop: -4,
   },
   dropdownMenu: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 13,
     borderWidth: 1,
     borderColor: '#CBD5E1',
-    marginBottom: 10,
+    marginBottom: 11,
     overflow: 'hidden',
   },
   dropdownMenuItem: {
-    paddingHorizontal: 13,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
   },
   dropdownMenuText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12,
+    fontSize: 13,
     color: '#334155',
   },
 
@@ -839,178 +888,181 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 7,
+    gap: 8,
   },
   quickBankChip: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 9,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 11,
-    paddingVertical: 6.5,
+    borderColor: '#E4EBF2',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   quickBankChipActive: {
-    backgroundColor: '#DCEBF7',
+    backgroundColor: '#DCEBF8',
     borderColor: '#93C5FD',
   },
   quickBankChipText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '600',
     color: '#334155',
   },
   quickBankChipTextActive: {
     color: '#0369A1',
+    fontFamily: 'Inter-Bold',
   },
 
   digitHintMuted: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
   },
   accountInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
+    gap: 9,
+    marginBottom: 16,
   },
   accountInputBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 12,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 12,
-    height: 46,
-    gap: 6,
+    borderColor: '#E4EBF2',
+    paddingHorizontal: 13,
+    height: 48,
+    gap: 8,
   },
   accountTextInput: {
     flex: 1,
     fontFamily: 'Inter-SemiBold',
-    fontSize: 13.5,
+    fontSize: 14.5,
     color: '#0F172A',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
     paddingVertical: 0,
   },
   clearCircleBtn: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#94A3B8',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#94A3B8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   clearXText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    color: '#64748B',
+    fontSize: 10,
+    color: '#FFFFFF',
   },
   cekAccountBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#026AA2',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    height: 46,
-    gap: 6,
+    borderRadius: 13,
+    paddingHorizontal: 16,
+    height: 48,
+    gap: 7,
   },
   cekRefreshAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#FFFFFF',
   },
   cekAccountText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   verifiedResultCard: {
-    backgroundColor: '#F4F9F7',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#D1FAE5',
-    padding: 12,
-    marginBottom: 15,
+    backgroundColor: '#EAF1FB',
+    borderRadius: 16,
+    padding: 13,
+    marginBottom: 16,
   },
   verifiedResultTopRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 9,
-    marginBottom: 10,
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
   },
   mintCheckCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#A7F3D0',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
   },
   mintCheckSmallAsset: {
-    width: 13,
-    height: 13,
+    width: 16,
+    height: 16,
     tintColor: '#065F46',
   },
   verifiedResultTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
-    marginBottom: 1,
+    marginBottom: 2,
   },
   verifiedResultBranch: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
-    color: '#059669',
-    lineHeight: 14.5,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#1D70B8',
+    lineHeight: 16,
   },
   matchMintPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#6EE7B7',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 5,
+    backgroundColor: '#86F3C4',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 14,
+    gap: 6,
   },
   matchDarkDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: '#064E3B',
   },
   matchMintText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
+    fontSize: 11,
+    fontWeight: '700',
     color: '#064E3B',
-    lineHeight: 12,
+    lineHeight: 13.5,
   },
   verifiedInnerWhiteBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 11,
-    paddingVertical: 9,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
   },
   verifiedInnerLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
-    marginBottom: 6,
+    gap: 8,
+    marginBottom: 8,
   },
   verifiedInnerLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12.5,
     color: '#64748B',
   },
   verifiedInnerOwner: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11,
-    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#06263D',
   },
   siakadOfficialRow: {
     flexDirection: 'row',
@@ -1018,13 +1070,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   siakadOfficialAsset: {
-    width: 11,
-    height: 11,
+    width: 13,
+    height: 13,
     tintColor: '#059669',
   },
   siakadOfficialText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#059669',
   },
 
@@ -1036,180 +1089,184 @@ const styles = StyleSheet.create({
   },
   primarySwitchTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   primarySwitchSub: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#64748B',
-    lineHeight: 15.5,
+    lineHeight: 17.5,
     marginTop: 2,
   },
 
   securityNoticeCard: {
-    backgroundColor: '#F0F5FA',
-    borderRadius: 16,
+    backgroundColor: '#EFF5FB',
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2EDF7',
+    borderColor: '#E1ECF7',
     padding: 15,
   },
   securityTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
     marginBottom: 6,
   },
   securityLockAsset: {
-    width: 14,
-    height: 14,
-    tintColor: '#0A2942',
+    width: 15,
+    height: 15,
+    tintColor: '#0F172A',
   },
   securityTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   securityDescText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#475569',
-    lineHeight: 17.5,
+    lineHeight: 18.5,
   },
 
   bottomFooter: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 14,
+    paddingTop: 12,
+    paddingBottom: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#EEF2F6',
   },
   submitPrimaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 13,
-    height: 48,
-    gap: 8,
+    backgroundColor: '#06263D',
+    borderRadius: 14,
+    height: 50,
+    gap: 9,
   },
   submitPhoneAsset: {
-    width: 16,
-    height: 16,
+    width: 17,
+    height: 17,
     tintColor: '#FFFFFF',
   },
   submitPrimaryText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13.5,
+    fontSize: 14.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   cancelTextBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 12,
+    paddingTop: 13,
     paddingBottom: 2,
   },
   cancelTextLabel: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#334155',
   },
 
   successContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F7FAFD',
   },
   successTopBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F7FAFD',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
+    paddingBottom: 13,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    gap: 14,
-  },
-  chevronBackIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 24,
-    color: '#0A2942',
-    lineHeight: 24,
+    gap: 12,
   },
   successTopTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
-    color: '#0A2942',
+    fontSize: 18.5,
+    fontWeight: '800',
+    color: '#0F172A',
+    letterSpacing: -0.2,
   },
   successScrollContent: {
-    paddingHorizontal: 18,
-    paddingTop: 22,
-    paddingBottom: 32,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 34,
     alignItems: 'center',
   },
   mintRingOuter: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: '#DCFCE7',
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    backgroundColor: '#E5F8EE',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   mintRingInner: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: '#6EE7B7',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#86F3C4',
     alignItems: 'center',
     justifyContent: 'center',
   },
   darkGreenCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#064E3B',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#1E293B',
     alignItems: 'center',
     justifyContent: 'center',
   },
   mintCheckAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#6EE7B7',
+    width: 20,
+    height: 20,
+    tintColor: '#FFFFFF',
   },
   successMainHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 20,
+    fontSize: 22,
+    fontWeight: '800',
     color: '#0F172A',
     textAlign: 'center',
-    marginBottom: 5,
+    letterSpacing: -0.3,
+    marginBottom: 6,
   },
   successSubHeading: {
     fontFamily: 'Inter-Regular',
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: '#475569',
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
-
   receiptCard: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E8EEF5',
     overflow: 'hidden',
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   receiptTopAccentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     height: 5,
-    backgroundColor: '#0A2942',
-    marginHorizontal: -16,
-    marginBottom: 15,
+    backgroundColor: '#06263D',
   },
   receiptBankHeader: {
     flexDirection: 'row',
@@ -1218,258 +1275,261 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   bankLogoBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 11,
-    backgroundColor: '#0A2942',
+    backgroundColor: '#EAF2FC',
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bankLogoMain: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
-    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#06263D',
   },
   bankLogoSub: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 7.5,
-    color: '#CBD5E1',
-    marginTop: 1,
+    fontFamily: 'Inter-Bold',
+    fontSize: 8.5,
+    fontWeight: '700',
+    color: '#475569',
+    letterSpacing: 0.5,
   },
   bankNameIconRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   receiptBankTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15,
+    fontSize: 16,
+    fontWeight: '800',
     color: '#0F172A',
   },
   bankSmallBlueAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#0284C7',
   },
   receiptBankFull: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 1,
   },
   verifiedMintBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    backgroundColor: '#E5F8EE',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
     gap: 4,
   },
   verifiedMintAsset: {
-    width: 11,
-    height: 11,
+    width: 12,
+    height: 12,
     tintColor: '#059669',
   },
   verifiedMintText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11,
+    fontWeight: '700',
     color: '#059669',
   },
-
   defaultPrimaryPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0A2942',
-    paddingHorizontal: 11,
-    paddingVertical: 5,
+    backgroundColor: '#1E3A52',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 14,
-    gap: 5,
-    marginBottom: 12,
+    gap: 6,
+    marginBottom: 13,
   },
   defaultStarText: {
-    fontSize: 11,
+    fontFamily: 'Inter-Bold',
+    fontSize: 12,
     color: '#FFFFFF',
   },
   defaultPrimaryText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
-
   accountBoxGray: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F4F8FC',
-    borderRadius: 13,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    gap: 8,
+    justifyContent: 'space-between',
+    backgroundColor: '#F3F7FB',
+    borderRadius: 14,
+    padding: 13,
+    gap: 10,
     marginBottom: 14,
   },
   accountBoxLabel: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 9.5,
+    fontFamily: 'Inter-Bold',
+    fontSize: 10.5,
+    fontWeight: '700',
     color: '#64748B',
-    letterSpacing: 0.4,
-    marginBottom: 2,
+    letterSpacing: 0.5,
+    marginBottom: 3,
   },
   accountBoxDigits: {
     fontFamily: 'Inter-Bold',
-    fontSize: 15.5,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
-    letterSpacing: 0.8,
   },
   copyWhiteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
+    borderRadius: 11,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    borderRadius: 10,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    gap: 6,
   },
   copyWhiteAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#0A2942',
+    width: 14,
+    height: 14,
+    tintColor: '#0F172A',
   },
   copyWhiteText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
-    color: '#0A2942',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#0F172A',
   },
-
   ownerDetailRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 13,
   },
   ownerLabelSide: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   detailLeadAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#64748B',
   },
   detailMutedLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#64748B',
   },
   ownerNameBold: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
   },
   ownerNpmMuted: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 1,
   },
-
   branchGrayBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 11,
-    paddingHorizontal: 11,
-    paddingVertical: 9,
-    gap: 8,
+    backgroundColor: '#F3F7FB',
+    borderRadius: 13,
+    padding: 12,
+    gap: 9,
     marginBottom: 13,
   },
   branchBuildingAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#64748B',
   },
   branchLeftLabel: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
-    lineHeight: 15,
-    width: 56,
+    lineHeight: 16,
   },
   branchRightValue: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11.5,
+    fontSize: 13,
+    fontWeight: '600',
     color: '#0F172A',
-    lineHeight: 16,
     flex: 1,
     textAlign: 'right',
+    lineHeight: 18,
   },
-
   metaLineRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 11,
+    gap: 8,
   },
   metaLineLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-  },
-  metaTimeValue: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
-    color: '#0F172A',
+    gap: 8,
   },
   hashSymbol: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
     color: '#64748B',
-    width: 14,
-    textAlign: 'center',
+  },
+  metaTimeValue: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#0F172A',
   },
   metaRefBlue: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
-    color: '#026AA2',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1D70B8',
   },
-
-  backToBankListBtn: {
+  secondaryPlaceholderPill: {
     width: '100%',
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    height: 50,
+    backgroundColor: '#EAF0F6',
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
-  backToBankListText: {
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 13,
-    color: '#334155',
+  secondaryPlaceholderText: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
   },
   backToHomePolarBtn: {
     width: '100%',
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#E0EDF8',
+    height: 52,
     flexDirection: 'row',
+    backgroundColor: '#DCEBFA',
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  homeBlueAsset: {
-    width: 15,
-    height: 15,
-    tintColor: '#0A2942',
+  homeDarkAsset: {
+    width: 17,
+    height: 17,
+    tintColor: '#0F172A',
   },
   backToHomePolarText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
-    color: '#0A2942',
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#0F172A',
   },
 });

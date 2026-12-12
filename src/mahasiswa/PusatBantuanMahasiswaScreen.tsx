@@ -43,12 +43,17 @@ export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
+      {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={require('../assets/Mahasiswa/ic-back.png')}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         <View style={styles.headerTitleCol}>
@@ -58,11 +63,12 @@ export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
       </View>
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionHeading}>Kanal Dukungan Langsung</Text>
 
+        {/* Live Chat & WhatsApp Card */}
         <View style={styles.supportCard}>
           <View style={styles.liveChatTopRow}>
             <View style={styles.liveChatIconSquare}>
@@ -126,6 +132,7 @@ export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
+        {/* Pilih Topik Kendala */}
         <View style={styles.topicHeaderRow}>
           <Text style={styles.sectionHeadingNoMargin}>Pilih Topik Kendala</Text>
           <Text style={styles.categoryCountBlue}>4 Kategori</Text>
@@ -201,6 +208,7 @@ export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
+        {/* Layanan Pendampingan Offline */}
         <View style={styles.campusOfflineCard}>
           <View style={styles.campusHeaderRow}>
             <View style={styles.campusBuildingSquare}>
@@ -277,7 +285,10 @@ export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F9FC',
+  },
+  scrollView: {
+    flex: 1,
   },
 
   topHeader: {
@@ -285,34 +296,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 12 : 14,
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#EBF2FA',
-    gap: 14,
+    borderBottomColor: '#E4EBF2',
+    gap: 13,
   },
   backButton: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 21,
+    height: 21,
+    tintColor: '#0F172A',
   },
   headerTitleCol: {
     flex: 1,
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16.5,
+    fontSize: 19,
+    fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
   topHeaderSub: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '700',
     color: '#0284C7',
-    marginTop: 1,
+    marginTop: 1.5,
   },
 
   scrollContent: {
@@ -322,23 +339,25 @@ const styles = StyleSheet.create({
 
   sectionHeading: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 12,
   },
   sectionHeadingNoMargin: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14.5,
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
 
   supportCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 15,
-    marginBottom: 20,
+    borderColor: '#E4EBF2',
+    padding: 16,
+    marginBottom: 22,
   },
   liveChatTopRow: {
     flexDirection: 'row',
@@ -347,10 +366,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   liveChatIconSquare: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#0A2942',
+    width: 46,
+    height: 46,
+    borderRadius: 13,
+    backgroundColor: '#06263D',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -364,41 +383,43 @@ const styles = StyleSheet.create({
   },
   liveChatTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
+    fontSize: 15.5,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 3,
   },
   liveChatDesc: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
-    lineHeight: 16.5,
+    lineHeight: 18.5,
   },
 
   startChatNavyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0A2942',
-    borderRadius: 12,
-    height: 44,
+    backgroundColor: '#06263D',
+    borderRadius: 13,
+    height: 48,
     gap: 8,
   },
   startChatBtnAsset: {
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     tintColor: '#FFFFFF',
   },
   startChatBtnText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 
   supportDivider: {
     height: 1,
     backgroundColor: '#F1F5F9',
-    marginVertical: 12,
+    marginVertical: 13,
   },
   waPicRow: {
     flexDirection: 'row',
@@ -406,17 +427,17 @@ const styles = StyleSheet.create({
     gap: 11,
   },
   waIconSquare: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 11,
-    backgroundColor: '#E6F1FA',
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   waIconAsset: {
     width: 17,
     height: 17,
-    tintColor: '#0A2942',
+    tintColor: '#06263D',
   },
   waMetaCol: {
     flex: 1,
@@ -429,22 +450,23 @@ const styles = StyleSheet.create({
   },
   waTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#0F172A',
   },
   waVerifiedAsset: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     tintColor: '#0284C7',
   },
   waSubText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#475569',
   },
   chevronRightIcon: {
     fontFamily: 'Inter-Bold',
-    fontSize: 20,
+    fontSize: 21,
     color: '#64748B',
   },
 
@@ -456,114 +478,119 @@ const styles = StyleSheet.create({
   },
   categoryCountBlue: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#0284C7',
   },
   topicGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 11,
-    marginBottom: 20,
+    rowGap: 11,
+    marginBottom: 22,
   },
   topicCard: {
-    width: '48%',
+    width: '48.6%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 13,
+    borderColor: '#E4EBF2',
+    padding: 14,
   },
   topicIconSquare: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#E6F1FA',
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: '#DCEBFA',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 11,
   },
   topicIconAsset: {
-    width: 16,
-    height: 16,
-    tintColor: '#0A2942',
+    width: 17,
+    height: 17,
+    tintColor: '#06263D',
   },
   topicTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 4,
   },
   topicDescText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#64748B',
-    lineHeight: 15,
+    lineHeight: 17,
   },
 
   campusOfflineCard: {
     backgroundColor: '#EDF4FB',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#DCE8F5',
-    padding: 15,
+    padding: 16,
   },
   campusHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    marginBottom: 13,
+    gap: 12,
+    marginBottom: 14,
   },
   campusBuildingSquare: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: '#DCE9F7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   campusBuildingAsset: {
-    width: 18,
-    height: 18,
-    tintColor: '#0A2942',
+    width: 19,
+    height: 19,
+    tintColor: '#06263D',
   },
   campusTitleCol: {
     flex: 1,
   },
   campusUnitTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 12.5,
+    fontSize: 14,
+    fontWeight: '800',
     color: '#0F172A',
     marginBottom: 2,
   },
   campusOfflineSub: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 12,
+    fontWeight: '700',
     color: '#0284C7',
   },
 
   campusInfoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 9,
-    marginBottom: 10,
+    gap: 10,
+    marginBottom: 11,
   },
   campusLeadAsset: {
-    width: 14,
-    height: 14,
+    width: 15,
+    height: 15,
     tintColor: '#0284C7',
     marginTop: 2,
   },
   campusInfoText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12.5,
     color: '#334155',
-    lineHeight: 16,
+    lineHeight: 18,
     flex: 1,
   },
   campusEmailLink: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#0284C7',
     flex: 1,
   },
@@ -574,17 +601,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: '#DCE8F5',
-    paddingTop: 11,
+    paddingTop: 12,
     marginTop: 4,
   },
   campusFooterVersion: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#0284C7',
   },
   campusFooterCopyright: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10,
+    fontSize: 11.5,
     color: '#64748B',
   },
 });

@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
@@ -56,7 +57,7 @@ const LoginPerusahaanScreen = ({ navigation }: Props) => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim()) {
       Alert.alert('Email Kosong', 'Silakan masukkan email perusahaan.');
       return;
@@ -67,13 +68,34 @@ const LoginPerusahaanScreen = ({ navigation }: Props) => {
       return;
     }
 
-    setLoading(true);
+    if (loading) {
+      return;
+    }
 
-    // Dummy login sementara (belum tersambung ke backend/API)
-    setTimeout(() => {
+    try {
+      setLoading(true);
+      const { user } = await authService.login(email.trim(), password);
+      if (user.role !== 'company') {
+        await authService.logout().catch(() => {});
+        Alert.alert(
+          'Akses Ditolak',
+          'Akun ini bukan akun Perusahaan. Silakan masuk menggunakan akun dengan peran Perusahaan.',
+        );
+        return;
+      }
+
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'DashboardPerusahaan' }],
+      });
+    } catch (error: any) {
+      Alert.alert(
+        'Login Gagal',
+        error?.message || 'Email atau kata sandi salah.',
+      );
+    } finally {
       setLoading(false);
-      navigation.navigate('DashboardPerusahaan');
-    }, 300);
+    }
   };
 
   const handleForgotPassword = () => {

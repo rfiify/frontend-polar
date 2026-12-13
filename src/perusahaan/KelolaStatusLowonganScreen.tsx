@@ -58,9 +58,17 @@ const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
     if (jobId) {
       try {
         setIsUpdating(true);
-        await jobsApi.updateStatus(jobId, 'closed');
+        try {
+          await jobsApi.remove(jobId);
+        } catch (delErr: any) {
+          if (delErr?.status === 404) {
+            await jobsApi.updateStatus(jobId, 'closed');
+          } else {
+            throw delErr;
+          }
+        }
       } catch (err: any) {
-        Alert.alert('Gagal', err?.message || 'Tidak dapat menutup lowongan.');
+        Alert.alert('Gagal', err?.message || 'Tidak dapat menghapus lowongan.');
         setIsUpdating(false);
         return;
       } finally {
@@ -68,7 +76,9 @@ const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
       }
     }
 
-    navigation.navigate('HapusLowonganBerhasil');
+    navigation.navigate('HapusLowonganBerhasil', {
+      jobTitle: job?.title || route?.params?.jobTitle,
+    });
   };
 
   return (

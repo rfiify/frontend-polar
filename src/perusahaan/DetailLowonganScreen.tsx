@@ -112,7 +112,8 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.moreButton}>
+            style={styles.moreButton}
+            onPress={() => setShowManage(true)}>
             <Text style={styles.headerMore}>⋮</Text>
           </TouchableOpacity>
         </View>

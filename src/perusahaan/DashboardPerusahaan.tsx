@@ -173,7 +173,10 @@ const DashboardPerusahaan = ({ navigation }: any) => {
       setCompanyName(company?.company_name || 'Perusahaan Mitra');
 
       const jobs = Array.isArray(jobsResult?.data) ? jobsResult.data : [];
-      setTotalJobs(jobs.length);
+      const activeJobs = jobs.filter(
+        (job: any) => String(job.status || '').toLowerCase() !== 'closed',
+      );
+      setTotalJobs(activeJobs.length);
       setTotalApplicants(jobs.reduce((sum: number, job: any) => sum + Number(job.total_applicants || 0), 0));
       setPendingVerification(company?.status_verification === 'PENDING' ? jobs.length : 0);
       setNotifications(Array.isArray(notificationsResult?.data) ? notificationsResult.data.slice(0, 3) : []);

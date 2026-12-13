@@ -70,7 +70,7 @@ type Props = {
 };
 
 export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
-  const params = route?.params || {};
+  const params: any = route?.params || {};
   const orderId = params.orderId;
   const projectTitle =
     params.projectTitle || 'Proyek POLAR';

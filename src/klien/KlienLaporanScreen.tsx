@@ -238,16 +238,15 @@ export default function KlienLaporanScreen({ navigation }: any) {
                             </View>
 
                             <Text style={s.selectedProjectTitle}>
-                                {'Desain UI/UX\nMobile App\nKopi Krakatau'}
+                                {'Proyek POLAR'}
                             </Text>
 
                             <View style={s.freelancerMiniRow}>
                                 <View style={s.freelancerAvatarMini}>
-                                    <Text style={s.freelancerAvatarMiniText}>BP</Text>
+                                    <Text style={s.freelancerAvatarMiniText}>MP</Text>
                                 </View>
                                 <Text style={s.freelancerMiniText}>
-                                    Freelancer: <Text style={s.boldDark}>Bagus Pratama</Text> (D4 TRPL
-                                    Smt 7)
+                                    Freelancer: <Text style={s.boldDark}>Mahasiswa POLAR</Text>
                                 </Text>
                             </View>
                         </View>
@@ -435,15 +434,12 @@ export default function KlienLaporanScreen({ navigation }: any) {
 
                         <Text style={s.statusHeroTitle}>Laporan Berhasil Diajukan!</Text>
                         <Text style={s.statusHeroDesc}>
-                            Pengaduan mediasi untuk proyek{' '}
-                            <Text style={s.boldDark}>Desain UI/UX Mobile App Kopi Krakatau</Text>{' '}
-                            (Freelancer: Bagus Pratama) telah terdaftar di sistem. Tim Mediasi
-                            Kemahasiswaan Polinela sedang meninjau berkas kronologi kendala Anda.
+                            Pengaduan mediasi Anda telah terdaftar di sistem. Tim Mediasi POLAR sedang meninjau berkas kronologi kendala Anda.
                         </Text>
 
                         <View style={s.slaStrip}>
                             <Text style={s.slaLabel}>Waktu Pengecekan:</Text>
-                            <Text style={s.slaValue}>Hari ini, 14:20 WIB</Text>
+                            <Text style={s.slaValue}>Baru saja</Text>
                         </View>
                     </View>
 
@@ -456,13 +452,13 @@ export default function KlienLaporanScreen({ navigation }: any) {
                         <View style={s.summaryRowItem}>
                             <Text style={s.summaryKey}>Proyek Terkait:</Text>
                             <Text style={s.summaryValRight}>
-                                {'Desain UI/UX Mobile App Kopi Krakatau\n(Milestone 2)'}
+                                Proyek POLAR
                             </Text>
                         </View>
 
                         <View style={s.summaryRowItem}>
                             <Text style={s.summaryKey}>Freelancer:</Text>
-                            <Text style={s.summaryValRight}>Bagus Pratama (D4 TRPL Smt 7)</Text>
+                            <Text style={s.summaryValRight}>Mahasiswa POLAR</Text>
                         </View>
 
                         <View style={s.summaryRowItem}>

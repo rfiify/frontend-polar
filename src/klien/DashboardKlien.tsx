@@ -14,10 +14,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { gigsApi } from '../services/gigs.api';
+import { ordersApi } from '../services/orders.api';
+import { profileApi } from '../services/profile.api';
 import { getKlienSession, KlienUser } from './authSession';
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
-import { klienService } from './klienService';
 
 const ICONS = {
   bell: require('../assets/iconBell.png'),
@@ -114,6 +115,8 @@ const DashboardKlien = ({ navigation, route }: Props) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
   const [featuredTalents, setFeaturedTalents] = useState<any[]>([]);
+  const [activeProjects, setActiveProjects] = useState<any[]>([]);
+  const [clientProfile, setClientProfile] = useState<any>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -140,67 +143,63 @@ const DashboardKlien = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     let mounted = true;
+    const loadDashboard = () => {
+      gigsApi.list('?limit=6')
+        .then(response => {
+          if (!mounted) return;
+          const items = (response.data || []).slice(0, 3).map((gig: any) => ({
+            id: gig.id,
+            userId: gig.student_user_id || gig.user_id,
+            name: gig.student_name || 'Mahasiswa POLAR',
+            major: gig.student_major || gig.category || 'Program studi belum diisi',
+            roleTag: gig.title || 'Talenta Mahasiswa',
+            achievement: `${gig.total_reviews || 0} ulasan`,
+            rating: Number(gig.average_rating || 0).toFixed(1),
+            reviewCount: Number(gig.total_reviews || 0),
+            skills: gig.category ? [gig.category] : ['Jasa Digital'],
+            avatar: gig.profile_photo || null,
+            portfolios: [],
+          }));
+          setFeaturedTalents(items);
+        })
+        .catch(() => {
+          if (mounted) setFeaturedTalents([]);
+        });
 
-    gigsApi.talents()
-      .then(async response => {
-        const students = (response.data || []).slice(0, 3);
-        const enriched = await Promise.all(
-          students.map(async (student: any) => {
-            try {
-              const detail = await gigsApi.talentDetail(student.id);
-              const data = detail.data as any;
-              return {
-                id: data.id,
-                userId: data.user_id,
-                name: data.name,
-                major: data.major || data.title || 'Program studi belum diisi',
-                roleTag: data.title || 'Talenta Mahasiswa',
-                achievement: `${data.completed_projects || 0} proyek selesai`,
-                rating: Number(data.average_rating || 0).toFixed(1),
-                reviewCount: Number(data.total_reviews || 0),
-                skills: data.title ? [data.title] : ['Keahlian belum diisi'],
-                avatar: data.profile_photo || null,
-                portfolios: (data.portfolios || []).slice(0, 2).map((portfolio: any) => ({
-                  title: portfolio.title,
-                  image: portfolio.file_url,
-                })),
-              };
-            } catch {
-              return {
-                id: student.id,
-                userId: student.user_id,
-                name: student.name,
-                major: student.major || student.title || 'Program studi belum diisi',
-                roleTag: student.title || 'Talenta Mahasiswa',
-                achievement: `${student.completed_projects || 0} proyek selesai`,
-                rating: Number(student.average_rating || 0).toFixed(1),
-                reviewCount: Number(student.total_reviews || 0),
-                skills: student.title ? [student.title] : ['Keahlian belum diisi'],
-                avatar: student.profile_photo || null,
-                portfolios: [],
-              };
-            }
-          }),
-        );
+      ordersApi.list()
+        .then(res => {
+          if (!mounted) return;
+          const list = Array.isArray(res?.data) ? res.data : [];
+          setActiveProjects(
+            list.filter((o: any) =>
+              !['COMPLETED', 'CANCELLED', 'DECLINED'].includes(String(o.status || '').toUpperCase()),
+            ),
+          );
+        })
+        .catch(() => {
+          if (mounted) setActiveProjects([]);
+        });
 
-        if (mounted) setFeaturedTalents(enriched);
-      })
-      .catch(() => {
-        if (mounted) setFeaturedTalents([]);
-      });
+      profileApi.getProfile()
+        .then((res: any) => {
+          if (mounted && res?.data) setClientProfile(res.data);
+        })
+        .catch(() => null);
+    };
 
-    return () => { mounted = false; };
-  }, []);
+    loadDashboard();
+    const unsub = navigation?.addListener?.('focus', loadDashboard);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const displayName =
-    user.name || user.nama || user.fullName || user.email || 'Pengguna';
+    clientProfile?.name || user.name || user.nama || user.fullName || user.email || 'Pengguna';
 
   const organizationLabel =
-    'Mitra Industri UMKM Kopi Krakatau • Polinela Hub';
-
-  const activeProjects = klienService
-    .getProjects()
-    .filter(project => project.status !== 'Selesai');
+    clientProfile?.company_name || clientProfile?.business_name || 'Mitra Klien POLAR';
 
   if (checkingSession) {
     return (
@@ -301,7 +300,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
           <View style={styles.sectionTitleWithBadge}>
             <Text style={styles.sectionHeading}>Pesanan Aktif</Text>
             <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>2 Proyek</Text>
+              <Text style={styles.countBadgeText}>{activeProjects.length} Proyek</Text>
             </View>
           </View>
 
@@ -312,51 +311,65 @@ const DashboardKlien = ({ navigation, route }: Props) => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.orderCard}>
-          <View style={styles.orderTopRow}>
-            <Text style={styles.orderTitle}>
-              {'Desain UI/UX Mobile App Kopi\nKrakatau'}
-            </Text>
-            <View style={[styles.statusPill, styles.statusPillInfo]}>
-              <View style={[styles.statusDot, styles.statusDotInfo]} />
-              <Text style={[styles.statusPillText, styles.statusPillTextInfo]}>
-                Milestone 2/3
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.orderMetaRow}>
-            <Image
-              source={ICONS.briefcase}
-              style={styles.metaIconImage}
-              resizeMode="contain"
-            />
+        {activeProjects.length === 0 ? (
+          <View style={styles.orderCard}>
+            <Text style={styles.orderTitle}>Belum ada pesanan aktif</Text>
             <Text style={styles.orderMetaText}>
-              Bagus Pratama • D4 TRPL Smt 7
+              Pesanan proyek yang Anda buat akan muncul di sini.
             </Text>
           </View>
+        ) : (
+          <View style={styles.orderCard}>
+            <View style={styles.orderTopRow}>
+              <Text style={styles.orderTitle}>
+                {activeProjects[0]?.title || 'Pesanan Proyek'}
+              </Text>
+              <View style={[styles.statusPill, styles.statusPillInfo]}>
+                <View style={[styles.statusDot, styles.statusDotInfo]} />
+                <Text style={[styles.statusPillText, styles.statusPillTextInfo]}>
+                  {activeProjects[0]?.status || 'PROSES'}
+                </Text>
+              </View>
+            </View>
 
-          <View style={styles.orderBottomRow}>
-            <View style={styles.deadlineGroup}>
+            <View style={styles.orderMetaRow}>
               <Image
-                source={ICONS.clock}
-                style={styles.deadlineIconImage}
+                source={ICONS.briefcase}
+                style={styles.metaIconImage}
                 resizeMode="contain"
               />
-              <Text style={styles.deadlineText}>
-                Tenggat: <Text style={styles.deadlineBold}>2 Hari Lagi</Text>
+              <Text style={styles.orderMetaText}>
+                {activeProjects[0]?.student_name || 'Mahasiswa POLAR'}
               </Text>
             </View>
 
-            <TouchableOpacity
-              style={styles.reviewButton}
-              activeOpacity={0.85}
-              onPress={() =>
-                navigation.navigate('KlienReviewMilestone', {
-                  projectId: activeProjects[0]?.id,
-                  milestoneTitle: 'Deliverable Milestone 2 Siap Ditinjau',
-                })
-              }>
+            <View style={styles.orderBottomRow}>
+              <View style={styles.deadlineGroup}>
+                <Image
+                  source={ICONS.clock}
+                  style={styles.deadlineIconImage}
+                  resizeMode="contain"
+                />
+                <Text style={styles.deadlineText}>
+                  Tenggat:{' '}
+                  <Text style={styles.deadlineBold}>
+                    {activeProjects[0]?.deadline
+                      ? String(activeProjects[0].deadline).slice(0, 10)
+                      : '-'}
+                  </Text>
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.reviewButton}
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation.navigate('KlienReviewMilestone', {
+                    orderId: activeProjects[0]?.id,
+                    projectId: activeProjects[0]?.id,
+                    milestoneTitle: activeProjects[0]?.title || 'Review Proyek',
+                  })
+                }>
               <View style={styles.reviewButtonContent}>
                 <Image
                   source={ICONS.chat}
@@ -368,42 +381,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
             </TouchableOpacity>
           </View>
         </View>
-
-        <TouchableOpacity
-          activeOpacity={0.88}
-          style={styles.orderCard}
-          onPress={() =>
-            navigation.navigate('KlienNegosiasiKesepakatan', {
-              code: 'ID #PRJ-2048',
-              title: 'Sistem Landing Page Katalog UMKM',
-              freelancerName: 'Tim Lab RPL Polinela (3 Mahasiswa)',
-              freelancerMajor: 'Polinela Hub • Terverifikasi',
-            })
-          }>
-          <View style={styles.orderTopRow}>
-            <Text style={styles.orderTitle}>
-              {'Sistem Landing Page\nKatalog UMKM'}
-            </Text>
-            <View style={[styles.statusPill, styles.statusPillAccepted]}>
-              <View style={[styles.statusDot, styles.statusDotAccepted]} />
-              <Text
-                style={[styles.statusPillText, styles.statusPillTextAccepted]}>
-                Diterima
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.orderMetaRow}>
-            <Image
-              source={ICONS.student}
-              style={styles.metaIconImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.orderMetaText}>
-              {'Tim Lab RPL Polinela (3\nMahasiswa)'}
-            </Text>
-          </View>
-        </TouchableOpacity>
+        )}
 
         {/* Talenta Mahasiswa Unggulan */}
         <View style={styles.talentSectionHeader}>

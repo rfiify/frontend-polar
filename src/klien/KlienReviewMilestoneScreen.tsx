@@ -91,28 +91,33 @@ export default function KlienReviewMilestoneScreen({ navigation, route }: any) {
   };
 
   const handleOpenChat = () => {
+    const freelancerName = route?.params?.freelancerName || 'Mahasiswa POLAR';
     if (navigation?.navigate) {
       navigation.navigate('KlienChat', {
-        contactName: 'Bagus Pratama',
-        roleTitle: 'D4 Rekayasa Perangkat Lunak • Smt 7',
+        contactName: freelancerName,
+        freelancerName,
+        roleTitle: 'Talenta POLAR',
       });
     } else {
-      Alert.alert('Chat', 'Membuka ruang chat dengan Bagus Pratama.');
+      Alert.alert('Chat', `Membuka ruang chat dengan ${freelancerName}.`);
     }
   };
 
   const handleApprove = () => {
     setReviewStatus('approved');
+    const freelancerName = route?.params?.freelancerName || 'Mahasiswa POLAR';
+    const projectTitle = route?.params?.milestoneTitle || route?.params?.projectTitle || 'Proyek POLAR';
     if (navigation?.navigate) {
       navigation.navigate('KlienReviewHasilAkhir', {
         orderId: route?.params?.orderId,
-        projectCode: route?.params?.orderId ? `#ORD-${route.params.orderId}` : '#PLN-2024-8841',
-        amountLabel: 'Rp 4.500.000',
-        projectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
-        partnerLabel: 'UMKM Kopi Krakatau × Bagus Pratama',
-        fileName: 'KopiKrakatau_HasilAkhir.fig · 18,4 MB',
+        projectCode: route?.params?.orderId ? `#ORD-${route.params.orderId}` : '#ORD',
+        amountLabel: route?.params?.amountLabel || 'Rp 0',
+        projectTitle,
+        partnerLabel: `Klien × ${freelancerName}`,
+        freelancerName,
+        fileName: 'Deliverable_Proyek',
         deliveryNote:
-          'Desain checkout, prototipe, dan dokumentasi sudah siap ditinjau.',
+          'Deliverable siap ditinjau dan disetujui.',
       });
     } else {
       Alert.alert(

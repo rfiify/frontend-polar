@@ -48,25 +48,25 @@ const COLORS = {
 };
 
 const DEFAULT_TRANSACTION = {
-  orderId: '#ESC-2024-7712',
-  statusBadge: 'Selesai • Dana Dicairkan',
-  headline: 'Transaksi Selesai',
-  amountText: 'Rp 1.250.000',
+  orderId: '#PAY',
+  statusBadge: 'Selesai',
+  headline: 'Detail Transaksi',
+  amountText: 'Rp 0',
   descriptionPrefix: 'Dana sebesar ',
   descriptionSuffix:
-    ' telah berhasil dicairkan ke mahasiswa setelah deliverable disetujui.',
-  timestamp: '12 Okt 2024, 15:20 WIB',
-  categoryLabel: 'UI/UX Design',
-  projectTitle: 'Redesain Landing Page',
-  freelancerName: 'Siti Rahmawati',
-  freelancerInitials: 'SR',
-  freelancerMajor: 'D3 Manajemen Informatika Smt 6',
-  transactionDate: '12 Okt 2024',
-  paymentMethod: 'BCA Virtual Account\n(Midtrans)',
-  projectValue: 'Rp 1.250.000',
-  campusFee: 'Rp 0 (Subsidi BLU)',
-  totalPayment: 'Rp 1.250.000',
-  escrowNote: 'Dana telah diteruskan dari Escrow Polinela ke rekening mahasiswa',
+    ' tercatat pada transaksi pembayaran proyek POLAR.',
+  timestamp: '-',
+  categoryLabel: 'Proyek POLAR',
+  projectTitle: 'Pesanan Proyek',
+  freelancerName: 'Mahasiswa POLAR',
+  freelancerInitials: 'MP',
+  freelancerMajor: 'Talenta POLAR',
+  transactionDate: '-',
+  paymentMethod: 'Midtrans',
+  projectValue: 'Rp 0',
+  campusFee: 'Rp 0',
+  totalPayment: 'Rp 0',
+  escrowNote: 'Dana terproteksi di Escrow POLAR',
 };
 
 export default function KlienDetailTransaksiScreen({ navigation, route }: any) {

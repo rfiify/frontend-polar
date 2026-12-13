@@ -51,21 +51,21 @@ type Props = {
 export default function KlienReviewHasilAkhirScreen({ navigation, route }: Props) {
   const [submitting, setSubmitting] = useState(false);
 
-  const params = route?.params || {};
-  const projectCode = params.projectCode || '#PLN-2024-8841';
+  const params: any = route?.params || {};
+  const projectCode = params.projectCode || '#ORD';
   const [amountLabel, setAmountLabel] = useState(
-    params.amountLabel || 'Rp 4.500.000',
+    params.amountLabel || 'Rp 0',
   );
   const [projectTitle, setProjectTitle] = useState(
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau',
+    params.projectTitle || 'Proyek POLAR',
   );
   const [partnerLabel, setPartnerLabel] = useState(
-    params.partnerLabel || 'UMKM Kopi Krakatau × Bagus Pratama',
+    params.partnerLabel || 'Klien × Mahasiswa POLAR',
   );
-  const fileName = params.fileName || 'KopiKrakatau_HasilAkhir.fig · 18,4 MB';
+  const fileName = params.fileName || 'Deliverable_Final';
   const deliveryNote =
     params.deliveryNote ||
-    'Desain checkout, prototipe, dan dokumentasi sudah siap ditinjau.';
+    'Hasil pekerjaan siap ditinjau.';
 
   useEffect(() => {
     const numericId = Number(String(params.orderId ?? projectCode).replace(/[^0-9]/g, ''));
@@ -127,8 +127,9 @@ export default function KlienReviewHasilAkhirScreen({ navigation, route }: Props
         amountLabel,
         projectTitle,
         partnerLabel,
-        recipientLabel: 'Bagus Pratama · Mahasiswa',
-        approvedFileName: 'KopiKrakatau_HasilAkhir.fig',
+        recipientLabel: params.freelancerName ? `${params.freelancerName} · Mahasiswa` : 'Mahasiswa · POLAR',
+        freelancerName: params.freelancerName || 'Mahasiswa POLAR',
+        approvedFileName: fileName,
       });
       setSubmitting(false);
     } else {

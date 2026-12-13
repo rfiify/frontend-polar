@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
+import { notificationsApi } from '../../services/notifications.api';
 
 const iconBell = require('../../assets/klien/header/iconBell.png');
 const iconProfile = require('../../assets/klien/header/iconProfile.png');
@@ -25,6 +26,28 @@ export default function KlienHeader({
   title?: string;
   navigation: any;
 }) {
+  const [unreadCount, setUnreadCount] = useState<number>(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadUnread = () => {
+      notificationsApi
+        .unreadCount()
+        .then(res => {
+          if (mounted && typeof res?.unread_count === 'number') {
+            setUnreadCount(res.unread_count);
+          }
+        })
+        .catch(() => null);
+    };
+    loadUnread();
+    const unsub = navigation?.addListener?.('focus', loadUnread);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
+
   useEffect(() => {
     StatusBar.setBarStyle('dark-content', true);
 
@@ -81,9 +104,11 @@ export default function KlienHeader({
               resizeMode="contain"
             />
 
-            <View style={styles.notificationBadge}>
-              <Text style={styles.notificationBadgeText}>4</Text>
-            </View>
+            {unreadCount > 0 && (
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationBadgeText}>{unreadCount}</Text>
+              </View>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity

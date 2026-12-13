@@ -54,16 +54,16 @@ export default function KlienKonfirmasiPencairanScreen({
 }: Props) {
   const [releasing, setReleasing] = useState(false);
 
-  const params = route?.params || {};
-  const projectCode = params.projectCode || '#PLN-2024-8841';
-  const amountLabel = params.amountLabel || 'Rp 4.500.000';
+  const params: any = route?.params || {};
+  const projectCode = params.projectCode || '#ORD';
+  const amountLabel = params.amountLabel || 'Rp 0';
   const projectTitle =
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
+    params.projectTitle || 'Proyek POLAR';
   const partnerLabel =
-    params.partnerLabel || 'UMKM Kopi Krakatau × Bagus Pratama';
-  const recipientLabel = params.recipientLabel || 'Bagus Pratama · Mahasiswa';
+    params.partnerLabel || 'Klien × Mahasiswa POLAR';
+  const recipientLabel = params.recipientLabel || 'Mahasiswa · POLAR';
   const approvedFileName =
-    params.approvedFileName || 'KopiKrakatau_HasilAkhir.fig';
+    params.approvedFileName || 'Deliverable_Final';
 
   const handleBackToReview = () => {
     if (navigation?.goBack) {
@@ -98,19 +98,19 @@ export default function KlienKonfirmasiPencairanScreen({
         orderId: params.orderId,
         projectCode,
         projectTitle,
-        milestoneLabel: 'Milestone 2',
-        amountLabel: 'Rp 1.500.000',
-        escrowTxId: '#ESC-2024-KRAKATAU-02',
-        completionTime: 'Hari ini, 14:40 WIB',
-        escrowSource: 'Rekening Escrow BLU Polinela',
-        recipientAccount: 'Bank Mandiri (***4920) a.n Bagus Pratama',
-        freelancerName: 'Bagus Pratama',
-        freelancerMajor: 'D4 TRPL Polinela • Semester 7',
-        freelancerBadge: 'Talenta Vokasi Unggulan',
-        freelancerRating: '4.95',
-        dplName: 'Dr. Hendra, S.Kom., M.T.',
-        approvedFileName: 'v2_KopiKrakatau_CheckoutFlow.fig',
-        bastNumber: 'BAST/PL/2024/0841',
+        milestoneLabel: 'Penyelesaian Proyek',
+        amountLabel,
+        escrowTxId: params.orderId ? `#ESC-${params.orderId}` : '#ESC',
+        completionTime: 'Baru saja',
+        escrowSource: 'Rekening Escrow POLAR',
+        recipientAccount: 'Rekening Mahasiswa Terdaftar',
+        freelancerName: params.freelancerName || 'Mahasiswa POLAR',
+        freelancerMajor: 'Talenta POLAR',
+        freelancerBadge: 'Talenta Terverifikasi',
+        freelancerRating: '5.0',
+        dplName: 'Admin / Supervisi POLAR',
+        approvedFileName,
+        bastNumber: params.orderId ? `BAST/POLAR/${params.orderId}` : 'BAST/POLAR',
       });
       setReleasing(false);
     } else {

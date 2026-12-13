@@ -94,7 +94,7 @@ export default function KlienRevisiTerkirimScreen({
   const [copied, setCopied] = useState(false);
   const [orderDetail, setOrderDetail] = useState<any>(null);
 
-  const params = route?.params || {};
+  const params: any = route?.params || {};
   const orderId = params.orderId;
 
   useEffect(() => {
@@ -310,7 +310,7 @@ export default function KlienRevisiTerkirimScreen({
             </View>
           </View>
 
-          {revisionPoints.map(item => (
+          {revisionPoints.map((item: any) => (
             <View key={item.id} style={s.revisionPointBox}>
               <View style={s.pointIconCircle}>
                 {renderPointIcon(item.iconKey)}
@@ -342,7 +342,7 @@ export default function KlienRevisiTerkirimScreen({
 
           {/* Attachment Pills */}
           <View style={s.attachmentsStack}>
-            {attachments.map(file => (
+            {attachments.map((file: any) => (
               <View key={file} style={s.attachmentPill}>
                 <Text style={s.attachmentIcon}>📄</Text>
                 <Text numberOfLines={1} style={s.attachmentName}>

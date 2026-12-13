@@ -104,11 +104,22 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
     setLoading(true);
     setNotFound(false);
 
-    gigsApi.talentDetail(route.params?.id)
+    gigsApi.detail(route.params?.id)
       .then(response => {
         if (!mounted) return;
-        setTalent(response.data || null);
-        setNotFound(!response.data);
+        const d: any = response.data || null;
+        if (d) {
+          setTalent({
+            ...d,
+            name: d.student_name || d.name || 'Mahasiswa POLAR',
+            major: d.student_major || d.category || '-',
+            user_id: d.student_user_id || d.user_id,
+          });
+          setNotFound(false);
+        } else {
+          setTalent(null);
+          setNotFound(true);
+        }
       })
       .catch(() => {
         if (!mounted) return;

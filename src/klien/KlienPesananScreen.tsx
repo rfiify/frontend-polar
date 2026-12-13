@@ -50,59 +50,11 @@ const COLORS = {
   iconBoxBg: '#EEF5FA',
 };
 
-const ACTIVE_ORDER = {
-  id: 'PRJ-001',
-  title: 'Desain UI/UX Mobile App Kopi Krakatau',
-  assignee: 'Bagus Pratama',
-  major: 'D4 TRPL Smt 7 Polinela',
-  statusLabel: 'Proses Pengerjaan',
-  stageText: 'Tahapan: Milestone 2 dari 3',
-  stageRightText: 'Sedang dikerjakan',
-  deadlineText: '2 hari lagi',
-  ctaLabel: 'Lihat Status',
-  ctaRoute: 'KlienStatusPesanan',
-  ctaParams: {
-    orderId: '#ESC-PRJ-2048',
-    projectTitle: 'Desain UI/UX Mobile',
-    freelancerName: 'Bagus Pratama',
-    freelancerMajor: 'D4 TRPL Smt 7 Polinela',
-  },
-  chatParams: {
-    orderId: '#ESC-PRJ-2048',
-    freelancerName: 'Bagus Pratama',
-    projectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
-  },
-};
-
-const TRANSACTION_HISTORY = [
-  {
-    id: '#ESC-2024-7712',
-    title: 'Redesain Landing Page',
-    assignee: 'Siti Rahmawati • D3 Manajemen Informatika\nSmt 6',
-    status: 'Selesai • Cair',
-    date: '12 Okt 2024',
-    amount: 'Rp 1.250.000',
-    paymentMethod: 'Via BCA Virtual Account',
-    detailRoute: 'KlienDetailTransaksi',
-    detailParams: {
-      orderId: '#ESC-2024-7712',
-      projectTitle: 'Redesain Landing Page',
-      categoryLabel: 'UI/UX Design',
-      freelancerName: 'Siti Rahmawati',
-      freelancerInitials: 'SR',
-      freelancerMajor: 'D3 Manajemen Informatika Smt 6',
-      amount: 'Rp 1.250.000',
-      date: '12 Okt 2024',
-      paymentMethod: 'BCA Virtual Account',
-    },
-  },
-];
-
 export default function KlienPesananScreen({ navigation }: any) {
   const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
-  const [activeOrder, setActiveOrder] = useState(ACTIVE_ORDER);
-  const [activeCount, setActiveCount] = useState(1);
-  const [transactions, setTransactions] = useState(TRANSACTION_HISTORY);
+  const [activeOrder, setActiveOrder] = useState<any>(null);
+  const [activeCount, setActiveCount] = useState(0);
+  const [transactions, setTransactions] = useState<any[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -119,38 +71,40 @@ export default function KlienPesananScreen({ navigation }: any) {
 
         if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value?.data)) {
           const activeList = ordersRes.value.data.filter(
-            (o: any) => !['COMPLETED', 'CANCELLED'].includes(String(o.status || '').toUpperCase()),
+            (o: any) => !['COMPLETED', 'CANCELLED', 'DECLINED'].includes(String(o.status || '').toUpperCase()),
           );
+          setActiveCount(activeList.length);
           if (activeList.length > 0) {
             const first: any = activeList[0];
-            setActiveCount(activeList.length);
             setActiveOrder({
               id: String(first.id),
-              title: String(first.gig_title || first.title || ACTIVE_ORDER.title),
-              assignee: String(first.student_name || ACTIVE_ORDER.assignee),
-              major: String(first.study_program || first.student_major || ACTIVE_ORDER.major),
-              statusLabel: String(first.status || ACTIVE_ORDER.statusLabel),
+              title: String(first.gig_title || first.title || `Pesanan #${first.id}`),
+              assignee: String(first.student_name || 'Mahasiswa POLAR'),
+              major: String(first.study_program || first.student_major || 'Talenta POLAR'),
+              statusLabel: String(first.status || 'PROSES'),
               stageText: `Order #${first.id}`,
               stageRightText: String(first.status || 'Sedang dikerjakan'),
-              deadlineText: first.deadline ? `Deadline: ${String(first.deadline).slice(0, 10)}` : ACTIVE_ORDER.deadlineText,
+              deadlineText: first.deadline ? `Deadline: ${String(first.deadline).slice(0, 10)}` : '-',
               ctaLabel: 'Lihat Status',
               ctaRoute: 'KlienStatusPesanan',
               ctaParams: {
                 orderId: String(first.id),
-                projectTitle: String(first.gig_title || first.title || ACTIVE_ORDER.title),
-                freelancerName: String(first.student_name || ACTIVE_ORDER.assignee),
-                freelancerMajor: String(first.study_program || ACTIVE_ORDER.major),
+                projectTitle: String(first.gig_title || first.title || `Pesanan #${first.id}`),
+                freelancerName: String(first.student_name || 'Mahasiswa POLAR'),
+                freelancerMajor: String(first.study_program || first.student_major || 'Talenta POLAR'),
               },
               chatParams: {
                 orderId: String(first.id),
-                freelancerName: String(first.student_name || ACTIVE_ORDER.assignee),
-                projectTitle: String(first.gig_title || first.title || ACTIVE_ORDER.title),
+                freelancerName: String(first.student_name || 'Mahasiswa POLAR'),
+                projectTitle: String(first.gig_title || first.title || `Pesanan #${first.id}`),
               },
             });
+          } else {
+            setActiveOrder(null);
           }
         }
 
-        if (txRes.status === 'fulfilled' && Array.isArray(txRes.value?.data) && txRes.value.data.length > 0) {
+        if (txRes.status === 'fulfilled' && Array.isArray(txRes.value?.data)) {
           const mapped = txRes.value.data.map((tx: any) => {
             const formattedAmount = `Rp ${Number(tx.amount || 0).toLocaleString('id-ID')}`;
             const freelancerName = String(tx.student_name || 'Mahasiswa POLAR');
@@ -196,7 +150,7 @@ export default function KlienPesananScreen({ navigation }: any) {
     };
   }, []);
 
-  const handleDownloadInvoice = (item: (typeof TRANSACTION_HISTORY)[0]) => {
+  const handleDownloadInvoice = (item: any) => {
     Alert.alert(
       'Unduh Bukti Transaksi',
       `Bukti transaksi ${item.id} (${item.amount}) siap diunduh.`,
@@ -285,6 +239,14 @@ export default function KlienPesananScreen({ navigation }: any) {
             </View>
 
             {/* Single Order Card */}
+            {!activeOrder ? (
+              <View style={styles.orderCard}>
+                <Text style={styles.orderTitle}>Belum ada pesanan aktif</Text>
+                <Text style={styles.assigneeText}>
+                  Pesanan yang sedang berjalan akan muncul di sini.
+                </Text>
+              </View>
+            ) : (
             <View style={styles.orderCard}>
               <View style={styles.cardTopRow}>
                 <View style={styles.orderIconBox}>
@@ -374,6 +336,7 @@ export default function KlienPesananScreen({ navigation }: any) {
                 </TouchableOpacity>
               </View>
             </View>
+            )}
           </>
         ) : (
           <>

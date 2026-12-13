@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -16,9 +16,10 @@ import {
   View,
 } from 'react-native';
 import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
+import { formatTimeWib } from '../utils/time';
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
-import { klienService } from './klienService';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -97,63 +98,86 @@ type ChatMessageItem =
     read?: boolean;
   };
 
-const INITIAL_MESSAGES: ChatMessageItem[] = [
-  {
-    id: 'm1',
-    type: 'incoming_text',
-    senderName: 'Bagus Pratama',
-    senderRole: 'D3 Rekayasa Perangkat Lunak',
-    text: 'Halo Pak Hendrawan, preview figma milestone 2 sudah saya unggah untuk direview. Silakan dicek terlebih dahulu ya Pak!',
-    time: '10:24 WIB',
-  },
-  {
-    id: 'm2',
-    type: 'incoming_file',
-    fileName: 'Preview_Figma_KopiKrakatau_v2',
-    fileExt: '.fig',
-    fileMeta: 'Figma Cloud Link • 18.4 MB',
-  },
-  {
-    id: 'm3',
-    type: 'outgoing_text',
-    text: 'Halo Bagus, terima kasih banyak. Saya sedang memeriksa alur checkout dan halaman katalog kopinya bersama tim.',
-    time: '10:28 WIB',
-    read: true,
-  },
-  {
-    id: 'm4',
-    type: 'incoming_text',
-    senderName: 'Bagus Pratama',
-    senderRole: 'D3 Rekayasa Perangkat Lunak',
-    text: 'Baik Pak, jika ada catatan revisi pada bagian checkout atau palet warna earthy brown, saya siap langsung sesuaikan hari ini.',
-    time: '10:30 WIB',
-  },
-];
-
 export default function KlienChatScreen({ navigation, route }: any) {
   const [filter, setFilter] = useState<'Semua' | 'Belum Dibaca'>('Semua');
   const [query, setQuery] = useState('');
   const [roomId, setRoomId] = useState<string | null>(() =>
-    route?.params?.talentId || route?.params?.freelancerName ? 'CH-1' : null,
+    route?.params?.conversationId ? String(route.params.conversationId) : null,
   );
-  const [messages, setMessages] = useState<ChatMessageItem[]>(INITIAL_MESSAGES);
+  const [chats, setChats] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [draft, setDraft] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [activePartner, setActivePartner] = useState<{ name: string; role: string }>({
+    name: route?.params?.freelancerName || route?.params?.contactName || 'Mahasiswa POLAR',
+    role: route?.params?.freelancerRole || route?.params?.roleTitle || 'Talenta POLAR',
+  });
   const listRef = useRef<FlatList<ChatMessageItem>>(null);
 
-  const rawPartnerName = (route?.params?.freelancerName || '').trim();
-  const partnerName =
-    !rawPartnerName || rawPartnerName.toLowerCase().includes('tim lab rpl')
-      ? 'Bagus Pratama'
-      : rawPartnerName.replace(/\(.*?\)/g, '').trim();
+  useEffect(() => {
+    profileApi.getAccount().then((res: any) => {
+      if (res?.data?.id) setCurrentUserId(Number(res.data.id));
+    }).catch(() => null);
+  }, []);
 
-  const partnerRole =
-    route?.params?.freelancerRole || 'D3 Rekayasa Perangkat Lunak';
-  const projectTitle =
-    route?.params?.projectTitle ||
-    'Desain UI/UX Mobile App Kopi Krakatau';
-  const orderId = route?.params?.orderId || '#ESC-PRJ-2048';
+  useEffect(() => {
+    let active = true;
+    const loadConversations = () => {
+      chatApi.conversations().then(res => {
+        if (!active || !Array.isArray(res?.data)) return;
+        setChats(res.data.map((chat: any) => {
+          const p = chat.other_participant || {};
+          return {
+            id: String(chat.conversation_id || chat.id),
+            conversationId: String(chat.conversation_id || chat.id),
+            name: String(p.name || chat.other_name || p.email || 'Pengguna POLAR'),
+            role: String(p.role || 'Mahasiswa POLAR'),
+            message: String(chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan')),
+            time: chat.last_message?.sent_at ? formatTimeWib(chat.last_message.sent_at) : '',
+            unread: Number(chat.unread_count || 0),
+            avatar: ASSETS.avatarBagus,
+          };
+        }));
+      }).catch(() => {
+        if (active) setChats([]);
+      });
+    };
+    loadConversations();
+    const interval = setInterval(loadConversations, 5000);
+    return () => { active = false; clearInterval(interval); };
+  }, []);
 
-  const chats = klienService.getChats();
+  useEffect(() => {
+    if (!roomId) return;
+    let active = true;
+    const loadMessages = () => {
+      chatApi.messages(roomId).then(res => {
+        if (!active || !Array.isArray(res?.data)) return;
+        setMessages(res.data.map((m: any) => {
+          const isMine = currentUserId !== null ? Number(m.sender_id) === currentUserId : Boolean(m.is_mine);
+          return {
+            id: String(m.id),
+            type: isMine ? 'outgoing_text' : 'incoming_text',
+            senderName: activePartner.name,
+            senderRole: activePartner.role,
+            text: String(m.message || m.content || ''),
+            time: m.created_at ? formatTimeWib(m.created_at) : '',
+            read: Boolean(m.is_read),
+          };
+        }));
+        chatApi.markRead(roomId).catch(() => null);
+      }).catch(() => null);
+    };
+    loadMessages();
+    const interval = setInterval(loadMessages, 3000);
+    return () => { active = false; clearInterval(interval); };
+  }, [roomId, currentUserId, activePartner]);
+
+  const partnerName = activePartner.name;
+  const partnerRole = activePartner.role;
+  const projectTitle = route?.params?.projectTitle || 'Percakapan Proyek';
+  const orderId = route?.params?.orderId || '';
+
   const visibleChats = chats.filter((chat: any) => {
     const matchesQuery = `${chat.name || ''} ${chat.message || ''}`
       .toLowerCase()
@@ -166,27 +190,29 @@ export default function KlienChatScreen({ navigation, route }: any) {
     const trimmed = draft.trim();
     if (!trimmed) return;
 
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-
-    const newMsg: ChatMessageItem = {
-      id: `msg-${Date.now()}`,
-      type: 'outgoing_text',
-      text: trimmed,
-      time: `${hh}:${mm} WIB`,
-      read: true,
-    };
-
-    setMessages(prev => [...prev, newMsg]);
-    setDraft('');
-
+    let activeConvId = roomId;
     try {
-      const recipientId = route?.params?.recipientId;
-      if (recipientId) {
-        const conversation = await chatApi.createConversation(recipientId);
-        await chatApi.send(conversation.conversation_id, { message: trimmed });
+      if (!activeConvId && route?.params?.recipientId) {
+        const conversation = await chatApi.createConversation(route.params.recipientId);
+        activeConvId = String(conversation.conversation_id);
+        setRoomId(activeConvId);
       }
+      if (!activeConvId) {
+        Alert.alert('Percakapan Belum Terhubung', 'Pilih percakapan dari daftar chat terlebih dahulu.');
+        return;
+      }
+      await chatApi.send(activeConvId, { message: trimmed });
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `msg-${Date.now()}`,
+          type: 'outgoing_text',
+          text: trimmed,
+          time: formatTimeWib(),
+          read: true,
+        },
+      ]);
+      setDraft('');
     } catch (error: any) {
       Alert.alert('Pesan belum terkirim', error?.message || 'Tidak dapat terhubung ke backend.');
     }
@@ -604,7 +630,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
                 c.pillCountText,
                 filter === 'Semua' && c.pillCountTextActive,
               ]}>
-              {chats.length || 3}
+              {chats.length}
             </Text>
           </View>
         </TouchableOpacity>
@@ -628,7 +654,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
         <View style={c.sectionTitleGroup}>
           <Text style={c.sectionTitle}>Percakapan Proyek</Text>
           <View style={c.activeBadge}>
-            <Text style={c.activeBadgeText}>{chats.length || 3} Aktif</Text>
+            <Text style={c.activeBadgeText}>{chats.length} Aktif</Text>
           </View>
         </View>
 
@@ -641,34 +667,36 @@ export default function KlienChatScreen({ navigation, route }: any) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={c.listContent}>
-        {visibleChats.map((chat: any, idx: number) => {
-          const isBagus = idx === 0;
-          const displayName = isBagus
-            ? 'Bagus Pratama'
-            : chat.name || 'Siti Rahmawati';
-          const displayRole = isBagus
-            ? 'D4 TRPL Smt 7 • Talenta Terverifikasi'
-            : 'D3 Manajemen Informatika Smt 6';
-          const displayMessage = isBagus
-            ? 'Halo Pak, preview figma milestone 2 sudah...'
-            : 'Revisi skema warna earthy brown sudah...';
-          const displayTime = isBagus ? '10:24 WIB' : chat.time || 'Kemarin';
-          const avatarSource =
-            idx % 2 === 0 ? ASSETS.avatarBagus : ASSETS.avatarSiti;
+        {visibleChats.length === 0 ? (
+          <View style={c.threadCard}>
+            <View style={c.threadBody}>
+              <Text style={c.threadName}>Belum ada percakapan</Text>
+              <Text style={c.threadPreview}>Percakapan Anda dengan talenta mahasiswa akan tampil di sini.</Text>
+            </View>
+          </View>
+        ) : visibleChats.map((chat: any, idx: number) => {
+          const displayName = chat.name || 'Pengguna POLAR';
+          const displayRole = chat.role || 'Talenta POLAR';
+          const displayMessage = chat.message || 'Belum ada pesan';
+          const displayTime = chat.time || '';
+          const avatarSource = chat.avatar || ASSETS.avatarBagus;
 
           return (
             <TouchableOpacity
               key={chat.id || idx}
               activeOpacity={0.88}
-              onPress={() => setRoomId(chat.id || 'CH-1')}
-              style={[c.threadCard, isBagus && c.threadCardSelected]}>
+              onPress={() => {
+                setActivePartner({ name: displayName, role: displayRole });
+                setRoomId(chat.conversationId || chat.id);
+              }}
+              style={[c.threadCard, chat.unread > 0 && c.threadCardSelected]}>
               <View style={c.threadAvatarWrap}>
                 <Image
                   source={avatarSource}
                   style={c.threadAvatar}
                   resizeMode="cover"
                 />
-                {isBagus && <View style={c.threadOnlineDot} />}
+                {chat.unread > 0 && <View style={c.threadOnlineDot} />}
               </View>
 
               <View style={c.threadBody}>
@@ -677,19 +705,17 @@ export default function KlienChatScreen({ navigation, route }: any) {
                     <Text numberOfLines={1} style={c.threadName}>
                       {displayName}
                     </Text>
-                    {isBagus && (
-                      <View style={c.verifiedTick}>
-                        <Image
-                          source={ASSETS.checkSingle}
-                          style={c.verifiedTickIcon}
-                          resizeMode="contain"
-                        />
-                      </View>
-                    )}
+                    <View style={c.verifiedTick}>
+                      <Image
+                        source={ASSETS.checkSingle}
+                        style={c.verifiedTickIcon}
+                        resizeMode="contain"
+                      />
+                    </View>
                   </View>
 
                   <Text
-                    style={[c.threadTime, isBagus && c.threadTimeActive]}>
+                    style={[c.threadTime, chat.unread > 0 && c.threadTimeActive]}>
                     {displayTime}
                   </Text>
                 </View>
@@ -699,7 +725,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
                 </Text>
 
                 <View style={c.messagePreviewRow}>
-                  {!isBagus && (
+                  {chat.unread === 0 && (
                     <Image
                       source={ASSETS.checkSingle}
                       style={c.readTickIcon}
@@ -712,40 +738,14 @@ export default function KlienChatScreen({ navigation, route }: any) {
                 </View>
 
                 <View style={c.threadBottomRow}>
-                  {isBagus ? (
-                    <>
-                      <View style={c.chipsLeft}>
-                        <View style={c.projectChip}>
-                          <Text style={c.projectChipText}>UI/UX Kopi Kra</Text>
-                        </View>
-                        <View style={c.milestoneChip}>
-                          <Text style={c.milestoneChipText}>Milestone 2/3</Text>
-                        </View>
-                        <View style={c.escrowChip}>
-                          <Image
-                            source={ASSETS.lock}
-                            style={c.escrowChipIcon}
-                            resizeMode="contain"
-                          />
-                          <Text style={c.escrowChipText}>Escrow Aman</Text>
-                        </View>
-                      </View>
-
-                      <View style={c.unreadCounter}>
-                        <Text style={c.unreadCounterText}>
-                          {chat.unread || 2}
-                        </Text>
-                      </View>
-                    </>
-                  ) : (
-                    <View style={c.bottomMetaRow}>
-                      <View style={c.greyTaskChip}>
-                        <Text style={c.greyTaskChipText}>
-                          Redesain Banner & Aset Grafis
-                        </Text>
-                      </View>
-                      <Text style={c.readLabel}>Dibaca</Text>
+                  {chat.unread > 0 ? (
+                    <View style={c.unreadCounter}>
+                      <Text style={c.unreadCounterText}>
+                        {chat.unread}
+                      </Text>
                     </View>
+                  ) : (
+                    <Text style={c.readLabel}>Dibaca</Text>
                   )}
                 </View>
               </View>

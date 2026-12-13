@@ -49,52 +49,27 @@ const COLORS = {
 };
 
 const DEFAULT_DATA = {
-  orderId: '#ESC-PRJ-2048',
+  orderId: '#ORD',
   statusBadge: 'Proses Pengerjaan',
-  deadlineBadge: '2 hari lagi',
-  projectTitle: 'Desain UI/UX Mobile',
-  fullProjectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
-  stageSummary: 'Milestone 2 dari 3 • Sedang dikerjakan',
-  escrowText: 'Dana terproteksi aman di Escrow Polinela',
-  freelancerName: 'Bagus Pratama',
-  freelancerInitials: 'BP',
-  freelancerMajor: 'D4 TRPL Smt 7 Polinela',
-  totalStagesLabel: '3 Tahap',
+  deadlineBadge: '-',
+  projectTitle: 'Pesanan Proyek',
+  fullProjectTitle: 'Pesanan Proyek POLAR',
+  stageSummary: 'Dalam Pengerjaan',
+  escrowText: 'Dana terproteksi aman di Escrow POLAR',
+  freelancerName: 'Mahasiswa POLAR',
+  freelancerInitials: 'MP',
+  freelancerMajor: 'Talenta POLAR',
+  totalStagesLabel: '-',
   milestones: [
     {
       id: 'm1',
-      state: 'done' as const,
-      header: 'Milestone 1 • Selesai',
-      title: 'Wireframe & Riset Alur Pengguna',
-    },
-    {
-      id: 'm2',
-      state: 'active' as const,
-      header: 'Milestone 2 • Sedang Dikerjakan',
-      title: 'Desain UI/UX High-Fidelity & Prototipe',
-      estimate: 'Estimasi selesai 2 hari lagi',
-    },
-    {
-      id: 'm3',
-      state: 'pending' as const,
-      header: 'Milestone 3 • Menunggu Milestone 2',
-      title: 'Selesai',
+      state: 'active' as 'done' | 'active' | 'pending',
+      header: 'Status Pesanan',
+      title: 'Memuat progres pesanan dari server',
+      estimate: undefined as string | undefined,
     },
   ],
-  activityLogs: [
-    {
-      id: 'log-1',
-      dotColor: COLORS.blueMid,
-      title: 'Bagus Pratama memperbarui komponen layar checkout',
-      time: 'Hari ini, 10:15 WIB',
-    },
-    {
-      id: 'log-2',
-      dotColor: COLORS.tealDot,
-      title: 'Milestone 1 disetujui & dana tahap 1 dicairkan',
-      time: '3 hari lalu',
-    },
-  ],
+  activityLogs: [] as Array<{ id: string; dotColor: string; title: string; time: string }>,
 };
 
 export default function KlienStatusPesananScreen({ navigation, route }: any) {

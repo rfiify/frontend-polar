@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { profileApi } from '../services/profile.api';
-import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,

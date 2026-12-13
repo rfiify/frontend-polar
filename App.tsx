@@ -152,7 +152,7 @@ function AuthenticatedApp() {
   const initialRouteName = user ? getDashboardRoute(user.role) : 'RoleSelection';
 
   return (
-    <NavigationContainer>
+    <NavigationContainer key={user ? `${user.id}-${user.role}` : 'guest'}>
       <Stack.Navigator
         initialRouteName={initialRouteName}
         screenOptions={{

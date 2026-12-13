@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { authService, PolarRole } from '../services/authService';
+import { setOnAuthExpired } from '../services/apiClient';
 import { AuthSession, AuthUser, clearAuthSession, getAuthSession } from './sessionStorage';
 
 export type AuthContextValue = {
@@ -19,6 +20,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         let mounted = true;
+        setOnAuthExpired(() => {
+            if (mounted) setSession(null);
+        });
         getAuthSession()
             .then(savedSession => {
                 if (mounted) setSession(savedSession);
@@ -28,6 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
         return () => {
             mounted = false;
+            setOnAuthExpired(null);
         };
     }, []);
 

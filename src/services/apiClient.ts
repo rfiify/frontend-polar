@@ -33,6 +33,11 @@ export type ApiOptions = {
 };
 
 let refreshPromise: Promise<string | null> | null = null;
+let onAuthExpired: (() => void) | null = null;
+
+export function setOnAuthExpired(callback: (() => void) | null) {
+    onAuthExpired = callback;
+}
 
 async function refreshAccessToken(): Promise<string | null> {
     if (!refreshPromise) {
@@ -124,13 +129,17 @@ export async function apiRequest<T = unknown>(
         let response = await performRequest(session?.accessToken);
 
         if (
-            response.status === 401 &&
+            (response.status === 401 || response.status === 403) &&
             options.auth !== false &&
             options.retryOnUnauthorized !== false
         ) {
             const newAccessToken = await refreshAccessToken();
-            if (newAccessToken) response = await performRequest(newAccessToken);
-            else await clearAuthSession();
+            if (newAccessToken) {
+                response = await performRequest(newAccessToken);
+            } else {
+                await clearAuthSession();
+                onAuthExpired?.();
+            }
         }
 
         const result = await parseResponse(response);

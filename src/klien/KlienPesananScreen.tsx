@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import KlienBottomNav from './components/KlienBottomNav';
 import KlienHeader from './components/KlienHeader';
+import { ordersApi } from '../services/orders.api';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   tabCheck: require('../assets/klien/pesanan/iconTabCheck.png'),
@@ -98,6 +100,101 @@ const TRANSACTION_HISTORY = [
 
 export default function KlienPesananScreen({ navigation }: any) {
   const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
+  const [activeOrder, setActiveOrder] = useState(ACTIVE_ORDER);
+  const [activeCount, setActiveCount] = useState(1);
+  const [transactions, setTransactions] = useState(TRANSACTION_HISTORY);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      try {
+        const [ordersRes, txRes] = await Promise.allSettled([
+          ordersApi.list(),
+          paymentsApi.transactions(),
+        ]);
+
+        if (!mounted) {
+          return;
+        }
+
+        if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value?.data)) {
+          const activeList = ordersRes.value.data.filter(
+            (o: any) => !['COMPLETED', 'CANCELLED'].includes(String(o.status || '').toUpperCase()),
+          );
+          if (activeList.length > 0) {
+            const first: any = activeList[0];
+            setActiveCount(activeList.length);
+            setActiveOrder({
+              id: String(first.id),
+              title: String(first.gig_title || first.title || ACTIVE_ORDER.title),
+              assignee: String(first.student_name || ACTIVE_ORDER.assignee),
+              major: String(first.study_program || first.student_major || ACTIVE_ORDER.major),
+              statusLabel: String(first.status || ACTIVE_ORDER.statusLabel),
+              stageText: `Order #${first.id}`,
+              stageRightText: String(first.status || 'Sedang dikerjakan'),
+              deadlineText: first.deadline ? `Deadline: ${String(first.deadline).slice(0, 10)}` : ACTIVE_ORDER.deadlineText,
+              ctaLabel: 'Lihat Status',
+              ctaRoute: 'KlienStatusPesanan',
+              ctaParams: {
+                orderId: String(first.id),
+                projectTitle: String(first.gig_title || first.title || ACTIVE_ORDER.title),
+                freelancerName: String(first.student_name || ACTIVE_ORDER.assignee),
+                freelancerMajor: String(first.study_program || ACTIVE_ORDER.major),
+              },
+              chatParams: {
+                orderId: String(first.id),
+                freelancerName: String(first.student_name || ACTIVE_ORDER.assignee),
+                projectTitle: String(first.gig_title || first.title || ACTIVE_ORDER.title),
+              },
+            });
+          }
+        }
+
+        if (txRes.status === 'fulfilled' && Array.isArray(txRes.value?.data) && txRes.value.data.length > 0) {
+          const mapped = txRes.value.data.map((tx: any) => {
+            const formattedAmount = `Rp ${Number(tx.amount || 0).toLocaleString('id-ID')}`;
+            const freelancerName = String(tx.student_name || 'Mahasiswa POLAR');
+            const initials = freelancerName
+              .split(' ')
+              .slice(0, 2)
+              .map((p: string) => p[0] || '')
+              .join('')
+              .toUpperCase();
+            return {
+              id: String(tx.gateway_order_id || `#PAY-${tx.id}`),
+              title: String(tx.gig_title || tx.item_name || `Pesanan #${tx.order_id}`),
+              assignee: freelancerName,
+              status: String(tx.status || 'PAID'),
+              date: tx.created_at ? String(tx.created_at).slice(0, 10) : '-',
+              amount: formattedAmount,
+              paymentMethod: String(tx.payment_type || tx.gateway || 'Midtrans'),
+              detailRoute: 'KlienDetailTransaksi',
+              detailParams: {
+                paymentId: tx.id,
+                orderId: String(tx.order_id || tx.id),
+                projectTitle: String(tx.gig_title || tx.item_name || `Pesanan #${tx.order_id}`),
+                categoryLabel: String(tx.category || 'Proyek POLAR'),
+                freelancerName,
+                freelancerInitials: initials || 'MP',
+                freelancerMajor: String(tx.study_program || 'Mahasiswa Polinela'),
+                amount: formattedAmount,
+                date: tx.created_at ? String(tx.created_at).slice(0, 10) : '-',
+                paymentMethod: String(tx.payment_type || tx.gateway || 'Midtrans'),
+              },
+            };
+          });
+          setTransactions(mapped);
+        }
+      } catch {
+        // Pertahankan fallback default jika offline / belum login
+      }
+    };
+
+    loadData();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleDownloadInvoice = (item: (typeof TRANSACTION_HISTORY)[0]) => {
     Alert.alert(
@@ -150,7 +247,7 @@ export default function KlienPesananScreen({ navigation }: any) {
                 styles.segmentCountPill,
                 activeTab === 'aktif' && styles.segmentCountPillActive,
               ]}>
-              <Text style={styles.segmentCountText}>3</Text>
+              <Text style={styles.segmentCountText}>{activeCount}</Text>
             </View>
           </TouchableOpacity>
 
@@ -184,7 +281,7 @@ export default function KlienPesananScreen({ navigation }: any) {
             {/* Section Header */}
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>Pesanan Sedang Dikelola</Text>
-              <Text style={styles.sectionMetaCount}>3 Pekerjaan</Text>
+              <Text style={styles.sectionMetaCount}>{activeCount} Pekerjaan</Text>
             </View>
 
             {/* Single Order Card */}
@@ -200,12 +297,12 @@ export default function KlienPesananScreen({ navigation }: any) {
 
                 <View style={styles.orderHeaderCenter}>
                   <Text numberOfLines={1} style={styles.orderTitle}>
-                    {ACTIVE_ORDER.title}
+                    {activeOrder.title}
                   </Text>
 
                   <View style={styles.assigneeRow}>
                     <Text numberOfLines={1} style={styles.assigneeText}>
-                      {ACTIVE_ORDER.assignee}
+                      {activeOrder.assignee}
                     </Text>
                     <Image
                       source={ASSETS.verifiedCheck}
@@ -215,14 +312,14 @@ export default function KlienPesananScreen({ navigation }: any) {
                   </View>
 
                   <Text numberOfLines={1} style={styles.majorText}>
-                    {ACTIVE_ORDER.major}
+                    {activeOrder.major}
                   </Text>
                 </View>
 
                 <View style={styles.statusBadge}>
                   <View style={styles.statusBlueDot} />
                   <Text style={styles.statusBadgeText}>
-                    {ACTIVE_ORDER.statusLabel}
+                    {activeOrder.statusLabel}
                   </Text>
                 </View>
               </View>
@@ -230,10 +327,10 @@ export default function KlienPesananScreen({ navigation }: any) {
               <View style={styles.infoPanel}>
                 <View style={styles.infoPanelTop}>
                   <Text style={styles.panelStageText}>
-                    {ACTIVE_ORDER.stageText}
+                    {activeOrder.stageText}
                   </Text>
                   <Text style={styles.panelStageRight}>
-                    {ACTIVE_ORDER.stageRightText}
+                    {activeOrder.stageRightText}
                   </Text>
                 </View>
                 <View style={styles.deadlineRow}>
@@ -243,7 +340,7 @@ export default function KlienPesananScreen({ navigation }: any) {
                     resizeMode="contain"
                   />
                   <Text style={styles.deadlineLabel}>
-                    {ACTIVE_ORDER.deadlineText}
+                    {activeOrder.deadlineText}
                   </Text>
                 </View>
               </View>
@@ -254,12 +351,12 @@ export default function KlienPesananScreen({ navigation }: any) {
                   style={styles.primaryCtaBtn}
                   onPress={() =>
                     navigation.navigate(
-                      ACTIVE_ORDER.ctaRoute,
-                      ACTIVE_ORDER.ctaParams,
+                      activeOrder.ctaRoute,
+                      activeOrder.ctaParams,
                     )
                   }>
                   <Text style={styles.primaryCtaText}>
-                    {ACTIVE_ORDER.ctaLabel}
+                    {activeOrder.ctaLabel}
                   </Text>
                 </TouchableOpacity>
 
@@ -267,7 +364,7 @@ export default function KlienPesananScreen({ navigation }: any) {
                   activeOpacity={0.85}
                   style={styles.chatSquareBtn}
                   onPress={() =>
-                    navigation.navigate('KlienChat', ACTIVE_ORDER.chatParams)
+                    navigation.navigate('KlienChat', activeOrder.chatParams)
                   }>
                   <Image
                     source={ASSETS.chatBubble}
@@ -283,11 +380,11 @@ export default function KlienPesananScreen({ navigation }: any) {
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>Riwayat Transaksi</Text>
               <Text style={styles.sectionMetaCount}>
-                {TRANSACTION_HISTORY.length} Transaksi
+                {transactions.length} Transaksi
               </Text>
             </View>
 
-            {TRANSACTION_HISTORY.map(item => (
+            {transactions.map(item => (
               <View key={item.id} style={styles.historyCard}>
                 {/* Header Card */}
                 <View style={styles.historyHeaderRow}>

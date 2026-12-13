@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   Image,
   ImageSourcePropType,
   Platform,
@@ -12,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { offersApi } from '../services/offers.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -50,6 +52,9 @@ type Props = {
   navigation: any;
   route?: {
     params?: {
+      offerId?: number | string;
+      conversationId?: number | string;
+      orderId?: number | string;
       projectId?: string;
       code?: string;
       title?: string;
@@ -110,8 +115,29 @@ const KlienNegosiasiKesepakatanScreen = ({ navigation, route }: Props) => {
     DUMMY_BAGUS_AVATAR,
   );
 
-  const handleSendNewOffer = () => {
+  const handleSendNewOffer = async () => {
     const cleanBudget = budgetText.trim() || '4.500.000';
+    const numericPrice = Number(cleanBudget.replace(/[^\d]/g, ''));
+
+    if (params.conversationId && numericPrice > 0) {
+      try {
+        await offersApi.create(params.conversationId, {
+          title: projectTitle,
+          price: numericPrice,
+          description: noteText.trim() || 'Penawaran negosiasi proyek',
+        });
+        Alert.alert('Penawaran Terkirim', 'Penawaran baru berhasil dikirim ke mahasiswa.');
+        navigation.goBack();
+        return;
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Mengirim Penawaran',
+          err?.message || 'Tidak dapat mengirim penawaran baru.',
+        );
+        return;
+      }
+    }
+
     navigation.navigate('TawarkanProyek', {
       projectId: params.projectId,
       projectTitle,
@@ -121,9 +147,28 @@ const KlienNegosiasiKesepakatanScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const handleAgreeAndPay = () => {
+  const handleAgreeAndPay = async () => {
     const cleanBudget = budgetText.trim() || '1.350.000';
+    let resolvedOrderId = params.orderId;
+
+    if (params.offerId) {
+      try {
+        const res = await offersApi.accept(params.offerId);
+        const accepted: any = res?.data || {};
+        if (accepted.order_id || accepted.id) {
+          resolvedOrderId = accepted.order_id || accepted.id;
+        }
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Menyetujui Penawaran',
+          err?.message || 'Tidak dapat menyetujui penawaran.',
+        );
+        return;
+      }
+    }
+
     navigation.navigate('KlienPembayaranEscrow', {
+      orderId: resolvedOrderId,
       projectId: params.projectId,
       projectTitle,
       freelancerName: `${freelancerName} (D4 TRPL Polinela)`,

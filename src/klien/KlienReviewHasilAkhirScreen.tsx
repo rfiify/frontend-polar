@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/notifikasi/iconBackArrow.png'),
@@ -36,6 +37,7 @@ type Props = {
   navigation: any;
   route?: {
     params?: {
+      orderId?: number | string;
       projectCode?: string;
       projectTitle?: string;
       partnerLabel?: string;
@@ -51,15 +53,53 @@ export default function KlienReviewHasilAkhirScreen({ navigation, route }: Props
 
   const params = route?.params || {};
   const projectCode = params.projectCode || '#PLN-2024-8841';
-  const amountLabel = params.amountLabel || 'Rp 4.500.000';
-  const projectTitle =
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const partnerLabel =
-    params.partnerLabel || 'UMKM Kopi Krakatau × Bagus Pratama';
+  const [amountLabel, setAmountLabel] = useState(
+    params.amountLabel || 'Rp 4.500.000',
+  );
+  const [projectTitle, setProjectTitle] = useState(
+    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau',
+  );
+  const [partnerLabel, setPartnerLabel] = useState(
+    params.partnerLabel || 'UMKM Kopi Krakatau × Bagus Pratama',
+  );
   const fileName = params.fileName || 'KopiKrakatau_HasilAkhir.fig · 18,4 MB';
   const deliveryNote =
     params.deliveryNote ||
     'Desain checkout, prototipe, dan dokumentasi sudah siap ditinjau.';
+
+  useEffect(() => {
+    const numericId = Number(String(params.orderId ?? projectCode).replace(/[^0-9]/g, ''));
+    if (!params.orderId || !numericId || Number.isNaN(numericId)) {
+      return;
+    }
+
+    let mounted = true;
+    const loadOrder = async () => {
+      try {
+        const res = await ordersApi.detail(numericId);
+        if (!mounted || !res?.data) {
+          return;
+        }
+        const order: any = res.data;
+        if (order.gig_title || order.title) {
+          setProjectTitle(String(order.gig_title || order.title));
+        }
+        if (order.total_price) {
+          setAmountLabel(`Rp ${Number(order.total_price).toLocaleString('id-ID')}`);
+        }
+        if (order.student_name) {
+          setPartnerLabel(`Mitra POLAR × ${order.student_name}`);
+        }
+      } catch {
+        // Pertahankan data dari params / default
+      }
+    };
+
+    loadOrder();
+    return () => {
+      mounted = false;
+    };
+  }, [params.orderId, projectCode]);
 
   const handleBack = () => {
     if (navigation?.goBack) {
@@ -82,6 +122,7 @@ export default function KlienReviewHasilAkhirScreen({ navigation, route }: Props
 
     if (navigation?.navigate) {
       navigation.navigate('KlienKonfirmasiPencairan', {
+        orderId: params.orderId,
         projectCode,
         amountLabel,
         projectTitle,

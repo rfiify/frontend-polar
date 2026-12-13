@@ -201,7 +201,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.activeBadge}>
 
                 <Text style={styles.activeBadgeText}>
-                  4
+                  {notifications.length}
                 </Text>
 
               </View>
@@ -222,7 +222,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.filterBadge}>
 
                 <Text style={styles.filterBadgeText}>
-                  2
+                  {notifications.filter((n: any) => String(n.type || '').toUpperCase().includes('APPLICATION') || String(n.type || '').toUpperCase().includes('PELAMAR')).length}
                 </Text>
 
               </View>
@@ -243,7 +243,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.filterBadge}>
 
                 <Text style={styles.filterBadgeText}>
-                  1
+                  {notifications.filter((n: any) => String(n.type || '').toUpperCase().includes('MBKM') || String(n.type || '').toUpperCase().includes('VERIF')).length}
                 </Text>
 
               </View>

@@ -59,8 +59,12 @@ const ChatScreen = ({ navigation }: any) => {
     };
     load();
     const interval = setInterval(load, 5000);
-    return () => { active = false; clearInterval(interval); };
+    const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
+
+  return () => { active = false; clearInterval(interval); };
   }, []);
+
+  const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -96,7 +100,7 @@ const ChatScreen = ({ navigation }: any) => {
 
             <View style={styles.newBadge}>
               <Text style={styles.newBadgeText}>
-                3 Baru
+                {unreadCount} Baru
               </Text>
             </View>
 
@@ -171,7 +175,7 @@ const ChatScreen = ({ navigation }: any) => {
 
               <View style={styles.unreadFilterBadge}>
                 <Text style={styles.unreadFilterText}>
-                  3
+                  {unreadCount}
                 </Text>
               </View>
             </TouchableOpacity>

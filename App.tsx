@@ -40,7 +40,6 @@ import ResetPasswordKlien from './src/klien/ResetPasswordKlien';
 import LupaPasswordKlien from './src/klien/LupaPasswordKlien';
 import VerifikasiOTPLupaPasswordKlien from './src/klien/VerifikasiOTPLupaPasswordKlien';
 import RegistrasiKlienScreen from './src/klien/RegistrasiKlienScreen';
-import VerifikasiOTPRegistrasiKlien from './src/klien/VerifikasiOTPRegistrasiKlien';
 
 const Stack = createNativeStackNavigator();
 
@@ -185,13 +184,6 @@ export default function App() {
           component={RegistrasiKlienScreen}
           options={{headerShown: false}}
         />
-
-        <Stack.Screen
-          name="VerifikasiOTPRegistrasiKlien"
-          component={VerifikasiOTPRegistrasiKlien}
-          options={{headerShown: false}}
-        />
-
 
 
       </Stack.Navigator>

@@ -16,16 +16,16 @@ import {
 
 // Sesuaikan nama file dan path folder assets dengan struktur proyek lo
 const ASSETS = {
-  logoPolar: require('../assets/images/logo-polar.png'),
-  iconBack: require('../assets/icons/ic-back.png'),
-  iconProfile: require('../assets/icons/ic-profile.png'),
-  iconBadgeStore: require('../assets/icons/ic-store.png'),
-  iconMail: require('../assets/icons/ic-mail.png'),
-  iconLock: require('../assets/icons/ic-lock.png'),
-  iconEyeOpen: require('../assets/icons/ic-eye-open.png'),
-  iconEyeClosed: require('../assets/icons/ic-eye-closed.png'),
-  iconArrowRight: require('../assets/icons/ic-arrow-right.png'),
-  iconGoogle: require('../assets/icons/ic-google.png'),
+  logoPolar: require('../assets/klien/logo-polar.png'),
+  iconBack: require('../assets/klien/ic-back.png'),
+  iconProfile: require('../assets/klien/ic-profile.png'),
+  iconBadgeStore: require('../assets/klien/ic-store.png'),
+  iconMail: require('../assets/klien/ic-mail.png'),
+  iconLock: require('../assets/klien/ic-lock.png'),
+  iconEyeOpen: require('../assets/klien/ic-eye-open.png'),
+  iconEyeClosed: require('../assets/klien/ic-eye-closed.png'),
+  iconArrowRight: require('../assets/klien/ic-arrow-right.png'),
+  iconGoogle: require('../assets/klien/ic-google.png'),
 };
 
 const COLORS = {

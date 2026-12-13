@@ -253,7 +253,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
               activeOpacity={0.85}
               style={styles.allApplicantButton}
               onPress={() => {
-                navigation.navigate('ReviewPelamar', { jobId });
+                navigation.navigate('ReviewPelamar', { jobId, jobTitle: job?.title });
               }}>
               <Text style={styles.allApplicantText}>
                 Lihat Semua Pelamar ({applicantCount})

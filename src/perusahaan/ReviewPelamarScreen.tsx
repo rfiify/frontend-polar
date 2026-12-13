@@ -29,6 +29,7 @@ const fotoBagus = require('../assets/kandidat/bagusPratama.png');
 
 const ReviewPelamarScreen = ({ navigation, route }: any) => {
   const jobId = route?.params?.jobId;
+  const jobTitle = route?.params?.jobTitle || 'Lowongan Kerja';
   const [candidates, setCandidates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +111,7 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
             </View>
 
             <Text style={styles.jobTitle}>
-              Frontend Web Developer
+              {jobTitle}
             </Text>
 
             <View style={styles.totalApplicantBox}>

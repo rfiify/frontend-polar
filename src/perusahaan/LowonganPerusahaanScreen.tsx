@@ -261,6 +261,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
             return (
               <JobCard
                 key={String(job.id)}
+                jobId={job.id}
                 status={status}
                 statusType={job.status === 'draft' ? 'review' : 'active'}
                 partner={job.category || 'Lowongan Perusahaan'}
@@ -300,6 +301,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
 ============================================================ */
 
 type JobCardProps = {
+  jobId?: number | string;
   status: string;
   statusType?: 'active' | 'review';
   partner: string;
@@ -318,6 +320,7 @@ type JobCardProps = {
 };
 
 const JobCard = ({
+  jobId,
   status,
   statusType = 'active',
   partner,
@@ -506,7 +509,7 @@ const JobCard = ({
             onPress={event => {
               event.stopPropagation();
 
-              navigation?.navigate('ReviewPelamar');
+              navigation?.navigate('ReviewPelamar', { jobId, jobTitle: title });
             }}>
 
             <Text style={styles.manageText}>

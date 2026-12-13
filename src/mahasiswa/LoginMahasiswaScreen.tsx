@@ -45,10 +45,11 @@ const COLORS = {
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
-const LoginMahasiswaScreen = ({ navigation }: Props) => {
-  const [email, setEmail] = useState('');
+const LoginMahasiswaScreen = ({ navigation, route }: Props) => {
+  const [email, setEmail] = useState(String(route?.params?.email || ''));
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -85,7 +86,10 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
         routes: [{ name: 'BerandaMahasiswa' }],
       });
     } catch (error: any) {
-      Alert.alert('Login Gagal', error?.message || 'Tidak dapat masuk ke akun mahasiswa.');
+      Alert.alert(
+        'Login Gagal',
+        error?.message || 'Email atau kata sandi tidak sesuai.',
+      );
     } finally {
       setLoading(false);
     }

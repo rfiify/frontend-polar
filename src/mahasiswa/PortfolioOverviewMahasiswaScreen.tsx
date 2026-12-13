@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
   ImageSourcePropType,
+  Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -29,53 +32,86 @@ type PortfolioItem = {
   tags: string[];
 };
 
-const PORTFOLIO_LIST: PortfolioItem[] = [
-  {
-    id: '1',
-    thumbnail: require('../assets/Mahasiswa/portfolio-smart-farming.png'),
-    categoryLabel: 'IoT & Web',
-    categoryIcon: require('../assets/Mahasiswa/leaf.png'),
-    mediaBadge: '3 Media',
-    mediaIcon: require('../assets/Mahasiswa/image-gallery.png'),
-    title: 'Sistem Monitoring Smart Farming Polinela',
-    description:
-      'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela....',
-    tags: ['React.js', 'Node.js', 'ESP32 Arduino', 'MQTT'],
-  },
-  {
-    id: '2',
-    thumbnail: require('../assets/Mahasiswa/portfolio-uiux-tani.png'),
-    categoryLabel: 'Desain UI/UX',
-    categoryIcon: require('../assets/Mahasiswa/desain.png'),
-    partnerBadge: 'Mitra MBKM',
-    mediaBadge: 'Video (0:45) + 4 Layar',
-    mediaIcon: require('../assets/Mahasiswa/vidio.png'),
-    title: 'Redesain UI/UX Marketplace Hasil Tani Lampung',
-    description:
-      'Riset pengguna dan prototipe mobile app berfokus pada kemudahan akses petani lokal',
-    tags: ['Figma', 'Design System', 'User Testing', 'Prototyping'],
-  },
-  {
-    id: '3',
-    thumbnail: require('../assets/Mahasiswa/portfolio-rekam-medis.png'),
-    categoryLabel: 'Mobile App',
-    categoryIcon: require('../assets/Mahasiswa/phone.png'),
-    partnerBadge: 'Proyek D3/D4 Veteriner',
-    mediaBadge: 'APK v1.2 Build',
-    mediaIcon: require('../assets/Mahasiswa/image-gallery.png'),
-    title: 'Aplikasi Rekam Medis Hewan Klinik Polinela',
-    description:
-      'Aplikasi pencatatan rekam medis hewan terintegrasi barcode scan pasien, rekam...',
-    tags: ['Flutter', 'Firebase Firestore', 'Cloud Messaging'],
-  },
-];
-
 export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<'all' | 'docs'>('all');
+  const [profile, setProfile] = useState<Record<string, any> | null>(null);
+  const [gigs, setGigs] = useState<Record<string, any>[]>([]);
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [loadingPortfolio, setLoadingPortfolio] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadPortfolio = async () => {
+      setLoadingPortfolio(true);
+      const [profileResult, gigsResult] = await Promise.allSettled([
+        profileApi.getProfile(),
+        profileApi.getMyGigs(),
+      ]);
+      if (!mounted) return;
+
+      let nextGigs: Record<string, any>[] = [];
+      if (profileResult.status === 'fulfilled') {
+        setProfile((profileResult.value.data as Record<string, any>) || null);
+      }
+      if (gigsResult.status === 'fulfilled') {
+        nextGigs = Array.isArray(gigsResult.value.data) ? gigsResult.value.data : [];
+        setGigs(nextGigs);
+      } else {
+        setGigs([]);
+      }
+
+      const portfolioResults = await Promise.allSettled(
+        nextGigs.map(gig => gigsApi.portfolio(gig.id)),
+      );
+      if (!mounted) return;
+
+      const nextItems: PortfolioItem[] = [];
+      portfolioResults.forEach((result, gigIndex) => {
+        if (result.status !== 'fulfilled') return;
+        const rows = Array.isArray(result.value.data) ? result.value.data : [];
+        rows.forEach((item: Record<string, any>, itemIndex: number) => {
+          const fileUrl = String(item.file_url || item.url || item.image_url || item.thumbnail_url || '');
+          nextItems.push({
+            id: String(item.id || `${nextGigs[gigIndex]?.id || gigIndex}-${itemIndex}`),
+            thumbnail: fileUrl
+              ? { uri: fileUrl }
+              : require('../assets/Mahasiswa/image-gallery.png'),
+            categoryLabel: String(item.category || nextGigs[gigIndex]?.category_name || nextGigs[gigIndex]?.category || 'Portofolio'),
+            categoryIcon: require('../assets/Mahasiswa/desain.png'),
+            partnerBadge: item.partner_name ? String(item.partner_name) : undefined,
+            mediaBadge: fileUrl ? 'Berkas Portofolio' : 'Tanpa Berkas',
+            mediaIcon: require('../assets/Mahasiswa/image-gallery.png'),
+            title: String(item.title || item.name || nextGigs[gigIndex]?.title || 'Karya mahasiswa'),
+            description: String(item.description || item.caption || 'Tidak ada deskripsi.'),
+            tags: Array.isArray(item.tags)
+              ? item.tags.map((tag: unknown) => String(tag)).slice(0, 4)
+              : [],
+          });
+        });
+      });
+      setPortfolioItems(nextItems);
+      setLoadingPortfolio(false);
+    };
+
+    loadPortfolio();
+    const unsubscribe = navigation?.addListener?.('focus', loadPortfolio);
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+    };
+  }, [navigation]);
+
+  const profileName = profile?.name ? String(profile.name) : 'Tidak ada data nama';
+  const profileMajor = profile?.major || profile?.title ? String(profile.major || profile.title) : 'Tidak ada data program studi';
+  const profileNpm = profile?.student_number ? String(profile.student_number) : 'Tidak ada NPM';
+  const profilePhoto = profile?.profile_photo ? String(profile.profile_photo) : null;
+  const cvUrl = profile?.cv_url ? String(profile.cv_url) : profile?.cv_file_url ? String(profile.cv_file_url) : '';
+
+  const portfolioList = portfolioItems;
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.topHeader}>
         <TouchableOpacity
@@ -104,7 +140,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           <View style={styles.profileTopRow}>
             <View style={styles.avatarWrapper}>
               <Image
-                source={require('../assets/kandidat/profile-rayhan.png')}
+                source={profilePhoto ? { uri: profilePhoto } : require('../assets/Mahasiswa/user-badge.png')}
                 style={styles.avatarImage}
                 resizeMode="cover"
               />
@@ -118,7 +154,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
             </View>
 
             <View style={styles.profileMetaCol}>
-              <Text style={styles.profileName}>Rayhan Pratama</Text>
+              <Text style={styles.profileName}>{profileName}</Text>
 
               <View style={styles.verifiedGreenPill}>
                 <Image
@@ -130,7 +166,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
               </View>
 
               <Text style={styles.majorText} numberOfLines={1}>
-                D4 Manajemen Informatika • NPM
+                {profileMajor} • NPM {profileNpm}
               </Text>
 
               <View style={styles.campusRow}>
@@ -151,7 +187,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
               onPress={() =>
                 Alert.alert(
                   'Bagikan Portofolio',
-                  'Tautan portofolio resmi Rayhan Pratama telah disalin.',
+                  `Tautan portofolio resmi ${profileName} telah disalin.`,
                 )
               }>
               <Image
@@ -174,7 +210,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </View>
 
           <View style={styles.totalWorkBox}>
-            <Text style={styles.totalWorkNumber}>6</Text>
+            <Text style={styles.totalWorkNumber}>{portfolioItems.length}</Text>
             <Text style={styles.totalWorkLabel}>Total Karya</Text>
           </View>
         </View>
@@ -216,7 +252,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                   styles.filterCountText,
                   activeTab === 'all' && styles.filterCountTextActive,
                 ]}>
-                6
+                {portfolioItems.length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -238,193 +274,196 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </TouchableOpacity>
         </View>
 
-        <View style={styles.cvCard}>
-          <View style={styles.cvTopRow}>
-            <View style={styles.cvDocIconBox}>
-              <Image
-                source={require('../assets/Mahasiswa/document.png')}
-                style={styles.cvDocAsset}
-                resizeMode="contain"
-              />
+        {cvUrl ? (
+          <View style={styles.cvCard}>
+            <View style={styles.cvTopRow}>
+              <View style={styles.cvDocIconBox}>
+                <Image
+                  source={require('../assets/Mahasiswa/document.png')}
+                  style={styles.cvDocAsset}
+                  resizeMode="contain"
+                />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cvTitle}>
+                  Curriculum Vitae (CV){'\n'}Terpadu
+                </Text>
+                <Text style={styles.cvSubtitle}>
+                  Dokumen terlampir otomatis untuk rekruter
+                </Text>
+              </View>
+
+              <View style={styles.pdfSizePill}>
+                <Text style={styles.pdfSizeText}>Dokumen Profil</Text>
+              </View>
             </View>
 
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cvTitle}>
-                Curriculum Vitae (CV){'\n'}Terpadu
-              </Text>
-              <Text style={styles.cvSubtitle}>
-                Dokumen terlampir otomatis untuk rekruter
-              </Text>
-            </View>
+            <View style={styles.cvFileBox}>
+              <View style={styles.pdfRedSquare}>
+                <Image
+                  source={require('../assets/Mahasiswa/document.png')}
+                  style={styles.pdfRedAsset}
+                  resizeMode="contain"
+                />
+              </View>
 
-            <View style={styles.pdfSizePill}>
-              <Text style={styles.pdfSizeText}>PDF • 1.4{'\n'}MB</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cvFileName} numberOfLines={1}>
+                  {`CV Mahasiswa`}
+                </Text>
+                <Text style={styles.cvFileMeta}>
+                  Dokumen tersedia dari profil backend
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.cvOpenBtn}
+                activeOpacity={0.8}
+                onPress={() => Linking.openURL(cvUrl).catch(() => Alert.alert('Gagal Membuka CV', 'URL CV tidak dapat dibuka.'))}>
+                <Image
+                  source={require('../assets/Mahasiswa/eye-open.png')}
+                  style={styles.cvOpenAsset}
+                  resizeMode="contain"
+                />
+                <Text style={styles.cvOpenText}>Buka</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.cvSyncBtn}
+                activeOpacity={0.8}
+                onPress={() =>
+                  Alert.alert(
+                    'Perbarui CV',
+                    'CV Terpadu berhasil disinkronkan dengan data portofolio terbaru.',
+                  )
+                }>
+                <Image
+                  source={require('../assets/Mahasiswa/refresh.png')}
+                  style={styles.cvSyncAsset}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
           </View>
-
-          <View style={styles.cvFileBox}>
-            <View style={styles.pdfRedSquare}>
-              <Image
-                source={require('../assets/Mahasiswa/document.png')}
-                style={styles.pdfRedAsset}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cvFileName} numberOfLines={1}>
-                Rayhan_Pratama_CV_2025.pdf
-              </Text>
-              <Text style={styles.cvFileMeta}>
-                Update: 2 hari lalu • Versi{'\n'}Siap Magang Industri
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.cvOpenBtn}
-              activeOpacity={0.8}
-              onPress={() =>
-                Alert.alert(
-                  'Pratinjau CV',
-                  'Membuka dokumen Rayhan_Pratama_CV_2025.pdf',
-                )
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/eye-open.png')}
-                style={styles.cvOpenAsset}
-                resizeMode="contain"
-              />
-              <Text style={styles.cvOpenText}>Buka</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.cvSyncBtn}
-              activeOpacity={0.8}
-              onPress={() =>
-                Alert.alert(
-                  'Perbarui CV',
-                  'CV Terpadu berhasil disinkronkan dengan data portofolio terbaru.',
-                )
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/refresh.png')}
-                style={styles.cvSyncAsset}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
+        ) : null}
 
         <Text style={styles.sectionHeading}>Daftar Karya & Portofolio</Text>
 
-        {PORTFOLIO_LIST.map(item => (
-          <View key={item.id} style={styles.portfolioCard}>
-            <View style={styles.coverWrapper}>
-              <Image
-                source={item.thumbnail}
-                style={styles.coverImage}
-                resizeMode="cover"
-              />
+        {loadingPortfolio ? (
+          <Text style={styles.loadingText}>Memuat karya portofolio...</Text>
+        ) : portfolioItems.length === 0 ? (
+          <Text style={styles.loadingText}>Tidak ada karya portofolio.</Text>
+        ) : (
+          portfolioItems.map(item => (
+            <View key={item.id} style={styles.portfolioCard}>
+              <View style={styles.coverWrapper}>
+                <Image
+                  source={item.thumbnail}
+                  style={styles.coverImage}
+                  resizeMode="cover"
+                />
 
-              <View style={styles.coverTopOverlay}>
-                <View style={styles.categoryChip}>
-                  <Image
-                    source={item.categoryIcon}
-                    style={styles.categoryChipAsset}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.categoryChipText}>
-                    {item.categoryLabel}
-                  </Text>
-                </View>
-
-                {item.partnerBadge && (
-                  <View style={styles.partnerMintChip}>
+                <View style={styles.coverTopOverlay}>
+                  <View style={styles.categoryChip}>
                     <Image
-                      source={require('../assets/Mahasiswa/checkbox.png')}
-                      style={styles.partnerMintCheck}
+                      source={item.categoryIcon}
+                      style={styles.categoryChipAsset}
                       resizeMode="contain"
                     />
-                    <Text style={styles.partnerMintText}>
-                      {item.partnerBadge}
+                    <Text style={styles.categoryChipText}>
+                      {item.categoryLabel}
                     </Text>
                   </View>
-                )}
-              </View>
 
-              <View style={styles.mediaCountPill}>
-                <Image
-                  source={item.mediaIcon}
-                  style={styles.mediaCountAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.mediaCountText}>{item.mediaBadge}</Text>
-              </View>
-            </View>
+                  {item.partnerBadge && (
+                    <View style={styles.partnerMintChip}>
+                      <Image
+                        source={require('../assets/Mahasiswa/checkbox.png')}
+                        style={styles.partnerMintCheck}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.partnerMintText}>
+                        {item.partnerBadge}
+                      </Text>
+                    </View>
+                  )}
+                </View>
 
-            <View style={styles.portfolioBody}>
-              <View style={styles.portfolioTitleRow}>
-                <Text style={styles.portfolioTitle}>{item.title}</Text>
-                <TouchableOpacity
-                  style={styles.moreMenuBtn}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    Alert.alert('Opsi Karya', `Kelola portofolio "${item.title}"`)
-                  }>
-                  <Text style={styles.moreMenuDots}>⋮</Text>
-                </TouchableOpacity>
-              </View>
-
-              <Text style={styles.portfolioDesc} numberOfLines={2}>
-                {item.description}
-              </Text>
-
-              <View style={styles.tagsWrap}>
-                {item.tags.map((tag, index) => (
-                  <View key={index} style={styles.techTagPill}>
-                    <Text style={styles.techTagText}>{tag}</Text>
-                  </View>
-                ))}
-              </View>
-
-              <View style={styles.cardActionRow}>
-                <TouchableOpacity
-                  style={styles.editBtn}
-                  activeOpacity={0.8}
-                  onPress={() =>
-                    navigation?.navigate('EditPortofolioMahasiswa', {
-                      portfolioId: item.id,
-                      title: item.title,
-                    })
-                  }>
+                <View style={styles.mediaCountPill}>
                   <Image
-                    source={require('../assets/Mahasiswa/edit-doc.png')}
-                    style={styles.editBtnAsset}
+                    source={item.mediaIcon}
+                    style={styles.mediaCountAsset}
                     resizeMode="contain"
                   />
-                  <Text style={styles.editBtnText}>Edit Portofolio</Text>
-                </TouchableOpacity>
+                  <Text style={styles.mediaCountText}>{item.mediaBadge}</Text>
+                </View>
+              </View>
 
-                <TouchableOpacity
-                  style={styles.detailBtn}
-                  activeOpacity={0.85}
-                  onPress={() =>
-                    navigation?.navigate('DetailPortofolioMahasiswa', {
-                      portfolioId: item.id,
-                      title: item.title,
-                    })
-                  }>
-                  <Image
-                    source={require('../assets/Mahasiswa/external-link.png')}
-                    style={styles.detailBtnAsset}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.detailBtnText}>Lihat Detail</Text>
-                </TouchableOpacity>
+              <View style={styles.portfolioBody}>
+                <View style={styles.portfolioTitleRow}>
+                  <Text style={styles.portfolioTitle}>{item.title}</Text>
+                  <TouchableOpacity
+                    style={styles.moreMenuBtn}
+                    activeOpacity={0.7}
+                    onPress={() =>
+                      Alert.alert('Opsi Karya', `Kelola portofolio "${item.title}"`)
+                    }>
+                    <Text style={styles.moreMenuDots}>⋮</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.portfolioDesc} numberOfLines={2}>
+                  {item.description}
+                </Text>
+
+                <View style={styles.tagsWrap}>
+                  {item.tags.map((tag, index) => (
+                    <View key={index} style={styles.techTagPill}>
+                      <Text style={styles.techTagText}>{tag}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={styles.cardActionRow}>
+                  <TouchableOpacity
+                    style={styles.editBtn}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      navigation?.navigate('EditPortofolioMahasiswa', {
+                        portfolioId: item.id,
+                        title: item.title,
+                      })
+                    }>
+                    <Image
+                      source={require('../assets/Mahasiswa/edit-doc.png')}
+                      style={styles.editBtnAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.editBtnText}>Edit Portofolio</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.detailBtn}
+                    activeOpacity={0.85}
+                    onPress={() =>
+                      navigation?.navigate('DetailPortofolioMahasiswa', {
+                        portfolioId: item.id,
+                        title: item.title,
+                      })
+                    }>
+                    <Image
+                      source={require('../assets/Mahasiswa/external-link.png')}
+                      style={styles.detailBtnAsset}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.detailBtnText}>Lihat Detail</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
-        ))}
+          ))
+        )}
       </ScrollView>
     </View>
   );
@@ -832,6 +871,13 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     color: '#0F172A',
     marginBottom: 14,
+  },
+  loadingText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 12,
+    color: '#475569',
+    textAlign: 'center',
+    marginTop: 20,
   },
 
   portfolioCard: {

@@ -18,4 +18,5 @@ export const gigsApi = {
     portfolio: (gigId: string | number) => api.get<{ success: boolean; data: Gig[] }>(`/gigs/${gigId}/portfolio`, { auth: false }),
     uploadPortfolio: (gigId: string | number, form: FormData) => api.post<{ success: boolean; data: Gig }>(`/gigs/${gigId}/portfolio`, form, { auth: true, timeoutMs: 120000 }),
     deletePortfolio: (gigId: string | number, portfolioId: string | number) => api.delete<{ success: boolean }>(`/gigs/${gigId}/portfolio/${portfolioId}`, { auth: true }),
+    uploadGeneralFile: (form: FormData) => api.post<{ success: boolean; data: Gig }>('/files', form, { auth: true, timeoutMs: 120000 }),
 };

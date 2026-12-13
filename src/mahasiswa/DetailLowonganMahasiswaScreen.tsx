@@ -48,9 +48,15 @@ export default function DetailLowonganMahasiswaScreen({
           title: item.title,
           shortCompany: item.company_name,
           company: item.company_name,
-          division: item.category || item.job_type,
+          division: item.category || item.job_type || 'Kategori belum ditentukan',
           location: item.location,
           skills: typeof item.requirements === 'string' ? item.requirements.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+          description: item.description,
+          budget: item.budget,
+          deadline: item.deadline,
+          difficulty: item.difficulty,
+          job_type: item.job_type,
+          status: item.status,
         });
       })
       .catch(() => undefined);

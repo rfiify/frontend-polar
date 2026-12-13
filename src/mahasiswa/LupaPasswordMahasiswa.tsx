@@ -69,7 +69,12 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
         return;
       }
 
-      if (trimmed.includes('@') && !trimmed.toLowerCase().endsWith('@polinela.ac.id')) {
+      const emailLower = trimmed.toLowerCase();
+      if (
+        trimmed.includes('@') &&
+        !emailLower.endsWith('@polinela.ac.id') &&
+        !emailLower.endsWith('@student.polinela.ac.id')
+      ) {
         Alert.alert(
           'Email Tidak Valid',
           'Gunakan email resmi kampus (@polinela.ac.id) atau masukkan NIM Anda.',

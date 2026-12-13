@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import { pick, types } from '@react-native-documents/picker';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { getApiErrorMessage } from '../api/errorHandler';
+import { profileApi } from '../services/profile.api';
+import { referencesApi } from '../services/references.api';
 
 type Props = {
   navigation?: any;
@@ -21,33 +25,118 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
   navigation,
 }: Props) {
   const [isSaved, setIsSaved] = useState(false);
-  const [personalEmail, setPersonalEmail] = useState(
-    'rayhanpratama.work@gmail.com',
-  );
-  const [whatsappNumber, setWhatsappNumber] = useState('+62 821-7890-4321');
-  const [domicileAddress, setDomicileAddress] = useState(
-    'Jl. Soekarno Hatta No. 10, Rajabasa, Bandar Lampung 35141',
-  );
+  const [personalEmail, setPersonalEmail] = useState('');
+  const [domicileAddress, setDomicileAddress] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [originalAccountEmail, setOriginalAccountEmail] = useState('');
+  const [studentName, setStudentName] = useState('');
+  const [studentNumber, setStudentNumber] = useState('');
+  const [major, setMajor] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [birthInfo, setBirthInfo] = useState('');
+  const [gender, setGender] = useState('');
+  const [nationality, setNationality] = useState('');
+  const [department, setDepartment] = useState('');
+  const [savedAt, setSavedAt] = useState('');
+  const [birthPlace, setBirthPlace] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [profilePhoto, setProfilePhoto] = useState<any>(null);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState('');
 
-  const handleSaveContact = () => {
-    if (
-      !personalEmail.trim() ||
-      !whatsappNumber.trim() ||
-      !domicileAddress.trim()
-    ) {
-      Alert.alert(
-        'Validasi Data',
-        'Email pribadi, nomor WhatsApp, dan alamat domisili wajib diisi.',
-      );
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled([profileApi.getAccount(), profileApi.getProfile()]).then(
+      results => {
+        if (!mounted) return;
+        const accountResult = results[0];
+        const profileResult = results[1];
+        if (accountResult.status === 'fulfilled') {
+          setAccountEmail(String(accountResult.value.data?.email || ''));
+          setOriginalAccountEmail(String(accountResult.value.data?.email || ''));
+          setPersonalEmail(String(accountResult.value.data?.email || ''));
+        }
+        if (profileResult.status === 'fulfilled') {
+          const data = profileResult.value.data as Record<string, any> | null;
+          setStudentName(String(data?.name || ''));
+          setStudentNumber(String(data?.student_number || ''));
+          setMajor(String(data?.major || data?.title || ''));
+          setDomicileAddress(String(data?.address || ''));
+          setBirthInfo(String(data?.birth_place && data?.birth_date ? `${data.birth_place}, ${data.birth_date}` : data?.birth_info || data?.birth_date || ''));
+          setGender(String(data?.gender || ''));
+          setNationality(String(data?.nationality || ''));
+          setDepartment(String(data?.department || data?.faculty || ''));
+          setBirthPlace(String(data?.birth_place || ''));
+          setBirthDate(String(data?.birth_date || ''));
+          setProfilePhotoUrl(String(data?.profile_photo || data?.avatar_url || data?.photo_url || ''));
+        }
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleSaveContact = async () => {
+    if (!personalEmail.trim()) {
+      Alert.alert('Validasi Data', 'Email akun wajib diisi.');
       return;
     }
-    setIsSaved(true);
+    setSaving(true);
+    try {
+      if (personalEmail.trim() !== originalAccountEmail) {
+        await profileApi.updateAccount({ email: personalEmail.trim() });
+        setOriginalAccountEmail(personalEmail.trim());
+      }
+      let uploadedPhotoUrl = profilePhotoUrl;
+      if (profilePhoto?.uri) {
+        const photoForm = new FormData();
+        photoForm.append('file', { uri: profilePhoto.uri, name: profilePhoto.name || 'profile-photo.jpg', type: profilePhoto.type || 'image/jpeg' } as any);
+        const uploaded = await referencesApi.uploadFile(photoForm);
+        const uploadedData = (uploaded as any)?.data;
+        uploadedPhotoUrl = String(uploadedData?.file_url || uploadedData?.url || uploadedData?.publicUrl || uploadedData?.secure_url || uploadedPhotoUrl);
+      }
+      await profileApi.updateProfile({
+        name: studentName.trim(),
+        student_number: studentNumber.trim(),
+        major: major.trim(),
+        address: domicileAddress.trim(),
+        profile_photo: uploadedPhotoUrl,
+        avatar_url: uploadedPhotoUrl,
+      });
+      setAccountEmail(personalEmail.trim());
+      setIsSaved(true);
+      setSavedAt(new Date().toLocaleString('id-ID'));
+    } catch (error) {
+      Alert.alert(
+        'Gagal',
+        getApiErrorMessage(error, 'Terjadi kesalahan saat menyimpan perubahan.'),
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const pickProfilePhoto = async () => {
+    try {
+      const picked: any = await pick({ type: [types.images], allowMultiSelection: false, copyTo: 'cachesDirectory' });
+      const selected = Array.isArray(picked) ? picked[0] : picked;
+      if (!selected) return;
+      if (selected.size && Number(selected.size) > 5 * 1024 * 1024) {
+        Alert.alert('Ukuran Terlalu Besar', 'Foto profil maksimal 5 MB.');
+        return;
+      }
+      setProfilePhoto(selected);
+      setProfilePhotoUrl(selected.uri);
+    } catch (error: any) {
+      const cancelled = error?.code === 'DOCUMENT_PICKER_CANCELED' || error?.code === 'OPERATION_CANCELED' || String(error?.message || '').toLowerCase().includes('cancel');
+      if (!cancelled) Alert.alert('Gagal Memilih Foto', error?.message || 'Foto profil tidak dapat dipilih.');
+    }
   };
 
   if (isSaved) {
     return (
       <View style={styles.successContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+        <StatusBar barStyle="dark-content" />
 
         <View style={styles.successTopBar}>
           <TouchableOpacity
@@ -94,12 +183,16 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
             <View style={styles.studentStripCard}>
               <View style={styles.rpAvatarSquare}>
-                <Text style={styles.rpAvatarText}>RP</Text>
+                <Image
+                  source={profilePhotoUrl ? { uri: profilePhotoUrl } : require('../assets/Mahasiswa/user-badge.png')}
+                  style={{ width: '100%', height: '100%', borderRadius: 12 }}
+                  resizeMode="cover"
+                />
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.stripName}>Rayhan Pratama</Text>
-                <Text style={styles.stripNpm}>NPM: 21753024</Text>
+                <Text style={styles.stripName}>{studentName || 'Nama belum diisi'}</Text>
+                <Text style={styles.stripNpm}>NPM: {studentNumber}</Text>
               </View>
 
               <View style={styles.activeStudentBadge}>
@@ -124,7 +217,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
                   resizeMode="contain"
                 />
                 <Text style={styles.summaryTimeText}>
-                  24 Feb 2025 • 14:32{'\n'}WIB
+                  {savedAt.split(' ')[0]} • {savedAt.split(' ')[1]}{'\n'}WIB
                 </Text>
               </View>
             </View>
@@ -153,28 +246,30 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
               </View>
             </View>
 
-            <View style={styles.summaryItemCard}>
-              <View style={styles.summaryIconSquare}>
-                <Image
-                  source={require('../assets/Mahasiswa/mail.png')}
-                  style={styles.summaryLeadAsset}
-                  resizeMode="contain"
-                />
-              </View>
+            {false && (
+              <View style={styles.summaryItemCard}>
+                <View style={styles.summaryIconSquare}>
+                  <Image
+                    source={require('../assets/Mahasiswa/mail.png')}
+                    style={styles.summaryLeadAsset}
+                    resizeMode="contain"
+                  />
+                </View>
 
-              <View style={{ flex: 1 }}>
-                <Text style={styles.summaryFieldLabel}>
-                  Nomor WhatsApp Aktif
-                </Text>
-                <Text style={styles.summaryFieldValue}>{whatsappNumber}</Text>
-                <View style={styles.waNotifRow}>
-                  <View style={styles.waGreenDot} />
-                  <Text style={styles.waGreenText}>
-                    Aktif untuk notifikasi akademik & portal
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.summaryFieldLabel}>
+                    Nomor WhatsApp Aktif
                   </Text>
+                  <Text style={styles.summaryFieldValue}>{/*whatsappNumber*/}</Text>
+                  <View style={styles.waNotifRow}>
+                    <View style={styles.waGreenDot} />
+                    <Text style={styles.waGreenText}>
+                      Aktif untuk notifikasi akademik & portal
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
+            )}
 
             <View style={styles.summaryItemCard}>
               <View style={styles.summaryIconSquare}>
@@ -221,7 +316,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.topHeader}>
         <TouchableOpacity
@@ -241,21 +336,16 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           <View style={styles.avatarRingWrapper}>
             <View style={styles.avatarCircleBg}>
               <Image
-                source={require('../assets/Mahasiswa/user-badge.png')}
+                source={profilePhotoUrl ? { uri: profilePhotoUrl } : require('../assets/Mahasiswa/user-badge.png')}
                 style={styles.avatarMainAsset}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             </View>
 
             <TouchableOpacity
               style={styles.cameraBadgeCircle}
               activeOpacity={0.8}
-              onPress={() =>
-                Alert.alert(
-                  'Ubah Foto Profil',
-                  'Pilih foto profil resmi mahasiswa dari galeri atau kamera.',
-                )
-              }>
+              onPress={pickProfilePhoto}>
               <Image
                 source={require('../assets/Mahasiswa/camera.png')}
                 style={styles.cameraBadgeAsset}
@@ -288,57 +378,14 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.fieldLabel}>Nama Lengkap Sesuai KTP / Ijazah</Text>
-          <View style={styles.lockedInputBox}>
-            <Text style={styles.lockedInputText}>Rayhan Pratama</Text>
-            <Image
-              source={require('../assets/Mahasiswa/lock.png')}
-              style={styles.trailingMutedAsset}
-              resizeMode="contain"
-            />
-          </View>
+          <Text style={styles.fieldLabel}>Nama Mahasiswa</Text>
+          <View style={styles.editableInputBox}><TextInput style={styles.editableTextInput} value={studentName} onChangeText={setStudentName} placeholder="Nama mahasiswa" /></View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
-            Nomor Pokok Mahasiswa
-          </Text>
-          <View style={styles.lockedInputBox}>
-            <Text style={styles.lockedInputText}>21753024</Text>
-            <Image
-              source={require('../assets/Mahasiswa/tamengceklis.png')}
-              style={styles.trailingMutedAsset}
-              resizeMode="contain"
-            />
-          </View>
+          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>Nomor Pokok Mahasiswa (NPM)</Text>
+          <View style={styles.editableInputBox}><TextInput style={styles.editableTextInput} value={studentNumber} onChangeText={setStudentNumber} keyboardType="number-pad" placeholder="Nomor Pokok Mahasiswa" /></View>
 
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
-            Tempat, Tanggal Lahir
-          </Text>
-          <View style={styles.lockedInputBox}>
-            <Text style={styles.lockedInputText}>
-              Bandar Lampung, 14 Mei 2003
-            </Text>
-            <Image
-              source={require('../assets/Mahasiswa/calendar.png')}
-              style={styles.trailingMutedAsset}
-              resizeMode="contain"
-            />
-          </View>
-
-          <View style={styles.twoColRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.fieldLabel}>Jenis Kelamin</Text>
-              <View style={styles.lockedInputBox}>
-                <Text style={styles.lockedInputText}>Laki-laki</Text>
-              </View>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.fieldLabel}>Kewarganegaraan</Text>
-              <View style={styles.lockedInputBox}>
-                <Text style={styles.lockedInputText}>Indonesia (WNI)</Text>
-              </View>
-            </View>
-          </View>
+          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>Program Studi / Jurusan</Text>
+          <View style={styles.editableInputBox}><TextInput style={styles.editableTextInput} value={major} onChangeText={setMajor} placeholder="Contoh: D4 Rekayasa Perangkat Lunak" /></View>
         </View>
 
         <View style={styles.sectionCard}>
@@ -356,21 +403,6 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           <Text style={styles.academicSmallLabel}>Perguruan Tinggi</Text>
           <Text style={styles.academicBoldValue}>
             Politeknik Negeri Lampung (Polinela)
-          </Text>
-
-          <Text style={[styles.academicSmallLabel, { marginTop: 12 }]}>
-            Jurusan
-          </Text>
-          <Text style={styles.academicBoldValue}>Teknologi Informasi</Text>
-
-          <Text style={[styles.academicSmallLabel, { marginTop: 12 }]}>
-            Program Studi & Jenjang
-          </Text>
-          <Text style={styles.academicBoldValue}>
-            D4 Teknologi Rekayasa Perangkat Lunak{'\n'}(TRPL)
-          </Text>
-          <Text style={styles.academicDegreeSub}>
-            Sarjana Terapan Komputer (S.Tr.Kom)
           </Text>
         </View>
 
@@ -404,7 +436,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
           <View style={styles.lockedInputBox}>
             <Text style={styles.lockedInputText}>
-              rayhan.p@student.polinela.ac.id
+              {accountEmail || 'Email akun belum diisi'}
             </Text>
             <Image
               source={require('../assets/Mahasiswa/lock.png')}
@@ -434,25 +466,6 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           </View>
 
           <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
-            Nomor WhatsApp Aktif
-          </Text>
-          <View style={styles.editableInputBox}>
-            <Image
-              source={require('../assets/Mahasiswa/phone.png')}
-              style={styles.leadingInputAsset}
-              resizeMode="contain"
-            />
-            <TextInput
-              style={styles.editableTextInput}
-              value={whatsappNumber}
-              onChangeText={setWhatsappNumber}
-              keyboardType="phone-pad"
-              placeholder="Masukkan nomor WhatsApp"
-              placeholderTextColor="#94A3B8"
-            />
-          </View>
-
-          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>
             Alamat Domisili Saat Ini (Kosan / Rumah)
           </Text>
           <View style={styles.editableTextAreaBox}>
@@ -476,15 +489,16 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
       <View style={styles.bottomFooter}>
         <TouchableOpacity
-          style={styles.saveContactBtn}
+          style={[styles.saveContactBtn, saving && { opacity: 0.65 }]}
           activeOpacity={0.85}
+          disabled={saving}
           onPress={handleSaveContact}>
           <Image
             source={require('../assets/Mahasiswa/document.png')}
             style={styles.saveContactAsset}
             resizeMode="contain"
           />
-          <Text style={styles.saveContactText}>Simpan Perubahan Kontak</Text>
+          <Text style={styles.saveContactText}>{saving ? 'Menyimpan...' : 'Simpan Perubahan Kontak'}</Text>
         </TouchableOpacity>
       </View>
     </View>

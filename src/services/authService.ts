@@ -30,6 +30,8 @@ export const authService = {
         const user = data?.user;
 
         if (!accessToken || !refreshToken || !user?.id || !user?.role) {
+            const backendMessage = typeof result?.message === 'string' ? result.message : '';
+            if (backendMessage) throw new Error(backendMessage);
             throw new Error('Respons login tidak memuat token atau data pengguna yang diperlukan.');
         }
 

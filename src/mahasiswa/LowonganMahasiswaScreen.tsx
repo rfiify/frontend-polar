@@ -41,50 +41,61 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState('Semua');
+  const [difficultyFilter, setDifficultyFilter] = useState('Semua');
+  const [budgetFilter, setBudgetFilter] = useState('Semua');
+  const [deadlineFilter, setDeadlineFilter] = useState('Semua');
 
   useEffect(() => {
     let active = true;
-    jobsApi
-      .list('?limit=50')
-      .then(result => {
-        if (!active) return;
-        setJobs(
-          result.data.map((job: Job, index: number) => ({
-            id: String(job.id ?? index),
-            badges: [
-              String(job.job_type ?? 'Lowongan'),
-              String(job.category ?? 'Umum'),
-            ],
-            initials: String(job.company_name ?? 'PT')
-              .split(/\s+/)
-              .map(part => part[0])
-              .join('')
-              .slice(0, 3)
-              .toUpperCase(),
-            avatarBg: '#0F2942',
-            avatarTextColor: '#FFFFFF',
-            title: String(job.title ?? 'Lowongan'),
-            company: String(job.company_name ?? '-'),
-            locationIcon: require('../assets/Mahasiswa/location.png'),
-            location: String(job.location ?? '-'),
-            skills:
-              typeof job.requirements === 'string' ? [job.requirements] : [],
-            footerInfo: job.deadline
-              ? `Batas ${String(job.deadline)}`
-              : 'Tanggal belum ditentukan',
-          })),
-        );
-      })
-      .catch(
-        err =>
-          active &&
-          setLoadError(err instanceof Error ? err.message : 'Gagal memuat lowongan.'),
-      )
-      .finally(() => active && setLoading(false));
+    setLoading(true);
+    setLoadError(null);
+    const timer = setTimeout(() => {
+      jobsApi
+        .list(buildJobQuery())
+        .then(result => {
+          if (!active) return;
+          setJobs(
+            result.data.map((job: Job, index: number) => ({
+              id: String(job.id ?? index),
+              badges: [
+                String(job.job_type ?? 'Lowongan'),
+                String(job.category ?? 'Umum'),
+              ],
+              initials: String(job.company_name ?? 'PT')
+                .split(/\s+/)
+                .map(part => part[0])
+                .join('')
+                .slice(0, 3)
+                .toUpperCase(),
+              avatarBg: '#0F2942',
+              avatarTextColor: '#FFFFFF',
+              title: String(job.title ?? 'Lowongan'),
+              company: String(job.company_name ?? '-'),
+              locationIcon: require('../assets/Mahasiswa/location.png'),
+              location: String(job.location ?? '-'),
+              skills:
+                typeof job.requirements === 'string'
+                  ? job.requirements.split(',').map((s: string) => s.trim()).filter(Boolean)
+                  : [],
+              footerInfo: job.deadline
+                ? `Batas ${String(job.deadline)}`
+                : 'Tanggal belum ditentukan',
+            })),
+          );
+        })
+        .catch(
+          err =>
+            active &&
+            setLoadError(err instanceof Error ? err.message : 'Gagal memuat lowongan.'),
+        )
+        .finally(() => active && setLoading(false));
+    }, search ? 350 : 0);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [search, categoryFilter, difficultyFilter, budgetFilter, deadlineFilter]);
 
   const toggleBookmark = (id: string) => {
     setBookmarkedIds(prev =>
@@ -105,6 +116,17 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
     } else if (tab === 'Menu/Akun') {
       navigation?.navigate('MenuAkunMahasiswa');
     }
+  };
+
+  const buildJobQuery = () => {
+    const params = new URLSearchParams();
+    params.set('limit', '50');
+    if (search.trim()) params.set('search', search.trim());
+    if (categoryFilter !== 'Semua') params.set('category', categoryFilter);
+    if (difficultyFilter !== 'Semua') params.set('difficulty', difficultyFilter);
+    if (budgetFilter !== 'Semua') params.set('budget', budgetFilter);
+    if (deadlineFilter !== 'Semua') params.set('deadline', deadlineFilter);
+    return `?${params.toString()}`;
   };
 
   const filteredJobs = jobs.filter(
@@ -169,10 +191,10 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
             <View style={styles.statusTitleRow}>
               <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
               <View style={styles.activePill}>
-                <Text style={styles.activePillText}>4 Aktif</Text>
+                <Text style={styles.activePillText}>Riwayat</Text>
               </View>
             </View>
-            <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
+            <Text style={styles.statusDesc}>Lihat perkembangan seluruh lamaran Anda</Text>
           </View>
           <Image
             source={require('../assets/Mahasiswa/arrow-right.png')}
@@ -206,43 +228,29 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
 
-        {/* Filter Chips */}
-        <View style={styles.filterRow}>
-          <TouchableOpacity style={styles.filterIconBtn} activeOpacity={0.75}>
-            <Image
-              source={require('../assets/Mahasiswa/filter.png')}
-              style={styles.filterAssetIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.filterIconText}>Filter</Text>
-            <View style={styles.filterCountBadge}>
-              <Text style={styles.filterCountText}>3</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.chip,
-              activeFilter === 'Semua' && styles.chipActive,
-            ]}
-            onPress={() => setActiveFilter('Semua')}>
-            <Text
-              style={[
-                styles.chipText,
-                activeFilter === 'Semua' && styles.chipTextActive,
-              ]}>
-              Semua (24)
-            </Text>
-          </TouchableOpacity>
-
-          {locationChipVisible && (
-            <TouchableOpacity
-              style={styles.locationChip}
-              onPress={() => setLocationChipVisible(false)}>
-              <Text style={styles.locationChipText}>Bandar Lampung ×</Text>
+        {/* Filter Jobs sesuai kolom tabel jobs */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+          {['Semua', 'Teknologi', 'Desain', 'Bisnis', 'Pendidikan'].map(value => (
+            <TouchableOpacity key={`category-${value}`} style={[styles.chip, categoryFilter === value && styles.chipActive]} onPress={() => setCategoryFilter(value)}>
+              <Text style={[styles.chipText, categoryFilter === value && styles.chipTextActive]}>{value === 'Semua' ? 'Kategori: Semua' : value}</Text>
             </TouchableOpacity>
-          )}
-        </View>
+          ))}
+          {['Semua', 'Mudah', 'Sedang', 'Sulit'].map(value => (
+            <TouchableOpacity key={`difficulty-${value}`} style={[styles.chip, difficultyFilter === value && styles.chipActive]} onPress={() => setDifficultyFilter(value)}>
+              <Text style={[styles.chipText, difficultyFilter === value && styles.chipTextActive]}>{value === 'Semua' ? 'Kesulitan: Semua' : value}</Text>
+            </TouchableOpacity>
+          ))}
+          {['Semua', '0-500000', '500000-2000000', '2000000-'].map(value => (
+            <TouchableOpacity key={`budget-${value}`} style={[styles.chip, budgetFilter === value && styles.chipActive]} onPress={() => setBudgetFilter(value)}>
+              <Text style={[styles.chipText, budgetFilter === value && styles.chipTextActive]}>{value === 'Semua' ? 'Anggaran: Semua' : value}</Text>
+            </TouchableOpacity>
+          ))}
+          {['Semua', '7', '30', '90'].map(value => (
+            <TouchableOpacity key={`deadline-${value}`} style={[styles.chip, deadlineFilter === value && styles.chipActive]} onPress={() => setDeadlineFilter(value)}>
+              <Text style={[styles.chipText, deadlineFilter === value && styles.chipTextActive]}>{value === 'Semua' ? 'Deadline: Semua' : `${value} hari lagi`}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
         {/* Subheader Jumlah Lowongan Terverifikasi */}
         <View style={styles.verifiedRow}>
@@ -255,7 +263,7 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
               />
             </View>
             <Text style={styles.verifiedText}>
-              Menampilkan <Text style={styles.verifiedBold}>16 Lowongan</Text>{' '}
+              Menampilkan <Text style={styles.verifiedBold}>{jobs.length} Lowongan</Text>{' '}
               Terverifikasi
             </Text>
           </View>

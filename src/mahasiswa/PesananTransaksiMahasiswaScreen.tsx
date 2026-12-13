@@ -1,23 +1,50 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Platform,
+  ScrollView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { Application, applicationsApi } from '../services/applications.api';
+import { Order, ordersApi } from '../services/orders.api';
+import { Payment, paymentsApi } from '../services/payments.api';
 
 type Props = {
   navigation?: any;
 };
 
 export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled([
+      applicationsApi.myApplications(),
+      ordersApi.list(),
+      paymentsApi.transactions(),
+    ]).then(results => {
+      if (!mounted) return;
+      if (results[0].status === 'fulfilled') setApplications(results[0].value.data || []);
+      if (results[1].status === 'fulfilled') setOrders(results[1].value.data || []);
+      if (results[2].status === 'fulfilled') setPayments(results[2].value.data || []);
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  const pendingApplications = applications.filter(app => ['PENDING', 'REVIEWING'].includes(String(app.status).toUpperCase())).length;
+  const activeOrders = orders.filter(order => ['PENDING', 'IN_PROGRESS', 'DELIVERED', 'REVISION'].includes(String(order.status).toUpperCase()));
+  const firstApplication = applications[0];
+  const firstOrder = activeOrders[0];
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -62,7 +89,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
             </View>
 
             <View style={styles.badgePillBlue}>
-              <Text style={styles.badgeTextBlue}>4 Pending</Text>
+              <Text style={styles.badgeTextBlue}>{pendingApplications} Pending</Text>
             </View>
           </View>
 
@@ -72,31 +99,40 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
           </Text>
 
           {/* Preview Box Penawaran */}
-          <View style={styles.previewBox}>
-            <View style={styles.previewTopRow}>
-              <View style={styles.previewClientRow}>
-                <Image
-                  source={require('../assets/Mahasiswa/user-badge.png')}
-                  style={styles.previewUserAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.previewClientName} numberOfLines={1}>
-                  Bpk. Fajar Setiawan
+          {applications.map((application) => (
+            <View key={String(application.id ?? `application-${application.status}`)} style={styles.previewBox}>
+              <View style={styles.previewTopRow}>
+                <View style={styles.previewClientRow}>
+                  <Image
+                    source={require('../assets/Mahasiswa/user-badge.png')}
+                    style={styles.previewUserAsset}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.previewClientName} numberOfLines={1}>
+                    {String(application.client_name || application.clientName || application.company_name || application.name || 'Klien belum tersedia')}
+                  </Text>
+                </View>
+
+                <View style={styles.statusSubPill}>
+                  <Text style={styles.statusSubPillText}>
+                    {String(application.status || 'PENDING')}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.previewBottomRow}>
+                <Text style={styles.previewOrgBlue}>
+                  {String(application.organization || application.job_title || application.title || 'Lamaran proyek')}
+                </Text>
+                <Text style={styles.previewBudget}>
+                  Budget: Rp {Number(application.budget || application.amount || 0).toLocaleString('id-ID')}
                 </Text>
               </View>
-
-              <View style={styles.statusSubPill}>
-                <Text style={styles.statusSubPillText}>Menunggu Respon</Text>
-              </View>
             </View>
-
-            <View style={styles.previewBottomRow}>
-              <Text style={styles.previewOrgBlue}>
-                Koperasi Kopi Tanggamus
-              </Text>
-              <Text style={styles.previewBudget}>Budget: Rp 4.500.000</Text>
-            </View>
-          </View>
+          ))}
+          {applications.length === 0 ? (
+            <Text style={styles.cardDesc}>Tidak ada penawaran proyek.</Text>
+          ) : null}
 
           {/* Footer Link */}
           <TouchableOpacity
@@ -129,7 +165,7 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
             </View>
 
             <View style={styles.badgePillMint}>
-              <Text style={styles.badgeTextMint}>1 Dikerjakan</Text>
+              <Text style={styles.badgeTextMint}>{activeOrders.length} Dikerjakan</Text>
             </View>
           </View>
 
@@ -139,34 +175,41 @@ export default function PesananTransaksiMahasiswaScreen({ navigation }: Props) {
           </Text>
 
           {/* Preview Box Proyek Aktif */}
-          <View style={styles.previewBox}>
-            <View style={styles.previewTopRow}>
-              <View style={styles.previewClientRow}>
-                <Image
-                  source={require('../assets/Mahasiswa/office.png')}
-                  style={styles.previewOfficeAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.previewClientName} numberOfLines={1}>
-                  PT Agro Digital Solusindo
+          {activeOrders.map((order) => (
+            <View key={String(order.id ?? `order-${order.status}`)} style={styles.previewBox}>
+              <View style={styles.previewTopRow}>
+                <View style={styles.previewClientRow}>
+                  <Image
+                    source={require('../assets/Mahasiswa/office.png')}
+                    style={styles.previewOfficeAsset}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.previewClientName} numberOfLines={1}>
+                    {String(order.client_name || order.clientName || order.company_name || 'Klien belum tersedia')}
+                  </Text>
+                </View>
+
+                <View style={styles.sisaHariPill}>
+                  <Text style={styles.sisaHariText}>{String(order.status || 'Aktif')}</Text>
+                </View>
+              </View>
+
+              <View style={styles.previewBottomRow}>
+                <Text style={styles.previewProjectTitle} numberOfLines={1}>
+                  {String(order.projectTitle || order.project_title || order.gig_title || order.title || 'Proyek tanpa judul')}
                 </Text>
-              </View>
-
-              <View style={styles.sisaHariPill}>
-                <Text style={styles.sisaHariText}>Sisa 5 Hari</Text>
-              </View>
-            </View>
-
-            <View style={styles.previewBottomRow}>
-              <Text style={styles.previewProjectTitle} numberOfLines={1}>
-                Dashboard IoT Monitoring Tani
-              </Text>
-              <View style={styles.milestoneInline}>
-                <View style={styles.milestoneDot} />
-                <Text style={styles.milestoneText}>Milestone 2/3</Text>
+                <View style={styles.milestoneInline}>
+                  <View style={styles.milestoneDot} />
+                  <Text style={styles.milestoneText}>
+                    Milestone {order.currentMilestone}/{order.totalMilestones}
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
+          ))}
+          {activeOrders.length === 0 ? (
+            <Text style={styles.cardDesc}>Tidak ada proyek aktif.</Text>
+          ) : null}
 
           {/* Footer Link */}
           <TouchableOpacity

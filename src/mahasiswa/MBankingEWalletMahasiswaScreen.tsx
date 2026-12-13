@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -18,10 +19,24 @@ type Props = {
 
 export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
   const [primaryBank, setPrimaryBank] = useState<'mandiri' | 'bca'>('mandiri');
+  const [profile, setProfile] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi.getProfile()
+      .then(result => mounted && setProfile((result.data as Record<string, any>) || null))
+      .catch(() => mounted && setProfile(null));
+    return () => { mounted = false; };
+  }, []);
+
+  const accountHolder = String(profile?.name || 'Nama belum diisi');
+  const accountNumber = String(profile?.bank_account_number || profile?.account_number || 'Belum ditambahkan');
+  const bankName = String(profile?.bank_name || profile?.primary_bank || 'Belum ditambahkan');
+  const walletName = String(profile?.wallet_name || profile?.e_wallet || 'Belum ditambahkan');
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.topHeader}>
         <TouchableOpacity
@@ -110,7 +125,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.bankName}>Bank Mandiri</Text>
+              <Text style={styles.bankName}>{bankName}</Text>
 
               <View style={styles.verifiedDarkGreenPill}>
                 <Image
@@ -123,8 +138,8 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
                 </Text>
               </View>
 
-              <Text style={styles.accountNumber}>114-00-••••8291</Text>
-              <Text style={styles.accountHolder}>a.n. Rayhan Pratama</Text>
+              <Text style={styles.accountNumber}>{accountNumber}</Text>
+              <Text style={styles.accountHolder}>a.n. {accountHolder}</Text>
             </View>
 
             {primaryBank === 'mandiri' ? (
@@ -190,7 +205,7 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
 
             <View style={{ flex: 1 }}>
               <View style={styles.bankTitleInlineRow}>
-                <Text style={styles.bankName}>Bank BCA</Text>
+                <Text style={styles.bankName}>{walletName}</Text>
                 <View style={styles.verifiedEmeraldPill}>
                   <Image
                     source={require('../assets/Mahasiswa/checkg.png')}
@@ -203,8 +218,8 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
                 </View>
               </View>
 
-              <Text style={styles.accountNumber}>028-19-••••4102</Text>
-              <Text style={styles.accountHolder}>a.n. Rayhan Pratama</Text>
+              <Text style={styles.accountNumber}>{String(profile?.wallet_account_number || 'Belum ditambahkan')}</Text>
+              <Text style={styles.accountHolder}>a.n. {accountHolder}</Text>
             </View>
 
             {primaryBank === 'bca' ? (

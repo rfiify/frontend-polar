@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Platform,
+  ScrollView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 type Props = {
@@ -21,13 +21,12 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
 }: Props) {
   const mode = route?.params?.mode || 'edit';
   const projectTitle =
-    route?.params?.title ||
-    'Sistem Monitoring IoT Smart Greenhouse Polinela';
+    route?.params?.title || 'Tidak ada judul karya';
   const roleTitle =
-    route?.params?.role || 'Lead Frontend Developer & IoT Integrator';
+    route?.params?.role || 'Tidak ada peran karya';
   const categoryBadge =
-    route?.params?.category || 'IOT & WEB APPLICATION';
-  const charCount = route?.params?.charCount || 238;
+    route?.params?.category || 'PORTOFOLIO';
+  const charCount = Number(route?.params?.charCount || 0);
 
   const headingTitle =
     mode === 'add'
@@ -41,7 +40,7 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.topHeader}>
         <TouchableOpacity
@@ -88,7 +87,11 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
 
           <View style={styles.projectPreviewBox}>
             <Image
-              source={require('../assets/Mahasiswa/portfolio-smart-farming.png')}
+              source={
+                route?.params?.thumbnailUri
+                  ? { uri: String(route.params.thumbnailUri) }
+                  : require('../assets/Mahasiswa/image-gallery.png')
+              }
               style={styles.projectThumb}
               resizeMode="cover"
             />
@@ -115,7 +118,7 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
                 />
               </View>
               <Text style={styles.checkLabelText} numberOfLines={1}>
-                3 Media Visual Terlampir (Foto & Video)
+                {route?.params?.fileName ? '1 Berkas Portofolio Terlampir' : 'Berkas Portofolio Tersimpan'}
               </Text>
               <Text style={styles.checkRightMeta}>JPG/MP4</Text>
             </View>
@@ -129,9 +132,9 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
                 />
               </View>
               <Text style={styles.checkLabelText} numberOfLines={1}>
-                CV_Rayhan_Pratama_Fullstack_2025.pdf
+                {route?.params?.cvName || 'Tidak ada CV terlampir'}
               </Text>
-              <Text style={styles.checkRightMeta}>1.4 MB</Text>
+              <Text style={styles.checkRightMeta}>{route?.params?.cvSize || 'Tidak tersedia'}</Text>
             </View>
 
             <View style={styles.checkRow}>

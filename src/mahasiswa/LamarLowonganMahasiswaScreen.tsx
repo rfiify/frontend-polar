@@ -1,3 +1,4 @@
+import { pick, types } from '@react-native-documents/picker';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -8,10 +9,13 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
+import { reviewsApi } from '../services/reviews.api';
 
 type Props = {
   navigation?: any;
@@ -24,12 +28,32 @@ export default function LamarLowonganMahasiswaScreen({
 }: Props) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [coverLetter, setCoverLetter] = useState('');
+  const [cvFile, setCvFile] = useState<any>(null);
+  const [portfolioFile, setPortfolioFile] = useState<any>(null);
+  const [githubFile, setGithubFile] = useState<any>(null);
+  const [profile, setProfile] = useState<Record<string, any>>({});
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [averageRating, setAverageRating] = useState(0);
 
-  const job = route?.params?.job || {
-    title: 'Frontend Web Developer Intern',
-    shortCompany: 'PT Telkom',
-    company: 'PT Telkom Indonesia (Persero) Tbk - Witel Lam',
-  };
+  const job = route?.params?.job || { title: 'Lowongan tidak tersedia', shortCompany: '-', company: '-' };
+
+  React.useEffect(() => {
+    Promise.allSettled([profileApi.getAccount(), profileApi.getProfile()]).then(results => {
+      const account = results[0].status === 'fulfilled' ? (results[0].value.data as Record<string, any>) : {};
+      const student = results[1].status === 'fulfilled' ? ((results[1].value.data as Record<string, any>) || {}) : {};
+      setProfile({ ...student, email: account?.email || student?.email });
+      const studentId = student.id || student.user_id;
+      if (studentId) {
+        reviewsApi.studentReviews(studentId).then(result => {
+          const rows = Array.isArray(result.data) ? result.data : [];
+          setReviews(rows);
+          const numeric = rows.map((row: any) => Number(row.rating || 0)).filter((value: number) => value > 0);
+          setAverageRating(numeric.length ? numeric.reduce((sum, value) => sum + value, 0) / numeric.length : 0);
+        }).catch(() => { setReviews([]); setAverageRating(0); });
+      }
+    });
+  }, []);
 
   const handleKirimLamaran = async () => {
     const jobId = route?.params?.job?.id;
@@ -38,16 +62,55 @@ export default function LamarLowonganMahasiswaScreen({
       return;
     }
 
+    if (!cvFile) { Alert.alert('CV Wajib', 'Pilih berkas CV dalam format PDF, DOC, atau DOCX.'); return; }
+    if (!coverLetter.trim()) { Alert.alert('Validasi', 'Isi surat lamaran atau ringkasan motivasi Anda.'); return; }
+    const form = new FormData();
+    form.append('cover_letter', coverLetter.trim());
+    form.append('cv', { uri: cvFile.uri, name: cvFile.name || 'CV.pdf', type: cvFile.type || 'application/pdf' } as any);
+
     try {
       setSubmitting(true);
-      await applicationsApi.apply(jobId, {
-        cover_letter: 'Saya tertarik melamar lowongan ini dan memiliki pengalaman serta kemampuan yang relevan.',
-      });
+
+      // Kirim CV dan surat lamaran melalui endpoint multipart aplikasi
+      await applicationsApi.apply(jobId, { cover_letter: coverLetter.trim() }, form);
+
       setIsSubmitted(true);
     } catch (error: any) {
       Alert.alert('Gagal Mengirim Lamaran', error?.message || 'Lamaran tidak dapat dikirim.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const pickCv = async () => {
+    try {
+      const result: any = await pick({ type: [types.pdf, types.doc, types.docx], allowMultiSelection: false, copyTo: 'cachesDirectory' });
+      const selected = Array.isArray(result) ? result[0] : result;
+      if (!selected) return;
+      if (selected.size && Number(selected.size) > 10 * 1024 * 1024) { Alert.alert('Ukuran Terlalu Besar', 'CV maksimal 10 MB.'); return; }
+      setCvFile(selected);
+    } catch (error: any) {
+      const cancelled = error?.code === 'DOCUMENT_PICKER_CANCELED' || error?.code === 'OPERATION_CANCELED' || String(error?.message || '').toLowerCase().includes('cancel');
+      if (!cancelled) Alert.alert('Gagal Memilih CV', error?.message || 'CV tidak dapat dipilih.');
+    }
+  };
+
+  const handleFilePick = async (type: 'cv' | 'portfolio' | 'github') => {
+    try {
+      const picked: any = await pick({ title: 'Pilih Berkas', type: types.pdf, allowMultiSelection: false, copyTo: 'cachesDirectory' });
+      const result: any = Array.isArray(picked) ? picked[0] : picked;
+
+      if (result?.uri) {
+        if (type === 'cv') {
+          setCvFile(result);
+        } else if (type === 'portfolio') {
+          setPortfolioFile(result);
+        } else if (type === 'github') {
+          setGithubFile(result);
+        }
+      }
+    } catch (error) {
+      console.log('File picking error: ', error);
     }
   };
 
@@ -66,7 +129,7 @@ export default function LamarLowonganMahasiswaScreen({
         <View style={styles.topBarTextCol}>
           <Text style={styles.topBarTitle}>Lamar Lowongan</Text>
           <Text style={styles.topBarSubtitle} numberOfLines={1}>
-            {job.title} - {job.shortCompany || 'PT Telkom'}
+            {job.title} - {job.shortCompany || 'Lowongan'}
           </Text>
         </View>
       </View>
@@ -128,9 +191,7 @@ export default function LamarLowonganMahasiswaScreen({
                   Lamaran Berhasil Terkirim!
                 </Text>
                 <Text style={styles.successDesc}>
-                  Berkas Anda telah diterima oleh sistem rekrutmen PT Telkom
-                  Indonesia Witel Lampung dan saat ini sedang menunggu antrean
-                  review HRD.
+                  Berkas Anda telah diterima oleh sistem dan lamaran saat ini menunggu proses review {String(job.company || 'perusahaan')}.
                 </Text>
               </View>
             </View>
@@ -148,7 +209,7 @@ export default function LamarLowonganMahasiswaScreen({
                     Berkas yang Diserahkan
                   </Text>
                 </View>
-                <Text style={styles.fourItemsText}>4 Item Terlampir</Text>
+                <Text style={styles.fourItemsText}>{cvFile ? '1 Berkas Terlampir' : '0 Berkas Terlampir'}</Text>
               </View>
 
               {/* Item 1: CV */}
@@ -162,10 +223,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    CV_Muhammad_Rayhan_2025.
+                    {cvFile?.name || 'Belum ada CV dipilih'}
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    2.4 MB • Terverifikasi Akademik{'\n'}Kampus
+                    {cvFile?.size ? `${(Number(cvFile.size) / 1024 / 1024).toFixed(1)} MB` : 'Ukuran tidak tersedia'} • CV Lamaran
                   </Text>
                 </View>
                 <View style={styles.roundActionCircle}>
@@ -203,11 +264,12 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
               </View>
 
-              {/* Item 3: rayhanpratama.dev & GitHub */}
+              {/* Item 3: Portofolio & GitHub */}
               <TouchableOpacity
                 style={[styles.docItemBox, { marginBottom: 0 }]}
                 activeOpacity={0.8}
-                onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
+                onPress={() => { const url = profile.portfolio_url || profile.website_url; if (url) Linking.openURL(String(url)); else Alert.alert('Belum Ada Portofolio', 'Lengkapi tautan portofolio pada profil mahasiswa.'); }}
+              >
                 <View style={styles.docIconBox}>
                   <Image
                     source={require('../assets/Mahasiswa/laptop.png')}
@@ -217,10 +279,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    rayhanpratama.dev & GitHub
+                    Portofolio Mahasiswa
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    Tautan web live & 18 repositori publik
+                    {profile.major || 'Program studi belum diisi'}
                   </Text>
                 </View>
                 <View style={styles.roundActionCircle}>
@@ -330,7 +392,7 @@ export default function LamarLowonganMahasiswaScreen({
               <View style={styles.studentInnerCard}>
                 <View style={styles.avatarWrapper}>
                   <Image
-                    source={require('../assets/kandidat/profile-rayhan.png')}
+                    source={profile.profile_photo ? { uri: String(profile.profile_photo) } : require('../assets/Mahasiswa/user-badge.png')}
                     style={styles.avatarImage}
                     resizeMode="cover"
                   />
@@ -344,13 +406,9 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
 
                 <View style={styles.studentInfo}>
-                  <Text style={styles.studentName}>
-                    Muhammad Rayhan Pratama
-                  </Text>
-                  <Text style={styles.studentNim}>NIM: 21753088</Text>
-                  <Text style={styles.studentMajor}>
-                    D4 Rekayasa Perangkat Lunak (TRPL)
-                  </Text>
+                  <Text style={styles.studentName}>{String(profile.name || 'Nama belum diisi')}</Text>
+                  <Text style={styles.studentNim}>NIM: {String(profile.student_number || '-')}</Text>
+                  <Text style={styles.studentMajor}>{String(profile.major || profile.title || 'Program studi belum diisi')}</Text>
                 </View>
               </View>
 
@@ -358,19 +416,19 @@ export default function LamarLowonganMahasiswaScreen({
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Email Kampus</Text>
                   <Text style={styles.detailValue} numberOfLines={1}>
-                    yhan.pratama@mhs.polinela.ac.id
+                    {String(profile.email || 'Email belum diisi')}
                   </Text>
                 </View>
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>WhatsApp</Text>
-                  <Text style={styles.detailValue}>+62 812-7890-4321</Text>
+                  <Text style={styles.detailValue}>{String(profile.phone || profile.whatsapp || '-')}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Domisili</Text>
                   <Text style={styles.detailValue}>
-                    Bandar Lampung, Lampung
+                    {String(profile.address || '-')}
                   </Text>
                 </View>
               </View>
@@ -402,10 +460,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    CV_Muhammad_Rayhan_2025.
+                    {cvFile?.name || 'Belum ada CV dipilih'}
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    2.4 MB • Terverifikasi Akademik{'\n'}Kampus
+                    {cvFile?.size ? `${(Number(cvFile.size) / 1024 / 1024).toFixed(1)} MB` : 'Ukuran tidak tersedia'} • CV Lamaran
                   </Text>
                 </View>
                 <Image
@@ -418,7 +476,8 @@ export default function LamarLowonganMahasiswaScreen({
               <TouchableOpacity
                 style={styles.docItemBox}
                 activeOpacity={0.8}
-                onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
+                onPress={() => { const url = profile.portfolio_url || profile.website_url; if (url) Linking.openURL(String(url)); else Alert.alert('Belum Ada Portofolio', 'Lengkapi tautan portofolio pada profil mahasiswa.'); }}
+              >
                 <View style={styles.docIconBox}>
                   <Image
                     source={require('../assets/Mahasiswa/globe.png')}
@@ -428,10 +487,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    rayhanpratama.dev
+                    Portofolio Mahasiswa
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    Web Portfolio Interaktif (Next.js 14)
+                    {String(profile.portfolio_url || profile.website_url || 'Belum ada tautan portofolio')}
                   </Text>
                 </View>
                 <Image
@@ -444,9 +503,8 @@ export default function LamarLowonganMahasiswaScreen({
               <TouchableOpacity
                 style={styles.docItemBox}
                 activeOpacity={0.8}
-                onPress={() =>
-                  Linking.openURL('https://github.com/rayhan-pratama')
-                }>
+                onPress={() => { const url = profile.github_url || profile.github; if (url) Linking.openURL(String(url)); else Alert.alert('Belum Ada GitHub', 'Lengkapi tautan GitHub pada profil mahasiswa.'); }}
+              >
                 <View style={styles.docIconBox}>
                   <Image
                     source={require('../assets/Mahasiswa/laptop.png')}
@@ -456,10 +514,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docMeta}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    github.com/rayhan-pratama
+                    Profil GitHub Mahasiswa
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    18 Repositori Publik • Kontributor Aktif
+                    {String(profile.github_url || profile.github || 'Belum ada tautan GitHub')}
                   </Text>
                 </View>
                 <Image
@@ -472,19 +530,26 @@ export default function LamarLowonganMahasiswaScreen({
               <TouchableOpacity
                 style={styles.addDocButton}
                 activeOpacity={0.8}
-                onPress={() =>
-                  Alert.alert(
-                    'Tambah Dokumen',
-                    'Pilih file PDF/dokumen pendukung.',
-                  )
-                }>
+                onPress={pickCv}>
                 <Image
                   source={require('../assets/Mahasiswa/plus-circle.png')}
                   style={styles.addDocAssetIcon}
                   resizeMode="contain"
                 />
-                <Text style={styles.addDocText}>Tambah Dokumen Tambahan</Text>
+                <Text style={styles.addDocText}>{cvFile?.name || 'Pilih CV (PDF/DOC/DOCX, maks. 10 MB)'}</Text>
               </TouchableOpacity>
+            </View>
+
+            <View style={styles.cardSection}>
+              <Text style={styles.sectionHeaderTitle}>Surat Lamaran / Motivasi</Text>
+              <TextInput
+                value={coverLetter}
+                onChangeText={setCoverLetter}
+                placeholder="Tuliskan motivasi dan ringkasan pengalaman Anda..."
+                placeholderTextColor="#94A3B8"
+                multiline
+                style={{ minHeight: 110, marginTop: 10, borderWidth: 1, borderColor: '#DDE8F0', borderRadius: 10, padding: 12, backgroundColor: '#FFFFFF', textAlignVertical: 'top', color: '#1E293B' }}
+              />
             </View>
 
             {/* SECTION: ULASAN & TESTIMONI KLIEN */}
@@ -506,7 +571,7 @@ export default function LamarLowonganMahasiswaScreen({
                     style={styles.starPillAssetIcon}
                     resizeMode="contain"
                   />
-                  <Text style={styles.starScorePillText}>5.0</Text>
+                  <Text style={styles.starScorePillText}>{averageRating ? averageRating.toFixed(1) : '0.0'}</Text>
                 </View>
               </View>
 
@@ -531,7 +596,7 @@ export default function LamarLowonganMahasiswaScreen({
 
                 <View style={styles.ratingSummaryBox}>
                   <View style={styles.ratingLeftCol}>
-                    <Text style={styles.bigScoreText}>4.9</Text>
+                    <Text style={styles.bigScoreText}>{averageRating ? averageRating.toFixed(1) : '0.0'}</Text>
                     <View style={styles.fiveStarsRow}>
                       {[1, 2, 3, 4, 5].map(idx => (
                         <Image
@@ -542,7 +607,7 @@ export default function LamarLowonganMahasiswaScreen({
                         />
                       ))}
                     </View>
-                    <Text style={styles.totalReviewsText}>28 Ulasan</Text>
+                    <Text style={styles.totalReviewsText}>{reviews.length} Ulasan</Text>
                   </View>
 
                   <View style={styles.ratingDivider} />
@@ -550,7 +615,7 @@ export default function LamarLowonganMahasiswaScreen({
                   <View style={styles.ratingRightCol}>
                     <View style={styles.metricRow}>
                       <Text style={styles.metricLabel}>Kualitas Desain</Text>
-                      <Text style={styles.metricValue}>5.0</Text>
+                      <Text style={styles.metricValue}>{averageRating ? averageRating.toFixed(1) : '0.0'}</Text>
                     </View>
                     <View style={styles.progressBarTrack}>
                       <View style={styles.progressBarFill} />
@@ -558,90 +623,14 @@ export default function LamarLowonganMahasiswaScreen({
                   </View>
                 </View>
 
-                <View style={styles.testimonialCard}>
-                  <View style={styles.singleStarRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/star.png')}
-                      style={styles.singleStarAssetIcon}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.singleStarScore}>5.0</Text>
+                {reviews.length > 0 ? (
+                  <View style={styles.testimonialCard}>
+                    <Text style={styles.testimonialQuote}>{String(reviews[0].comment || 'Tidak ada komentar ulasan.')}</Text>
+                    <Text style={styles.testimonialDate}>{Number(reviews[0].rating || 0).toFixed(1)} dari 5 • {String(reviews[0].client_name || reviews[0].reviewer_name || 'Klien')}</Text>
                   </View>
-
-                  <View style={styles.clientHeaderRow}>
-                    <View style={styles.clientAvatarCircle}>
-                      <Text style={styles.clientAvatarText}>KL</Text>
-                    </View>
-                    <View style={styles.clientMeta}>
-                      <Text style={styles.clientName}>
-                        Koperasi Kopi Lambar
-                      </Text>
-                      <Text style={styles.clientProject}>
-                        Klien UMKM • Proyek Mobile Dashboard
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.testimonialQuote}>
-                    "Karya mas Rian sangat rapi. Struktur Auto-Layout{'\n'}di
-                    Figma sangat memudahkan tim developer kami di{'\n'}Bandar
-                    Lampung. Komunikasi santun dan selalu{'\n'}tepat waktu
-                    sesuai deadline."
-                  </Text>
-
-                  <View style={styles.testimonialDateRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/calendar.png')}
-                      style={styles.testimonialCalendarAsset}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.testimonialDate}>
-                      12 hari yang lalu
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.testimonialCard, { marginBottom: 0 }]}>
-                  <View style={styles.singleStarRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/star.png')}
-                      style={styles.singleStarAssetIcon}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.singleStarScore}>4.9</Text>
-                  </View>
-
-                  <View style={styles.clientHeaderRow}>
-                    <View style={styles.clientAvatarCircle}>
-                      <Text style={styles.clientAvatarText}>KD</Text>
-                    </View>
-                    <View style={styles.clientMeta}>
-                      <Text style={styles.clientName}>
-                        PT Kreasi Digital Sumatra
-                      </Text>
-                      <Text style={styles.clientProject}>
-                        Industri Kreatif • UI Redesign
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.testimonialQuote}>
-                    "Mahasiswa vokasi Polinela terbukti punya skill set{'\n'}
-                    standar industri. Riset layout ringkas dan hasil{'\n'}
-                    handoff komponen token CSS sangat memuaskan."
-                  </Text>
-
-                  <View style={styles.testimonialDateRow}>
-                    <Image
-                      source={require('../assets/Mahasiswa/calendar.png')}
-                      style={styles.testimonialCalendarAsset}
-                      resizeMode="contain"
-                    />
-                    <Text style={styles.testimonialDate}>
-                      3 minggu yang lalu
-                    </Text>
-                  </View>
-                </View>
+                ) : (
+                  <View style={styles.testimonialCard}><Text style={styles.testimonialQuote}>Belum ada ulasan klien untuk mahasiswa ini.</Text></View>
+                )}
               </View>
             </View>
           </ScrollView>

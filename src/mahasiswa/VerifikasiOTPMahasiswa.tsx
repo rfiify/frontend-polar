@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
 import { authService } from '../services/authService';
 
 type Props = {
@@ -40,7 +41,7 @@ export default function VerifikasiOTPMahasiswa({
         { text: 'Masuk Sekarang', onPress: () => navigation.navigate('LoginMahasiswa', { email }) },
       ]);
     } catch (error: any) {
-      Alert.alert('Verifikasi gagal', error?.message || 'Tidak dapat terhubung ke backend.');
+      Alert.alert('Verifikasi gagal', error?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.');
     } finally {
       setLoading(false);
     }

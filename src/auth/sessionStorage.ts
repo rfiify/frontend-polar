@@ -28,7 +28,16 @@ export const getAuthSession = async (): Promise<AuthSession | null> => {
 
     try {
         const session = JSON.parse(credentials.password) as AuthSession;
-        if (!session.accessToken || !session.refreshToken || !session.user) return null;
+        if (
+            !session.accessToken ||
+            !session.refreshToken ||
+            !session.user ||
+            session.accessToken === 'demo-access-token' ||
+            session.refreshToken === 'demo-refresh-token'
+        ) {
+            await clearAuthSession();
+            return null;
+        }
         return session;
     } catch {
         await clearAuthSession();

@@ -206,7 +206,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
                 <Text style={styles.reviewBadgeIcon}>!</Text>
 
                 <Text style={styles.reviewBadgeText}>
-                  4 Butuh Review
+                  {applicantCount} Pelamar
                 </Text>
               </View>
             </View>
@@ -243,7 +243,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
               </View>
 
               <Text style={styles.lastRegistered}>
-                Terakhir mendaftar 42m lalu
+                {applicantCount > 0 ? `${applicantCount} pendaftar tercatat` : 'Belum ada pendaftar'}
               </Text>
             </View>
 
@@ -399,7 +399,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={styles.manageApplicantButton}
-                onPress={() => navigation.navigate('ReviewPelamar')}>
+                onPress={() => navigation.navigate('ReviewPelamar', { jobId, jobTitle: job?.title })}>
                 <Image
                   source={iconProfile}
                   style={styles.manageApplicantIcon}
@@ -407,7 +407,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
                 />
 
                 <Text style={styles.manageApplicantText}>
-                  Kelola 14 Pelamar
+                  Kelola {applicantCount} Pelamar
                 </Text>
               </TouchableOpacity>
             </View>

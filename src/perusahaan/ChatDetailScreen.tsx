@@ -93,10 +93,10 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
           const listRes = await chatApi.conversations();
           const matched = (listRes?.data || []).find(
             (c: any) =>
-              String(c.partner_name || '').toLowerCase() === partnerName.toLowerCase(),
+              String(c.other_name || c.partner_name || '').toLowerCase() === partnerName.toLowerCase(),
           );
-          if (active && matched?.id) {
-            setConversationId(String(matched.id));
+          if (active && (matched?.conversation_id || matched?.id)) {
+            setConversationId(String(matched.conversation_id || matched.id));
           }
         }
       } catch { }

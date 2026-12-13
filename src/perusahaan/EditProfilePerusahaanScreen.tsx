@@ -63,23 +63,25 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
   const [address, setAddress] = useState('');
   const [picName, setPicName] = useState('');
   const [picPhone, setPicPhone] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-    profileApi
-      .getProfile()
-      .then(res => {
-        if (!mounted) return;
-        const data: any = res?.data || {};
-        setCompanyName(data.company_name || '');
-        setWebsite(data.website || '');
-        setPhone(data.phone || '');
-        setAddress(data.address || '');
-        setPicName(data.pic_name || '');
-        setPicPhone(data.pic_phone || '');
-      })
-      .catch(() => null);
+    Promise.all([
+      profileApi.getProfile().catch(() => null),
+      profileApi.getAccount().catch(() => null),
+    ]).then(([profRes, accRes]: any) => {
+      if (!mounted) return;
+      const data: any = profRes?.data || {};
+      setCompanyName(data.company_name || '');
+      setWebsite(data.website || '');
+      setPhone(data.phone || '');
+      setAddress(data.address || '');
+      setPicName(data.pic_name || '');
+      setPicPhone(data.pic_phone || '');
+      if (accRes?.data?.email) setAccountEmail(String(accRes.data.email));
+    });
     return () => {
       mounted = false;
     };
@@ -321,7 +323,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="Solusi IT & Software House Nusantara"
+                placeholder="Tagline atau bidang usaha utama"
                 placeholderTextColor="#69767E"
               />
 
@@ -462,9 +464,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
                 style={styles.descriptionInput}
                 multiline
                 textAlignVertical="top"
-                defaultValue={
-                  'PT Nusantara Digital Raya adalah software development company berbasis di Bandar Lampung & Jakarta. Kami berfokus pada pembangunan solusi cloud enterprise, IoT pertanian, dan aplikasi mobile. Berkolaborasi secara aktif bersama Politeknik Negeri Lampung.'
-                }
+                placeholder="Ceritakan profil singkat perusahaan Anda..."
                 placeholderTextColor="#69767E"
               />
 
@@ -509,7 +509,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="contact@nusantaradigital.id"
+                value={accountEmail}
+                editable={false}
+                placeholder="Email akun perusahaan"
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
@@ -580,7 +582,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="https://linkedin.com/company/nusantaradigi"
+                placeholder="https://linkedin.com/company/..."
                 autoCapitalize="none"
               />
 
@@ -642,7 +644,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
                   <TextInput
                     style={styles.smallInputText}
-                    defaultValue="Bandar Lampung"
+                    placeholder="Kota"
                   />
 
                 </View>
@@ -659,7 +661,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
                   <TextInput
                     style={styles.smallInputText}
-                    defaultValue="Lampung"
+                    placeholder="Provinsi"
                   />
 
                 </View>
@@ -684,7 +686,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="Co-working Tech Hub Lt. 4, Kuningan Barat,"
+                placeholder="Alamat hub/cabang (opsional)"
               />
 
             </View>
@@ -790,7 +792,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="Lead Talent Acquisition & Hubungan Industri"
+                placeholder="Jabatan / Departemen PIC"
               />
 
             </View>
@@ -811,7 +813,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="amanda.p@nusantaradigital.id"
+                placeholder="email.pic@perusahaan.id"
                 keyboardType="email-address"
                 autoCapitalize="none"
               />

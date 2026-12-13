@@ -36,7 +36,7 @@ const portfolioEcommerce = require('../assets/perusahaan/portfolioEcommerce.png'
 const VerifikasiPelamarScreen = ({navigation, route}: any) => {
   const applicationId = route?.params?.applicationId;
   const [applicantName, setApplicantName] = useState(
-    route?.params?.applicantName || 'Bagus Pratama',
+    route?.params?.applicantName || 'Pelamar POLAR',
   );
   const [nim, setNim] = useState(route?.params?.nim || '221051012');
   const [major, setMajor] = useState(

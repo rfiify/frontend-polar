@@ -205,6 +205,7 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
 
       navigation.navigate('PenawaranBerhasilTalenta', {
         kandidat,
+        talent,
       });
     } catch (err: any) {
       Alert.alert('Gagal Mengirim Penawaran', err?.message || 'Tidak dapat mengirim penawaran lowongan.');

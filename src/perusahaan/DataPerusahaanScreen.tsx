@@ -253,7 +253,7 @@ const DataPerusahaanScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.nibValue}>
-                  9120003418291
+                  {company?.nib || 'Sesuai dokumen NIB terunggah'}
                 </Text>
 
               </View>
@@ -297,11 +297,11 @@ const DataPerusahaanScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.npwpValue}>
-                  02.839.112.4-324.000
+                  {company?.npwp || 'Sesuai berkas legalitas'}
                 </Text>
 
                 <Text style={styles.kppText}>
-                  KPP Pratama Bandar Lampung
+                  {company?.phone ? `Telp: ${company.phone}` : 'Terdaftar di POLAR'}
                 </Text>
 
               </View>

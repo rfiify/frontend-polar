@@ -383,7 +383,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
             <View style={styles.dataValueRow}>
 
               <Text style={styles.dataValue}>
-                9120003418291
+                {verificationStatus === 'APPROVED' ? 'Terverifikasi' : 'Sesuai dokumen NIB'}
               </Text>
 
               <Image
@@ -406,7 +406,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
             </Text>
 
             <Text style={styles.dataValue}>
-              02.839.112.4-324.000
+              {verificationStatus === 'APPROVED' ? 'Legalitas Tervalidasi' : 'Menunggu Validasi Berkas'}
             </Text>
 
           </View>

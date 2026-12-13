@@ -26,7 +26,7 @@ const fotoBagus = require('../assets/kandidat/bagusPratama.png');
 const VerifikasiAkademikScreen = ({navigation, route}: any) => {
   const applicationId = route?.params?.applicationId;
   const [applicantName, setApplicantName] = useState(
-    route?.params?.applicantName || 'Bagus Pratama',
+    route?.params?.applicantName || 'Pelamar POLAR',
   );
   const [nim, setNim] = useState(route?.params?.nim || '21753042');
   const [major, setMajor] = useState(route?.params?.major || 'D4 RPL Smt 7');

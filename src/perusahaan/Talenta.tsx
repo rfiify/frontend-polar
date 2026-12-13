@@ -32,63 +32,6 @@ const iconOffer = require('../assets/perusahaan/iconOffer.png');
 
 // Foto kandidat
 const avaBagusPratama = require('../assets/kandidat/avaBagusPratama.png');
-const avaSitiRahmawati = require('../assets/kandidat/avaSitiRahmawati.png');
-const avaDaniGragas = require('../assets/kandidat/avaDaniGragas.png');
-
-// =====================================================
-// DATA KANDIDAT
-// =====================================================
-
-const kandidatData = [
-  {
-    id: '1',
-    nama: 'Bagus Pratama',
-    foto: avaBagusPratama,
-    jurusan: 'D4 Rekayasa Perangkat Lunak',
-    semester: 'Smt 7',
-    badge: 'Top Talenta (IPK 3.82)',
-    status: 'Siap Magang / Freelance',
-    ipk: '3.82',
-    skills: ['React.js', 'Tailwind CSS', 'TypeScript', 'Figma'],
-    portfolio:
-      'Aplikasi Rekam Medis RS Polinela (Juara 1 KMI PN V)',
-    rating: '4.9',
-    proyek: '12 Proyek',
-    lokasi: 'Bandar Lampung',
-  },
-  {
-    id: '2',
-    nama: 'Siti Rahmawati',
-    foto: avaSitiRahmawati,
-    jurusan: 'D3 Manajemen Informatika',
-    semester: 'Smt 6',
-    badge: 'UI/UX Designer & Frontend',
-    status: 'IPK 3.78',
-    ipk: '3.78',
-    skills: ['Figma', 'User Research', 'Vue.js', 'Design System'],
-    portfolio: 'Redesain Portal Akademik Polinela',
-    portfolioExtra: '14 Screens',
-    rating: '5.0',
-    proyek: '8 Klien',
-    lokasi: 'Siap Remote / Hybrid',
-  },
-  {
-    id: '3',
-    nama: 'DANI GRAGAS',
-    foto: avaDaniGragas,
-    jurusan: 'D3 Manajemen Informatika',
-    semester: 'Smt 6',
-    badge: 'UI/UX Designer & Frontend',
-    status: 'IPK 3.78',
-    ipk: '3.78',
-    skills: ['Figma', 'User Research', 'Vue.js', 'Design System'],
-    portfolio: 'Redesain Portal Akademik Polinela',
-    portfolioExtra: '14 Screens',
-    rating: '5.0',
-    proyek: '8 Klien',
-    lokasi: 'Siap Remote / Hybrid',
-  },
-];
 
 // =====================================================
 // COMPONENT CHIP

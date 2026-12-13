@@ -22,65 +22,6 @@ const iconSearch = require('../assets/perusahaan/iconSearch.png');
 const iconFilter = require('../assets/perusahaan/iconFilter.png');
 
 const avatarBagus = require('../assets/kandidat/avaBagusPratama.png');
-const avatarSiti = require('../assets/kandidat/avaSitiRahmawati.png');
-const avatarAhmad = require('../assets/kandidat/avaAhmadFauzan.png');
-const avatarPutri = require('../assets/kandidat/avaPutriWulandari.png');
-
-
-/* ============================================================
-   DATA CHAT
-============================================================ */
-
-const initialConversations = [
-  {
-    name: 'Bagus Pratama',
-    avatar: avatarBagus,
-    time: '10:24 WIB',
-    education: 'D4 TRPL Sem 7',
-    tag: 'Siap Magang',
-    position: 'Re: Frontend Web Developer (React.js)',
-    message: 'Selamat siang Bapak/Ibu HRD, terima...',
-    unread: 1,
-    online: true,
-    verified: true,
-  },
-  {
-    name: 'Siti Rahmawati',
-    avatar: avatarSiti,
-    time: 'Kemarin',
-    education: 'D3 Manajemen Informatika Sm 6',
-    tag: '',
-    position: 'Posisi: UI/UX Designer & Frontend',
-    message: 'Halo tim POLAR, portofolio revisi...',
-    unread: 2,
-    online: true,
-    verified: true,
-  },
-  {
-    name: 'Ahmad Fauzan',
-    avatar: avatarAhmad,
-    time: '18 Nov',
-    education: 'D4 Rekayasa Komputer Sm 8',
-    tag: 'MBKM 20 SKS',
-    position: 'Posisi: IoT & Embedded System Engineer',
-    message: 'Baik Pak, berkas konversi MBKM 20 SKS...',
-    unread: 0,
-    online: false,
-    verified: false,
-  },
-  {
-    name: 'Putri Wulandari',
-    avatar: avatarPutri,
-    time: '15 Nov',
-    education: 'D3 Sistem Informasi',
-    tag: '',
-    position: 'Posisi: Quality Assurance Tester',
-    message: 'Terima kasih atas konfirmasi penawarannya!',
-    unread: 0,
-    online: false,
-    verified: false,
-  },
-];
 
 
 /* ============================================================

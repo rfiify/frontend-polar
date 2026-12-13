@@ -31,11 +31,12 @@ type Props = {
 
 const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
   const kandidat = route?.params?.kandidat;
+  const talent = route?.params?.talent;
 
   const namaKandidat =
     typeof kandidat === 'string'
       ? kandidat
-      : kandidat?.nama || 'Bagus Pratama';
+      : kandidat?.nama || talent?.nama || 'Kandidat POLAR';
 
   // ==========================================================
   // KEMBALI KE TALENTA
@@ -183,15 +184,15 @@ const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
             </View>
 
             <Text style={styles.candidateMajor}>
-              D4 Rekayasa Perangkat Lunak (TRPL) Smt 7
+              {talent?.jurusan || 'Mahasiswa POLAR'}
             </Text>
 
             <Text style={styles.candidateAcademic}>
               <Text style={styles.ipkText}>
-                IPK 3.82
+                {talent?.rating ? `Rating ${talent.rating}` : 'Terverifikasi'}
               </Text>
               {' • '}
-              Terverifikasi Akademik Polinela
+              {talent?.status || 'Mitra Talenta POLAR'}
             </Text>
           </View>
         </View>

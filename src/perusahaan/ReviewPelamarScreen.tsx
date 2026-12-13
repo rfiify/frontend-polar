@@ -22,40 +22,6 @@ const iconChat = require('../assets/perusahaan/iconChat.png');
 const iconVerified = require('../assets/perusahaan/iconVerified.png');
 
 const fotoBagus = require('../assets/kandidat/bagusPratama.png');
-const fotoSiti = require('../assets/kandidat/sitiRahmawati.png');
-const fotoDimas = require('../assets/kandidat/dimasAryaSaputra.png');
-const fotoNanda = require('../assets/kandidat/nandaPutriLestari.png');
-
-/* ============================================================
-  DATA KANDIDAT
-============================================================ */
-
-const candidates = [
-  {
-    name: 'Bagus Pratama',
-    major: 'D4 Rekayasa Perangkat Lunak',
-    semester: 'Semester 7',
-    photo: fotoBagus,
-  },
-  {
-    name: 'Siti Rahmawati',
-    major: 'D3 Manajemen Informatika',
-    semester: 'Semester 5',
-    photo: fotoSiti,
-  },
-  {
-    name: 'Dimas Arya Saputra',
-    major: 'D4 TRPL Polinela',
-    semester: 'Semester 7',
-    photo: fotoDimas,
-  },
-  {
-    name: 'Nanda Putri Lestari',
-    major: 'D3 Sistem Informasi Akuntansi',
-    semester: 'Semester 7',
-    photo: fotoNanda,
-  },
-];
 
 /* ============================================================
   COMPONENT

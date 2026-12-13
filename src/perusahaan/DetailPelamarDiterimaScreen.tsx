@@ -507,15 +507,15 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
                 <View style={styles.cvMainInfo}>
 
                   <Text style={styles.cvName}>
-                    BAGUS PRATAMA
+                    {(detail?.student_name || detail?.name || 'Pelamar Diterima').toUpperCase()}
                   </Text>
 
                   <Text style={styles.cvJob}>
-                    Junior Frontend Web Developer • D4
+                    {detail?.job_title || 'Kandidat Diterima'}
                   </Text>
 
                   <Text style={styles.cvJob}>
-                    TRPL Polinela
+                    {detail?.student_major || detail?.study_program || 'Politeknik Negeri Lampung'}
                   </Text>
 
                   <View style={styles.locationGithubRow}>
@@ -820,7 +820,7 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
                 </View>
 
                 <Text style={styles.documentDescription}>
-                  IPK Kumulatif 3.82 • 114 SKS Lulus
+                  {detail?.student_gpa ? `IPK Kumulatif ${detail.student_gpa}` : 'Tervalidasi Sistem POLAR'}
                 </Text>
 
               </View>

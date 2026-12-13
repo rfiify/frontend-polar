@@ -502,12 +502,11 @@ const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
             </View>
 
             <Text style={styles.projectTitle}>
-              E-Commerce Produk Tefa Kopi Krakatau Polinela
+              {gigDetail?.title || kandidatParam?.portfolio || 'Katalog Jasa / Portofolio'}
             </Text>
 
             <Text style={styles.projectDescription}>
-              Platform katalog & transaksi daring produk olahan biji kopi
-              mahasiswa perkebunan Polinela terintegrasi Mitrans.
+              {gigDetail?.description || 'Portofolio dan layanan jasa terverifikasi di platform POLAR.'}
             </Text>
 
             <View style={styles.techRow}>

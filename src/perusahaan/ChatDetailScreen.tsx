@@ -1,6 +1,7 @@
 import { pick, types } from '@react-native-documents/picker';
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +16,7 @@ import {
 } from 'react-native';
 import { chatApi } from '../services/chat.api';
 import { profileApi } from '../services/profile.api';
+import { formatTimeWib } from '../utils/time';
 
 /* =========================================================
   ASSETS CHAT DETAIL
@@ -54,8 +56,18 @@ const iconSchedule =
 
 
 const ChatDetailScreen = ({ navigation, route }: any) => {
-  const conversationId = route?.params?.conversationId ? String(route.params.conversationId) : null;
-  const partnerName = route?.params?.title || route?.params?.name || 'Kandidat POLAR';
+  const initialConvId = route?.params?.conversationId ? String(route.params.conversationId) : null;
+  const recipientId =
+    route?.params?.recipientId ||
+    route?.params?.kandidat?.studentUserId ||
+    route?.params?.kandidat?.user_id ||
+    null;
+  const [conversationId, setConversationId] = useState<string | null>(initialConvId);
+  const partnerName =
+    route?.params?.title ||
+    route?.params?.name ||
+    route?.params?.kandidat?.nama ||
+    'Kandidat POLAR';
   const partnerSubtitle = route?.params?.subtitle || 'Percakapan POLAR';
   const [messages, setMessages] = useState<any[]>([]);
   const [draft, setDraft] = useState('');
@@ -64,6 +76,34 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
   useEffect(() => {
     profileApi.getAccount().then(result => setCurrentUserId(Number((result.data as any)?.id || 0) || null)).catch(() => null);
   }, []);
+
+  useEffect(() => {
+    if (conversationId) return;
+    let active = true;
+    const ensureConversation = async () => {
+      try {
+        if (recipientId) {
+          const res = await chatApi.createConversation(recipientId);
+          if (active && res?.conversation_id) {
+            setConversationId(String(res.conversation_id));
+            return;
+          }
+        }
+        if (partnerName && partnerName !== 'Kandidat POLAR') {
+          const listRes = await chatApi.conversations();
+          const matched = (listRes?.data || []).find(
+            (c: any) =>
+              String(c.partner_name || '').toLowerCase() === partnerName.toLowerCase(),
+          );
+          if (active && matched?.id) {
+            setConversationId(String(matched.id));
+          }
+        }
+      } catch { }
+    };
+    ensureConversation();
+    return () => { active = false; };
+  }, [conversationId, recipientId, partnerName]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -81,9 +121,25 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
   }, [conversationId]);
 
   const sendMessage = async (attachment?: any) => {
-    if (!conversationId) return;
     const text = draft.trim();
     if (!text && !attachment) return;
+
+    let activeConvId = conversationId;
+    if (!activeConvId && recipientId) {
+      try {
+        const res = await chatApi.createConversation(recipientId);
+        if (res?.conversation_id) {
+          activeConvId = String(res.conversation_id);
+          setConversationId(activeConvId);
+        }
+      } catch { }
+    }
+
+    if (!activeConvId) {
+      Alert.alert('Percakapan Belum Terhubung', 'Silakan buka chat melalui daftar Chat atau pilih kandidat yang memiliki akun aktif.');
+      return;
+    }
+
     try {
       let body: any = { message: text };
       if (attachment) {
@@ -92,10 +148,12 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
         form.append('attachment', { uri: attachment.uri, name: attachment.name || 'lampiran', type: attachment.type || 'application/octet-stream' } as any);
         body = form;
       }
-      const result = await chatApi.send(conversationId, body);
+      const result = await chatApi.send(activeConvId, body);
       setMessages(prev => prev.some(item => item.id === result.data.id) ? prev : [...prev, result.data]);
       setDraft('');
-    } catch { }
+    } catch (err: any) {
+      Alert.alert('Gagal Mengirim', err?.message || 'Pesan tidak dapat dikirim.');
+    }
   };
 
   const pickAttachment = async () => {
@@ -308,7 +366,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
                   ? Number(msg.sender_id) === currentUserId
                   : Boolean(msg.is_mine);
               const timeStr = msg.created_at
-                ? String(msg.created_at).slice(11, 16)
+                ? formatTimeWib(msg.created_at)
                 : '';
 
               if (isMine) {

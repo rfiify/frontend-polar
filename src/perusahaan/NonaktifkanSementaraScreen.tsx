@@ -12,6 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { jobsApi } from '../services/jobs.api';
+import { formatTimeWib, useLiveClock } from '../utils/time';
 
 /* ============================================================
   ASSETS
@@ -30,6 +31,7 @@ const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
   const jobId = route?.params?.jobId;
   const [emailNotification, setEmailNotification] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
+  const now = useLiveClock(1000);
 
   const jobTitle =
     route?.params?.jobTitle || 'Lowongan Kerja';
@@ -170,7 +172,7 @@ const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
 
               <View style={styles.timeBadge}>
                 <Text style={styles.timeText}>
-                  Hari ini, 15:30 WIB
+                  Hari ini, {formatTimeWib(now, true)}
                 </Text>
               </View>
             </View>

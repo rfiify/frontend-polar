@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { api } from '../services/apiClient';
+import { formatTimeAgo, useLiveClock } from '../utils/time';
 
 import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
@@ -44,6 +45,7 @@ const DashboardPerusahaan = ({ navigation }: any) => {
 
   // Notifikasi dari backend
   const [notifications, setNotifications] = useState<any[]>([]);
+  const nowTick = useLiveClock(30000);
 
   // ============================================================
   // HELPER ICON NOTIFIKASI
@@ -581,8 +583,9 @@ const DashboardPerusahaan = ({ navigation }: any) => {
                 'Ada notifikasi baru.';
 
               const notificationTime =
-                getTimeAgo(
+                formatTimeAgo(
                   notification?.created_at,
+                  nowTick.getTime(),
                 );
 
               const notificationIcon =

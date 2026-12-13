@@ -13,6 +13,7 @@ import {
 
 import PerusahaanNavbar from './PerusahaanNavbar';
 import { notificationsApi } from '../services/notifications.api';
+import { formatTimeAgo, useLiveClock } from '../utils/time';
 
 /* ============================================================
    ASSETS NOTIFIKASI PERUSAHAAN
@@ -39,6 +40,7 @@ const iconMore = require('../assets/perusahaan/iconMore.png');
 const NotifikasiPerusahaanScreen = ({navigation}: any) => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const nowTick = useLiveClock(30000);
 
   useEffect(() => {
     let mounted = true;
@@ -320,7 +322,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
                   </View>
 
                   <Text style={styles.timeText}>
-                    {notif.created_at ? String(notif.created_at).slice(0, 16).replace('T', ' ') : ''}
+                    {formatTimeAgo(notif.created_at, nowTick.getTime())}
                   </Text>
 
                   <Text style={styles.notificationTitle}>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { chatApi } from '../services/chat.api';
 import {
   View,
   Text,
@@ -32,6 +33,7 @@ type Props = {
 const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
   const kandidat = route?.params?.kandidat;
   const talent = route?.params?.talent;
+  const [openingChat, setOpeningChat] = useState(false);
 
   const namaKandidat =
     typeof kandidat === 'string'
@@ -50,13 +52,38 @@ const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
   // BUKA CHAT KANDIDAT
   // ==========================================================
 
-  const handleOpenChat = () => {
+  const handleOpenChat = async () => {
+    if (openingChat) return;
+    let convId = route?.params?.conversationId;
+    const recipientId =
+      route?.params?.recipientId ||
+      talent?.studentUserId ||
+      talent?.user_id ||
+      (typeof kandidat === 'object' ? kandidat?.studentUserId || kandidat?.user_id : undefined);
+
+    if (!convId && recipientId) {
+      try {
+        setOpeningChat(true);
+        const res = await chatApi.createConversation(recipientId);
+        convId = res?.conversation_id;
+      } catch {
+        // Fallback: ChatDetail will try to resolve
+      } finally {
+        setOpeningChat(false);
+      }
+    }
+
     navigation.navigate('ChatDetail', {
+      conversationId: convId,
+      recipientId,
+      title: namaKandidat,
+      subtitle: talent?.jurusan || 'Talenta POLAR',
       kandidat:
         typeof kandidat === 'object'
           ? kandidat
           : {
               nama: namaKandidat,
+              studentUserId: recipientId,
             },
     });
   };

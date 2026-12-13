@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { formatTimeWib, useLiveClock } from '../utils/time';
 
 /* ============================================================
   ASSETS
@@ -32,6 +33,7 @@ const logoPolarVerified = require('../assets/perusahaan/statusLowongan/logoPolar
 
 const HapusLowonganBerhasilScreen = ({navigation, route}: any) => {
   const jobTitle = route?.params?.jobTitle || 'Lowongan Kerja';
+  const now = useLiveClock(1000);
   const handleClose = () => {
     navigation.goBack();
   };
@@ -199,7 +201,7 @@ const HapusLowonganBerhasilScreen = ({navigation, route}: any) => {
               </Text>
 
               <Text style={styles.auditValueNormal}>
-                Hari ini, 15:45 WIB
+                Hari ini, {formatTimeWib(now, true)}
               </Text>
             </View>
 

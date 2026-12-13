@@ -10,6 +10,7 @@ import {
   Image,
 } from 'react-native';
 import { profileApi } from '../services/profile.api';
+import { formatTimeWib, useLiveClock } from '../utils/time';
 
 // ============================================================
 // ASSETS
@@ -46,6 +47,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
   const [companyName, setCompanyName] = useState('Perusahaan Mitra');
   const [companyAddress, setCompanyAddress] = useState('Belum diisi');
   const [verificationStatus, setVerificationStatus] = useState('PENDING');
+  const now = useLiveClock(1000);
 
   useEffect(() => {
     let mounted = true;
@@ -262,7 +264,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
                   </Text>
 
                   <Text style={styles.timelineTime}>
-                    14:45 WIB
+                    {formatTimeWib(now, true)}
                   </Text>
 
                 </View>

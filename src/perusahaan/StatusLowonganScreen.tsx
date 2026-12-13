@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import { formatTimeWib, useLiveClock } from '../utils/time';
 import { jobsApi } from '../services/jobs.api';
 
 // ============================================================
@@ -27,6 +28,7 @@ const iconArrowRight = require('../assets/perusahaan/statusLowongan/iconArrowRig
 
 const StatusLowonganScreen = ({navigation, route}: any) => {
   const jobId = route?.params?.jobId;
+  const now = useLiveClock(1000);
   const [jobTitle, setJobTitle] = useState(
     route?.params?.jobTitle || 'Lowongan Kerja',
   );
@@ -161,7 +163,7 @@ const StatusLowonganScreen = ({navigation, route}: any) => {
 
               <View style={styles.timeBadge}>
                 <Text style={styles.timeText}>
-                  Hari ini, 14:35 WIB
+                  Hari ini, {formatTimeWib(now, true)}
                 </Text>
               </View>
             </View>

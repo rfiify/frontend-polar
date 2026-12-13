@@ -190,10 +190,12 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
       });
 
       const targetUserId = talent?.studentUserId || talent?.user_id;
+      let createdConversationId: string | number | undefined;
       if (targetUserId) {
         try {
           const convRes = await chatApi.createConversation(targetUserId);
           if (convRes?.conversation_id) {
+            createdConversationId = convRes.conversation_id;
             await chatApi.send(convRes.conversation_id, {
               message: `Halo ${kandidat}, kami menawarkan posisi "${judulPosisi.trim()}" (${sistemKerja}).`,
             });
@@ -206,6 +208,8 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
       navigation.navigate('PenawaranBerhasilTalenta', {
         kandidat,
         talent,
+        conversationId: createdConversationId,
+        recipientId: targetUserId,
       });
     } catch (err: any) {
       Alert.alert('Gagal Mengirim Penawaran', err?.message || 'Tidak dapat mengirim penawaran lowongan.');

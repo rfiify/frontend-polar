@@ -92,9 +92,13 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
     };
   }, [navigation]);
 
+  const activeOrDraftJobs = jobs.filter(
+    job => String(job.status || '').toLowerCase() !== 'closed',
+  );
+
   const filteredJobs =
     activeFilter === 'all'
-      ? jobs
+      ? activeOrDraftJobs
       : jobs.filter(job => String(job.status || '').toLowerCase() === activeFilter);
 
   /* ==========================================================
@@ -194,7 +198,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
                 activeFilter === 'all' && styles.filterTabActive,
               ]}>
               <Text style={activeFilter === 'all' ? styles.filterTextActive : styles.filterText}>
-                Semua ({jobs.length})
+                Semua ({activeOrDraftJobs.length})
               </Text>
             </TouchableOpacity>
 

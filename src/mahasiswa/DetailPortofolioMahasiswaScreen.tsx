@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { gigsApi } from '../services/gigs.api';
 import {
   View,
   Text,
@@ -62,7 +63,25 @@ export default function DetailPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const gigId = route?.params?.gigId || route?.params?.id;
+  const [gigDetail, setGigDetail] = useState<any>(null);
+
+  useEffect(() => {
+    if (!gigId) return;
+    let mounted = true;
+    gigsApi
+      .detail(gigId)
+      .then(res => {
+        if (mounted && res?.data) setGigDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [gigId]);
+
   const projectTitle =
+    gigDetail?.title ||
     route?.params?.title ||
     'Sistem Monitoring IoT Smart Greenhouse Polinela';
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);

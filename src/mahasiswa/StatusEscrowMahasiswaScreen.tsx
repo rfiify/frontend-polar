@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   View,
   Text,
@@ -22,12 +23,34 @@ export default function StatusEscrowMahasiswaScreen({
   route,
 }: Props) {
   const [copiedToast, setCopiedToast] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>(null);
+  const orderId = route?.params?.orderId;
+
+  useEffect(() => {
+    if (!orderId) return;
+    let mounted = true;
+    ordersApi
+      .detail(orderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
 
   const projectTitle =
-    route?.params?.projectTitle || 'IoT Integrasi Sensor & API Backend';
+    orderDetail?.title ||
+    route?.params?.projectTitle ||
+    'IoT Integrasi Sensor & API Backend';
   const clientName =
-    route?.params?.clientName || 'PT Agro Digital Solusindo';
-  const escrowAmount = route?.params?.amount || 'Rp 1.500.000';
+    orderDetail?.client_name ||
+    route?.params?.clientName ||
+    'PT Agro Digital Solusindo';
+  const escrowAmount = orderDetail?.total_amount
+    ? `Rp ${Number(orderDetail.total_amount).toLocaleString('id-ID')}`
+    : route?.params?.amount || 'Rp 1.500.000';
 
   const handleCopyAccount = () => {
     Clipboard.setString('114-00-982144-88');

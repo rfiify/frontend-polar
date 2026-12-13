@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { paymentsApi } from '../services/payments.api';
 import {
   View,
   Text,
@@ -20,17 +21,40 @@ type Props = {
 export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
   const [copiedKey, setCopiedKey] = useState<'midtrans' | 'bank' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [paymentDetail, setPaymentDetail] = useState<any>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const paymentId = route?.params?.paymentId;
 
-  const amount = route?.params?.amount || '+Rp 2.000.000';
+  useEffect(() => {
+    if (!paymentId) return;
+    let mounted = true;
+    paymentsApi
+      .detail(paymentId)
+      .then(res => {
+        if (mounted && res?.data) setPaymentDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [paymentId]);
+
+  const amount = paymentDetail?.amount
+    ? `+Rp ${Number(paymentDetail.amount).toLocaleString('id-ID')}`
+    : route?.params?.amount || '+Rp 2.000.000';
   const cleanAmount = amount.replace('+', '');
   const activityTitle =
+    paymentDetail?.order_title ||
     route?.params?.activityTitle ||
     'Pencairan Honor Web Proyek IoT Monitoring...';
   const clearingTime =
-    route?.params?.clearingTime || '24 Feb 2025, 10:15:42 WIB';
+    (paymentDetail?.paid_at ? String(paymentDetail.paid_at).slice(0, 19).replace('T', ' ') : null) ||
+    route?.params?.clearingTime ||
+    '24 Feb 2025, 10:15:42 WIB';
   const midtransRef =
-    route?.params?.midtransRef || 'TRX-POLAR-20250224-8821';
+    paymentDetail?.midtrans_order_id ||
+    route?.params?.midtransRef ||
+    'TRX-POLAR-20250224-8821';
   const bankRrn =
     route?.params?.bankRrn || 'MANDIRI-2025022409152281';
   const senderName =

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   View,
   Text,
@@ -28,7 +29,24 @@ export default function DetailProyekMahasiswaScreen({
     }
   }, [route?.params?.hasSubmittedWork]);
 
-  const project = route?.params?.project || {
+  const [orderDetail, setOrderDetail] = useState<any>(null);
+  const orderId = route?.params?.orderId || route?.params?.project?.id;
+
+  useEffect(() => {
+    if (!orderId) return;
+    let mounted = true;
+    ordersApi
+      .detail(orderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
+  const baseProject = route?.params?.project || {
     status: 'Sedang Berjalan',
     title: 'Redesain UI/UX Landing Page\nWisata\nPahawang',
     category: 'UI/UX Design',
@@ -38,8 +56,18 @@ export default function DetailProyekMahasiswaScreen({
     remainingText: 'Sisa 3 hari lagi',
   };
 
+  const project = {
+    ...baseProject,
+    title: orderDetail?.title || baseProject.title,
+    status: orderDetail?.status || baseProject.status,
+    clientName: orderDetail?.client_name || baseProject.clientName,
+    deadline: orderDetail?.deadline ? String(orderDetail.deadline).slice(0, 10) : baseProject.deadline,
+  };
+
   const handleOpenChat = () => {
     navigation?.navigate('ChatProyekMahasiswa', {
+      orderId,
+      conversationId: orderDetail?.conversation_id || route?.params?.project?.conversationId,
       clientName: project.clientName,
       clientOrg: project.clientOrg,
     });
@@ -47,6 +75,7 @@ export default function DetailProyekMahasiswaScreen({
 
   const handleUpload = () => {
     navigation?.navigate('KirimHasilKerjaMahasiswa', {
+      orderId,
       isRevision: hasSubmittedWork,
     });
   };

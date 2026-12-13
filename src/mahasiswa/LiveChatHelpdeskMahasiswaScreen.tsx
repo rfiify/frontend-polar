@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { reportsApi } from '../services/reports.api';
 import {
   View,
   Text,
@@ -74,6 +75,31 @@ export default function LiveChatHelpdeskMahasiswaScreen({
     },
   ]);
 
+  useEffect(() => {
+    let mounted = true;
+    reportsApi
+      .mine()
+      .then(res => {
+        if (!mounted || !Array.isArray(res?.data) || res.data.length === 0) return;
+        const latest: any = res.data[0];
+        if (latest?.description) {
+          setMessages(prev => [
+            ...prev,
+            {
+              id: `report-${latest.id}`,
+              sender: 'me',
+              textParts: [{ text: String(latest.description) }],
+              time: latest.created_at ? String(latest.created_at).slice(11, 16) : 'Terkirim',
+            },
+          ]);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const handleSendMessage = () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
@@ -92,6 +118,8 @@ export default function LiveChatHelpdeskMahasiswaScreen({
       },
     ]);
     setInputText('');
+
+    reportsApi.create(initialTopic, trimmed).catch(() => null);
 
     setTimeout(() => {
       scrollViewRef.current?.scrollToEnd({ animated: true });

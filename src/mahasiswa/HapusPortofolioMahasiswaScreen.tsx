@@ -10,6 +10,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
 
 type Props = {
   navigation?: any;
@@ -20,7 +21,26 @@ export default function HapusPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const gigId = route?.params?.gigId || route?.params?.id;
   const [isDeleted, setIsDeleted] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (isDeleting) return;
+    if (gigId) {
+      try {
+        setIsDeleting(true);
+        await gigsApi.remove(gigId);
+      } catch (err: any) {
+        Alert.alert('Gagal Menghapus', err?.message || 'Tidak dapat menghapus portofolio.');
+        setIsDeleting(false);
+        return;
+      } finally {
+        setIsDeleting(false);
+      }
+    }
+    setIsDeleted(true);
+  };
 
   const projectTitle =
     route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
@@ -282,7 +302,8 @@ export default function HapusPortofolioMahasiswaScreen({
           <TouchableOpacity
             style={styles.deletePermanentBtn}
             activeOpacity={0.85}
-            onPress={() => setIsDeleted(true)}>
+            disabled={isDeleting}
+            onPress={handleConfirmDelete}>
             <Image
               source={require('../assets/Mahasiswa/trash.png')}
               style={styles.deletePermanentAsset}

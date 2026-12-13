@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { gigsApi } from '../services/gigs.api';
 import {
   Image,
   Platform,
@@ -19,9 +20,26 @@ export default function StatusPengajuanPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const gigId = route?.params?.gigId;
+  const [gigDetail, setGigDetail] = useState<any>(null);
+
+  useEffect(() => {
+    if (!gigId) return;
+    let mounted = true;
+    gigsApi
+      .detail(gigId)
+      .then(res => {
+        if (mounted && res?.data) setGigDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [gigId]);
+
   const mode = route?.params?.mode || 'edit';
   const projectTitle =
-    route?.params?.title || 'Tidak ada judul karya';
+    gigDetail?.title || route?.params?.title || 'Tidak ada judul karya';
   const roleTitle =
     route?.params?.role || 'Tidak ada peran karya';
   const categoryBadge =

@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { chatApi } from '../services/chat.api';
 import {
   Alert,
   Image,
@@ -32,6 +33,9 @@ export default function ChatPenawaranProyekMahasiswaScreen({
 }: Props) {
   const offer = route?.params?.offer;
   const scrollViewRef = useRef<ScrollView>(null);
+  const [conversationId, setConversationId] = useState<string | number | null>(
+    offer?.conversationId || route?.params?.conversationId || null,
+  );
 
   const senderName = offer?.senderName || 'Pengirim penawaran';
   const organization = offer?.subtitle || '';
@@ -58,7 +62,30 @@ export default function ChatPenawaranProyekMahasiswaScreen({
     },
   ]);
 
-  const handleSend = () => {
+  useEffect(() => {
+    if (!conversationId) return;
+    let mounted = true;
+    chatApi
+      .messages(conversationId)
+      .then(res => {
+        if (!mounted || !Array.isArray(res?.data) || res.data.length === 0) return;
+        setMessages(
+          res.data.map((m: any) => ({
+            id: String(m.id),
+            sender: m.is_mine ? 'me' : 'client',
+            text: String(m.message || m.content || ''),
+            time: m.created_at ? String(m.created_at).slice(11, 16) : '',
+            read: Boolean(m.is_read),
+          })),
+        );
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [conversationId]);
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
 
@@ -77,6 +104,21 @@ export default function ChatPenawaranProyekMahasiswaScreen({
       },
     ]);
     setInputText('');
+
+    if (conversationId) {
+      chatApi.send(conversationId, { message: trimmed }).catch(() => null);
+    } else if (offer?.clientUserId) {
+      chatApi
+        .createConversation(offer.clientUserId)
+        .then(res => {
+          if (res?.conversation_id) {
+            setConversationId(res.conversation_id);
+            return chatApi.send(res.conversation_id, { message: trimmed });
+          }
+          return null;
+        })
+        .catch(() => null);
+    }
 
     setTimeout(() => {
       scrollViewRef.current?.scrollToEnd({ animated: true });

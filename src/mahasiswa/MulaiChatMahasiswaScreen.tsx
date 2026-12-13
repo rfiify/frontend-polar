@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { chatApi } from '../services/chat.api';
 import {
   View,
   Text,
@@ -165,9 +166,20 @@ const DOSEN_PEMBIMBING: ContactItem[] = [
 export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
 
-  const openChatWithContact = (item: ContactItem) => {
+  const openChatWithContact = async (item: ContactItem) => {
+    let conversationId: string | number | undefined;
+    const numericId = Number(item.id);
+    if (Number.isFinite(numericId) && numericId > 0) {
+      try {
+        const res = await chatApi.createConversation(numericId);
+        conversationId = res?.conversation_id;
+      } catch {
+        // Fallback to local chat params
+      }
+    }
     navigation?.navigate('DetailChatMahasiswa', {
-      chatId: item.id,
+      conversationId,
+      chatId: conversationId ? String(conversationId) : item.id,
       title: item.name,
       subtitle: item.subLine2
         ? `${item.subLine1} • ${item.subLine2.replace('\n', ' ')}`

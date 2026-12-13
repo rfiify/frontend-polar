@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -94,15 +95,34 @@ export default function TambahMetodePembayaranMahasiswaScreen({
     setIsAccountVerified(true);
   };
 
-  const handleSaveAccount = () => {
-    if (accountNumber.replace(/\D/g, '').length < 8) {
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSaveAccount = async () => {
+    if (isSaving) return;
+    const digits = accountNumber.replace(/\D/g, '');
+    if (digits.length < 8) {
       Alert.alert(
         'Validasi Nomor Rekening',
         'Masukkan minimal 8 digit nomor rekening yang valid.',
       );
       return;
     }
-    setIsSaved(true);
+    try {
+      setIsSaving(true);
+      await profileApi.updateProfile({
+        bank_name: selectedBank.fullName,
+        bank_account_number: digits,
+        is_primary_payment: isPrimary,
+      });
+      setIsSaved(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Menyimpan',
+        err?.message || 'Tidak dapat menyimpan metode pembayaran.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (isSaved) {

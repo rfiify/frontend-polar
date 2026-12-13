@@ -11,6 +11,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
 
 type Props = {
   navigation?: any;
@@ -37,18 +38,35 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
     'Sistem kendali otomatis mikroklimat rumah kaca hidroponik berbasis ESP32 dan dashboard Web Realtime. Menghemat konsumsi air hingga 35% dan teruji pada Teaching Factory Agribisnis Kampus Polinela.',
   );
 
-  const handleSave = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSave = async () => {
+    if (isSubmitting) return;
     if (!projectTitle.trim()) {
       Alert.alert('Validasi', 'Judul karya wajib diisi.');
       return;
     }
-    navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
-      mode: 'add',
-      title: projectTitle,
-      role: roleTitle,
-      category: category.toUpperCase(),
-      charCount: description.length,
-    });
+    try {
+      setIsSubmitting(true);
+      const res = await gigsApi.create({
+        title: projectTitle.trim(),
+        description: description.trim() || projectTitle.trim(),
+        category: category.trim(),
+        price: 500000,
+      });
+      navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
+        mode: 'add',
+        gigId: res?.data?.id,
+        title: projectTitle,
+        role: roleTitle,
+        category: category.toUpperCase(),
+        charCount: description.length,
+      });
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan portofolio.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

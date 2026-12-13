@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   Image,
   ImageSourcePropType,
@@ -84,7 +85,40 @@ const INITIAL_OFFERS: OfferItem[] = [
 ];
 
 export default function PenawaranProyekMahasiswaScreen({ navigation }: Props) {
-  const [offers] = useState<OfferItem[]>([]);
+  const [offers, setOffers] = useState<OfferItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadOffers = async () => {
+      try {
+        const res = await ordersApi.list('PENDING');
+        if (!mounted || !Array.isArray(res?.data)) return;
+        const mapped: OfferItem[] = res.data.map((ord: any) => ({
+          id: String(ord.id),
+          senderName: ord.client_name || ord.company_name || 'Klien POLAR',
+          subtitle: ord.gig_title || ord.title || 'Penawaran Proyek',
+          subtitleIsBlue: true,
+          timeAgo: ord.created_at ? String(ord.created_at).slice(0, 10) : 'Baru',
+          avatarSource: require('../assets/Mahasiswa/user.png'),
+          badgeType: 'verified',
+          messageQuote: ord.notes || ord.title || 'Penawaran proyek baru menunggu konfirmasi.',
+          metaPillIcon: require('../assets/Mahasiswa/wallet.png'),
+          metaPillText: ord.total_amount
+            ? `Budget: Rp ${Number(ord.total_amount).toLocaleString('id-ID')}`
+            : undefined,
+        }));
+        setOffers(mapped);
+      } catch {
+        // keep current offers
+      }
+    };
+    loadOffers();
+    const unsub = navigation?.addListener?.('focus', loadOffers);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const handleReject = (item: OfferItem) => {
     navigation?.navigate('TolakPenawaranProyekMahasiswa', { offer: item });

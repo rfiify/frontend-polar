@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { reportsApi } from '../services/reports.api';
 import {
   View,
   Text,
@@ -18,6 +19,22 @@ type Props = {
 };
 
 export default function PusatBantuanMahasiswaScreen({ navigation }: Props) {
+  const [recentReportsCount, setRecentReportsCount] = useState(0);
+
+  useEffect(() => {
+    let mounted = true;
+    reportsApi
+      .mine()
+      .then(res => {
+        if (mounted && Array.isArray(res?.data)) {
+          setRecentReportsCount(res.data.length);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const handleStartLiveChat = () => {
     navigation?.navigate('LiveChatHelpdeskMahasiswa', {
       topic: 'Kendala Pencairan Honor',

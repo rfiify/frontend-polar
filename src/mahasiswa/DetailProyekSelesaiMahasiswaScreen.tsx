@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   View,
   Text,
@@ -49,10 +50,34 @@ export default function DetailProyekSelesaiMahasiswaScreen({
   route,
 }: Props) {
   const [isFeatured, setIsFeatured] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>(null);
+  const orderId = route?.params?.orderId || route?.params?.project?.id;
 
-  const project = route?.params?.project || {
+  useEffect(() => {
+    if (!orderId) return;
+    let mounted = true;
+    ordersApi
+      .detail(orderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
+  const baseProject = route?.params?.project || {
     title: 'Aplikasi Pendataan Panen Kopi\nBerbasis Web',
     completedDate: '15 Okt 2024',
+  };
+
+  const project = {
+    ...baseProject,
+    title: orderDetail?.title || baseProject.title,
+    completedDate: orderDetail?.completed_at
+      ? String(orderDetail.completed_at).slice(0, 10)
+      : baseProject.completedDate,
   };
 
   const handleToggleFeatured = () => {

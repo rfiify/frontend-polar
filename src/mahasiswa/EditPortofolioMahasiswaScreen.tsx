@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { gigsApi } from '../services/gigs.api';
 import {
   View,
   Text,
@@ -52,6 +53,7 @@ export default function EditPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
+  const gigId = route?.params?.gigId || route?.params?.id;
   const initialTitle =
     route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
 
@@ -63,6 +65,25 @@ export default function EditPortofolioMahasiswaScreen({
   const [description, setDescription] = useState(
     'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela dengan pemantauan sensor realtime dan kontrol otomatis.',
   );
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!gigId) return;
+    let mounted = true;
+    gigsApi
+      .detail(gigId)
+      .then(res => {
+        if (!mounted || !res?.data) return;
+        const g: any = res.data;
+        if (g.title) setProjectTitle(String(g.title));
+        if (g.category) setSelectedCategory(String(g.category));
+        if (g.description) setDescription(String(g.description));
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [gigId]);
   const [techStacks, setTechStacks] = useState<string[]>([
     'React.js',
     'Node.js',
@@ -101,13 +122,31 @@ export default function EditPortofolioMahasiswaScreen({
     ]);
   };
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = async () => {
+    if (isSaving) return;
     if (!projectTitle.trim()) {
       Alert.alert('Validasi', 'Judul Proyek / Produk wajib diisi.');
       return;
     }
+    if (gigId) {
+      try {
+        setIsSaving(true);
+        await gigsApi.update(gigId, {
+          title: projectTitle.trim(),
+          description: description.trim() || projectTitle.trim(),
+          category: selectedCategory,
+        });
+      } catch (err: any) {
+        Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui portofolio.');
+        setIsSaving(false);
+        return;
+      } finally {
+        setIsSaving(false);
+      }
+    }
     navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
       mode: 'edit',
+      gigId,
       title: projectTitle,
       role: roleTitle,
       category: selectedCategory.toUpperCase(),
@@ -117,6 +156,7 @@ export default function EditPortofolioMahasiswaScreen({
 
   const handleDeletePortfolio = () => {
     navigation?.navigate('HapusPortofolioMahasiswa', {
+      gigId,
       title: projectTitle,
       category: selectedCategory,
     });

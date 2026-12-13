@@ -11,8 +11,10 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
+  Alert,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 /* ============================================================
    ASSETS
@@ -53,6 +55,8 @@ export default function VerifikasiOTPRegistrasiKlien({
 
   const [showSuccess, setShowSuccess] =
     useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const inputRefs =
     useRef<Array<any | null>>([]);
@@ -162,39 +166,62 @@ export default function VerifikasiOTPRegistrasiKlien({
      VERIFY OTP
   ============================================================ */
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const code = otp.join('');
 
-    if (code.length !== 6) {
+    if (code.length !== 6 || loading) {
       return;
     }
 
-    setShowSuccess(true);
+    try {
+      setLoading(true);
+      await authApi.verifyOtp(email, code);
+      setShowSuccess(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Verifikasi Gagal',
+        err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   /* ============================================================
      RESEND OTP
   ============================================================ */
 
-  const handleResend = () => {
-    if (seconds > 0) {
+  const handleResend = async () => {
+    if (seconds > 0 || resending) {
       return;
     }
 
-    setOtp([
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-    ]);
+    try {
+      setResending(true);
+      await authApi.resendOtp(email);
+      setOtp([
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ]);
 
-    setSeconds(299);
+      setSeconds(299);
+      Alert.alert('OTP Dikirim', 'Kode OTP baru telah dikirim ke email Anda.');
 
-    setTimeout(() => {
-      inputRefs.current[0]?.focus();
-    }, 100);
+      setTimeout(() => {
+        inputRefs.current[0]?.focus();
+      }, 100);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Kirim Ulang',
+        err?.message || 'Tidak dapat mengirim ulang kode OTP.',
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   return (

@@ -13,6 +13,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import {authApi} from '../services/auth.api';
 
 const iconBack = require('../assets/klien/loginKlien/iconBack.png');
 const iconProfile = require('../assets/klien/loginKlien/iconProfile.png');
@@ -48,6 +49,8 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [seconds, setSeconds] = useState(60);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const inputRefs = useRef<Array<TextInput | null>>([]);
 
@@ -83,7 +86,7 @@ export default function VerifikasiOTPLupaPasswordKlien({
     }
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const otpCode = otp.join('');
 
     if (otpCode.length !== 6) {
@@ -94,18 +97,44 @@ export default function VerifikasiOTPLupaPasswordKlien({
       return;
     }
 
-    navigation.navigate('ResetPasswordKlien', {email});
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.verifyResetOtp(email, otpCode);
+      navigation.navigate('ResetPasswordKlien', {email, otp: otpCode});
+    } catch (err: any) {
+      Alert.alert(
+        'Verifikasi Gagal',
+        err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleResend = () => {
-    if (seconds > 0) return;
+  const handleResend = async () => {
+    if (seconds > 0 || resending) return;
 
-    setSeconds(55);
+    try {
+      setResending(true);
+      await authApi.resendResetOtp(email);
+      setSeconds(60);
 
-    Alert.alert(
-      'OTP Dikirim',
-      'Kode OTP baru telah dikirim ke email Anda.',
-    );
+      Alert.alert(
+        'OTP Dikirim',
+        'Kode OTP baru telah dikirim ke email Anda.',
+      );
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Kirim Ulang',
+        err?.message || 'Tidak dapat mengirim ulang kode OTP.',
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   return (

@@ -68,10 +68,13 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
         return;
       }
 
-      if (trimmed.includes('@') && !trimmed.toLowerCase().endsWith('@polinela.ac.id')) {
+      if (
+        trimmed.includes('@') &&
+        !trimmed.toLowerCase().endsWith('@student.polinela.ac.id')
+      ) {
         Alert.alert(
           'Email Tidak Valid',
-          'Gunakan email resmi kampus (@polinela.ac.id) atau masukkan NIM Anda.',
+          'Gunakan email resmi kampus (@student.polinela.ac.id) atau masukkan NIM Anda.',
         );
         return;
       }
@@ -220,7 +223,7 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
                   />
                   <TextInput
                     style={styles.input}
-                    placeholder="contoh: 21753001@polinela.ac.id"
+                    placeholder="contoh: 21753001@student.polinela.ac.id"
                     placeholderTextColor={COLORS.textMuted}
                     value={emailOrNim}
                     onChangeText={setEmailOrNim}

@@ -3,6 +3,7 @@ import {
   Alert,
   Image,
   ImageSourcePropType,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -83,6 +84,13 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
   const passwordValid = hasMinLength && hasUpperLower && hasNumber;
 
   const handleSave = () => {
+    Keyboard.dismiss();
+    console.log('[ResetPasswordMahasiswa] handleSave ditekan', {
+      passwordValid,
+      passwordsMatch,
+      saving,
+    });
+
     if (!password) {
       Alert.alert('Kata Sandi Kosong', 'Silakan masukkan kata sandi baru.');
       return;
@@ -108,6 +116,7 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
     setTimeout(() => {
       setSaving(false);
       setShowSuccess(true);
+      console.log('[ResetPasswordMahasiswa] showSuccess di-set ke true');
     }, 250);
   };
 

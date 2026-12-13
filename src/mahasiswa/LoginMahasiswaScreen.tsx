@@ -61,10 +61,10 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
       return;
     }
 
-    if (!trimmedEmail.endsWith('@polinela.ac.id')) {
+    if (!trimmedEmail.endsWith('@student.polinela.ac.id')) {
       Alert.alert(
         'Email Tidak Valid',
-        'Gunakan email resmi institusi kampus (@polinela.ac.id).',
+        'Gunakan email resmi institusi kampus (@student.polinela.ac.id).',
       );
       return;
     }
@@ -151,7 +151,7 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
             {/* Email Kampus */}
             <View style={styles.emailLabelRow}>
               <Text style={styles.labelNoMargin}>Email Kampus</Text>
-              <Text style={styles.domainHint}>@polinela.ac.id</Text>
+              <Text style={styles.domainHint}>@student.polinela.ac.id</Text>
             </View>
 
             <View style={styles.inputWrapper}>
@@ -180,7 +180,7 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
                 resizeMode="contain"
               />
               <Text style={styles.helperText}>
-                Gunakan alamat email resmi institusi kampus Anda.
+                Gunakan alamat email resmi institusi kampus Anda (@student.polinela.ac.id).
               </Text>
             </View>
 

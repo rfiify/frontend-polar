@@ -11,6 +11,7 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 /* ============================================================
   ASSETS
@@ -32,19 +33,39 @@ const iconLock = require('../assets/perusahaan/kelolaLowongan/iconLock.png');
 // SCREEN
 // ============================================================
 
-const KelolaStatusLowonganScreen = ({navigation}: any) => {
+const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
+  const jobId = route?.params?.jobId;
+  const job = route?.params?.job;
   const [selectedReason, setSelectedReason] = useState('internal');
   const [deleteText, setDeleteText] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const isDeleteReady = deleteText === 'HAPUS LOWONGAN';
 
   const handleDeactivate = () => {
-    navigation.navigate('NonaktifkanSementara');
+    navigation.navigate('NonaktifkanSementara', {
+      jobId,
+      jobTitle: job?.title,
+      jobSubtitle: job?.title,
+    });
   };
 
-  const handleDelete = () => {
-    if (!isDeleteReady) {
+  const handleDelete = async () => {
+    if (!isDeleteReady || isUpdating) {
       return;
+    }
+
+    if (jobId) {
+      try {
+        setIsUpdating(true);
+        await jobsApi.updateStatus(jobId, 'closed');
+      } catch (err: any) {
+        Alert.alert('Gagal', err?.message || 'Tidak dapat menutup lowongan.');
+        setIsUpdating(false);
+        return;
+      } finally {
+        setIsUpdating(false);
+      }
     }
 
     navigation.navigate('HapusLowonganBerhasil');

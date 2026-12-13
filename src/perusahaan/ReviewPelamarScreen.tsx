@@ -273,7 +273,10 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
                   activeOpacity={0.85}
                   style={styles.verifyButton}
                   onPress={() =>
-                    navigation.navigate('VerifikasiPelamar')
+                    navigation.navigate('VerifikasiPelamar', {
+                      applicationId: candidate.id,
+                      jobId,
+                    })
                   }>
                   <Image
                     source={iconVerificationn}

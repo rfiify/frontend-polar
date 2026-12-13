@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -10,6 +10,8 @@ import {
   Image,
   Modal,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
+import { applicationsApi } from '../services/applications.api';
 
 /* ============================================================
    ASSETS
@@ -34,8 +36,52 @@ const iconDelete = require('../assets/perusahaan/iconDelete.png');
    COMPONENT
 ============================================================ */
 
-const DetailLowonganScreen = ({navigation}: any) => {
+const DetailLowonganScreen = ({navigation, route}: any) => {
+  const jobId = route?.params?.jobId;
   const [showManage, setShowManage] = useState(false);
+  const [job, setJob] = useState<any>(null);
+  const [applicantCount, setApplicantCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let mounted = true;
+    const load = async () => {
+      try {
+        const [jobRes, appRes] = await Promise.all([
+          jobsApi.detail(jobId),
+          applicationsApi.jobApplications(jobId).catch(() => null),
+        ]);
+        if (!mounted) return;
+        const jobData = jobRes?.data || null;
+        setJob(jobData);
+        const list = Array.isArray(appRes?.data) ? appRes.data : [];
+        setApplicantCount(list.length || Number((jobData as any)?.total_applicants || 0));
+      } catch {
+        // keep fallback
+      }
+    };
+    load();
+    const unsub = navigation?.addListener?.('focus', load);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [jobId, navigation]);
+
+  const statusText =
+    String(job?.status || 'published').toLowerCase() === 'closed'
+      ? 'DITUTUP'
+      : String(job?.status || 'published').toLowerCase() === 'draft'
+      ? 'DRAFT'
+      : 'AKTIF TAYANG';
+
+  const formatSalaryRange = () => {
+    const min = Number(job?.salary_min || 0);
+    const max = Number(job?.salary_max || 0);
+    if (!min && !max) return 'Rp 2.500.000 - Rp 3.800.000';
+    if (min && max) return `Rp ${min.toLocaleString('id-ID')} - Rp ${max.toLocaleString('id-ID')}`;
+    return `Rp ${(min || max).toLocaleString('id-ID')}`;
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -90,7 +136,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               <View style={styles.statusBadge}>
                 <View style={styles.statusDot} />
 
-                <Text style={styles.statusText}>AKTIF TAYANG</Text>
+                <Text style={styles.statusText}>{statusText}</Text>
               </View>
 
               <View style={styles.remainingContainer}>
@@ -107,7 +153,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
             {/* JUDUL */}
 
             <Text style={styles.jobTitle}>
-              Frontend Web Developer (React /Tailwind)
+              {job?.title || 'Frontend Web Developer (React /Tailwind)'}
             </Text>
 
             {/* PROGRAM */}
@@ -129,7 +175,9 @@ const DetailLowonganScreen = ({navigation}: any) => {
             <View style={styles.deadlineBox}>
               <Text style={styles.deadlineLabel}>Batas Lamaran</Text>
 
-              <Text style={styles.deadlineDate}>30 Nov 2024</Text>
+              <Text style={styles.deadlineDate}>
+                {job?.deadline ? String(job.deadline).slice(0, 10) : '30 Nov 2024'}
+              </Text>
             </View>
           </View>
 
@@ -165,7 +213,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
             {/* JUMLAH */}
 
             <View style={styles.applicantNumberRow}>
-              <Text style={styles.applicantNumber}>14</Text>
+              <Text style={styles.applicantNumber}>{applicantCount}</Text>
 
               <Text style={styles.candidateLabel}>
                 Kandidat Mahasiswa
@@ -204,10 +252,10 @@ const DetailLowonganScreen = ({navigation}: any) => {
               activeOpacity={0.85}
               style={styles.allApplicantButton}
               onPress={() => {
-                navigation.navigate('ReviewPelamar');
+                navigation.navigate('ReviewPelamar', { jobId });
               }}>
               <Text style={styles.allApplicantText}>
-                Lihat Semua Pelamar (14)
+                Lihat Semua Pelamar ({applicantCount})
               </Text>
 
               <Text style={styles.allApplicantArrow}>→</Text>
@@ -241,7 +289,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
 
                 <View style={styles.salaryRow}>
                   <Text style={styles.summaryValue}>
-                    Rp 2.500.000 - Rp 3.800.000
+                    {formatSalaryRange()}
                   </Text>
 
                   <Text style={styles.salaryPerMonth}>/bln</Text>
@@ -397,7 +445,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.manageSheetSubtitle}>
-                  Frontend Web Developer (React / Tailwind)
+                  {job?.title || 'Frontend Web Developer (React / Tailwind)'}
                 </Text>
               </View>
 
@@ -418,7 +466,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageMenuCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('StatusLowongan');
+                navigation.navigate('EditLowongan', { jobId });
               }}>
               <View style={styles.manageMenuIconBox}>
                 <Image
@@ -450,7 +498,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageMenuCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('KelolaStatusLowongan');
+                navigation.navigate('KelolaStatusLowongan', { jobId, job });
               }}>
               <View style={styles.manageMenuIconBox}>
                 <Image
@@ -482,7 +530,7 @@ const DetailLowonganScreen = ({navigation}: any) => {
               style={styles.manageDeleteCard}
               onPress={() => {
                 setShowManage(false);
-                navigation.navigate('KelolaStatusLowongan');
+                navigation.navigate('KelolaStatusLowongan', { jobId, job });
               }}>
               <View style={styles.manageDeleteIconBox}>
                 <Image

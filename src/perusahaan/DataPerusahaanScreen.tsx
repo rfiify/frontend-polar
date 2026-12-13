@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 // ============================================================
 // ASSETS
@@ -32,6 +33,21 @@ const mapKantorUtama = require('../assets/perusahaan/dataPerusahaan/mapKantorUta
 // ============================================================
 
 const DataPerusahaanScreen = ({navigation}: any) => {
+  const [company, setCompany] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then(res => {
+        if (mounted) setCompany(res?.data || null);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -93,7 +109,7 @@ const DataPerusahaanScreen = ({navigation}: any) => {
                 <Text
                   style={styles.companyName}
                   numberOfLines={1}>
-                  PT Nusantara Digital Raya
+                  {company?.company_name || 'Perusahaan Mitra'}
                 </Text>
 
                 <Image

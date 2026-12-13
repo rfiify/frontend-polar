@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,8 @@ import {
   StatusBar,
   SafeAreaView,
 } from 'react-native';
+import { gigsApi } from '../services/gigs.api';
+import { reviewsApi } from '../services/reviews.api';
 
 // ============================================================
 // ASSETS
@@ -41,7 +43,30 @@ const iconInfo = require('../assets/perusahaan/detailProfileTalenta/iconInfo.png
 // COMPONENT
 // ============================================================
 
-const DetailProfileKandidatTalenta = ({navigation}: any) => {
+const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
+  const kandidatParam = route?.params?.kandidat;
+  const gigId = kandidatParam?.gigId || kandidatParam?.id;
+  const [gigDetail, setGigDetail] = useState<any>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!gigId) return;
+    let mounted = true;
+    Promise.all([
+      gigsApi.detail(gigId).catch(() => null),
+      reviewsApi.gigReviews(gigId).catch(() => null),
+    ]).then(([gigRes, revRes]) => {
+      if (!mounted) return;
+      if (gigRes?.data) setGigDetail(gigRes.data);
+      if (Array.isArray(revRes?.data)) setReviews(revRes.data);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [gigId]);
+
+  const displayName = gigDetail?.student_name || kandidatParam?.nama || 'Bagus Pratama';
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -93,7 +118,11 @@ const DetailProfileKandidatTalenta = ({navigation}: any) => {
             <View style={styles.profileTop}>
 
               <Image
-                source={profileBagus}
+                source={
+                  gigDetail?.profile_photo
+                    ? { uri: gigDetail.profile_photo }
+                    : kandidatParam?.foto || profileBagus
+                }
                 style={styles.profileImage}
                 resizeMode="cover"
               />

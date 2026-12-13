@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import * as DocumentPicker from '@react-native-documents/picker';
+import { profileApi } from '../services/profile.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
@@ -83,6 +84,7 @@ const LengkapiProfilPerusahaan = ({ navigation, route }: any) => {
   );
 
   const [showModal, setShowModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isFileAllowed = (file: PickedDoc) => {
     const mimeType = (file?.type || '').toLowerCase();
@@ -168,7 +170,8 @@ const LengkapiProfilPerusahaan = ({ navigation, route }: any) => {
     pickDokumen(file => setDokumenPendukung(file));
   };
 
-  const handleKirim = () => {
+  const handleKirim = async () => {
+    if (isSubmitting) return;
     if (
       !namaPerusahaan.trim() ||
       !jenisPerusahaan ||
@@ -183,7 +186,43 @@ const LengkapiProfilPerusahaan = ({ navigation, route }: any) => {
       );
       return;
     }
-    setShowModal(true);
+
+    try {
+      setIsSubmitting(true);
+      await profileApi.updateProfile({
+        company_name: namaPerusahaan.trim(),
+        address: alamat.trim(),
+        phone: telepon.trim(),
+        website: website.trim() || undefined,
+      });
+
+      const uploadDoc = async (doc: PickedDoc, docType: string) => {
+        const uri = doc.fileCopyUri || doc.uri;
+        if (!uri) return;
+        const form = new FormData();
+        form.append('doc_type', docType);
+        form.append('document', {
+          uri,
+          name: doc.name || `${docType.toLowerCase()}.pdf`,
+          type: doc.type || 'application/pdf',
+        } as any);
+        await profileApi.uploadCompanyDocument(form);
+      };
+
+      await uploadDoc(dokumenUtama, 'NIB');
+      if (dokumenPendukung) {
+        await uploadDoc(dokumenPendukung, 'PENDUKUNG');
+      }
+
+      setShowModal(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Pengajuan Gagal',
+        err?.message || 'Tidak dapat menyimpan profil atau mengunggah dokumen perusahaan.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const formatFileSize = (size?: number) => {

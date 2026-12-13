@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   Image,
   SafeAreaView,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 // ============================================================
 // ASSETS
@@ -63,9 +65,16 @@ type Props = {
 };
 
 const EditLowonganScreen = ({ navigation, route }: Props) => {
+  const jobId = route?.params?.jobId;
   // ==========================================================
   // STATE
   // ==========================================================
+
+  const [title, setTitle] = useState('Frontend Web Developer (React / Tailwind)');
+  const [locationText, setLocationText] = useState('Bandar Lampung / Jakarta Selatan (Kantor Cabang)');
+  const [descriptionText, setDescriptionText] = useState('');
+  const [requirementsText, setRequirementsText] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const [selectedCategory, setSelectedCategory] = useState(
     'Teknologi Informasi & Software',
@@ -89,6 +98,29 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
   const [skillInput, setSkillInput] = useState('');
 
   const [isPublished, setIsPublished] = useState(true);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let mounted = true;
+    jobsApi
+      .detail(jobId)
+      .then(res => {
+        if (!mounted) return;
+        const job: any = res?.data;
+        if (!job) return;
+        if (job.title) setTitle(String(job.title));
+        if (job.location) setLocationText(String(job.location));
+        if (job.description) setDescriptionText(String(job.description));
+        if (job.requirements) setRequirementsText(String(job.requirements));
+        if (job.category) setSelectedCategory(String(job.category));
+        if (job.job_type) setSelectedWorkSystem(String(job.job_type));
+        setIsPublished(String(job.status || 'published').toLowerCase() === 'published');
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [jobId]);
 
   // ==========================================================
   // CATEGORY
@@ -155,8 +187,35 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
   // SAVE
   // ==========================================================
 
-  const handleSave = () => {
-    navigation.goBack();
+  const handleSave = async () => {
+    if (isSaving) return;
+    if (!jobId) {
+      navigation.goBack();
+      return;
+    }
+    if (!title.trim()) {
+      Alert.alert('Validasi', 'Judul lowongan wajib diisi.');
+      return;
+    }
+    try {
+      setIsSaving(true);
+      await jobsApi.update(jobId, {
+        title: title.trim(),
+        description: descriptionText.trim() || title.trim(),
+        requirements: requirementsText.trim(),
+        job_type: selectedWorkSystem,
+        location: locationText.trim(),
+        category: selectedCategory,
+        status: isPublished ? 'published' : 'draft',
+      });
+      Alert.alert('Berhasil', 'Lowongan berhasil diperbarui.', [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+    } catch (err: any) {
+      Alert.alert('Gagal', err?.message || 'Tidak dapat memperbarui lowongan.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // ==========================================================
@@ -275,7 +334,8 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
             <View style={styles.textBox}>
               <TextInput
                 style={styles.textInput}
-                defaultValue="Frontend Web Developer (React / Tailwind)"
+                value={title}
+                onChangeText={setTitle}
                 placeholderTextColor="#8C9AAA"
               />
             </View>
@@ -496,7 +556,8 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
 
               <TextInput
                 style={styles.locationInput}
-                defaultValue="Bandar Lampung / Jakarta Selatan (Kantor Cabang)"
+                value={locationText}
+                onChangeText={setLocationText}
                 numberOfLines={1}
                 placeholderTextColor="#8493A1"
               />
@@ -616,12 +677,9 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
                 style={styles.largeTextInput}
                 multiline
                 textAlignVertical="top"
-                defaultValue={`Kami mencari talenta mahasiswa/lulusan baru Polinela yang antusias membangun antarmuka web modern, responsif, dan berkinerja tinggi bersama tim engineering kami.
-
-Tanggung jawab utama:
-• Mengembangkan antarmuka web menggunakan React.js.
-• Membuat tampilan responsif menggunakan Tailwind CSS.
-• Berkolaborasi dengan tim engineering dan UI/UX.`}
+                value={descriptionText}
+                onChangeText={setDescriptionText}
+                placeholder="Deskripsi pekerjaan..."
                 placeholderTextColor="#8C9AAA"
               />
             </View>
@@ -638,10 +696,9 @@ Tanggung jawab utama:
                 style={styles.largeTextInput}
                 multiline
                 textAlignVertical="top"
-                defaultValue={`• Mahasiswa aktif D3 / D4 Teknik Informatika atau Manajemen Informatika Polinela minimal semester 5 atau fresh graduate.
-• Memiliki portofolio mandiri atau tugas kuliah berbasis web application.
-• Memahami dasar React.js, Tailwind CSS, Git & GitHub.
-• Mampu bekerja secara kolaboratif dalam tim.`}
+                value={requirementsText}
+                onChangeText={setRequirementsText}
+                placeholder="Persyaratan dan kualifikasi..."
                 placeholderTextColor="#8C9AAA"
               />
             </View>

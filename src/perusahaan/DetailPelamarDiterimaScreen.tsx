@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -90,7 +90,26 @@ const iconKMIPN =
    COMPONENT
 ========================================================= */
 
-const DetailPelamarDiterimaScreen = ({navigation}: any) => {
+import { applicationsApi } from '../services/applications.api';
+
+const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
+  const applicationId = route?.params?.applicationId;
+  const [detail, setDetail] = useState<any>(route?.params?.detail || null);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let mounted = true;
+    applicationsApi
+      .detail(applicationId)
+      .then(res => {
+        if (mounted && res?.data) setDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [applicationId]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
 

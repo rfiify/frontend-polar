@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 /* =========================================================
    ASSETS DETAIL PELAMAR
@@ -89,7 +91,59 @@ const iconReject =
   require('../assets/perusahaan/iconReject.png');
 
 
-const DetailPelamarScreen = ({navigation}: any) => {
+const DetailPelamarScreen = ({navigation, route}: any) => {
+  const applicationId = route?.params?.applicationId;
+  const [detail, setDetail] = useState<any>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let mounted = true;
+    applicationsApi
+      .detail(applicationId)
+      .then(res => {
+        if (mounted) setDetail(res?.data || null);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [applicationId]);
+
+  const handleReject = async () => {
+    if (isUpdating) return;
+    if (applicationId) {
+      try {
+        setIsUpdating(true);
+        await applicationsApi.updateStatus(applicationId, 'REJECTED');
+      } catch (err: any) {
+        Alert.alert('Gagal', err?.message || 'Tidak dapat menolak lamaran.');
+        setIsUpdating(false);
+        return;
+      } finally {
+        setIsUpdating(false);
+      }
+    }
+    navigation.navigate('NotifikasiPerusahaan');
+  };
+
+  const handleAccept = async () => {
+    if (isUpdating) return;
+    if (applicationId) {
+      try {
+        setIsUpdating(true);
+        await applicationsApi.updateStatus(applicationId, 'ACCEPTED');
+      } catch (err: any) {
+        Alert.alert('Gagal', err?.message || 'Tidak dapat menerima lamaran.');
+        setIsUpdating(false);
+        return;
+      } finally {
+        setIsUpdating(false);
+      }
+    }
+    navigation.navigate('DetailPelamarDiterima', { applicationId, detail });
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
@@ -902,9 +956,8 @@ const DetailPelamarScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.rejectButton}
-            onPress={() =>
-              navigation.navigate('NotifikasiPerusahaan')
-            }>
+            disabled={isUpdating}
+            onPress={handleReject}>
 
             <Image
               source={iconReject}
@@ -927,9 +980,8 @@ const DetailPelamarScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.acceptButton}
-            onPress={() =>
-              navigation.navigate('DetailPelamarDiterima')
-            }>
+            disabled={isUpdating}
+            onPress={handleAccept}>
 
             <Image
               source={iconAccept}

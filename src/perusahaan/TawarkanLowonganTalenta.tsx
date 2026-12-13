@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -9,6 +10,8 @@ import {
   StatusBar,
   Image,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
+import { chatApi } from '../services/chat.api';
 
 // ============================================================
 // ASSETS
@@ -146,13 +149,53 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
   // TAWARKAN LOWONGAN
   // ============================================================
 
-  const handleTawarkan = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleTawarkan = async () => {
+    if (isSubmitting) return;
     const kandidat =
       route?.params?.kandidat || 'Bagus Pratama';
+    const talent = route?.params?.talent;
 
-    navigation.navigate('PenawaranBerhasilTalenta', {
-      kandidat: kandidat,
-    });
+    if (!judulPosisi.trim() || !deskripsi.trim()) {
+      Alert.alert('Data Belum Lengkap', 'Judul posisi dan deskripsi wajib diisi.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      await jobsApi.create({
+        title: judulPosisi.trim(),
+        description: deskripsi.trim(),
+        requirements: skills.join(', '),
+        job_type: sistemKerja,
+        location: alamat.trim(),
+        category: kategoriAktif,
+        status: 'published',
+      });
+
+      const targetUserId = talent?.studentUserId || talent?.user_id;
+      if (targetUserId) {
+        try {
+          const convRes = await chatApi.createConversation(targetUserId);
+          if (convRes?.conversation_id) {
+            await chatApi.send(convRes.conversation_id, {
+              message: `Halo ${kandidat}, kami menawarkan posisi "${judulPosisi.trim()}" (${sistemKerja}).`,
+            });
+          }
+        } catch {
+          // Non-blocking: job creation succeeded
+        }
+      }
+
+      navigation.navigate('PenawaranBerhasilTalenta', {
+        kandidat,
+      });
+    } catch (err: any) {
+      Alert.alert('Gagal Mengirim Penawaran', err?.message || 'Tidak dapat mengirim penawaran lowongan.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // ============================================================

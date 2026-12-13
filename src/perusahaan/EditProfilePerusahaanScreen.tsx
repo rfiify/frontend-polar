@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StatusBar,
   View,
@@ -10,6 +11,7 @@ import {
   Image,
   TextInput,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 // ============================================================
 // ASSETS
@@ -55,6 +57,58 @@ const iconCheck = require('../assets/perusahaan/editProfilMitra/iconCheck.png');
 // ============================================================
 
 const EditProfilePerusahaanScreen = ({navigation}: any) => {
+  const [companyName, setCompanyName] = useState('');
+  const [website, setWebsite] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [picName, setPicName] = useState('');
+  const [picPhone, setPicPhone] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then(res => {
+        if (!mounted) return;
+        const data: any = res?.data || {};
+        setCompanyName(data.company_name || '');
+        setWebsite(data.website || '');
+        setPhone(data.phone || '');
+        setAddress(data.address || '');
+        setPicName(data.pic_name || '');
+        setPicPhone(data.pic_phone || '');
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleSaveProfile = async () => {
+    if (isSaving) return;
+    if (!companyName.trim()) {
+      Alert.alert('Data Belum Lengkap', 'Nama perusahaan wajib diisi.');
+      return;
+    }
+    try {
+      setIsSaving(true);
+      await profileApi.updateProfile({
+        company_name: companyName.trim(),
+        website: website.trim() || undefined,
+        phone: phone.trim() || undefined,
+        address: address.trim() || undefined,
+        pic_name: picName.trim() || undefined,
+        pic_phone: picPhone.trim() || undefined,
+      });
+      navigation.navigate('StatusPengajuanData');
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat memperbarui profil perusahaan.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -321,8 +375,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputTextNoIcon}
-                defaultValue="PT Nusantara Digital Raya"
-                editable={false}
+                value={companyName}
+                onChangeText={setCompanyName}
+                placeholder="Nama resmi perusahaan"
                 placeholderTextColor="#69767E"
               />
 
@@ -477,7 +532,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="https://nusantaradigital.id"
+                value={website}
+                onChangeText={setWebsite}
+                placeholder="https://perusahaan.id"
                 autoCapitalize="none"
               />
 
@@ -499,7 +556,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="+62 721-789-0123"
+                value={phone}
+                onChangeText={setPhone}
+                placeholder="+62 ..."
                 keyboardType="phone-pad"
               />
 
@@ -562,7 +621,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
               <TextInput
                 style={styles.addressInput}
                 multiline
-                defaultValue="Jl. ZA. Pagar Alam No. 88, Rajabasa, Bandar Lampung"
+                value={address}
+                onChangeText={setAddress}
+                placeholder="Alamat lengkap kantor"
               />
 
             </View>
@@ -706,7 +767,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="Amanda Permatasari, S.Psi."
+                value={picName}
+                onChangeText={setPicName}
+                placeholder="Nama lengkap PIC"
               />
 
             </View>
@@ -771,7 +834,9 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
 
               <TextInput
                 style={styles.inputText}
-                defaultValue="+62 812-4820-9912"
+                value={picPhone}
+                onChangeText={setPicPhone}
+                placeholder="+62 ..."
                 keyboardType="phone-pad"
               />
 
@@ -802,7 +867,8 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
               <TouchableOpacity
                 activeOpacity={0.8}
                 style={styles.saveButton}
-                onPress={() => navigation.navigate('StatusPengajuanData')}>
+                disabled={isSaving}
+                onPress={handleSaveProfile}>
 
                 <Image
                   source={iconSave}
@@ -811,7 +877,7 @@ const EditProfilePerusahaanScreen = ({navigation}: any) => {
                 />
 
                 <Text style={styles.saveText}>
-                  Simpan Perubahan
+                  {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </Text>
 
               </TouchableOpacity>

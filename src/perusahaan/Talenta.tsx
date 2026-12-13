@@ -198,8 +198,11 @@ const Talenta = ({ navigation }: any) => {
     });
   };
 
-  const offerCandidate = (nama: string) => {
-    navigation.navigate('TawarkanLowonganTalenta');
+  const offerCandidate = (item: any) => {
+    navigation.navigate('TawarkanLowonganTalenta', {
+      kandidat: item?.nama || 'Mahasiswa POLAR',
+      talent: item,
+    });
   };
 
   const renderCandidate = (item: any) => (
@@ -338,7 +341,7 @@ const Talenta = ({ navigation }: any) => {
         <TouchableOpacity
           activeOpacity={0.8}
           style={styles.offerButton}
-          onPress={() => offerCandidate(item.nama)}>
+          onPress={() => offerCandidate(item)}>
           <Image
             source={iconOffer}
             style={styles.offerIcon}
@@ -360,6 +363,9 @@ const Talenta = ({ navigation }: any) => {
       const result = await gigsApi.list('?limit=50');
       setTalents((result.data || []).map((gig: any) => ({
         id: String(gig.id),
+        gigId: gig.id,
+        studentId: gig.student_id,
+        studentUserId: gig.student_user_id || gig.user_id,
         nama: gig.student_name || 'Mahasiswa POLAR',
         foto: gig.profile_photo ? { uri: gig.profile_photo } : avaBagusPratama,
         jurusan: gig.student_major || gig.category || '-',

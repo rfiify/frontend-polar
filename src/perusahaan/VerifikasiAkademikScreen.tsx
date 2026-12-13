@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 /* ============================================================
    ASSETS
@@ -22,14 +23,39 @@ const fotoBagus = require('../assets/kandidat/bagusPratama.png');
    SCREEN
    ============================================================ */
 
-const VerifikasiAkademikScreen = ({navigation}: any) => {
+const VerifikasiAkademikScreen = ({navigation, route}: any) => {
+  const applicationId = route?.params?.applicationId;
+  const [applicantName, setApplicantName] = useState(
+    route?.params?.applicantName || 'Bagus Pratama',
+  );
+  const [nim, setNim] = useState(route?.params?.nim || '21753042');
+  const [major, setMajor] = useState(route?.params?.major || 'D4 RPL Smt 7');
+  const [jobTitle, setJobTitle] = useState(
+    route?.params?.jobTitle || 'Frontend Web Developer',
+  );
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let mounted = true;
+    applicationsApi
+      .detail(applicationId)
+      .then(res => {
+        if (!mounted || !res?.data) return;
+        const app: any = res.data;
+        if (app.student_name) setApplicantName(String(app.student_name));
+        if (app.student_number) setNim(String(app.student_number));
+        if (app.study_program) setMajor(String(app.study_program));
+        if (app.job_title) setJobTitle(String(app.job_title));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [applicationId]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F7FAFD"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 
@@ -80,13 +106,13 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
             </Text>
 
             <Text style={styles.successDescription}>
-              Bagus Pratama telah diloloskan
+              {applicantName} telah diloloskan
             </Text>
 
             <Text style={styles.successDescription}>
               untuk posisi{' '}
               <Text style={styles.positionText}>
-                Frontend Web Developer.
+                {jobTitle}.
               </Text>
             </Text>
 
@@ -107,11 +133,11 @@ const VerifikasiAkademikScreen = ({navigation}: any) => {
             <View style={styles.profileInfo}>
 
               <Text style={styles.profileName}>
-                Bagus Pratama
+                {applicantName}
               </Text>
 
               <Text style={styles.profileDetail}>
-                NIM: 21753042 • D4 RPL Smt 7
+                NIM: {nim} • {major}
               </Text>
 
               <Text style={styles.profileSkills}>

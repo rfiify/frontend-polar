@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -7,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 /* ============================================================
    ASSETS
@@ -35,14 +37,75 @@ const iconDelete = require('../assets/perusahaan/iconDelete.png');
    SCREEN
    ============================================================ */
 
-const KelolaLowonganScreen = ({navigation}: any) => {
+const KelolaLowonganScreen = ({navigation, route}: any) => {
+  const jobId = route?.params?.jobId;
+  const jobTitle =
+    route?.params?.jobTitle || 'Frontend Web Developer (React / Tailwind)';
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleEdit = () => {
+    navigation.navigate('EditLowongan', { jobId, jobTitle });
+  };
+
+  const handleDeactivate = async () => {
+    if (submitting) return;
+    if (jobId) {
+      try {
+        setSubmitting(true);
+        await jobsApi.updateStatus(jobId, 'closed');
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Menonaktifkan',
+          err?.message || 'Tidak dapat menonaktifkan lowongan.',
+        );
+        setSubmitting(false);
+        return;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+    navigation.navigate('NonaktifkanSementara', {
+      jobId,
+      jobTitle,
+      jobSubtitle: jobTitle,
+    });
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Hapus Lowongan',
+      `Yakin ingin menutup dan menghapus "${jobTitle}"?`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: async () => {
+            if (jobId) {
+              try {
+                setSubmitting(true);
+                await jobsApi.updateStatus(jobId, 'closed');
+              } catch (err: any) {
+                Alert.alert(
+                  'Gagal Menghapus',
+                  err?.message || 'Tidak dapat menghapus lowongan.',
+                );
+                setSubmitting(false);
+                return;
+              } finally {
+                setSubmitting(false);
+              }
+            }
+            navigation.navigate('HapusLowonganBerhasil', { jobId, jobTitle });
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#27343B"
-        translucent={false}
-      />
+      <StatusBar barStyle="light-content" />
 
       <View style={styles.container}>
 
@@ -72,7 +135,7 @@ const KelolaLowonganScreen = ({navigation}: any) => {
               </Text>
 
               <Text style={styles.sheetSubtitle}>
-                Frontend Web Developer (React / Tailwind)
+                {jobTitle}
               </Text>
             </View>
 
@@ -96,7 +159,7 @@ const KelolaLowonganScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.menuCard}
-            onPress={() => {}}>
+            onPress={handleEdit}>
 
             <View style={styles.menuIconBox}>
               <Text style={styles.menuIcon}>
@@ -129,7 +192,7 @@ const KelolaLowonganScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.menuCard}
-            onPress={() => {}}>
+            onPress={handleDeactivate}>
 
             <View style={styles.menuIconBox}>
               <Text style={styles.menuIcon}>
@@ -162,7 +225,7 @@ const KelolaLowonganScreen = ({navigation}: any) => {
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.deleteCard}
-            onPress={() => {}}>
+            onPress={handleDelete}>
 
             <View style={styles.deleteIconBox}>
               <Text style={styles.deleteIcon}>

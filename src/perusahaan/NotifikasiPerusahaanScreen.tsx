@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 
 import PerusahaanNavbar from './PerusahaanNavbar';
+import { notificationsApi } from '../services/notifications.api';
 
 /* ============================================================
    ASSETS NOTIFIKASI PERUSAHAAN
@@ -35,12 +37,43 @@ const iconStatusLowongan = require('../assets/perusahaan/iconStatusLowongan.png'
 const iconMore = require('../assets/perusahaan/iconMore.png');
 
 const NotifikasiPerusahaanScreen = ({navigation}: any) => {
+  const [unreadCount, setUnreadCount] = useState<number>(4);
+
+  useEffect(() => {
+    let mounted = true;
+    notificationsApi
+      .list()
+      .then(res => {
+        if (!mounted || !Array.isArray(res?.data)) {
+          return;
+        }
+        const unread = res.data.filter(
+          (n: any) => n?.is_read === false || n?.is_read === 0,
+        ).length;
+        setUnreadCount(unread);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationsApi.markAllRead();
+      setUnreadCount(0);
+      Alert.alert('Berhasil', 'Semua notifikasi ditandai sudah dibaca.');
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal',
+        err?.message || 'Tidak dapat menandai semua notifikasi.',
+      );
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F7F9FC"
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 
@@ -94,7 +127,7 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
               <View style={styles.unreadBlueDot} />
 
               <Text style={styles.unreadText}>
-                4 Notifikasi Belum Dibaca
+                {unreadCount} Notifikasi Belum Dibaca
               </Text>
 
             </View>
@@ -102,7 +135,8 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.markAllButton}>
+              style={styles.markAllButton}
+              onPress={handleMarkAllRead}>
 
               <Image
                 source={iconTandaiSemua}

@@ -59,7 +59,9 @@ export default function LoginKlienScreen({navigation}: Props) {
   };
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
+    const emailTrimmed = email.trim();
+
+    if (!emailTrimmed || !password.trim()) {
       Alert.alert('Login Gagal', 'Email dan kata sandi wajib diisi.');
       return;
     }
@@ -72,7 +74,7 @@ export default function LoginKlienScreen({navigation}: Props) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email.trim(),
+          email: emailTrimmed,
           password: password,
         }),
       });
@@ -83,7 +85,15 @@ export default function LoginKlienScreen({navigation}: Props) {
         return;
       }
 
-      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!');
+      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!', [
+        {
+          text: 'OK',
+          onPress: () => {
+            // Sesuaikan dengan nama route BerandaKlienScreen.tsx di navigator lo
+            navigation.replace('BerandaKlien');
+          },
+        },
+      ]);
     } catch (error) {
       Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
     } finally {
@@ -202,7 +212,9 @@ export default function LoginKlienScreen({navigation}: Props) {
                 style={styles.eyeBtn}
                 activeOpacity={0.7}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                accessibilityLabel={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
+                accessibilityLabel={
+                  showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+                }>
                 <Image
                   source={showPassword ? ASSETS.iconEyeOpen : ASSETS.iconEyeClosed}
                   style={styles.eyeIcon}
@@ -215,7 +227,7 @@ export default function LoginKlienScreen({navigation}: Props) {
             <View style={styles.optionsRow}>
               <TouchableOpacity
                 style={styles.rememberContainer}
-                onPress={() => setRememberMe(!rememberMe)}
+                onPress={() => setRememberMe(prev => !prev)}
                 activeOpacity={0.7}>
                 <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
                   {rememberMe && <Text style={styles.checkMark}>✓</Text>}
@@ -225,7 +237,7 @@ export default function LoginKlienScreen({navigation}: Props) {
 
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => navigation.navigate('ResetPasswordKlien')}>
+                onPress={() => navigation.navigate('LupaPasswordKlien')}>
                 <Text style={styles.forgotText}>Lupa kata sandi?</Text>
               </TouchableOpacity>
             </View>

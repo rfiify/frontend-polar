@@ -11,7 +11,25 @@ import {
   ScrollView,
   TextInput,
   Modal,
+  Alert,
+  Image,
 } from 'react-native';
+
+// Semua ikon & logo di-import dari src/assets/klien/
+// Sesuaikan nama file jika di folder aset lo memakai nama file lain
+const ASSETS = {
+  iconBack: require('../assets/klien/ic-back.png'),
+  iconProfile: require('../assets/klien/ic-profile.png'),
+  iconShieldBadge: require('../assets/klien/ic-shield-badge.png'),
+  iconKey: require('../assets/klien/ic-key.png'),
+  iconVerifiedCheck: require('../assets/klien/ic-verified-check.png'),
+  iconLock: require('../assets/klien/ic-lock.png'),
+  iconRepeatLock: require('../assets/klien/ic-repeat-lock.png'),
+  iconEyeOpen: require('../assets/klien/ic-eye-open.png'),
+  iconEyeClosed: require('../assets/klien/ic-eye-closed.png'),
+  iconInfo: require('../assets/klien/ic-info.png'),
+  iconArrowRight: require('../assets/klien/ic-arrow-right.png'),
+};
 
 const COLORS = {
   background: '#F3F8FC',
@@ -23,18 +41,28 @@ const COLORS = {
   border: '#E8EEF3',
   inputBg: '#EAF4FC',
   blueSoft: '#DCEFFC',
+  infoBg: '#EBF4FC',
   blue: '#2B6B8E',
   red: '#E53E3E',
   green: '#38A169',
   greyPlaceholder: '#858F98',
 };
 
-export default function ResetPasswordKlien({navigation}: any) {
+type Props = {
+  navigation: any;
+  route?: any;
+};
+
+export default function ResetPasswordKlien({navigation, route}: Props) {
+  const email = route?.params?.email || '';
+  const otp = route?.params?.otp || '';
+
   const [password, setPassword] = useState('');
   const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // POPUP SUCCESS
   const [showSuccess, setShowSuccess] = useState(false);
@@ -42,15 +70,65 @@ export default function ResetPasswordKlien({navigation}: any) {
   const hasMinLength = password.length >= 8;
   const hasUpperLower = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const hasNumberOrSymbol = /[0-9!@#$%^&*(),.?":{}|<>_\-+=]/.test(password);
+  const isPasswordValid = hasMinLength && hasUpperLower && hasNumberOrSymbol;
 
-  const handleUpdate = () => {
-    if (!password || !konfirmasiPassword) return;
-    if (!hasMinLength || !hasUpperLower || !hasNumberOrSymbol) return;
-    if (password !== konfirmasiPassword) {
-      // Show error or handle mismatch
+  const handleUpdate = async () => {
+    if (!password.trim() || !konfirmasiPassword.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Kata sandi baru dan konfirmasi kata sandi wajib diisi.',
+      );
       return;
     }
-    setShowSuccess(true);
+
+    if (!isPasswordValid) {
+      Alert.alert(
+        'Kata Sandi Belum Memenuhi Syarat',
+        'Pastikan kata sandi minimal 8 karakter, memuat huruf besar & kecil, serta angka atau simbol.',
+      );
+      return;
+    }
+
+    if (password !== konfirmasiPassword) {
+      Alert.alert(
+        'Konfirmasi Tidak Cocok',
+        'Konfirmasi kata sandi baru harus sama dengan kata sandi baru.',
+      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await fetch(
+        'http://10.0.2.2:5000/auth/reset-password/klien',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            otp,
+            password,
+          }),
+        },
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        Alert.alert(
+          'Gagal Memperbarui',
+          data.message || 'Terjadi kesalahan saat memperbarui kata sandi.',
+        );
+        return;
+      }
+
+      setShowSuccess(true);
+    } catch (error) {
+      Alert.alert('Koneksi Gagal', 'Tidak dapat terhubung ke server.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -60,25 +138,31 @@ export default function ResetPasswordKlien({navigation}: any) {
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
         {/* ================= HEADER ================= */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}>
-            <View style={styles.backArrow}>
-              <View style={styles.backArrowLine} />
-              <View style={styles.backArrowTop} />
-              <View style={styles.backArrowBottom} />
-            </View>
-          </TouchableOpacity>
+          <View style={styles.headerLeft}>
+            <TouchableOpacity
+              style={styles.backButton}
+              activeOpacity={0.7}
+              onPress={() => navigation.goBack()}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Image
+                source={ASSETS.iconBack}
+                style={styles.backIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>Reset Kata Sandi</Text>
+            <Text style={styles.headerTitle}>Reset Kata Sandi</Text>
+          </View>
 
           <View style={styles.headerProfile}>
             <View style={styles.profileCircle}>
-              <View style={styles.profileHead} />
-              <View style={styles.profileBody} />
+              <Image
+                source={ASSETS.iconProfile}
+                style={styles.profileIcon}
+                resizeMode="contain"
+              />
             </View>
           </View>
         </View>
@@ -87,40 +171,45 @@ export default function ResetPasswordKlien({navigation}: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-
           <View style={styles.content}>
-
             {/* BADGE */}
             <View style={styles.badge}>
-              <View style={styles.badgeDots}>
-                <View style={styles.badgeDot} />
-                <View style={styles.badgeDotSmall} />
-              </View>
-              <Text style={styles.badgeText}>PEMBARUAN KATA SANDI • POLAR KLIEN</Text>
+              <Image
+                source={ASSETS.iconShieldBadge}
+                style={styles.badgeIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.badgeText}>
+                PEMBARUAN KATA SANDI • POLAR KLIEN
+              </Text>
             </View>
 
             {/* KEY ILLUSTRATION */}
             <View style={styles.illustrationArea}>
               <View style={styles.circleBg}>
-                <View style={styles.keyIcon}>
-                  <View style={styles.keyRing} />
-                  <View style={styles.keyStem} />
-                  <View style={styles.keyTooth1} />
-                  <View style={styles.keyTooth2} />
+                <View style={styles.keyDarkCircle}>
+                  <Image
+                    source={ASSETS.iconKey}
+                    style={styles.keyIcon}
+                    resizeMode="contain"
+                  />
                 </View>
               </View>
+
               <View style={styles.smallBadge}>
-                <View style={styles.starIcon}>
-                   <View style={styles.starH} />
-                   <View style={styles.starV} />
-                </View>
+                <Image
+                  source={ASSETS.iconVerifiedCheck}
+                  style={styles.verifiedIcon}
+                  resizeMode="contain"
+                />
               </View>
             </View>
 
             {/* TITLE & DESCRIPTION */}
             <Text style={styles.mainTitle}>Buat Kata Sandi Baru</Text>
             <Text style={styles.description}>
-              Buat kombinasi kata sandi baru yang kuat untuk menjaga keamanan akun bisnis, proyek, dan dana escrow Anda.
+              Buat kombinasi kata sandi baru yang kuat untuk menjaga keamanan
+              akun bisnis, proyek, dan dana escrow Anda.
             </Text>
 
             {/* FORM CARD */}
@@ -134,10 +223,11 @@ export default function ResetPasswordKlien({navigation}: any) {
 
               {/* PASSWORD INPUT */}
               <View style={styles.inputWrapper}>
-                <View style={styles.inputIcon}>
-                  <View style={styles.lockShackle} />
-                  <View style={styles.lockBody} />
-                </View>
+                <Image
+                  source={ASSETS.iconLock}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
@@ -145,42 +235,73 @@ export default function ResetPasswordKlien({navigation}: any) {
                   placeholderTextColor={COLORS.greyPlaceholder}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
+                  autoCorrect={false}
                   style={styles.textInput}
                 />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <View style={styles.eyeIcon}>
-                    <View style={styles.eyeOuter} />
-                    <View style={styles.eyeInner} />
-                  </View>
+                <TouchableOpacity
+                  onPress={() => setShowPassword(prev => !prev)}
+                  activeOpacity={0.7}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                  accessibilityLabel={
+                    showPassword
+                      ? 'Sembunyikan kata sandi baru'
+                      : 'Tampilkan kata sandi baru'
+                  }>
+                  <Image
+                    source={
+                      showPassword ? ASSETS.iconEyeOpen : ASSETS.iconEyeClosed
+                    }
+                    style={styles.eyeIcon}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
 
               {/* STRENGTH INDICATOR */}
               <View style={styles.strengthContainer}>
-                <View style={[
-                  styles.strengthBar,
-                  {
-                    width: password.length === 0 ? '0%' : (hasMinLength && hasUpperLower && hasNumberOrSymbol ? '100%' : '50%'),
-                    backgroundColor: password.length === 0 ? 'transparent' : (hasMinLength && hasUpperLower && hasNumberOrSymbol ? COLORS.green : COLORS.red)
-                  }
-                ]} />
+                <View
+                  style={[
+                    styles.strengthBar,
+                    {
+                      width:
+                        password.length === 0
+                          ? '0%'
+                          : isPasswordValid
+                          ? '100%'
+                          : '50%',
+                      backgroundColor:
+                        password.length === 0
+                          ? 'transparent'
+                          : isPasswordValid
+                          ? COLORS.green
+                          : COLORS.red,
+                    },
+                  ]}
+                />
               </View>
 
               {/* REQUIREMENTS */}
               <View style={styles.requirements}>
                 <Requirement text="Minimal 8 karakter" valid={hasMinLength} />
-                <Requirement text="Kombinasi huruf besar & kecil (A-Z)" valid={hasUpperLower} />
-                <Requirement text="Memuat angka (0-9) atau simbol unik (@$!#)" valid={hasNumberOrSymbol} />
+                <Requirement
+                  text="Kombinasi huruf besar & kecil (A-Z)"
+                  valid={hasUpperLower}
+                />
+                <Requirement
+                  text="Memuat angka (0-9) atau simbol unik (@$!#)"
+                  valid={hasNumberOrSymbol}
+                />
               </View>
 
               <Text style={styles.confirmLabel}>Konfirmasi Kata Sandi Baru</Text>
 
               {/* CONFIRM INPUT */}
               <View style={styles.inputWrapper}>
-                <View style={styles.inputIcon}>
-                  <View style={styles.repeatCircle} />
-                  <View style={styles.repeatArrow} />
-                </View>
+                <Image
+                  source={ASSETS.iconRepeatLock}
+                  style={styles.inputIcon}
+                  resizeMode="contain"
+                />
                 <TextInput
                   value={konfirmasiPassword}
                   onChangeText={setKonfirmasiPassword}
@@ -188,23 +309,38 @@ export default function ResetPasswordKlien({navigation}: any) {
                   placeholderTextColor={COLORS.greyPlaceholder}
                   secureTextEntry={!showKonfirmasi}
                   autoCapitalize="none"
+                  autoCorrect={false}
                   style={styles.textInput}
                 />
-                <TouchableOpacity onPress={() => setShowKonfirmasi(!showKonfirmasi)}>
-                  <View style={styles.eyeIcon}>
-                    <View style={styles.eyeOuter} />
-                    <View style={styles.eyeInner} />
-                  </View>
+                <TouchableOpacity
+                  onPress={() => setShowKonfirmasi(prev => !prev)}
+                  activeOpacity={0.7}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                  accessibilityLabel={
+                    showKonfirmasi
+                      ? 'Sembunyikan konfirmasi kata sandi'
+                      : 'Tampilkan konfirmasi kata sandi'
+                  }>
+                  <Image
+                    source={
+                      showKonfirmasi ? ASSETS.iconEyeOpen : ASSETS.iconEyeClosed
+                    }
+                    style={styles.eyeIcon}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
 
               {/* INFO BOX */}
               <View style={styles.infoBox}>
-                <View style={styles.infoCircle}>
-                   <Text style={styles.infoChar}>i</Text>
-                </View>
+                <Image
+                  source={ASSETS.iconInfo}
+                  style={styles.infoIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.infoText}>
-                  Pastikan kata sandi baru berbeda dari kata sandi sebelumnya untuk keamanan optimal seluruh kontrak proyek POLAR Anda.
+                  Pastikan kata sandi baru berbeda dari kata sandi sebelumnya
+                  untuk keamanan optimal seluruh kontrak proyek POLAR Anda.
                 </Text>
               </View>
 
@@ -212,19 +348,23 @@ export default function ResetPasswordKlien({navigation}: any) {
               <TouchableOpacity
                 style={[
                   styles.primaryButton,
-                  (!password || !konfirmasiPassword) && {opacity: 0.7}
+                  loading && styles.primaryButtonDisabled,
                 ]}
+                activeOpacity={0.85}
                 onPress={handleUpdate}
-              >
-                <Text style={styles.primaryButtonText}>Perbarui Kata Sandi</Text>
-                <View style={styles.arrowIcon}>
-                  <View style={styles.arrowLine} />
-                  <View style={styles.arrowHead} />
-                </View>
+                disabled={loading}>
+                <Text style={styles.primaryButtonText}>
+                  {loading ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
+                </Text>
+                {!loading && (
+                  <Image
+                    source={ASSETS.iconArrowRight}
+                    style={styles.arrowIcon}
+                    resizeMode="contain"
+                  />
+                )}
               </TouchableOpacity>
-
             </View>
-
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -238,30 +378,32 @@ export default function ResetPasswordKlien({navigation}: any) {
             </View>
             <Text style={styles.modalTitle}>Kata Sandi Berhasil Diperbarui</Text>
             <Text style={styles.modalDescription}>
-              Kata sandi akun Klien Anda telah aktif. Silakan masuk kembali menggunakan kredensial baru Anda untuk melanjutkan pengelolaan proyek & escrow.
+              Kata sandi akun Klien Anda telah aktif. Silakan masuk kembali
+              menggunakan kredensial baru Anda untuk melanjutkan pengelolaan
+              proyek &amp; escrow.
             </Text>
             <TouchableOpacity
               style={styles.modalButton}
+              activeOpacity={0.85}
               onPress={() => {
                 setShowSuccess(false);
                 navigation.navigate('LoginKlien');
-              }}
-            >
+              }}>
               <Text style={styles.modalButtonText}>Masuk ke Akun Klien</Text>
-              <View style={styles.arrowIconSmall}>
-                <View style={styles.arrowLineSmall} />
-                <View style={styles.arrowHeadSmall} />
-              </View>
+              <Image
+                source={ASSETS.iconArrowRight}
+                style={styles.modalArrowIcon}
+                resizeMode="contain"
+              />
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-
     </SafeAreaView>
   );
 }
 
-function Requirement({text, valid}: {text: string, valid: boolean}) {
+function Requirement({text, valid}: {text: string; valid: boolean}) {
   return (
     <View style={styles.reqRow}>
       <View style={[styles.reqDot, valid && styles.reqDotValid]}>
@@ -282,238 +424,160 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
+    paddingBottom: 42,
   },
   header: {
-    height: 110, // Increased height to lower it
-    paddingTop: 45, // More padding to avoid status bar clock
+    height: Platform.OS === 'android' ? 66 + (StatusBar.currentHeight || 0) : 68,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
     backgroundColor: COLORS.white,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: '#EEF2F6',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   backButton: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
   },
-  backArrow: {
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
-  },
-  backArrowLine: {
-    width: 18,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-  },
-  backArrowTop: {
-    width: 10,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-    position: 'absolute',
-    top: 5,
-    left: 0,
-    transform: [{rotate: '-45deg'}],
-  },
-  backArrowBottom: {
-    width: 10,
-    height: 2,
-    backgroundColor: COLORS.navy,
-    borderRadius: 1,
-    position: 'absolute',
-    bottom: 5,
-    left: 0,
-    transform: [{rotate: '45deg'}],
+  backIcon: {
+    width: 24,
+    height: 24,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '700',
     color: COLORS.navy,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   headerProfile: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     justifyContent: 'center',
     alignItems: 'flex-end',
   },
   profileCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.navy,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.navyDark,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
-  profileHead: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
-    backgroundColor: COLORS.white,
-    marginTop: 4,
-  },
-  profileBody: {
-    width: 16,
-    height: 10,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    backgroundColor: COLORS.white,
-    marginTop: 1,
+  profileIcon: {
+    width: 22,
+    height: 22,
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: 25,
-    paddingTop: 15,
+    paddingHorizontal: 22,
+    paddingTop: 18,
   },
   badge: {
     backgroundColor: '#E7F2FC',
     paddingHorizontal: 15,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
   },
-  badgeDots: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 6,
-  },
-  badgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#2D6B8E',
-    marginRight: 3,
-  },
-  badgeDotSmall: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#2D6B8E',
-    opacity: 0.6,
+  badgeIcon: {
+    width: 14,
+    height: 14,
+    marginRight: 7,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     color: '#2D6B8E',
     letterSpacing: 0.5,
   },
   illustrationArea: {
-    width: 120,
-    height: 120,
+    width: 118,
+    height: 118,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
+    position: 'relative',
   },
   circleBg: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 94,
+    height: 94,
+    borderRadius: 47,
     backgroundColor: '#EBF5FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  keyIcon: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  keyRing: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 3,
-    borderColor: COLORS.blue,
-  },
-  keyStem: {
-    width: 3,
-    height: 20,
-    backgroundColor: COLORS.blue,
-    marginTop: -2,
-  },
-  keyTooth1: {
-    width: 8,
-    height: 3,
-    backgroundColor: COLORS.blue,
-    position: 'absolute',
-    right: 8,
-    bottom: 8,
-  },
-  keyTooth2: {
-    width: 8,
-    height: 3,
-    backgroundColor: COLORS.blue,
-    position: 'absolute',
-    right: 8,
-    bottom: 2,
-  },
-  smallBadge: {
-    position: 'absolute',
-    bottom: 15,
-    right: 15,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+  keyDarkCircle: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: COLORS.navyDark,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.background,
   },
-  starIcon: {
-    width: 12,
-    height: 12,
+  keyIcon: {
+    width: 30,
+    height: 30,
+  },
+  smallBadge: {
+    position: 'absolute',
+    bottom: 10,
+    right: 12,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: COLORS.white,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#DCEFFC',
   },
-  starH: {
-    width: 12,
-    height: 2,
-    backgroundColor: COLORS.white,
-    position: 'absolute',
-  },
-  starV: {
-    width: 2,
-    height: 12,
-    backgroundColor: COLORS.white,
-    position: 'absolute',
+  verifiedIcon: {
+    width: 18,
+    height: 18,
   },
   mainTitle: {
-    fontSize: 28,
+    fontSize: 30,
+    lineHeight: 36,
     fontWeight: '800',
     color: COLORS.navy,
     textAlign: 'center',
-    marginBottom: 5,
+    marginBottom: 8,
   },
   description: {
-    fontSize: 14,
+    fontSize: 15,
     color: COLORS.textSecondary,
     textAlign: 'center',
     paddingHorizontal: 10,
-    lineHeight: 20,
-    marginBottom: 20,
+    lineHeight: 22,
+    marginBottom: 22,
   },
   formCard: {
     width: '100%',
     backgroundColor: COLORS.white,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 20,
     borderWidth: 1,
     borderColor: '#EDF1F5',
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: {width: 0, height: 3},
     shadowOpacity: 0.03,
-    shadowRadius: 15,
-    elevation: 3,
+    shadowRadius: 12,
+    elevation: 2,
   },
   fieldHeader: {
     flexDirection: 'row',
@@ -522,76 +586,45 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fieldLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: COLORS.navy,
   },
   checkingText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
     color: COLORS.blue,
   },
   inputWrapper: {
-    height: 50,
+    height: 52,
     backgroundColor: COLORS.inputBg,
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 15,
+    paddingHorizontal: 14,
     marginBottom: 10,
   },
   inputIcon: {
-    marginRight: 12,
     width: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  lockShackle: {
-    width: 10,
-    height: 8,
-    borderWidth: 2,
-    borderColor: COLORS.blue,
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-  },
-  lockBody: {
-    width: 14,
-    height: 10,
-    backgroundColor: COLORS.blue,
-    borderRadius: 2,
+    height: 20,
+    marginRight: 11,
   },
   textInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: COLORS.navy,
     fontWeight: '600',
+    paddingVertical: 0,
   },
   eyeIcon: {
     width: 20,
     height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  eyeOuter: {
-    width: 18,
-    height: 10,
-    borderWidth: 2,
-    borderColor: '#A0AEC0',
-    borderRadius: 5,
-  },
-  eyeInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#A0AEC0',
-    position: 'absolute',
   },
   strengthContainer: {
     height: 4,
     backgroundColor: '#E2E8F0',
     borderRadius: 2,
-    marginBottom: 15,
+    marginBottom: 16,
     overflow: 'hidden',
   },
   strengthBar: {
@@ -604,12 +637,12 @@ const styles = StyleSheet.create({
   reqRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 9,
   },
   reqDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: '#E2E8F0',
     marginRight: 10,
     justifyContent: 'center',
@@ -620,69 +653,44 @@ const styles = StyleSheet.create({
   },
   checkTiny: {
     color: COLORS.white,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '900',
   },
   reqText: {
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#718096',
     fontWeight: '500',
   },
   reqTextValid: {
     color: COLORS.navy,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   confirmLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: COLORS.navy,
     marginBottom: 10,
   },
-  repeatCircle: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: COLORS.blue,
-  },
-  repeatArrow: {
-    width: 6,
-    height: 6,
-    borderTopWidth: 1.5,
-    borderRightWidth: 1.5,
-    borderColor: COLORS.blue,
-    position: 'absolute',
-    top: 2,
-    right: 2,
-    transform: [{rotate: '45deg'}],
-  },
   infoBox: {
-    backgroundColor: '#F7FAFC',
-    borderRadius: 10,
-    padding: 12,
+    backgroundColor: COLORS.infoBg,
+    borderRadius: 12,
+    padding: 14,
     flexDirection: 'row',
-    marginBottom: 25,
+    alignItems: 'flex-start',
+    marginTop: 6,
+    marginBottom: 22,
   },
-  infoCircle: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#CBD5E0',
-    justifyContent: 'center',
-    alignItems: 'center',
+  infoIcon: {
+    width: 18,
+    height: 18,
     marginRight: 10,
     marginTop: 2,
   },
-  infoChar: {
-    color: COLORS.white,
-    fontSize: 10,
-    fontWeight: '800',
-  },
   infoText: {
     flex: 1,
-    fontSize: 11,
-    color: '#718096',
-    lineHeight: 16,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    lineHeight: 19,
   },
   primaryButton: {
     width: '100%',
@@ -693,32 +701,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  primaryButtonDisabled: {
+    opacity: 0.7,
+  },
   primaryButtonText: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
     color: COLORS.white,
+    lineHeight: 20,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   arrowIcon: {
-    marginLeft: 12,
-    width: 20,
-    height: 20,
-    justifyContent: 'center',
-  },
-  arrowLine: {
-    width: 16,
-    height: 2,
-    backgroundColor: COLORS.white,
-    borderRadius: 1,
-  },
-  arrowHead: {
-    width: 10,
-    height: 10,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
-    position: 'absolute',
-    right: 0,
+    marginLeft: 10,
+    width: 18,
+    height: 18,
   },
   modalOverlay: {
     flex: 1,
@@ -731,7 +728,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: COLORS.white,
     borderRadius: 24,
-    padding: 30,
+    padding: 28,
     alignItems: 'center',
   },
   successIconCircle: {
@@ -749,18 +746,18 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '800',
     color: COLORS.navy,
     textAlign: 'center',
-    marginBottom: 15,
+    marginBottom: 12,
   },
   modalDescription: {
-    fontSize: 14,
+    fontSize: 14.5,
     color: COLORS.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
-    marginBottom: 25,
+    marginBottom: 24,
   },
   modalButton: {
     width: '100%',
@@ -772,30 +769,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalButtonText: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
     color: COLORS.white,
+    lineHeight: 20,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
-  arrowIconSmall: {
+  modalArrowIcon: {
     marginLeft: 10,
-    width: 16,
-    height: 16,
-    justifyContent: 'center',
-  },
-  arrowLineSmall: {
-    width: 12,
-    height: 2,
-    backgroundColor: COLORS.white,
-    borderRadius: 1,
-  },
-  arrowHeadSmall: {
-    width: 7,
-    height: 7,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    borderColor: COLORS.white,
-    transform: [{rotate: '45deg'}],
-    position: 'absolute',
-    right: 0,
+    width: 18,
+    height: 18,
   },
 });

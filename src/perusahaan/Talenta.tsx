@@ -67,21 +67,21 @@ const Chip = ({
 
 const Talenta = ({ navigation }: any) => {
   const [search, setSearch] = useState('');
-  const [filterOpen, setFilterOpen] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const [selectedProgram, setSelectedProgram] =
     useState('Semua Jurusan');
 
   const [selectedSkills, setSelectedSkills] =
-    useState(['React.js', 'UI/UX Design']);
+    useState<string[]>([]);
 
   const [selectedSemesters, setSelectedSemesters] =
-    useState(['Semester 6', 'Semester 7', 'Semester 8']);
+    useState<string[]>([]);
 
   const [selectedLocations, setSelectedLocations] =
-    useState(['Remote']);
+    useState<string[]>([]);
 
-  const [applied, setApplied] = useState(true);
+  const [applied, setApplied] = useState(false);
 
   const [talents, setTalents] = useState<any[]>([]);
   const [talentsLoading, setTalentsLoading] = useState(true);
@@ -391,64 +391,29 @@ const Talenta = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.activeFilterRow}>
-          <Text style={styles.activeLabel}>
-            ▽ Aktif:
-          </Text>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}>
-
-            <View style={styles.activeChip}>
-              <Text style={styles.activeChipText}>
-                React.js / UI Design
-              </Text>
-
-              <TouchableOpacity
-                onPress={() =>
-                  setSelectedSkills(
-                    selectedSkills.filter(
-                      item =>
-                        item !== 'React.js' &&
-                        item !== 'UI/UX Design',
-                    ),
-                  )
-                }>
-
-                <Text style={styles.closeChip}>
-                  ×
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.activeChip}>
-              <Text style={styles.activeChipText}>
-                Semester 6 - 8
-              </Text>
-
-              <TouchableOpacity
-                onPress={() => setSelectedSemesters([])}>
-
-                <Text style={styles.closeChip}>
-                  ×
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.activeChip}>
-              <Text style={styles.activeChipText}>
-                Siap Magang
-              </Text>
-            </View>
-          </ScrollView>
-
-          <TouchableOpacity onPress={resetFilter}>
-            <Text style={styles.resetText}>
-              Reset
+        {(selectedSkills.length > 0 || selectedSemesters.length > 0 || selectedLocations.length > 0) && (
+          <View style={styles.activeFilterRow}>
+            <Text style={styles.activeLabel}>
+              ▽ Aktif:
             </Text>
-          </TouchableOpacity>
-        </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}>
+              {[...selectedSkills, ...selectedSemesters, ...selectedLocations].map(chip => (
+                <View key={chip} style={styles.activeChip}>
+                  <Text style={styles.activeChipText}>{chip}</Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            <TouchableOpacity onPress={resetFilter}>
+              <Text style={styles.resetText}>
+                Reset
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View style={styles.programSection}>
           <View style={styles.sectionHeading}>
@@ -616,7 +581,7 @@ const Talenta = ({ navigation }: any) => {
                   onPress={() => setApplied(true)}>
 
                   <Text style={styles.applyButtonText}>
-                    Terapkan (48 Hasil)
+                    Terapkan ({filteredCandidates.length} Hasil)
                   </Text>
                 </TouchableOpacity>
               </View>

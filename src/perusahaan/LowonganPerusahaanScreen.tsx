@@ -61,6 +61,7 @@ const iconCekValidasi = require(
 
 const LowonganPerusahaanScreen = ({ navigation }: any) => {
   const [jobs, setJobs] = useState<any[]>([]);
+  const [activeFilter, setActiveFilter] = useState<'all' | 'published' | 'draft' | 'closed'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,7 +86,16 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
 
   useEffect(() => {
     loadLowongan();
-  }, []);
+    const unsub = navigation?.addListener?.('focus', loadLowongan);
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
+
+  const filteredJobs =
+    activeFilter === 'all'
+      ? jobs
+      : jobs.filter(job => String(job.status || '').toLowerCase() === activeFilter);
 
   /* ==========================================================
     RENDER
@@ -178,35 +188,48 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
+              onPress={() => setActiveFilter('all')}
               style={[
                 styles.filterTab,
-                styles.filterTabActive,
+                activeFilter === 'all' && styles.filterTabActive,
               ]}>
-              <Text style={styles.filterTextActive}>
+              <Text style={activeFilter === 'all' ? styles.filterTextActive : styles.filterText}>
                 Semua ({jobs.length})
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
+              onPress={() => setActiveFilter('published')}
+              style={[
+                styles.filterTab,
+                activeFilter === 'published' && styles.filterTabActive,
+              ]}>
+              <Text style={activeFilter === 'published' ? styles.filterTextActive : styles.filterText}>
                 Aktif ({jobs.filter(job => job.status === 'published').length})
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
+              onPress={() => setActiveFilter('draft')}
+              style={[
+                styles.filterTab,
+                activeFilter === 'draft' && styles.filterTabActive,
+              ]}>
+              <Text style={activeFilter === 'draft' ? styles.filterTextActive : styles.filterText}>
                 Review ({jobs.filter(job => job.status === 'draft').length})
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterTab}>
-              <Text style={styles.filterText}>
+              onPress={() => setActiveFilter('closed')}
+              style={[
+                styles.filterTab,
+                activeFilter === 'closed' && styles.filterTabActive,
+              ]}>
+              <Text style={activeFilter === 'closed' ? styles.filterTextActive : styles.filterText}>
                 Ditutup ({jobs.filter(job => job.status === 'closed').length})
               </Text>
             </TouchableOpacity>
@@ -216,12 +239,12 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
               LOWONGAN
           ================================================== */}
 
-          {jobs.length === 0 ? (
+          {filteredJobs.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateTitle}>Belum ada lowongan</Text>
               <Text style={styles.emptyStateText}>Lowongan yang Anda buat akan tampil di sini.</Text>
             </View>
-          ) : jobs.map((job: any) => {
+          ) : filteredJobs.map((job: any) => {
             const status = job.status === 'closed'
               ? 'Ditutup'
               : job.status === 'draft'

@@ -170,7 +170,7 @@ const DashboardPerusahaan = ({ navigation }: any) => {
       ]);
 
       const company = profileResult?.data;
-      setCompanyName(company?.company_name || '');
+      setCompanyName(company?.company_name || 'Perusahaan Mitra');
 
       const jobs = Array.isArray(jobsResult?.data) ? jobsResult.data : [];
       setTotalJobs(jobs.length);
@@ -187,7 +187,11 @@ const DashboardPerusahaan = ({ navigation }: any) => {
 
   useEffect(() => {
     loadDashboardData();
-  }, []);
+    const unsub = navigation?.addListener?.('focus', loadDashboardData);
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   // ============================================================
   // HITUNG APAKAH ADA NOTIFIKASI BELUM DIBACA

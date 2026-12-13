@@ -250,7 +250,11 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                   </Text>
 
                   <Text style={styles.statusValue}>
-                    Aktif s/d 31 Des 2025
+                    {verificationStatus === 'VERIFIED' || verificationStatus === 'APPROVED'
+                      ? 'Mitra Aktif'
+                      : verificationStatus === 'REJECTED'
+                        ? 'Perlu Perbaikan'
+                        : 'Dalam Proses'}
                   </Text>
                 </View>
 

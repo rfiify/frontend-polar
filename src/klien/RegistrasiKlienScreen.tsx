@@ -11,7 +11,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Alert,
 } from 'react-native';
+import {authApi} from '../services/auth.api';
 
 /* ============================================================
   ASSETS
@@ -51,27 +53,48 @@ export default function RegistrasiKlienScreen({navigation}: any) {
 
   const [showPassword, setShowPassword] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = () => {
-    if (!nama.trim()) {
-      return;
-    }
-
-    if (!email.trim()) {
-      return;
-    }
-
-    if (!password.trim()) {
+  const handleRegister = async () => {
+    if (!nama.trim() || !email.trim() || !password.trim()) {
+      Alert.alert(
+        'Data Belum Lengkap',
+        'Silakan lengkapi nama, email, dan kata sandi.',
+      );
       return;
     }
 
     if (!agree) {
+      Alert.alert(
+        'Persetujuan Diperlukan',
+        'Silakan setujui Ketentuan Layanan & Kebijakan Privasi.',
+      );
       return;
     }
 
-    navigation.navigate('VerifikasiOTPRegistrasiKlien', {
-      email: email.trim(),
-    });
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.register({
+        email: email.trim(),
+        password,
+        role: 'client',
+        name: nama.trim(),
+      });
+      navigation.navigate('VerifikasiOTPRegistrasiKlien', {
+        email: email.trim(),
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Registrasi Gagal',
+        err?.message || 'Tidak dapat mendaftarkan akun klien.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

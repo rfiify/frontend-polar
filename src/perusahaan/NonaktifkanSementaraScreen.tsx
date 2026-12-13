@@ -49,6 +49,7 @@ const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
   // Tombol Oke menuju halaman KelolaStatusLowonganScreen
   const handleOkay = () => {
     navigation.navigate('KelolaStatusLowongan', {
+      jobId: route?.params?.jobId,
       jobTitle,
       jobSubtitle,
       department,
@@ -66,11 +67,7 @@ const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 

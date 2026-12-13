@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Clipboard,
@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -54,6 +55,9 @@ type Props = {
   route?: {
     params?: {
       orderId?: string;
+      rawOrderId?: number | string;
+      paymentId?: number | string;
+      paymentStatus?: string;
       paymentTime?: string;
       methodLabel?: string;
       projectTitle?: string;
@@ -88,13 +92,50 @@ const KlienStatusPembayaranScreen = ({ navigation, route }: Props) => {
   const params = route?.params || {};
 
   const orderId = params.orderId || '#ESC-PRJ-2048';
-  const paymentTime = params.paymentTime || 'Hari ini, 14:32 WIB';
-  const methodLabel = params.methodLabel || 'BCA Virtual Account';
+  const [paymentTime, setPaymentTime] = useState(
+    params.paymentTime || 'Hari ini, 14:32 WIB',
+  );
+  const [methodLabel, setMethodLabel] = useState(
+    params.methodLabel || 'BCA Virtual Account',
+  );
   const projectTitle =
     params.projectTitle || 'Pembuatan Fitur Checkout & Integrasi Midtrans';
   const freelancerName =
     params.freelancerName || 'Bagus Pratama (D4 TRPL Polinela)';
-  const totalDibayar = parseAmount(params.amount);
+  const [totalDibayar, setTotalDibayar] = useState(parseAmount(params.amount));
+
+  useEffect(() => {
+    if (!params.paymentId) {
+      return;
+    }
+
+    let mounted = true;
+    const loadStatus = async () => {
+      try {
+        const res = await paymentsApi.checkStatus(params.paymentId!);
+        if (!mounted || !res?.data) {
+          return;
+        }
+        const payment: any = res.data;
+        if (payment.payment_type) {
+          setMethodLabel(String(payment.payment_type));
+        }
+        if (payment.amount) {
+          setTotalDibayar(parseAmount(payment.amount));
+        }
+        if (payment.paid_at || payment.updated_at) {
+          setPaymentTime(String(payment.paid_at || payment.updated_at).slice(0, 16).replace('T', ' '));
+        }
+      } catch {
+        // Pertahankan nilai awal dari params
+      }
+    };
+
+    loadStatus();
+    return () => {
+      mounted = false;
+    };
+  }, [params.paymentId]);
 
   const freelancerShortName = freelancerName.replace(/\(.*?\)/g, '').trim();
 

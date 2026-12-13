@@ -77,7 +77,7 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
       ) {
         Alert.alert(
           'Email Tidak Valid',
-          'Gunakan email resmi kampus (@polinela.ac.id) atau masukkan NIM Anda.',
+          'Gunakan email kampus (@polinela.ac.id / @student.polinela.ac.id) atau masukkan NIM Anda.',
         );
         return;
       }

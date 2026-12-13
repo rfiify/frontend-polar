@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   Image,
   ImageSourcePropType,
   Platform,
@@ -11,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -156,6 +158,7 @@ const KlienGantiMetodePembayaranScreen = ({ navigation, route }: Props) => {
   const [selectedId, setSelectedId] = useState<PaymentOptionId>(
     resolveInitialSelection(currentMethod),
   );
+  const [submitting, setSubmitting] = useState(false);
 
   const renderOptionCard = (option: PaymentOptionItem) => {
     const isSelected = selectedId === option.id;
@@ -208,18 +211,51 @@ const KlienGantiMetodePembayaranScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const handleConfirmMethod = () => {
+  const handleConfirmMethod = async () => {
+    if (submitting) {
+      return;
+    }
+
     const chosen =
       PAYMENT_OPTIONS.find(item => item.id === selectedId) || PAYMENT_OPTIONS[0];
+    const numericOrderId = Number(String(orderId || '').replace(/[^0-9]/g, ''));
 
-    navigation.navigate('KlienPembayaranMidtrans', {
-      orderId,
-      projectTitle,
-      freelancerName,
-      amount: totalTagihan,
-      methodLabel: chosen.title,
-      nmid,
-    });
+    if (!numericOrderId || Number.isNaN(numericOrderId)) {
+      navigation.navigate('KlienPembayaranMidtrans', {
+        orderId,
+        projectTitle,
+        freelancerName,
+        amount: totalTagihan,
+        methodLabel: chosen.title,
+        nmid,
+      });
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      const res = await paymentsApi.create(numericOrderId);
+      const payment: any = res?.data || {};
+      navigation.navigate('KlienPembayaranMidtrans', {
+        orderId: String(payment.gateway_order_id || orderId),
+        rawOrderId: numericOrderId,
+        paymentId: payment.payment_id,
+        snapToken: payment.snap_token,
+        redirectUrl: payment.redirect_url,
+        projectTitle,
+        freelancerName,
+        amount: payment.gross_amount || totalTagihan,
+        methodLabel: chosen.title,
+        nmid,
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengganti Metode',
+        err?.message || 'Tidak dapat membuat sesi pembayaran baru.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCancel = () => {

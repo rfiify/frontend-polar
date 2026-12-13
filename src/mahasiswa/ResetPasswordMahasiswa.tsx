@@ -113,6 +113,10 @@ export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
       return;
     }
 
+    if (saving) {
+      return;
+    }
+
     try {
       setSaving(true);
       await authService.resetPassword(email, otp, password);

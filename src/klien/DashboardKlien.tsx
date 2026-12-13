@@ -4,7 +4,6 @@ import {
   ImageBackground,
   ImageSourcePropType,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { gigsApi } from '../services/gigs.api';
 import { getKlienSession, KlienUser } from './authSession';
 import KlienBottomNav from './components/KlienBottomNav';
@@ -201,12 +201,6 @@ const DashboardKlien = ({ navigation, route }: Props) => {
   const activeProjects = klienService
     .getProjects()
     .filter(project => project.status !== 'Selesai');
-
-  const rawTalents = klienService.getTalents() || [];
-
-  useEffect(() => {
-    setFeaturedTalents(rawTalents);
-  }, [rawTalents]);
 
   if (checkingSession) {
     return (

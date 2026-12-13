@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
@@ -50,11 +51,15 @@ const COLORS = {
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
-export default function ResetPasswordPerusahaan({ navigation }: Props) {
+export default function ResetPasswordPerusahaan({ navigation, route }: Props) {
+  const email = route?.params?.email || '';
+  const otp = route?.params?.otp || '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -84,7 +89,7 @@ export default function ResetPasswordPerusahaan({ navigation }: Props) {
     ? 1
     : 0;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!password || !confirmPassword) {
       Alert.alert(
         'Data Belum Lengkap',
@@ -109,18 +114,36 @@ export default function ResetPasswordPerusahaan({ navigation }: Props) {
       return;
     }
 
-    // UI sementara — nanti disambungkan ke endpoint reset password backend
-    setShowSuccess(true);
+    if (!email || !otp) {
+      Alert.alert(
+        'Sesi Tidak Valid',
+        'Silakan ulangi proses lupa kata sandi terlebih dahulu.',
+      );
+      return;
+    }
+
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.resetPassword(email, otp, password);
+      setShowSuccess(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Reset Kata Sandi',
+        err?.message || 'Tidak dapat memperbarui kata sandi.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <View style={styles.rootContainer}>
       <SafeAreaView style={styles.safeArea}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={COLORS.white}
-          translucent={false}
-        />
+        <StatusBar barStyle="dark-content" />
 
         {/* Top Header */}
         <View style={styles.header}>

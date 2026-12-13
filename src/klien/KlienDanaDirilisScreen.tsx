@@ -43,6 +43,7 @@ type Props = {
   navigation: any;
   route?: {
     params?: {
+      orderId?: number | string;
       projectCode?: string;
       projectTitle?: string;
       milestoneLabel?: string;
@@ -115,6 +116,7 @@ export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
   const handleReview = () => {
     if (navigation?.navigate) {
       navigation.navigate('KlienBeriUlasan', {
+        orderId: params.orderId,
         projectTitle,
         milestoneLabel,
         amountLabel,

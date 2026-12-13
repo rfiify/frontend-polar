@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 // ============================================================
 // ASSETS
@@ -42,14 +43,43 @@ const iconHelp = require('../assets/perusahaan/statusPengajuanData/iconHelp.png'
 // ============================================================
 
 const StatusPengajuanDataScreen = ({navigation}: any) => {
+  const [companyName, setCompanyName] = useState('PT Nusantara Digital Raya');
+  const [verificationStatus, setVerificationStatus] = useState('PENDING');
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (!mounted || !res?.data) {
+          return;
+        }
+        if (res.data.company_name) {
+          setCompanyName(String(res.data.company_name));
+        }
+        const status =
+          res.data.verification_status || res.data.status_verification;
+        if (status) {
+          setVerificationStatus(String(status).toUpperCase());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const statusLabel =
+    verificationStatus === 'VERIFIED' || verificationStatus === 'APPROVED'
+      ? 'Terverifikasi Admin Kampus'
+      : verificationStatus === 'REJECTED'
+        ? 'Perlu Perbaikan Berkas'
+        : 'Menunggu Verifikasi Admin Kampus';
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F8FAFD"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 
@@ -130,7 +160,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
               />
 
               <Text style={styles.waitingText}>
-                Menunggu Verifikasi Admin Kampus
+                {statusLabel}
               </Text>
 
             </View>
@@ -149,8 +179,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
             <Text style={styles.successDescription}>
               Pembaruan data profil & legalitas{' '}
               <Text style={styles.boldText}>
-                PT Nusantara{'\n'}
-                Digital Raya
+                {companyName}
               </Text>{' '}
               telah tercatat. Berkas saat ini dalam{'\n'}
               antrean validasi oleh Pusat Karier & Kemitraan{'\n'}

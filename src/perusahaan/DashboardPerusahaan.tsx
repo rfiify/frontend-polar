@@ -168,7 +168,7 @@ const DashboardPerusahaan = ({ navigation }: any) => {
       const [profileResult, jobsResult, notificationsResult] = await Promise.all([
         api.get<any>('/me/profile', { auth: true }),
         api.get<any>('/companies/me/jobs', { auth: true }),
-        api.get<any>('/notifications?limit=3', { auth: true }),
+        api.get<any>('/notifications?limit=3', { auth: true }).catch(() => ({ data: [] })),
       ]);
 
       const company = profileResult?.data;

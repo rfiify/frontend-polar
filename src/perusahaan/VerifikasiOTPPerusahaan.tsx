@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
@@ -55,41 +56,72 @@ export default function VerifikasiOTPPerusahaan({
 
   const [otp, setOtp] = useState('');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleOTPChange = (value: string) => {
     const cleanValue = value.replace(/[^0-9]/g, '').slice(0, 6);
     setOtp(cleanValue);
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     Keyboard.dismiss();
-    setShowSuccessModal(true);
+    if (otp.length !== 6) {
+      Alert.alert('OTP Tidak Lengkap', 'Masukkan 6 digit kode OTP.');
+      return;
+    }
+    if (loading) {
+      return;
+    }
+    try {
+      setLoading(true);
+      await authApi.verifyResetOtp(email, otp);
+      setShowSuccessModal(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Verifikasi Gagal',
+        err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleResend = () => {
-    Alert.alert(
-      'Kode Dikirim Ulang',
-      `Kode OTP baru telah dikirimkan ke ${email}.`,
-    );
+  const handleResend = async () => {
+    if (resending) {
+      return;
+    }
+    try {
+      setResending(true);
+      await authApi.resendResetOtp(email);
+      Alert.alert(
+        'Kode Dikirim Ulang',
+        `Kode OTP baru telah dikirimkan ke ${email}.`,
+      );
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Kirim Ulang',
+        err?.message || 'Tidak dapat mengirim ulang kode OTP.',
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   const handleCreateNewPassword = () => {
     setShowSuccessModal(false);
     navigation.navigate('ResetPasswordPerusahaan', {
       email,
+      otp,
     });
   };
 
   return (
     <View style={styles.rootContainer}>
       <SafeAreaView style={styles.safeArea}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={COLORS.white}
-          translucent={false}
-        />
+        <StatusBar barStyle="dark-content" />
 
         <View style={styles.mainContainer}>
           {/* Top Header */}

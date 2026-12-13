@@ -1,0 +1,1296 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+import {
+  Image,
+  Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  Alert,
+} from 'react-native';
+import { authApi } from '../services/auth.api';
+
+/* ============================================================
+   ASSETS
+============================================================ */
+
+const iconBack = require('../assets/klien/loginKlien/iconBack.png');
+const iconClient = require('../assets/klien/loginKlien/iconClient.png');
+const iconVerifikasi = require('../assets/klien/loginKlien/iconVerifikasi.png');
+const iconEmail = require('../assets/klien/loginKlien/iconEmail.png');
+const iconHourglass = require('../assets/klien/loginKlien/iconHourglass.png');
+const iconArrowRight = require('../assets/klien/loginKlien/iconArrowRight.png');
+const iconResend = require('../assets/klien/loginKlien/iconResend.png');
+const iconSecurity = require('../assets/klien/loginKlien/iconSecurity.png');
+const iconSuccess = require('../assets/klien/loginKlien/iconSuccess.png');
+
+type Props = {
+  navigation: any;
+  route: any;
+};
+
+export default function VerifikasiOTPRegistrasiKlien({
+  navigation,
+  route,
+}: Props) {
+  const email =
+    route?.params?.email || 'klien@bisnis.com';
+
+  const [otp, setOtp] = useState([
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ]);
+
+  const [seconds, setSeconds] = useState(299);
+
+  const [showSuccess, setShowSuccess] =
+    useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  const inputRefs =
+    useRef<Array<any | null>>([]);
+
+  /* ============================================================
+     TIMER
+  ============================================================ */
+
+  useEffect(() => {
+    if (seconds <= 0) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setSeconds(prev => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [seconds]);
+
+  const formatTime = () => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${String(minutes).padStart(
+      2,
+      '0',
+    )}:${String(remainingSeconds).padStart(
+      2,
+      '0',
+    )}`;
+  };
+
+  /* ============================================================
+     OTP INPUT
+  ============================================================ */
+
+  const handleOtpChange = (
+    value: string,
+    index: number,
+  ) => {
+    const cleanValue = value.replace(
+      /[^0-9]/g,
+      '',
+    );
+
+    const newOtp = [...otp];
+
+    if (cleanValue.length > 1) {
+      const digits = cleanValue
+        .slice(0, 6 - index)
+        .split('');
+
+      digits.forEach((digit, i) => {
+        newOtp[index + i] = digit;
+      });
+
+      setOtp(newOtp);
+
+      const nextIndex = Math.min(
+        index + digits.length,
+        5,
+      );
+
+      inputRefs.current[nextIndex]?.focus();
+
+      return;
+    }
+
+    newOtp[index] = cleanValue;
+
+    setOtp(newOtp);
+
+    if (
+      cleanValue.length > 0 &&
+      index < 5
+    ) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  /* ============================================================
+     BACKSPACE
+  ============================================================ */
+
+  const handleKeyPress = (
+    event: any,
+    index: number,
+  ) => {
+    if (
+      event.nativeEvent.key === 'Backspace' &&
+      otp[index] === '' &&
+      index > 0
+    ) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  /* ============================================================
+     VERIFY OTP
+  ============================================================ */
+
+  const handleVerify = async () => {
+    const code = otp.join('');
+
+    if (code.length !== 6 || loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.verifyOtp(email, code);
+      setShowSuccess(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Verifikasi Gagal',
+        err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ============================================================
+     RESEND OTP
+  ============================================================ */
+
+  const handleResend = async () => {
+    if (seconds > 0 || resending) {
+      return;
+    }
+
+    try {
+      setResending(true);
+      await authApi.resendOtp(email);
+      setOtp([
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ]);
+
+      setSeconds(299);
+      Alert.alert('OTP Dikirim', 'Kode OTP baru telah dikirim ke email Anda.');
+
+      setTimeout(() => {
+        inputRefs.current[0]?.focus();
+      }, 100);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Kirim Ulang',
+        err?.message || 'Tidak dapat mengirim ulang kode OTP.',
+      );
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+
+      <StatusBar barStyle="dark-content" />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={
+          styles.scrollContent
+        }>
+
+        {/* ====================================================
+            HEADER
+        ==================================================== */}
+
+        <View style={styles.header}>
+
+          <TouchableOpacity
+            style={styles.backButton}
+            activeOpacity={0.7}
+            onPress={() =>
+              navigation.goBack()
+            }>
+
+            <Image
+              source={iconBack}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
+
+          </TouchableOpacity>
+
+          <Text style={styles.headerTitle}>
+            Verifikasi Akun
+          </Text>
+
+          <View
+            style={styles.headerClientBadge}>
+
+            <Image
+              source={iconClient}
+              style={styles.headerClientIcon}
+              resizeMode="contain"
+            />
+
+            <Text
+              style={styles.headerClientText}>
+              Klien POLAR
+            </Text>
+
+          </View>
+
+        </View>
+
+        {/* ====================================================
+            CONTENT
+        ==================================================== */}
+
+        <View style={styles.content}>
+
+          {/* ==================================================
+              TOP BADGE
+          ================================================== */}
+
+          <View style={styles.topBadge}>
+
+            <View style={styles.topBadgeDot} />
+
+            <Text style={styles.topBadgeText}>
+              VERIFIKASI KODE OTP
+            </Text>
+
+            <Text
+              style={styles.topBadgeSeparator}>
+              •
+            </Text>
+
+            <Text style={styles.topBadgeText}>
+              KLIEN / PEMBERI PROYEK
+            </Text>
+
+          </View>
+
+          {/* ==================================================
+              MAIN ICON
+          ================================================== */}
+
+          <View style={styles.mainIconArea}>
+
+            <Image
+              source={iconVerifikasi}
+              style={styles.mainVerificationIcon}
+              resizeMode="contain"
+            />
+
+          </View>
+
+          {/* ==================================================
+              TITLE
+          ================================================== */}
+
+          <Text style={styles.title}>
+            Verifikasi Kode OTP
+          </Text>
+
+          <Text style={styles.description}>
+            Masukkan 6 digit kode keamanan yang telah
+            {'\n'}
+            dikirimkan ke email pendaftaran Klien Anda.
+          </Text>
+
+          {/* ==================================================
+              EMAIL CARD
+          ================================================== */}
+
+          <View style={styles.emailCard}>
+
+            <View style={styles.emailIconBox}>
+
+              <Image
+                source={iconEmail}
+                style={styles.emailIcon}
+                resizeMode="contain"
+              />
+
+            </View>
+
+            <View style={styles.emailInfo}>
+
+              <Text style={styles.emailLabel}>
+                Email Terdaftar
+              </Text>
+
+              <Text
+                style={styles.emailValue}
+                numberOfLines={1}>
+                {email}
+              </Text>
+
+            </View>
+
+            <View style={styles.timerBadge}>
+
+              <Image
+                source={iconHourglass}
+                style={styles.timerIcon}
+                resizeMode="contain"
+              />
+
+              <Text style={styles.timerText}>
+                {formatTime()}
+              </Text>
+
+            </View>
+
+          </View>
+
+          {/* ==================================================
+              OTP
+          ================================================== */}
+
+          <View style={styles.otpRow}>
+
+            {otp.map((value, index) => {
+
+              const firstEmptyIndex =
+                otp.findIndex(
+                  item => item === '',
+                );
+
+              const isActive =
+                index ===
+                (
+                  firstEmptyIndex === -1
+                    ? 5
+                    : firstEmptyIndex
+                );
+
+              return (
+                <View
+                  key={index}
+                  style={[
+                    styles.otpBox,
+                    value !== '' &&
+                    styles.otpBoxFilled,
+                    isActive &&
+                    styles.otpBoxActive,
+                  ]}>
+
+                  <TextInput
+                    ref={ref => {
+                      inputRefs.current[index] =
+                        ref;
+                    }}
+                    value={value}
+                    onChangeText={text =>
+                      handleOtpChange(
+                        text,
+                        index,
+                      )
+                    }
+                    onKeyPress={event =>
+                      handleKeyPress(
+                        event,
+                        index,
+                      )
+                    }
+                    keyboardType="number-pad"
+                    maxLength={1}
+                    textAlign="center"
+                    selectTextOnFocus
+                    style={styles.otpInput}
+                    placeholder={
+                      index >= 4
+                        ? '•'
+                        : ''
+                    }
+                    placeholderTextColor="#AAB4BF"
+                  />
+
+                </View>
+              );
+            })}
+
+          </View>
+
+          {/* ==================================================
+              SECURITY
+          ================================================== */}
+
+          <View style={styles.securityRow}>
+
+            <Image
+              source={iconSecurity}
+              style={styles.securityIcon}
+              resizeMode="contain"
+            />
+
+            <Text style={styles.securityText}>
+              Jangan bagikan kode verifikasi ini
+              kepada siapapun.
+            </Text>
+
+          </View>
+
+          {/* ==================================================
+              VERIFY BUTTON
+          ================================================== */}
+
+          <TouchableOpacity
+            style={styles.verifyButton}
+            activeOpacity={0.85}
+            onPress={handleVerify}>
+
+            <Text
+              style={styles.verifyButtonText}>
+              Verifikasi & Selesai
+            </Text>
+
+            <Image
+              source={iconArrowRight}
+              style={styles.verifyButtonArrow}
+              resizeMode="contain"
+            />
+
+          </TouchableOpacity>
+
+          {/* ==================================================
+              STEP
+          ================================================== */}
+
+          <Text style={styles.stepText}>
+            Langkah 2 dari 2: Verifikasi Akun Klien POLAR
+          </Text>
+
+          {/* ==================================================
+              RESEND
+          ================================================== */}
+
+          <View style={styles.resendArea}>
+
+            <Text style={styles.resendLabel}>
+              Belum menerima kode?
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              disabled={seconds > 0}
+              onPress={handleResend}>
+
+              <View style={styles.resendLinkContainer}>
+
+                <Image
+                  source={iconResend}
+                  style={styles.resendIcon}
+                  resizeMode="contain"
+                />
+
+                <Text
+                  style={[
+                    styles.resendLink,
+                    seconds > 0 &&
+                    styles.resendDisabled,
+                  ]}>
+                  Kirim Ulang Sekarang
+                </Text>
+
+              </View>
+
+            </TouchableOpacity>
+
+          </View>
+
+          {/* ==================================================
+              FOOTER
+          ================================================== */}
+
+          <View style={styles.footer}>
+
+            <Image
+              source={iconSecurity}
+              style={styles.footerIcon}
+              resizeMode="contain"
+            />
+
+            <Text style={styles.footerText}>
+              Data terenkripsi & transaksi terlindungi Escrow POLAR •
+            </Text>
+
+            <Text style={styles.footerText}>
+              Polinela
+            </Text>
+
+          </View>
+
+        </View>
+
+      </ScrollView>
+
+      {/* ======================================================
+          SUCCESS POPUP
+      ====================================================== */}
+
+      <Modal
+        visible={showSuccess}
+        transparent
+        animationType="fade"
+        onRequestClose={() =>
+          setShowSuccess(false)
+        }>
+
+        <View style={styles.modalOverlay}>
+
+          <View style={styles.successModal}>
+
+            {/* SUCCESS ICON */}
+
+            <View
+              style={styles.successIconArea}>
+
+              <Image
+                source={iconSuccess}
+                style={styles.successIcon}
+                resizeMode="contain"
+              />
+
+            </View>
+
+            {/* TITLE */}
+
+            <Text style={styles.successTitle}>
+              Akun Berhasil Dibuat!
+            </Text>
+
+            {/* DESCRIPTION */}
+
+            <Text
+              style={
+                styles.successDescription
+              }>
+              Pendaftaran akun Klien POLAR Anda telah
+              {'\n'}
+              berhasil diverifikasi. Lanjutkan ke halaman
+              {'\n'}
+              login untuk mulai mencari talenta dan
+              {'\n'}
+              memposting proyek.
+            </Text>
+
+            {/* LOGIN BUTTON */}
+
+            <TouchableOpacity
+              style={styles.successButton}
+              activeOpacity={0.85}
+              onPress={() => {
+                setShowSuccess(false);
+                navigation.navigate('LoginKlien');
+              }}>
+
+              <Text
+                style={
+                  styles.successButtonText
+                }>
+                Lanjutkan ke Halaman Login
+              </Text>
+
+              <Image
+                source={iconArrowRight}
+                style={styles.successButtonArrow}
+                resizeMode="contain"
+              />
+
+            </TouchableOpacity>
+
+            {/* FOOTER */}
+
+            <View
+              style={styles.successFooter}>
+
+              <Image
+                source={iconSecurity}
+                style={styles.successFooterIcon}
+                resizeMode="contain"
+              />
+
+              <Text
+                style={
+                  styles.successFooterText
+                }>
+                Sesi Terenkripsi & Terlindungi Escrow POLAR
+              </Text>
+
+            </View>
+
+          </View>
+
+        </View>
+
+      </Modal>
+
+    </SafeAreaView>
+  );
+}
+
+/* ============================================================
+   STYLES
+============================================================ */
+
+const styles = StyleSheet.create({
+
+  /* ==========================================================
+     SCREEN
+  ========================================================== */
+
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F4F9FF',
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 30,
+  },
+
+  /* ==========================================================
+     HEADER
+  ========================================================== */
+
+  header: {
+    height: 108,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5ECF2',
+
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+
+    paddingHorizontal: 17,
+
+    paddingTop:
+      Platform.OS === 'android'
+        ? 25
+        : 12,
+
+    paddingBottom: 14,
+  },
+
+  backButton: {
+    width: 46,
+    height: 42,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    marginBottom: 1,
+  },
+
+  backIcon: {
+    width: 22,
+    height: 22,
+  },
+
+  headerTitle: {
+    color: '#102D40',
+    fontSize: 20,
+    fontWeight: '900',
+    marginLeft: 2,
+    marginBottom: 3,
+  },
+
+  headerClientBadge: {
+    marginLeft: 'auto',
+
+    height: 34,
+
+    paddingHorizontal: 11,
+
+    borderRadius: 18,
+
+    backgroundColor: '#EAF3FA',
+
+    flexDirection: 'row',
+    alignItems: 'center',
+
+    marginBottom: 1,
+  },
+
+  headerClientIcon: {
+    width: 17,
+    height: 17,
+    marginRight: 5,
+  },
+
+  headerClientText: {
+    color: '#39728F',
+    fontSize: 12,
+    fontWeight: '900',
+  },
+
+  /* ==========================================================
+     CONTENT
+  ========================================================== */
+
+  content: {
+    paddingHorizontal: 41,
+    alignItems: 'center',
+  },
+
+  /* ==========================================================
+     TOP BADGE
+  ========================================================== */
+
+  topBadge: {
+    minHeight: 29,
+
+    marginTop: 19,
+
+    paddingHorizontal: 13,
+
+    borderRadius: 15,
+
+    backgroundColor: '#DDEFFF',
+
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  topBadgeDot: {
+    width: 6,
+    height: 6,
+
+    borderRadius: 3,
+
+    backgroundColor: '#2C6B8B',
+
+    marginRight: 6,
+  },
+
+  topBadgeText: {
+    color: '#326C8B',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+
+  topBadgeSeparator: {
+    color: '#326C8B',
+    fontSize: 12,
+    marginHorizontal: 6,
+    fontWeight: '900',
+  },
+
+  /* ==========================================================
+     MAIN ICON
+  ========================================================== */
+
+  mainIconArea: {
+    width: 108,
+    height: 108,
+
+    marginTop: 8,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  mainVerificationIcon: {
+    width: 105,
+    height: 105,
+  },
+
+  /* ==========================================================
+     TITLE
+  ========================================================== */
+
+  title: {
+    color: '#08283D',
+    fontSize: 31,
+    fontWeight: '900',
+    letterSpacing: -0.8,
+    textAlign: 'center',
+    marginTop: 0,
+  },
+
+  description: {
+    color: '#5B626A',
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'center',
+    marginTop: 5,
+  },
+
+  /* ==========================================================
+     EMAIL CARD
+  ========================================================== */
+
+  emailCard: {
+    width: '100%',
+
+    minHeight: 72,
+
+    marginTop: 17,
+
+    paddingHorizontal: 12,
+
+    backgroundColor: '#FFFFFF',
+
+    borderRadius: 13,
+
+    borderWidth: 1,
+    borderColor: '#EDF1F5',
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+  },
+
+  emailIconBox: {
+    width: 45,
+    height: 45,
+
+    borderRadius: 9,
+
+    backgroundColor: '#EAF5FF',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  emailIcon: {
+    width: 23,
+    height: 23,
+  },
+
+  emailInfo: {
+    flex: 1,
+    marginLeft: 9,
+  },
+
+  emailLabel: {
+    color: '#616970',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+
+  emailValue: {
+    color: '#142F43',
+    fontSize: 16,
+    fontWeight: '900',
+    marginTop: 1,
+  },
+
+  timerBadge: {
+    height: 32,
+
+    paddingHorizontal: 9,
+
+    borderRadius: 9,
+
+    backgroundColor: '#EAF4FC',
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+  },
+
+  timerIcon: {
+    width: 17,
+    height: 17,
+    marginRight: 4,
+  },
+
+  timerText: {
+    color: '#39718F',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+
+  /* ==========================================================
+     OTP
+  ========================================================== */
+
+  otpRow: {
+    width: '100%',
+
+    marginTop: 17,
+
+    flexDirection: 'row',
+
+    justifyContent: 'space-between',
+  },
+
+  otpBox: {
+    width: 48,
+    height: 59,
+
+    borderRadius: 12,
+
+    backgroundColor: '#FFFFFF',
+
+    borderWidth: 1,
+
+    borderColor: '#F0F3F7',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  otpBoxFilled: {
+    backgroundColor: '#FFFFFF',
+  },
+
+  otpBoxActive: {
+    borderColor: '#173F5A',
+    borderWidth: 2,
+  },
+
+  otpInput: {
+    width: '100%',
+    height: '100%',
+
+    padding: 0,
+
+    color: '#102F43',
+
+    fontSize: 27,
+
+    fontWeight: '900',
+
+    textAlign: 'center',
+  },
+
+  /* ==========================================================
+     SECURITY
+  ========================================================== */
+
+  securityRow: {
+    width: '100%',
+
+    marginTop: 11,
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    justifyContent: 'center',
+  },
+
+  securityIcon: {
+    width: 16,
+    height: 16,
+    marginRight: 4,
+  },
+
+  securityText: {
+    color: '#555D65',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  /* ==========================================================
+     VERIFY BUTTON
+  ========================================================== */
+
+  verifyButton: {
+    width: '100%',
+
+    height: 56,
+
+    marginTop: 16,
+
+    borderRadius: 12,
+
+    backgroundColor: '#194665',
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    justifyContent: 'center',
+
+    elevation: 3,
+
+    shadowColor: '#0A2E47',
+
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+
+    shadowOpacity: 0.16,
+
+    shadowRadius: 3,
+  },
+
+  verifyButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+  },
+
+  verifyButtonArrow: {
+    width: 20,
+    height: 20,
+    marginLeft: 8,
+  },
+
+  /* ==========================================================
+     STEP
+  ========================================================== */
+
+  stepText: {
+    color: '#555D66',
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 16,
+    textAlign: 'center',
+  },
+
+  /* ==========================================================
+     RESEND
+  ========================================================== */
+
+  resendArea: {
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    justifyContent: 'center',
+
+    marginTop: 20,
+  },
+
+  resendLabel: {
+    color: '#6B7077',
+    fontSize: 14,
+  },
+
+  resendLinkContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 6,
+  },
+
+  resendIcon: {
+    width: 17,
+    height: 17,
+    marginRight: 5,
+  },
+
+  resendLink: {
+    color: '#173E5A',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+
+  resendDisabled: {
+    opacity: 0.55,
+  },
+
+  /* ==========================================================
+     FOOTER
+  ========================================================== */
+
+  footer: {
+    width: '100%',
+
+    alignItems: 'center',
+
+    marginTop: 39,
+
+    paddingBottom: 15,
+  },
+
+  footerIcon: {
+    width: 15,
+    height: 15,
+    marginBottom: 3,
+  },
+
+  footerText: {
+    color: '#737B84',
+
+    fontSize: 12,
+
+    lineHeight: 17,
+
+    textAlign: 'center',
+  },
+
+  /* ==========================================================
+     MODAL
+  ========================================================== */
+
+  modalOverlay: {
+    flex: 1,
+
+    backgroundColor:
+      'rgba(22, 48, 65, 0.48)',
+
+    justifyContent: 'center',
+
+    alignItems: 'center',
+
+    paddingHorizontal: 24,
+  },
+
+  successModal: {
+    width: '100%',
+
+    borderRadius: 25,
+
+    backgroundColor: '#FFFFFF',
+
+    paddingHorizontal: 24,
+
+    paddingTop: 24,
+
+    paddingBottom: 20,
+
+    alignItems: 'center',
+  },
+
+  successIconArea: {
+    width: 88,
+    height: 88,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    marginBottom: 10,
+  },
+
+  successIcon: {
+    width: 88,
+    height: 88,
+  },
+
+  successTitle: {
+    color: '#08283D',
+
+    fontSize: 23,
+
+    fontWeight: '900',
+
+    textAlign: 'center',
+
+    marginTop: 3,
+  },
+
+  successDescription: {
+    color: '#555D66',
+
+    fontSize: 15,
+
+    lineHeight: 23,
+
+    textAlign: 'center',
+
+    marginTop: 7,
+  },
+
+  successButton: {
+    width: '100%',
+
+    height: 50,
+
+    borderRadius: 11,
+
+    backgroundColor: '#194665',
+
+    marginTop: 18,
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    justifyContent: 'center',
+
+    elevation: 3,
+
+    shadowColor: '#092D46',
+
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+
+    shadowOpacity: 0.18,
+
+    shadowRadius: 4,
+  },
+
+  successButtonText: {
+    color: '#FFFFFF',
+
+    fontSize: 14,
+
+    fontWeight: '900',
+  },
+
+  successButtonArrow: {
+    width: 19,
+    height: 19,
+    marginLeft: 8,
+  },
+
+  successFooter: {
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    justifyContent: 'center',
+
+    marginTop: 14,
+  },
+
+  successFooterIcon: {
+    width: 13,
+    height: 13,
+    marginRight: 5,
+  },
+
+  successFooterText: {
+    color: '#7A858E',
+
+    fontSize: 10,
+
+    fontWeight: '600',
+  },
+});

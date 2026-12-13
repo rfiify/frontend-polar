@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useAuth } from '../auth/AuthContext';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginMahasiswa/logoPolar.png'),
@@ -52,8 +53,9 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!trimmedEmail) {
@@ -64,7 +66,11 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
     if (!trimmedEmail.endsWith('@student.polinela.ac.id')) {
       Alert.alert(
         'Email Tidak Valid',
+<<<<<<< HEAD
         'Gunakan email resmi institusi kampus (@student.polinela.ac.id).',
+=======
+        'Gunakan email mahasiswa (@student.polinela.ac.id).',
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
       );
       return;
     }
@@ -76,10 +82,17 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      await login(trimmedEmail, password, 'student');
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'BerandaMahasiswa' }],
+      });
+    } catch (error: any) {
+      Alert.alert('Login Gagal', error?.message || 'Tidak dapat masuk ke akun mahasiswa.');
+    } finally {
       setLoading(false);
-      navigation.navigate('DashboardMahasiswa');
-    }, 300);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -92,11 +105,7 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <KeyboardAvoidingView
         style={styles.keyboard}

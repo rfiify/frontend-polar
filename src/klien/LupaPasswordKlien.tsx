@@ -14,6 +14,7 @@ import {
   Image,
 } from 'react-native';
 
+<<<<<<< HEAD
 // Semua icon & logo pada desain di-import dari folder src/assets/klien/
 // Sesuaikan nama file jika di folder aset lo memakai nama file lain
 const ASSETS = {
@@ -26,6 +27,23 @@ const ASSETS = {
   iconArrowRight: require('../assets/klien/ic-arrow-right.png'),
   iconShieldFooter: require('../assets/klien/ic-shield-footer.png'),
 };
+=======
+/* ============================================================
+  ASSETS
+============================================================ */
+
+const iconBack = require('../assets/klien/loginKlien/iconBack.png');
+const iconProfile = require('../assets/klien/loginKlien/iconProfile.png');
+const iconStore = require('../assets/klien/loginKlien/iconStore.png');
+const iconRecovery = require('../assets/klien/loginKlien/iconRecovery.png');
+const iconEmail = require('../assets/klien/loginKlien/iconEmail.png');
+const iconArrowRight = require('../assets/klien/loginKlien/iconArrowRight.png');
+const iconSecurity = require('../assets/klien/loginKlien/iconSecurity.png');
+
+/* ============================================================
+  COLORS
+============================================================ */
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
 
 const COLORS = {
   background: '#F3F8FC',
@@ -43,9 +61,18 @@ const COLORS = {
   buttonNavy: '#173F5A',
 };
 
+<<<<<<< HEAD
 type Props = {
   navigation: any;
 };
+=======
+/* ============================================================
+  SCREEN
+============================================================ */
+
+export default function LupaPasswordKlien({navigation}: any) {
+  const [email, setEmail] = useState('');
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
 
 export default function LupaPasswordKlien({navigation}: Props) {
   const [email, setEmail] = useState('');
@@ -113,11 +140,20 @@ export default function LupaPasswordKlien({navigation}: Props) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+<<<<<<< HEAD
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+=======
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.background}
+        translucent={false}
+      />
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
 
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={styles.keyboardContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+<<<<<<< HEAD
         {/* ================= HEADER ================= */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -128,11 +164,27 @@ export default function LupaPasswordKlien({navigation}: Props) {
               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <Image
                 source={ASSETS.iconBack}
+=======
+
+        {/* ====================================================
+            HEADER
+        ==================================================== */}
+
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => navigation.goBack()}
+              style={styles.backButton}>
+              <Image
+                source={iconBack}
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 style={styles.backIcon}
                 resizeMode="contain"
               />
             </TouchableOpacity>
 
+<<<<<<< HEAD
             <Text style={styles.headerTitle}>Lupa Kata Sandi</Text>
           </View>
 
@@ -145,13 +197,32 @@ export default function LupaPasswordKlien({navigation}: Props) {
               />
             </View>
           </View>
+=======
+            <Text style={styles.headerTitle}>
+              Lupa Kata Sandi
+            </Text>
+          </View>
+
+          <View style={styles.headerProfileCircle}>
+            <Image
+              source={iconProfile}
+              style={styles.profileIcon}
+              resizeMode="contain"
+            />
+          </View>
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
         </View>
 
-        {/* ================= CONTENT ================= */}
+        {/* ====================================================
+            CONTENT
+        ==================================================== */}
+
         <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
+<<<<<<< HEAD
           <View style={styles.content}>
             {/* ================= BADGE ================= */}
             <View style={styles.badge}>
@@ -188,13 +259,112 @@ export default function LupaPasswordKlien({navigation}: Props) {
 
             {/* ================= TITLE ================= */}
             <Text style={styles.mainTitle}>Lupa Kata Sandi?</Text>
+=======
 
-            {/* ================= DESCRIPTION ================= */}
-            <Text style={styles.description}>
-              Masukkan email terdaftar akun Klien Anda. Kami akan mengirimkan
-              instruksi dan tautan verifikasi untuk membuat kata sandi baru.
+          {/* ACCOUNT BADGE */}
+
+          <View style={styles.accountBadge}>
+            <Image
+              source={iconStore}
+              style={styles.storeIcon}
+              resizeMode="contain"
+            />
+
+            <Text style={styles.accountBadgeText}>
+              PEMULIHAN AKUN KLIEN
+            </Text>
+          </View>
+
+          {/* RECOVERY ICON */}
+
+          <View style={styles.recoveryIconWrapper}>
+            <Image
+              source={iconRecovery}
+              style={styles.recoveryIcon}
+              resizeMode="contain"
+            />
+          </View>
+
+          {/* TITLE */}
+
+          <Text style={styles.mainTitle}>
+            Lupa Kata Sandi?
+          </Text>
+
+          <Text style={styles.description}>
+            Masukkan email terdaftar akun Klien Anda. Kami
+            akan mengirimkan instruksi dan tautan verifikasi
+            untuk membuat kata sandi baru.
+          </Text>
+
+          {/* FORM CARD */}
+
+          <View style={styles.formCard}>
+
+            <View style={styles.labelRow}>
+              <Text style={styles.inputLabel}>
+                Email Terdaftar
+              </Text>
+
+              <Text style={styles.accountTypeText}>
+                UMKM / Mitra
+              </Text>
+            </View>
+
+            {/* EMAIL INPUT */}
+
+            <View style={styles.inputWrapper}>
+              <Image
+                source={iconEmail}
+                style={styles.emailIcon}
+                resizeMode="contain"
+              />
+
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="contoh: nama@perusahaan.com atau email@umkm.id"
+                placeholderTextColor={COLORS.greyLight}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={styles.input}
+              />
+            </View>
+
+            <Text style={styles.helperText}>
+              Tautan atau kode pemulihan akan dikirimkan ke
+              email terdaftar Anda.
+            </Text>
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
+
+            {/* SEND BUTTON */}
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.sendButton}
+              onPress={handleKirim}>
+
+              <Text style={styles.sendButtonText}>
+                Kirim Tautan Pemulihan
+              </Text>
+
+              <Image
+                source={iconArrowRight}
+                style={styles.arrowIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {/* BACK LOGIN */}
+
+          <View style={styles.backLoginSection}>
+            <Text style={styles.backLoginQuestion}>
+              Sudah ingat kata sandi akun?
             </Text>
 
+<<<<<<< HEAD
             {/* ================= FORM CARD ================= */}
             <View style={styles.formCard}>
               <View style={styles.labelRow}>
@@ -256,8 +426,24 @@ export default function LupaPasswordKlien({navigation}: Props) {
             <View style={styles.backLoginArea}>
               <Text style={styles.backLoginText}>
                 Sudah ingat kata sandi akun?
+=======
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => navigation.goBack()}
+              style={styles.backLoginButton}>
+
+              <Text style={styles.backLoginArrow}>
+                ‹
               </Text>
 
+              <Text style={styles.backLoginLink}>
+                Masuk Kembali
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+<<<<<<< HEAD
               <TouchableOpacity activeOpacity={0.7} onPress={handleBackToLogin}>
                 <Text style={styles.backLoginLink}>‹ Masuk Kembali</Text>
               </TouchableOpacity>
@@ -276,6 +462,21 @@ export default function LupaPasswordKlien({navigation}: Props) {
                 Enkripsi SSL
               </Text>
             </View>
+=======
+          {/* SECURITY */}
+
+          <View style={styles.securityBox}>
+            <Image
+              source={iconSecurity}
+              style={styles.securityIcon}
+              resizeMode="contain"
+            />
+
+            <Text style={styles.securityText}>
+              Data Terlindungi • Rekening Bersama (Escrow) POLAR •
+              Enkripsi SSL
+            </Text>
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -283,11 +484,24 @@ export default function LupaPasswordKlien({navigation}: Props) {
   );
 }
 
+/* ============================================================
+  STYLES
+============================================================ */
+
 const styles = StyleSheet.create({
+<<<<<<< HEAD
+=======
+
+  /* ============================================================
+     SCREEN
+  ============================================================ */
+
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
+<<<<<<< HEAD
   flex: {
     flex: 1,
   },
@@ -368,10 +582,51 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.blueIcon,
-    letterSpacing: 0.5,
+=======
+
+  keyboardContainer: {
+    flex: 1,
   },
+
+  /* ============================================================
+     HEADER
+  ============================================================ */
+
+  header: {
+    height: 120,
+    paddingTop: 28,
+    paddingHorizontal: 20,
+    backgroundColor: COLORS.background,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  backButton: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 9,
+  },
+
+  backIcon: {
+    width: 24,
+    height: 24,
+  },
+
+  headerTitle: {
+    color: COLORS.navy,
+    fontSize: 19,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
+    fontWeight: '800',
+  },
+<<<<<<< HEAD
   recoveryArea: {
     marginTop: 26,
     marginBottom: 16,
@@ -412,11 +667,18 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     backgroundColor: COLORS.navyDark,
-    justifyContent: 'center',
+=======
+
+  headerProfileCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLORS.navy,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.background,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
+    justifyContent: 'center',
   },
+<<<<<<< HEAD
   shieldBadgeIcon: {
     width: 14,
     height: 14,
@@ -425,65 +687,197 @@ const styles = StyleSheet.create({
     fontSize: 29,
     lineHeight: 35,
     fontWeight: '800',
+=======
+
+  profileIcon: {
+    width: 20,
+    height: 20,
+    tintColor: COLORS.white,
+  },
+
+  /* ============================================================
+     SCROLL
+  ============================================================ */
+
+  scrollView: {
+    flex: 1,
+  },
+
+  contentContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 30,
+  },
+
+  /* ============================================================
+     ACCOUNT BADGE
+  ============================================================ */
+
+  accountBadge: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.blueSoft,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginBottom: 15,
+  },
+
+  storeIcon: {
+    width: 17,
+    height: 17,
+    marginRight: 7,
+  },
+
+  accountBadgeText: {
+    color: COLORS.blueIcon,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+
+  /* ============================================================
+     RECOVERY ICON
+  ============================================================ */
+
+  recoveryIconWrapper: {
+    width: 125,
+    height: 125,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+    overflow: 'visible',
+  },
+
+  recoveryIcon: {
+    width: 105,
+    height: 105,
+    transform: [{scale: 2.5}],
+  },
+
+  /* ============================================================
+     TITLE
+  ============================================================ */
+
+  mainTitle: {
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     color: COLORS.navy,
+    fontSize: 27,
+    fontWeight: '800',
     textAlign: 'center',
+    marginBottom: 9,
   },
   description: {
+<<<<<<< HEAD
     fontSize: 15,
+=======
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     color: COLORS.textSecondary,
+    fontSize: 14,
+    lineHeight: 21,
     textAlign: 'center',
+<<<<<<< HEAD
     marginTop: 10,
     lineHeight: 22,
     paddingHorizontal: 10,
   },
+=======
+    paddingHorizontal: 7,
+    marginBottom: 22,
+  },
+
+  /* ============================================================
+     FORM CARD
+  ============================================================ */
+
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   formCard: {
-    width: '100%',
     backgroundColor: COLORS.white,
+<<<<<<< HEAD
     borderRadius: 18,
     padding: 18,
     marginTop: 24,
+=======
+    borderRadius: 17,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 18,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     borderWidth: 1,
-    borderColor: '#EDF1F5',
-    shadowColor: '#000',
+    borderColor: '#EDF1F4',
+    marginBottom: 16,
+
+    shadowColor: '#062D47',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 3,
     },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
+    shadowOpacity: 0.05,
+    shadowRadius: 7,
     elevation: 2,
   },
   labelRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    justifyContent: 'space-between',
+    marginBottom: 9,
   },
   inputLabel: {
+<<<<<<< HEAD
     fontSize: 15,
+=======
+    color: COLORS.navyDark,
+    fontSize: 14,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     fontWeight: '800',
-    color: COLORS.navy,
   },
+<<<<<<< HEAD
   accountType: {
     fontSize: 12,
+=======
+
+  accountTypeText: {
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     color: COLORS.greyLabel,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
   },
+<<<<<<< HEAD
   inputWrapper: {
     height: 52,
+=======
+
+  /* ============================================================
+     INPUT
+  ============================================================ */
+
+  inputWrapper: {
+    height: 51,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     backgroundColor: COLORS.input,
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
   },
+<<<<<<< HEAD
   inputIcon: {
     width: 20,
     height: 20,
     marginRight: 11,
+=======
+
+  emailIcon: {
+    width: 20,
+    height: 17,
+    marginRight: 10,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
   input: {
     flex: 1,
+<<<<<<< HEAD
     fontSize: 14,
     color: COLORS.navy,
     fontWeight: '500',
@@ -500,17 +894,83 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.buttonNavy,
     borderRadius: 12,
     justifyContent: 'center',
+=======
+    color: COLORS.navy,
+    fontSize: 14,
+    paddingVertical: 0,
+  },
+
+  /* ============================================================
+     HELPER
+  ============================================================ */
+
+  helperText: {
+    color: COLORS.greyLabel,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 9,
+    marginBottom: 17,
+    paddingHorizontal: 3,
+  },
+
+  /* ============================================================
+     SEND BUTTON
+  ============================================================ */
+
+  sendButton: {
+    height: 51,
+    borderRadius: 11,
+    backgroundColor: COLORS.buttonNavy,
+    flexDirection: 'row',
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     alignItems: 'center',
-    marginTop: 20,
+    justifyContent: 'center',
+
+    shadowColor: '#062D47',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 5,
+    elevation: 2,
   },
   sendButtonDisabled: {
     opacity: 0.7,
   },
+<<<<<<< HEAD
   buttonContent: {
+=======
+
+  arrowIcon: {
+    width: 18,
+    height: 18,
+    marginLeft: 8,
+  },
+
+  /* ============================================================
+     BACK LOGIN
+  ============================================================ */
+
+  backLoginSection: {
+    alignItems: 'center',
+    marginTop: 0,
+    marginBottom: 19,
+  },
+
+  backLoginQuestion: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    marginBottom: 6,
+  },
+
+  backLoginButton: {
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
+<<<<<<< HEAD
   sendButtonText: {
     color: COLORS.white,
     fontSize: 15,
@@ -531,8 +991,18 @@ const styles = StyleSheet.create({
   backLoginText: {
     fontSize: 15,
     color: COLORS.textSecondary,
+=======
+
+  backLoginArrow: {
+    color: COLORS.blueIcon,
+    fontSize: 22,
+    fontWeight: '500',
+    lineHeight: 21,
+    marginRight: 3,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
   backLoginLink: {
+<<<<<<< HEAD
     fontSize: 15,
     fontWeight: '800',
     color: COLORS.blueIcon,
@@ -544,12 +1014,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 20,
+=======
+    color: COLORS.blueIcon,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+
+  /* ============================================================
+     SECURITY
+  ============================================================ */
+
+  securityBox: {
+    backgroundColor: COLORS.blueSoft,
+    borderRadius: 13,
+    minHeight: 42,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     flexDirection: 'row',
     alignItems: 'center',
-    width: '100%',
     justifyContent: 'center',
   },
   securityIcon: {
+<<<<<<< HEAD
     width: 18,
     height: 18,
     marginRight: 10,
@@ -559,5 +1046,19 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     lineHeight: 16,
     textAlign: 'left',
+=======
+    width: 19,
+    height: 19,
+    marginRight: 8,
+  },
+
+  securityText: {
+    flex: 1,
+    color: '#536775',
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+>>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 });

@@ -202,12 +202,6 @@ const DashboardKlien = ({ navigation, route }: Props) => {
     .getProjects()
     .filter(project => project.status !== 'Selesai');
 
-  const rawTalents = klienService.getTalents() || [];
-
-  useEffect(() => {
-    setFeaturedTalents(rawTalents);
-  }, [rawTalents]);
-
   if (checkingSession) {
     return (
       <SafeAreaView style={styles.safeArea}>

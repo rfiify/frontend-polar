@@ -28,10 +28,10 @@ const VerifikasiAkademikScreen = ({navigation, route}: any) => {
   const [applicantName, setApplicantName] = useState(
     route?.params?.applicantName || 'Pelamar POLAR',
   );
-  const [nim, setNim] = useState(route?.params?.nim || '21753042');
-  const [major, setMajor] = useState(route?.params?.major || 'D4 RPL Smt 7');
+  const [nim, setNim] = useState(route?.params?.nim || '-');
+  const [major, setMajor] = useState(route?.params?.major || 'Mahasiswa POLAR');
   const [jobTitle, setJobTitle] = useState(
-    route?.params?.jobTitle || 'Frontend Web Developer',
+    route?.params?.jobTitle || 'Posisi Lowongan',
   );
 
   useEffect(() => {

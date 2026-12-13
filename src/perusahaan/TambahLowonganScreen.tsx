@@ -70,9 +70,7 @@ const TambahLowonganScreen = ({ navigation }: any) => {
      FORM STATE
      ================================================= */
 
-  const [jobTitle, setJobTitle] = useState(
-    'Frontend Web Developer (React / Tailwind)',
-  );
+  const [jobTitle, setJobTitle] = useState('');
 
   const [selectedCategory, setSelectedCategory] = useState(
     'Teknologi Informasi & Software',
@@ -190,7 +188,7 @@ const TambahLowonganScreen = ({ navigation }: any) => {
       Alert.alert(
         'Berhasil',
         publishDirectly ? 'Lowongan berhasil dipublikasikan.' : 'Lowongan berhasil disimpan sebagai draft.',
-        [{ text: 'OK', onPress: () => navigation.navigate('LowonganBerhasil') }],
+        [{ text: 'OK', onPress: () => navigation.navigate('LowonganBerhasil', { jobTitle: jobTitle.trim() }) }],
       );
     } catch (error: any) {
       Alert.alert('Gagal', error?.message || 'Tidak dapat membuat lowongan.');

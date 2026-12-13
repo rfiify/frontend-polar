@@ -272,7 +272,7 @@ const DetailPelamarScreen = ({navigation, route}: any) => {
               </Text>
 
               <Text style={styles.positionTitle}>
-                Frontend Web Developer
+                {detail?.job_title || 'Posisi Lowongan'}
               </Text>
 
             </View>

@@ -30,7 +30,8 @@ const logoPolarVerified = require('../assets/perusahaan/statusLowongan/logoPolar
 // SCREEN
 // ============================================================
 
-const HapusLowonganBerhasilScreen = ({navigation}: any) => {
+const HapusLowonganBerhasilScreen = ({navigation, route}: any) => {
+  const jobTitle = route?.params?.jobTitle || 'Lowongan Kerja';
   const handleClose = () => {
     navigation.goBack();
   };
@@ -144,8 +145,7 @@ const HapusLowonganBerhasilScreen = ({navigation}: any) => {
           <Text style={styles.successDescription}>
             Posisi{' '}
             <Text style={styles.jobName}>
-              Frontend Web Developer (React /
-              {'\n'}Tailwind)
+              {jobTitle}
             </Text>{' '}
             telah resmi dihapus dari direktori
             {'\n'}publik POLAR.

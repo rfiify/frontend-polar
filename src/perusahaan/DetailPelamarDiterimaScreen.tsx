@@ -331,7 +331,7 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
                   style={styles.positionTitle}
                   numberOfLines={1}>
 
-                  Frontend Web Developer
+                  {detail?.job_title || 'Posisi Lowongan'}
 
                 </Text>
 

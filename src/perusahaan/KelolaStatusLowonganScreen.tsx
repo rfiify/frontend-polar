@@ -125,8 +125,7 @@ const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
             </View>
 
             <Text style={styles.jobTitle}>
-              Frontend Web Developer (React /
-              {'\n'}Tailwind)
+              {job?.title || route?.params?.jobTitle || 'Lowongan Kerja'}
             </Text>
 
             <Text style={styles.companyName}>

@@ -10,7 +10,8 @@ import {
   Image,
 } from 'react-native';
 
-const LowonganBerhasilDitambahkanScreen = ({navigation}: any) => {
+const LowonganBerhasilDitambahkanScreen = ({navigation, route}: any) => {
+  const jobTitle = route?.params?.jobTitle || 'Lowongan Kerja';
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -84,7 +85,7 @@ const LowonganBerhasilDitambahkanScreen = ({navigation}: any) => {
           <Text style={styles.description}>
             Posisi{' '}
             <Text style={styles.boldText}>
-              Frontend Web Developer (React / Tailwind)
+              {jobTitle}
             </Text>
             {'\n'}
             kini aktif dan siap dilamar talenta vokasi Politeknik

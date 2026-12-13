@@ -28,7 +28,7 @@ const iconArrowRight = require('../assets/perusahaan/statusLowongan/iconArrowRig
 const StatusLowonganScreen = ({navigation, route}: any) => {
   const jobId = route?.params?.jobId;
   const [jobTitle, setJobTitle] = useState(
-    route?.params?.jobTitle || 'Frontend Web Developer (React / Tailwind)',
+    route?.params?.jobTitle || 'Lowongan Kerja',
   );
   const [jobStatus, setJobStatus] = useState('Aktif Tayang');
 

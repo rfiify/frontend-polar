@@ -9,7 +9,9 @@ import {
   ScrollView,
   Image,
   Switch,
+  Alert,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 /* ============================================================
   ASSETS
@@ -25,18 +27,20 @@ const iconBell = require('../assets/perusahaan/statusLowongan/iconBell.png');
 ============================================================ */
 
 const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
+  const jobId = route?.params?.jobId;
   const [emailNotification, setEmailNotification] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const jobTitle =
-    route?.params?.jobTitle || 'Frontend Web Developer';
+    route?.params?.jobTitle || 'Lowongan Kerja';
 
   const jobSubtitle =
     route?.params?.jobSubtitle ||
-    'Frontend Web Developer (React / Tailwind)';
+    jobTitle;
 
   const department =
     route?.params?.department ||
-    'Departemen Rekayasa Perangkat Lunak • Mitra industri';
+    'Mitra Industri POLAR';
 
   /* ============================================================
      HANDLERS
@@ -47,9 +51,22 @@ const NonaktifkanSementaraScreen = ({navigation, route}: any) => {
   };
 
   // Tombol Oke menuju halaman KelolaStatusLowonganScreen
-  const handleOkay = () => {
+  const handleOkay = async () => {
+    if (isUpdating) return;
+    if (jobId) {
+      try {
+        setIsUpdating(true);
+        await jobsApi.updateStatus(jobId, 'closed');
+      } catch (err: any) {
+        Alert.alert('Gagal', err?.message || 'Tidak dapat menonaktifkan lowongan.');
+        setIsUpdating(false);
+        return;
+      } finally {
+        setIsUpdating(false);
+      }
+    }
     navigation.navigate('KelolaStatusLowongan', {
-      jobId: route?.params?.jobId,
+      jobId,
       jobTitle,
       jobSubtitle,
       department,

@@ -59,7 +59,7 @@ export default function VerifikasiOTPPerusahaan({
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleOTPChange = (value: string) => {
     const cleanValue = value.replace(/[^0-9]/g, '').slice(0, 6);
@@ -121,11 +121,7 @@ export default function VerifikasiOTPPerusahaan({
   return (
     <View style={styles.rootContainer}>
       <SafeAreaView style={styles.safeArea}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={COLORS.white}
-          translucent={false}
-        />
+        <StatusBar barStyle="dark-content" />
 
         <View style={styles.mainContainer}>
           {/* Top Header */}

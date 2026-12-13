@@ -52,7 +52,7 @@ export default function VerifikasiOTPLupaPasswordKlien({
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([]);
 
   useEffect(() => {
     if (seconds <= 0) return;
@@ -139,10 +139,7 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -279,9 +276,9 @@ export default function VerifikasiOTPLupaPasswordKlien({
                       ]}>
 
                       <TextInput
-                        ref={ref =>
-                          (inputRefs.current[index] = ref)
-                        }
+                        ref={ref => {
+                          inputRefs.current[index] = ref;
+                        }}
                         value={value}
                         onChangeText={text =>
                           handleOtpChange(text, index)

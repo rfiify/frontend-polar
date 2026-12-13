@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { profileApi } from '../services/profile.api';
 import {
   Alert,
   Image,
@@ -62,9 +63,24 @@ export default function KlienTambahRekeningScreen({
   const [pickerVisible, setPickerVisible] = useState<boolean>(false);
   const [accountNumber, setAccountNumber] = useState<string>('');
   const [accountHolder, setAccountHolder] = useState<string>(
-    route?.params?.defaultHolderName || 'Hendrawan Prasetyo, S.T.',
+    route?.params?.defaultHolderName || '',
   );
   const [isPrimary, setIsPrimary] = useState<boolean>(true);
+  const [saving, setSaving] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (route?.params?.defaultHolderName) return;
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) setAccountHolder(String(res.data.name));
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [route?.params?.defaultHolderName]);
 
   const selectedProvider =
     PROVIDERS.find(p => p.id === selectedProviderId) || PROVIDERS[0];
@@ -77,7 +93,8 @@ export default function KlienTambahRekeningScreen({
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
     const cleanNumber = accountNumber.trim();
     const cleanHolder = accountHolder.trim();
 
@@ -95,6 +112,22 @@ export default function KlienTambahRekeningScreen({
         'Silakan isi nama pemilik akun sesuai penanggung jawab UMKM.',
       );
       return;
+    }
+
+    try {
+      setSaving(true);
+      await profileApi.updateProfile({
+        bank_name: selectedProvider.label,
+        bank_account_number: cleanNumber,
+        bank_account_holder: cleanHolder,
+        is_primary_payment: isPrimary,
+      });
+    } catch (err: any) {
+      Alert.alert('Gagal Menyimpan', err?.message || 'Tidak dapat menyimpan rekening.');
+      setSaving(false);
+      return;
+    } finally {
+      setSaving(false);
     }
 
     const newAccountPayload = {

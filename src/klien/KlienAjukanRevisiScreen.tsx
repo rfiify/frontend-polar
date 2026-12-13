@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   Alert,
   Clipboard,
@@ -91,14 +92,31 @@ export default function KlienRevisiTerkirimScreen({
   route,
 }: Props) {
   const [copied, setCopied] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>(null);
 
   const params = route?.params || {};
+  const orderId = params.orderId;
+
+  useEffect(() => {
+    if (!orderId) return;
+    let mounted = true;
+    ordersApi
+      .detail(orderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
   const projectTitle =
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const milestoneLabel = params.milestoneLabel || 'Milestone 2';
-  const freelancerName = params.freelancerName || 'Bagus Pratama';
+    orderDetail?.title || params.projectTitle || 'Proyek POLAR';
+  const milestoneLabel = params.milestoneLabel || 'Revisi Proyek';
+  const freelancerName = orderDetail?.student_name || params.freelancerName || 'Mahasiswa POLAR';
   const ticketNumber =
-    params.ticketNumber || '#REV-2024-KRAKATAU-02';
+    params.ticketNumber || (orderId ? `#REV-${orderId}` : '#REV');
   const submittedAt = params.submittedAt || 'Hari ini, 14:35 WIB';
   const remainingQuotaLabel =
     params.remainingQuotaLabel || '1 dari 2 kali tersisa';

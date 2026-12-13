@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { paymentsApi } from '../services/payments.api';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -22,12 +23,23 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
   const [copiedKey, setCopiedKey] = useState<'midtrans' | 'bank' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [paymentDetail, setPaymentDetail] = useState<any>(null);
+  const [studentName, setStudentName] = useState<string>('Mahasiswa POLAR');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const paymentId = route?.params?.paymentId;
 
   useEffect(() => {
-    if (!paymentId) return;
     let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) setStudentName(String(res.data.name));
+      })
+      .catch(() => null);
+    if (!paymentId) {
+      return () => {
+        mounted = false;
+      };
+    }
     paymentsApi
       .detail(paymentId)
       .then(res => {
@@ -292,7 +304,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
                     <Text style={styles.npmPillText}>NPM 21753024</Text>
                   </View>
                 </View>
-                <Text style={styles.partyName}>Rayhan Pratama</Text>
+                <Text style={styles.partyName}>{studentName}</Text>
                 <Text style={styles.partySubBank}>
                   Bank Mandiri • •••• •••• 8291
                 </Text>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { reviewsApi } from '../services/reviews.api';
 import {
   Alert,
   Image,
@@ -70,16 +71,17 @@ type Props = {
 
 export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
   const params = route?.params || {};
+  const orderId = params.orderId;
   const projectTitle =
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const milestoneLabel = params.milestoneLabel || 'Milestone 2';
-  const amountLabel = params.amountLabel || 'Rp 1.500.000';
-  const freelancerName = params.freelancerName || 'Bagus Pratama';
+    params.projectTitle || 'Proyek POLAR';
+  const milestoneLabel = params.milestoneLabel || 'Milestone';
+  const amountLabel = params.amountLabel || 'Rp 0';
+  const freelancerName = params.freelancerName || 'Mahasiswa POLAR';
   const freelancerMajor =
-    params.freelancerMajor || 'D4 TRPL Polinela • Semester 7';
+    params.freelancerMajor || 'Talenta POLAR';
 
   const firstName = useMemo(
-    () => freelancerName.trim().split(/\s+/)[0] || 'Bagus',
+    () => freelancerName.trim().split(/\s+/)[0] || 'Mahasiswa',
     [freelancerName],
   );
 
@@ -94,9 +96,7 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
     'Tepat Waktu',
   ]);
 
-  const [reviewText, setReviewText] = useState<string>(
-    'Bagus sangat responsif dan teliti dalam menerjemahkan kebutuhan brand Kopi Krakatau ke dalam desain UI/UX yang modern dan mudah digunakan. Revisi juga dikerjakan dengan sangat cepat!',
-  );
+  const [reviewText, setReviewText] = useState<string>('');
 
   const [publishToPortfolio, setPublishToPortfolio] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -115,9 +115,19 @@ export default function KlienBeriUlasanScreen({ navigation, route }: Props) {
     );
   };
 
-  const handleSubmitReview = () => {
+  const handleSubmitReview = async () => {
     if (submitting) return;
     setSubmitting(true);
+
+    if (orderId) {
+      try {
+        await reviewsApi.create(orderId, overallRating, reviewText.trim() || undefined);
+      } catch (err: any) {
+        setSubmitting(false);
+        Alert.alert('Gagal Mengirim Ulasan', err?.message || 'Tidak dapat menyimpan ulasan.');
+        return;
+      }
+    }
 
     if (navigation?.navigate) {
       navigation.navigate('DashboardKlien');

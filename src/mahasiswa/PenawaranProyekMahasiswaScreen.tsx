@@ -31,59 +31,6 @@ type OfferItem = {
   metaPillText?: string;
 };
 
-const INITIAL_OFFERS: OfferItem[] = [
-  {
-    id: '1',
-    senderName: 'Ibu Rina Marlina',
-    subtitle: 'PT Astra Graphia Information Technology (A...',
-    subtitleIsBlue: true,
-    timeAgo: '10m lalu',
-    avatarSource: require('../assets/Mahasiswa/user.png'),
-    badgeType: 'verified',
-    messageQuote:
-      '“Halo Rayhan, kami melihat portofolio Web Portal Alumni Anda di POLAR. Apakah Anda terbuka untuk...\nwawancara posisi Frontend Mobile',
-    metaPillIcon: require('../assets/Mahasiswa/link.png'),
-    metaPillText: '1 Dokumen Portofolio Direferensikan',
-  },
-  {
-    id: '2',
-    senderName: 'Bpk. Fajar Setiawan',
-    subtitle: 'Koperasi Kopi Tanggamus',
-    subtitleIsBlue: true,
-    timeAgo: '2j lalu',
-    avatarSource: require('../assets/Mahasiswa/user.png'),
-    badgeType: 'verified',
-    messageQuote:
-      '“Selamat siang Dek Rayhan, kami tertarik dengan sistem monitoring panen yang pernah Anda buat....\nBisakah bantu kami buat landing',
-    metaPillIcon: require('../assets/Mahasiswa/wallet.png'),
-    metaPillText: 'Budget: Rp 4.500.000 • Durasi 3 Minggu',
-  },
-  {
-    id: '3',
-    senderName: 'Daffa Ramadhan',
-    subtitle: 'Teknik Informatika • Semester 6 (ITERA)',
-    subtitleIsBlue: false,
-    timeAgo: 'Kemarin',
-    avatarSource: require('../assets/Mahasiswa/user.png'),
-    badgeType: 'text',
-    badgeLabel: 'S6',
-    messageQuote:
-      '“Halo Rayhan! Saya lihat kamu jago frontend di TRPL Polinela. Kami tim Gemastik UX & Frontend lagi cari 1...\ndeveloper untuk kategori Software',
-  },
-  {
-    id: '4',
-    senderName: 'Putri Amanda',
-    subtitle: 'D4 Teknologi Rekayasa Perangkat Lunak\n(Polinela)',
-    subtitleIsBlue: false,
-    timeAgo: '2 hari lalu',
-    avatarSource: require('../assets/Mahasiswa/user.png'),
-    badgeType: 'text',
-    badgeLabel: '‘22',
-    messageQuote:
-      '“Hai Rayhan, boleh minta waktu tanya-tanya sedikit soal implementasi JWT auth di repo capstone yang...\nkemarin kamu jelaskan di lab',
-  },
-];
-
 export default function PenawaranProyekMahasiswaScreen({ navigation }: Props) {
   const [offers, setOffers] = useState<OfferItem[]>([]);
 

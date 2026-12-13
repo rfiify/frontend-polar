@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gigsApi } from '../services/gigs.api';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -66,10 +67,21 @@ export default function EditPortofolioMahasiswaScreen({
     'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela dengan pemantauan sensor realtime dan kontrol otomatis.',
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [studentName, setStudentName] = useState('Mahasiswa POLAR');
 
   useEffect(() => {
-    if (!gigId) return;
     let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) setStudentName(String(res.data.name));
+      })
+      .catch(() => null);
+    if (!gigId) {
+      return () => {
+        mounted = false;
+      };
+    }
     gigsApi
       .detail(gigId)
       .then(res => {
@@ -511,7 +523,7 @@ export default function EditPortofolioMahasiswaScreen({
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.memberName}>Rayhan Pratama</Text>
+              <Text style={styles.memberName}>{studentName}</Text>
               <Text style={styles.memberRole}>Ketua Proyek (Anda)</Text>
             </View>
 

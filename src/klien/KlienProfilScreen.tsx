@@ -15,6 +15,9 @@ import {
 } from 'react-native';
 import KlienHeader from './components/KlienHeader';
 import KlienBottomNav from './components/KlienBottomNav';
+import { useAuth } from '../auth/AuthContext';
+import { profileApi } from '../services/profile.api';
+import { ordersApi } from '../services/orders.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   avatarClient: require('../assets/klien/akun/avatarHendrawan.png'),
@@ -55,27 +58,6 @@ type WithdrawalAccount = {
   isPrimary: boolean;
 };
 
-const INITIAL_ACCOUNTS: WithdrawalAccount[] = [
-  {
-    id: 'bca-main',
-    providerId: 'bca',
-    providerName: 'Bank BCA',
-    providerType: 'Bank',
-    accountNumber: '**** 8291',
-    holderName: 'Hendrawan Prasetyo',
-    isPrimary: true,
-  },
-  {
-    id: 'gopay-biz',
-    providerId: 'gopay',
-    providerName: 'GoPay Bisnis',
-    providerType: 'E-Wallet',
-    accountNumber: '0812-7389-2101',
-    holderName: 'Hendrawan Prasetyo, S.T.',
-    isPrimary: false,
-  },
-];
-
 const COLORS = {
   navy: '#0B2B3F',
   navyDeep: '#092A40',
@@ -100,8 +82,61 @@ type Props = {
 };
 
 export default function KlienProfilScreen({ navigation, route }: Props) {
+  const { logout } = useAuth();
   const [twoFactorEnabled, setTwoFactorEnabled] = useState<boolean>(true);
-  const [accounts, setAccounts] = useState<WithdrawalAccount[]>(INITIAL_ACCOUNTS);
+  const [accounts, setAccounts] = useState<WithdrawalAccount[]>([]);
+  const [accountData, setAccountData] = useState<any>(null);
+  const [profileData, setProfileData] = useState<any>(null);
+  const [completedCount, setCompletedCount] = useState<number>(0);
+  const [activeCount, setActiveCount] = useState<number>(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = () => {
+      Promise.all([
+        profileApi.getAccount().catch(() => null),
+        profileApi.getProfile().catch(() => null),
+        ordersApi.list().catch(() => null),
+      ]).then(([accRes, profRes, ordRes]: any) => {
+        if (!mounted) return;
+        if (accRes?.data) setAccountData(accRes.data);
+        if (profRes?.data) {
+          setProfileData(profRes.data);
+          if (profRes.data.bank_account_number) {
+            setAccounts([
+              {
+                id: 'primary-bank',
+                providerId: String(profRes.data.bank_name || 'bank').toLowerCase(),
+                providerName: String(profRes.data.bank_name || 'Bank'),
+                providerType: 'Bank',
+                accountNumber: String(profRes.data.bank_account_number),
+                holderName: String(profRes.data.bank_account_holder || profRes.data.name || 'Pemilik Rekening'),
+                isPrimary: true,
+              },
+            ]);
+          }
+        }
+        const orders = Array.isArray(ordRes?.data) ? ordRes.data : [];
+        setCompletedCount(orders.filter((o: any) => String(o.status).toUpperCase() === 'COMPLETED').length);
+        setActiveCount(
+          orders.filter((o: any) => !['COMPLETED', 'CANCELLED', 'DECLINED'].includes(String(o.status).toUpperCase())).length,
+        );
+      });
+    };
+    load();
+    const unsub = navigation?.addListener?.('focus', load);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
+
+  const clientName = profileData?.name || accountData?.name || 'Klien POLAR';
+  const businessName = profileData?.company_name || profileData?.business_name || 'Mitra Klien POLAR';
+  const clientEmail = accountData?.email || '-';
+  const clientPhone = profileData?.phone || '-';
+  const clientAddress = profileData?.address || 'Belum diisi';
+  const clientIdText = accountData?.id ? `#KLN-${accountData.id}` : '#KLN';
 
   const upsertAccount = (incoming: WithdrawalAccount) => {
     if (!incoming?.accountNumber) return;
@@ -146,7 +181,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
 
   const handleAddWithdrawalAccount = () => {
     navigation?.navigate?.('KlienTambahRekening', {
-      defaultHolderName: 'Hendrawan Prasetyo, S.T.',
+      defaultHolderName: clientName,
       onSaved: (newAccount: WithdrawalAccount) => {
         upsertAccount(newAccount);
       },
@@ -161,7 +196,15 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
   };
 
   const handleEditProfileInfo = () => {
-    navigation?.navigate?.('KlienEditInformasi');
+    navigation?.navigate?.('KlienEditInformasi', {
+      initialData: {
+        fullName: clientName,
+        businessName,
+        email: clientEmail === '-' ? '' : clientEmail,
+        whatsapp: clientPhone === '-' ? '' : clientPhone,
+        address: clientAddress === 'Belum diisi' ? '' : clientAddress,
+      },
+    });
   };
 
   const handleOpenHelpdesk = () => {
@@ -189,7 +232,12 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
         {
           text: 'Keluar',
           style: 'destructive',
-          onPress: () => {
+          onPress: async () => {
+            try {
+              await logout();
+            } catch {
+              // ignore logout network errors
+            }
             if (navigation?.reset) {
               navigation.reset({
                 index: 0,
@@ -238,8 +286,8 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
             </View>
 
             <View style={s.profileIdentityCol}>
-              <Text style={s.clientName}>Hendrawan Prasetyo, S.1</Text>
-              <Text style={s.clientRole}>Owner / MD UMKM Kopi Krakatau</Text>
+              <Text style={s.clientName}>{clientName}</Text>
+              <Text style={s.clientRole}>{businessName}</Text>
               <View style={s.mitraBadge}>
                 <Image
                   source={ASSETS.verifiedBadge}
@@ -273,7 +321,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
                 resizeMode="contain"
               />
               <Text style={s.memberMetaText}>
-                ID: <Text style={s.memberMetaBold}>#KLN-2024-041</Text>
+                ID: <Text style={s.memberMetaBold}>{clientIdText}</Text>
               </Text>
             </View>
 
@@ -292,12 +340,12 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
           {/* Stats Grid */}
           <View style={s.statsRow}>
             <View style={s.statBox}>
-              <Text style={s.statNum}>3</Text>
+              <Text style={s.statNum}>{completedCount}</Text>
               <Text style={s.statLabel}>Selesai</Text>
             </View>
 
             <View style={s.statBox}>
-              <Text style={s.statNum}>1</Text>
+              <Text style={s.statNum}>{activeCount}</Text>
               <Text style={s.statLabel}>Berjalan</Text>
             </View>
 
@@ -411,7 +459,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               />
               <Text style={s.infoLabel}>Nama Lengkap</Text>
             </View>
-            <Text style={s.infoValueRight}>Hendrawan Prasetyo, S.T.</Text>
+            <Text style={s.infoValueRight}>{clientName}</Text>
           </View>
 
           <View style={s.infoRowStrip}>
@@ -423,7 +471,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               />
               <Text style={s.infoLabel}>Nama Usaha</Text>
             </View>
-            <Text style={s.infoValueRight}>UMKM Kopi Krakatau</Text>
+            <Text style={s.infoValueRight}>{businessName}</Text>
           </View>
 
           <View style={s.infoRowStrip}>
@@ -435,7 +483,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               />
               <Text style={s.infoLabel}>Email Bisnis</Text>
             </View>
-            <Text style={s.infoValueRight}>hendrawan@kopikrakatau.id</Text>
+            <Text style={s.infoValueRight}>{clientEmail}</Text>
           </View>
 
           <View style={s.infoRowStrip}>
@@ -447,7 +495,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               />
               <Text style={s.infoLabel}>WhatsApp Aktif</Text>
             </View>
-            <Text style={s.infoValueRight}>+62 812-7389-2101</Text>
+            <Text style={s.infoValueRight}>{clientPhone}</Text>
           </View>
 
           <View style={s.addressStrip}>
@@ -462,8 +510,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
               </Text>
             </View>
             <Text style={s.addressValue}>
-              Jl. Raden Intan No. 48, Enggal, Kota Bandar Lampung, Lampung
-              35118
+              {clientAddress}
             </Text>
           </View>
         </View>

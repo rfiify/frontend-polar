@@ -21,22 +21,12 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: Props) {
   const [videoLink, setVideoLink] = useState('');
   const [cvMode, setCvMode] = useState<'siakad' | 'custom'>('siakad');
   const [customCvName, setCustomCvName] = useState<string | null>(null);
-  const [repoLink, setRepoLink] = useState(
-    'https://github.com/rayhan-pratama/iot-sm',
-  );
-  const [demoLink, setDemoLink] = useState(
-    'https://greenhouse-polinela.web.id',
-  );
-  const [projectTitle, setProjectTitle] = useState(
-    'Sistem Monitoring IoT Smart Greenhouse Poli',
-  );
+  const [repoLink, setRepoLink] = useState('');
+  const [demoLink, setDemoLink] = useState('');
+  const [projectTitle, setProjectTitle] = useState('');
   const [category, setCategory] = useState('IoT & Hardware');
-  const [roleTitle, setRoleTitle] = useState(
-    'Lead Frontend Developer & IoT Integrator',
-  );
-  const [description, setDescription] = useState(
-    'Sistem kendali otomatis mikroklimat rumah kaca hidroponik berbasis ESP32 dan dashboard Web Realtime. Menghemat konsumsi air hingga 35% dan teruji pada Teaching Factory Agribisnis Kampus Polinela.',
-  );
+  const [roleTitle, setRoleTitle] = useState('');
+  const [description, setDescription] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 

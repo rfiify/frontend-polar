@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { notificationsApi } from '../services/notifications.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/notifikasi/iconBackArrow.png'),
@@ -63,84 +64,48 @@ type NotificationEntry = {
   isAvatar?: boolean;
 };
 
-const INITIAL_NOTIFICATIONS: NotificationEntry[] = [
-  {
-    id: 'notif-1',
-    section: 'today',
-    category: 'pesanan',
-    unread: true,
-    badgeText: 'Menunggu Review',
-    timeLabel: '10 menit lalu',
-    title: 'Deliverable Milestone 2 Siap Ditinjau',
-    subtitle: 'Bagus Pratama • Polinela D4 TI',
-    subtitleWithCap: true,
-    bodyText: 'Telah mengunggah rancangan Figma v2 untuk ',
-    boldPart: 'Proyek Desain UI/UX Mobile App Kopi Krakatau.',
-    footerNote: 'Masa validasi berkala 48 jam.',
-    targetRoute: 'KlienReviewMilestone',
-    leftIcon: ASSETS.wrenchCross,
-  },
-  {
-    id: 'notif-2',
-    section: 'today',
-    category: 'pesanan',
-    unread: true,
-    badgeText: 'Escrow Terkunci Aman',
-    timeLabel: '2 jam lalu',
-    title: 'Pembayaran Escrow Dikonfirmasi',
-    subtitle: 'VA Bank Mandiri • Rekber Resmi BLU Polinela',
-    bodyText: 'Dana komitmen sebesar ',
-    boldPart: 'Rp 1.500.000',
-    bodyTail:
-      ' telah aman tersimpan di Rekening Bersama Polinela untuk perlindungan Milestone 2.',
-    leftIcon: ASSETS.lockClosed,
-  },
-  {
-    id: 'notif-3',
-    section: 'today',
-    category: 'pesan',
-    unread: true,
-    badgeText: 'Pesan Masuk',
-    timeLabel: '09:15 WIB',
-    title: 'Pesan Baru dari Siti Rahmawati',
-    subtitle: 'Desainer Identitas Merek • D3 Komputer',
-    quoteText:
-      '"Halo Pak Hendrawan, draf revisi logo kemasan Kopi Robusta sudah saya sesuaikan dengan catatan label sertifikasi halal. Silakan dicek ya Pak."',
-    hasMessageActions: true,
-    leftIcon: ASSETS.avatarSiti,
-    isAvatar: true,
-  },
-  {
-    id: 'notif-4',
-    section: 'earlier',
-    category: 'sistem',
-    unread: false,
-    badgeText: 'Supervisi Aktif',
-    timeLabel: 'Kemarin',
-    title: 'Tanggapan PIC Mediasi TEFA Polinela',
-    subtitle: 'Tiket Penyelesaian #LAP-2024-089',
-    bodyText:
-      'Tim Fasilitator Polinela mengonfirmasi jadwal klarifikasi daring bersama DPL (Dosen Pembimbing Lapangan) pada hari kerja berikutnya pukul 14:00 WIB via Zoom Room Kampus.',
-    leftIcon: ASSETS.gavelScale,
-  },
-  {
-    id: 'notif-5',
-    section: 'earlier',
-    category: 'sistem',
-    unread: false,
-    badgeText: 'Regulasi Kampus',
-    timeLabel: '3 hari lalu',
-    title: 'Pembaruan Regulasi Perlindungan\nKlien\n2024',
-    subtitle: 'Kebijakan Teaching Factory & Magang Industri',
-    bodyText:
-      'Ketentuan penyelesaian sengketa escrow TEFA telah diperbarui untuk menjamin hak pengembalian dana 100% apabila deliverable final tidak sesuai standar TOR awal yang disahkan DPL.',
-    leftIcon: ASSETS.megaphone,
-  },
-];
-
 export default function KlienNotifikasiScreen({ navigation }: any) {
   const [activeTab, setActiveTab] = useState<FilterTab>('semua');
-  const [items, setItems] = useState<NotificationEntry[]>(INITIAL_NOTIFICATIONS);
+  const [items, setItems] = useState<NotificationEntry[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = () => {
+      notificationsApi
+        .list()
+        .then(res => {
+          if (!mounted || !Array.isArray(res?.data)) return;
+          const mapped: NotificationEntry[] = res.data.map((n: any) => {
+            const typeStr = String(n.type || '').toLowerCase();
+            const category: Exclude<FilterTab, 'semua'> = typeStr.includes('chat') || typeStr.includes('message')
+              ? 'pesan'
+              : typeStr.includes('order') || typeStr.includes('payment')
+              ? 'pesanan'
+              : 'sistem';
+            return {
+              id: String(n.id),
+              section: 'today',
+              category,
+              unread: !n.is_read,
+              badgeText: n.type || 'Notifikasi',
+              timeLabel: n.created_at ? String(n.created_at).slice(0, 16).replace('T', ' ') : 'Baru',
+              title: String(n.title || 'Pembaruan Aktivitas'),
+              subtitle: category === 'pesan' ? 'Pesan Masuk' : 'Sistem POLAR',
+              bodyText: String(n.message || n.body || ''),
+              leftIcon: category === 'pesan' ? ASSETS.replyCurve : category === 'pesanan' ? ASSETS.wrenchCross : ASSETS.megaphone,
+            };
+          });
+          setItems(mapped);
+        })
+        .catch(() => null);
+    };
+    load();
+    const unsub = navigation?.addListener?.('focus', load);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const counts = useMemo(() => {
     const semua = items.length;
@@ -161,6 +126,7 @@ export default function KlienNotifikasiScreen({ navigation }: any) {
   const earlierItems = filteredItems.filter(i => i.section === 'earlier');
 
   const markAsRead = (id: string) => {
+    notificationsApi.markRead(id).catch(() => null);
     setItems(prev =>
       prev.map(item => (item.id === id ? { ...item, unread: false } : item)),
     );

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   Alert,
   Clipboard,
@@ -65,28 +66,49 @@ type Props = {
 
 export default function KlienDanaDirilisScreen({ navigation, route }: Props) {
   const [copied, setCopied] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>(null);
 
   const params = route?.params || {};
+  const orderId = params.orderId;
+
+  useEffect(() => {
+    if (!orderId) return;
+    let mounted = true;
+    ordersApi
+      .detail(orderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
   const projectTitle =
-    params.projectTitle || 'Desain UI/UX Mobile App Kopi Krakatau';
-  const milestoneLabel = params.milestoneLabel || 'Milestone 2';
-  const amountLabel = params.amountLabel || 'Rp 1.500.000';
+    orderDetail?.title || params.projectTitle || 'Proyek POLAR';
+  const milestoneLabel = params.milestoneLabel || 'Penyelesaian Proyek';
+  const amountLabel = orderDetail?.total_amount
+    ? `Rp ${Number(orderDetail.total_amount).toLocaleString('id-ID')}`
+    : params.amountLabel || 'Rp 0';
   const escrowTxId =
-    params.escrowTxId || '#ESC-2024-KRAKATAU-02';
-  const completionTime = params.completionTime || 'Hari ini, 14:40 WIB';
+    params.escrowTxId || (orderId ? `#ESC-${orderId}` : '#ESC');
+  const completionTime = orderDetail?.completed_at
+    ? String(orderDetail.completed_at).slice(0, 16).replace('T', ' ')
+    : params.completionTime || 'Baru saja';
   const escrowSource =
-    params.escrowSource || 'Rekening Escrow BLU Polinela';
+    params.escrowSource || 'Rekening Escrow POLAR';
   const recipientAccount =
-    params.recipientAccount || 'Bank Mandiri (***4920) a.n Bagus Pratama';
-  const freelancerName = params.freelancerName || 'Bagus Pratama';
+    params.recipientAccount || 'Rekening Mahasiswa Terdaftar';
+  const freelancerName = orderDetail?.student_name || params.freelancerName || 'Mahasiswa POLAR';
   const freelancerMajor =
-    params.freelancerMajor || 'D4 TRPL Polinela • Semester 7';
-  const freelancerBadge = params.freelancerBadge || 'Talenta Vokasi Unggulan';
-  const freelancerRating = params.freelancerRating || '4.95';
-  const dplName = params.dplName || 'Dr. Hendra, S.Kom., M.T.';
+    params.freelancerMajor || 'Talenta POLAR';
+  const freelancerBadge = params.freelancerBadge || 'Talenta Terverifikasi';
+  const freelancerRating = params.freelancerRating || '5.0';
+  const dplName = params.dplName || 'Admin / Supervisi POLAR';
   const approvedFileName =
-    params.approvedFileName || 'v2_KopiKrakatau_CheckoutFlow.fig';
-  const bastNumber = params.bastNumber || 'BAST/PL/2024/0841';
+    params.approvedFileName || 'Deliverable_Final';
+  const bastNumber = params.bastNumber || (orderId ? `BAST/POLAR/${orderId}` : 'BAST/POLAR');
 
   const handleBack = () => {
     if (navigation?.goBack) {

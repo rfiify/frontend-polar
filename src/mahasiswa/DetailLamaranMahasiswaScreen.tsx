@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -42,11 +43,22 @@ export default function DetailLamaranMahasiswaScreen({
   route,
 }: Props) {
   const [application, setApplication] = useState<any>(route?.params?.application);
+  const [studentName, setStudentName] = useState<string>('Mahasiswa POLAR');
   const applicationId = route?.params?.applicationId || application?.id;
 
   useEffect(() => {
-    if (!applicationId) return;
     let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) setStudentName(String(res.data.name));
+      })
+      .catch(() => null);
+    if (!applicationId) {
+      return () => {
+        mounted = false;
+      };
+    }
     applicationsApi
       .detail(applicationId)
       .then(res => {
@@ -460,7 +472,7 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
 
           <View style={styles.rpMeta}>
-            <Text style={styles.rpName}>Rayhan Pratama</Text>
+            <Text style={styles.rpName}>{studentName}</Text>
             <Text style={styles.rpSub}>
               NPM 21753042 • D4 Teknologi Rekayasa{'\n'}Perangkat Lunak
             </Text>

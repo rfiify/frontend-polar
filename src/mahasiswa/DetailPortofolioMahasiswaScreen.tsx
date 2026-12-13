@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { gigsApi } from '../services/gigs.api';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -65,10 +66,21 @@ export default function DetailPortofolioMahasiswaScreen({
 }: Props) {
   const gigId = route?.params?.gigId || route?.params?.id;
   const [gigDetail, setGigDetail] = useState<any>(null);
+  const [studentName, setStudentName] = useState<string>('Mahasiswa POLAR');
 
   useEffect(() => {
-    if (!gigId) return;
     let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) setStudentName(String(res.data.name));
+      })
+      .catch(() => null);
+    if (!gigId) {
+      return () => {
+        mounted = false;
+      };
+    }
     gigsApi
       .detail(gigId)
       .then(res => {
@@ -143,7 +155,7 @@ export default function DetailPortofolioMahasiswaScreen({
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.authorName}>Rayhan Pratama</Text>
+              <Text style={styles.authorName}>{gigDetail?.student_name || studentName}</Text>
               <Text style={styles.authorSub}>
                 NPM: 21753024 • Lead Frontend & IoT Integrator
               </Text>

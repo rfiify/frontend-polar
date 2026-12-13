@@ -1,14 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 export default function KlienPenawaranKonfirmasiScreen({ navigation, route }: any) {
     const revision = route?.params?.revision;
+    const orderId = route?.params?.orderId;
+    const [order, setOrder] = useState<any>(null);
+
+    useEffect(() => {
+        if (!orderId) return;
+        let mounted = true;
+        ordersApi.detail(orderId).then(res => {
+            if (mounted && res?.data) setOrder(res.data);
+        }).catch(() => null);
+        return () => { mounted = false; };
+    }, [orderId]);
+
+    const projectTitle = order?.title || route?.params?.projectTitle || 'Proyek POLAR';
+    const clientName = order?.client_name || route?.params?.clientName || 'Klien POLAR';
+    const studentName = order?.student_name || route?.params?.freelancerName || 'Mahasiswa POLAR';
+    const amountText = order?.total_amount ? `Rp ${Number(order.total_amount).toLocaleString('id-ID')}` : (route?.params?.amount || '-');
+
     return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /><View style={styles.header}><View style={styles.headerSpacer} /><Text style={styles.headerTitle}>Konfirmasi</Text><View style={styles.headerSpacer} /></View>
         <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.successIcon}><View style={styles.successRing}><Text style={styles.successText}>{revision ? '↻' : '✓'}</Text></View></View>
             <Text style={styles.title}>{revision ? 'Revisi Berhasil Dikirim' : 'Review Berhasil Disetujui'}</Text>
             <Text style={styles.subtitle}>{revision ? 'Permintaan revisi telah dikirim kepada mahasiswa.' : 'Deliverable telah disetujui dan proses pembayaran milestone dapat dilanjutkan.'}</Text>
-            <View style={styles.summary}><Text style={styles.summaryTitle}>Ringkasan Pesanan</Text><Text style={styles.project}>Desain UI/UX Mobile App Kopi Krakatau</Text><View style={styles.row}><Text style={styles.label}>Klien</Text><Text style={styles.value}>Mitra UMKM Kopi Krakatau</Text></View><View style={styles.row}><Text style={styles.label}>Freelancer</Text><Text style={styles.value}>Bagus Pratama • Verified Talent</Text></View><View style={styles.row}><Text style={styles.label}>Milestone</Text><Text style={styles.value}>Milestone 2 dari 3</Text></View><View style={styles.row}><Text style={styles.label}>Nilai</Text><Text style={styles.value}>Rp 1.500.000</Text></View></View>
+            <View style={styles.summary}><Text style={styles.summaryTitle}>Ringkasan Pesanan</Text><Text style={styles.project}>{projectTitle}</Text><View style={styles.row}><Text style={styles.label}>Klien</Text><Text style={styles.value}>{clientName}</Text></View><View style={styles.row}><Text style={styles.label}>Freelancer</Text><Text style={styles.value}>{studentName} • Verified Talent</Text></View><View style={styles.row}><Text style={styles.label}>Status</Text><Text style={styles.value}>{order?.status || (revision ? 'REVISION_REQUESTED' : 'APPROVED')}</Text></View><View style={styles.row}><Text style={styles.label}>Nilai</Text><Text style={styles.value}>{amountText}</Text></View></View>
             <TouchableOpacity style={styles.primary} onPress={() => navigation.navigate('KlienPesanan')}><Text style={styles.primaryText}>Oke</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondary} onPress={() => navigation.navigate('DashboardKlien')}><Text style={styles.secondaryText}>Kembali ke Dashboard</Text></TouchableOpacity>
         </ScrollView></SafeAreaView>

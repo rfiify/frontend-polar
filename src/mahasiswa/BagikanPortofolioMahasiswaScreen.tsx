@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { profileApi } from '../services/profile.api';
 import {
   View,
   Text,
@@ -23,7 +24,26 @@ export default function BagikanPortofolioMahasiswaScreen({
   route,
 }: Props) {
   const [isPublicVisible, setIsPublicVisible] = useState(true);
-  const portfolioUrl = 'polar.polinela.ac.id/p/rayhan-pratama';
+  const [student, setStudent] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then(res => {
+        if (mounted && res?.data) setStudent(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const portfolioSlug = student?.id
+    ? `mahasiswa-${student.id}`
+    : studentName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const portfolioUrl = `polar.polinela.ac.id/p/${portfolioSlug}`;
 
   const handleNativeShare = async () => {
     try {
@@ -93,7 +113,7 @@ export default function BagikanPortofolioMahasiswaScreen({
 
             <View style={{ flex: 1 }}>
               <View style={styles.nameVerifiedRow}>
-                <Text style={styles.profileName}>Rayhan Pratama</Text>
+                <Text style={styles.profileName}>{studentName}</Text>
                 <Image
                   source={require('../assets/Mahasiswa/shield-check.png')}
                   style={styles.verifiedBadgeAsset}
@@ -111,7 +131,7 @@ export default function BagikanPortofolioMahasiswaScreen({
               onPress={() =>
                 Alert.alert(
                   'Kode QR Portofolio',
-                  'Tampilkan QR Code untuk polar.polinela.ac.id/p/rayhan-pratama',
+                  'Tampilkan QR Code untuk ' + portfolioUrl,
                 )
               }>
               <View style={styles.qrMiniGrid}>

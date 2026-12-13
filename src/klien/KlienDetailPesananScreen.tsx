@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { ordersApi } from '../services/orders.api';
 import {
   Alert,
   Image,
@@ -105,19 +106,39 @@ const getInitials = (name: string): string => {
 
 const KlienDetailPesananScreen = ({ navigation, route }: Props) => {
   const params = route?.params || {};
+  const [orderDetail, setOrderDetail] = useState<any>(null);
 
-  const orderId = params.orderId || '#ESC-PRJ-2048';
+  const rawOrderId = params.orderId;
+  useEffect(() => {
+    if (!rawOrderId || String(rawOrderId).startsWith('#')) return;
+    let mounted = true;
+    ordersApi
+      .detail(rawOrderId)
+      .then(res => {
+        if (mounted && res?.data) setOrderDetail(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [rawOrderId]);
+
+  const orderId = orderDetail?.id ? `#ORD-${orderDetail.id}` : rawOrderId || '#ORD';
   const projectTitle =
-    params.projectTitle || 'Pembuatan Fitur Checkout & Integrasi Midtrans';
-  const rawFreelancer = (params.freelancerName || '').trim();
+    orderDetail?.title ||
+    params.projectTitle ||
+    'Pesanan Proyek POLAR';
+  const rawFreelancer = (orderDetail?.student_name || params.freelancerName || '').trim();
   const isDefaultTeamLabel =
     !rawFreelancer || rawFreelancer.toLowerCase().includes('tim lab rpl');
   const freelancerName = isDefaultTeamLabel
-    ? 'Bagas Pratama'
+    ? 'Mahasiswa POLAR'
     : rawFreelancer.replace(/\(.*?\)/g, '').trim();
-  const projectAmount = parseAmount(params.amount);
+  const projectAmount = orderDetail?.total_amount
+    ? Number(orderDetail.total_amount)
+    : parseAmount(params.amount);
   const phaseAmount = Math.round(projectAmount / 2);
-  const methodLabel = params.methodLabel || 'BCA Virtual Account';
+  const methodLabel = params.methodLabel || 'Escrow POLAR';
 
   const handleOpenChat = () => {
     navigation.navigate('KlienChat', {

@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Application, applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -39,9 +40,19 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [studentLabel, setStudentLabel] = useState('MAHASISWA POLAR');
 
   useEffect(() => {
     let active = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (!active || !res?.data) return;
+        const n = String(res.data.name || 'MAHASISWA POLAR').toUpperCase();
+        const p = res.data.study_program ? ` (${String(res.data.study_program).toUpperCase()})` : '';
+        setStudentLabel(`${n}${p}`);
+      })
+      .catch(() => null);
     applicationsApi.myApplications()
       .then(result => {
         if (!active) return;
@@ -137,12 +148,12 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
           <View style={styles.studentInfoLeft}>
             <View style={styles.tealDot} />
             <Text style={styles.studentIdentityText}>
-              RAYHAN PRATAMA (D4 TI POLINELA)
+              {studentLabel}
             </Text>
           </View>
 
           <View style={styles.countBadge}>
-            <Text style={styles.countBadgeText}>4 Terdata</Text>
+            <Text style={styles.countBadgeText}>{applications.length} Terdata</Text>
           </View>
         </View>
 

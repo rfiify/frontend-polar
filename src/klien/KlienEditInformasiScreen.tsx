@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/akun/iconArrowBack.png'),
@@ -64,25 +65,53 @@ export default function KlienEditInformasiScreen({
   const initial = route?.params?.initialData;
 
   const [fullName, setFullName] = useState<string>(
-    initial?.fullName ?? 'Hendrawan Prasetyo, S.T.',
+    initial?.fullName ?? '',
   );
   const [businessName, setBusinessName] = useState<string>(
-    initial?.businessName ?? 'UMKM Kopi Krakatau',
+    initial?.businessName ?? '',
   );
   const [roleTitle, setRoleTitle] = useState<string>(
-    initial?.roleTitle ?? 'Owner',
+    initial?.roleTitle ?? '',
   );
   const [email, setEmail] = useState<string>(
-    initial?.email ?? 'hendrawan@kopikrakatau.id',
+    initial?.email ?? '',
   );
   const [whatsapp, setWhatsapp] = useState<string>(
-    initial?.whatsapp ?? '+62 812-7389-2101',
+    initial?.whatsapp ?? '',
   );
   const [address, setAddress] = useState<string>(
-    initial?.address ??
-      'Jl. Raden Intan No. 45, Enggal, Kota Bandar Lampung, Lampung 35118',
+    initial?.address ?? '',
   );
   const [submitting, setSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      profileApi.getProfile().catch(() => null),
+      profileApi.getAccount().catch(() => null),
+    ]).then(([profRes, accRes]: any) => {
+      if (!mounted) return;
+      const p = profRes?.data || {};
+      if (!initial?.fullName && (p.name || accRes?.data?.name)) {
+        setFullName(String(p.name || accRes.data.name));
+      }
+      if (!initial?.businessName && (p.company_name || p.business_name)) {
+        setBusinessName(String(p.company_name || p.business_name));
+      }
+      if (!initial?.email && accRes?.data?.email) {
+        setEmail(String(accRes.data.email));
+      }
+      if (!initial?.whatsapp && p.phone) {
+        setWhatsapp(String(p.phone));
+      }
+      if (!initial?.address && p.address) {
+        setAddress(String(p.address));
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [initial]);
 
   const handleBackOrCancel = () => {
     if (submitting) return;
@@ -121,7 +150,12 @@ export default function KlienEditInformasiScreen({
 
     try {
       setSubmitting(true);
-      // TODO: Ganti / sambungkan ke endpoint API backend oleh tim backend
+      await profileApi.updateProfile({
+        name: payload.fullName,
+        company_name: payload.businessName,
+        phone: payload.whatsapp,
+        address: payload.address,
+      });
       if (route?.params?.onSubmit) {
         await route.params.onSubmit(payload);
       }

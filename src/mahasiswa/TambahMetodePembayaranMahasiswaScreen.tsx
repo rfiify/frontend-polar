@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { profileApi } from '../services/profile.api';
 import { profileApi } from '../services/profile.api';
 import {
   View,
@@ -72,6 +73,22 @@ export default function TambahMetodePembayaranMahasiswaScreen({
   const [accountNumber, setAccountNumber] = useState('02819284102');
   const [isAccountVerified, setIsAccountVerified] = useState(false);
   const [isPrimary, setIsPrimary] = useState(true);
+  const [studentName, setStudentName] = useState('MAHASISWA POLAR');
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data?.name) {
+          setStudentName(String(res.data.name).toUpperCase());
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const selectedBank =
     BANK_OPTIONS.find(b => b.id === selectedBankId) || BANK_OPTIONS[0];
@@ -249,7 +266,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               </View>
 
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.ownerNameBold}>RAYHAN PRATAMA</Text>
+                <Text style={styles.ownerNameBold}>{studentName}</Text>
                 <Text style={styles.ownerNpmMuted}>NPM 21753024</Text>
               </View>
             </View>
@@ -376,7 +393,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               <Text style={styles.studentIdLabel}>
                 Data Mahasiswa Terdaftar
               </Text>
-              <Text style={styles.studentIdName}>RAYHAN PRATAMA</Text>
+              <Text style={styles.studentIdName}>{studentName}</Text>
             </View>
 
             <View style={{ alignItems: 'flex-end' }}>
@@ -540,7 +557,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
                   <Text style={styles.verifiedInnerLabel}>
                     Nama Pemilik di Bank:
                   </Text>
-                  <Text style={styles.verifiedInnerOwner}>RAYHAN PRATAMA</Text>
+                  <Text style={styles.verifiedInnerOwner}>{studentName}</Text>
                 </View>
 
                 <View style={[styles.verifiedInnerLine, { marginBottom: 0 }]}>

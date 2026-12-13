@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginMahasiswa/iconArrowBack.png'),
@@ -45,9 +46,12 @@ const COLORS = {
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
-export default function ResetPasswordMahasiswa({ navigation }: Props) {
+export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
+  const email = route?.params?.email || '';
+  const otp = route?.params?.otp || '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -82,7 +86,7 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
 
   const passwordValid = hasMinLength && hasUpperLower && hasNumber;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!password) {
       Alert.alert('Kata Sandi Kosong', 'Silakan masukkan kata sandi baru.');
       return;
@@ -104,11 +108,30 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
       return;
     }
 
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+    if (!email || !otp) {
+      Alert.alert(
+        'Sesi Tidak Valid',
+        'Silakan ulangi proses lupa kata sandi terlebih dahulu.',
+      );
+      return;
+    }
+
+    if (saving) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await authApi.resetPassword(email, otp, password);
       setShowSuccess(true);
-    }, 250);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Reset Kata Sandi',
+        err?.message || 'Tidak dapat memperbarui kata sandi.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLogin = () => {

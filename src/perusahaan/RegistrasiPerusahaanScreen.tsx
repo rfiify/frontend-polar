@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
@@ -53,8 +54,9 @@ const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showKonfirmasiPassword, setShowKonfirmasiPassword] = useState(false);
   const [setuju, setSetuju] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleDaftar = () => {
+  const handleDaftar = async () => {
     if (!nama.trim()) {
       Alert.alert('Nama Kosong', 'Silakan masukkan nama penanggung jawab.');
       return;
@@ -91,19 +93,35 @@ const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
       return;
     }
 
-    // Sementara UI/navigation saja — nanti disambungkan ke endpoint registrasi backend
-    navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
-      email: email.trim(),
-    });
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.register({
+        email: email.trim(),
+        password,
+        role: 'company',
+        name: nama.trim(),
+        company_name: nama.trim(),
+      });
+      navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
+        email: email.trim(),
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Registrasi Gagal',
+        err?.message || 'Tidak dapat mendaftarkan akun perusahaan.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <KeyboardAvoidingView
         style={styles.keyboard}

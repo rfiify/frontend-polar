@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginPerusahaan/iconArrowBack.png'),
@@ -47,8 +48,9 @@ type Props = {
 
 export default function LupaPasswordPerusahaan({ navigation }: Props) {
   const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       Alert.alert(
@@ -58,18 +60,29 @@ export default function LupaPasswordPerusahaan({ navigation }: Props) {
       return;
     }
 
-    navigation.navigate('VerifikasiOTPPerusahaan', {
-      email: cleanEmail,
-    });
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.forgotPassword(cleanEmail);
+      navigation.navigate('VerifikasiOTPPerusahaan', {
+        email: cleanEmail,
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengirim OTP',
+        err?.message || 'Tidak dapat mengirim kode OTP pemulihan.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={styles.header}>

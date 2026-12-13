@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginMahasiswa/iconArrowBack.png'),
@@ -57,7 +58,7 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
   const [whatsapp, setWhatsapp] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (method === 'email') {
       const trimmed = emailOrNim.trim();
       if (!trimmed) {
@@ -68,22 +69,43 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
         return;
       }
 
-      if (trimmed.includes('@') && !trimmed.toLowerCase().endsWith('@polinela.ac.id')) {
+      const lower = trimmed.toLowerCase();
+      if (
+        trimmed.includes('@') &&
+        !lower.endsWith('@polinela.ac.id') &&
+        !lower.endsWith('@student.polinela.ac.id')
+      ) {
         Alert.alert(
           'Email Tidak Valid',
-          'Gunakan email resmi kampus (@polinela.ac.id) atau masukkan NIM Anda.',
+          'Gunakan email kampus (@polinela.ac.id / @student.polinela.ac.id) atau masukkan NIM Anda.',
         );
         return;
       }
 
-      setLoading(true);
-      setTimeout(() => {
-        setLoading(false);
+      const resolvedEmail = trimmed.includes('@')
+        ? trimmed
+        : `${trimmed}@student.polinela.ac.id`;
+
+      if (loading) {
+        return;
+      }
+
+      try {
+        setLoading(true);
+        await authApi.forgotPassword(resolvedEmail);
         navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', {
+          email: resolvedEmail,
           emailOrNim: trimmed,
           method: 'email',
         });
-      }, 250);
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Mengirim OTP',
+          err?.message || 'Tidak dapat mengirim kode OTP pemulihan.',
+        );
+      } finally {
+        setLoading(false);
+      }
     } else {
       const cleanedPhone = whatsapp.replace(/[^0-9]/g, '');
       if (!cleanedPhone || cleanedPhone.length < 9) {

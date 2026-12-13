@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Alert,
+  Image,
   Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 type Props = {
   navigation?: any;
@@ -22,6 +23,7 @@ export default function LamarLowonganMahasiswaScreen({
   route,
 }: Props) {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const job = route?.params?.job || {
     title: 'Frontend Web Developer Intern',
@@ -29,13 +31,29 @@ export default function LamarLowonganMahasiswaScreen({
     company: 'PT Telkom Indonesia (Persero) Tbk - Witel Lam',
   };
 
-  const handleKirimLamaran = () => {
-    setIsSubmitted(true);
+  const handleKirimLamaran = async () => {
+    const jobId = route?.params?.job?.id;
+    if (!jobId) {
+      Alert.alert('Lowongan Tidak Valid', 'Buka lamaran ini dari daftar lowongan terlebih dahulu.');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await applicationsApi.apply(jobId, {
+        cover_letter: 'Saya tertarik melamar lowongan ini dan memiliki pengalaman serta kemampuan yang relevan.',
+      });
+      setIsSubmitted(true);
+    } catch (error: any) {
+      Alert.alert('Gagal Mengirim Lamaran', error?.message || 'Lamaran tidak dapat dikirim.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>
@@ -631,8 +649,9 @@ export default function LamarLowonganMahasiswaScreen({
           {/* Bottom Bar: KIRIM LAMARAN SEKARANG */}
           <View style={styles.bottomBar}>
             <TouchableOpacity
-              style={styles.submitButton}
+              style={[styles.submitButton, submitting && { opacity: 0.6 }]}
               activeOpacity={0.85}
+              disabled={submitting}
               onPress={handleKirimLamaran}>
               <Image
                 source={require('../assets/Mahasiswa/send.png')}
@@ -640,7 +659,7 @@ export default function LamarLowonganMahasiswaScreen({
                 resizeMode="contain"
               />
               <Text style={styles.submitButtonText}>
-                KIRIM LAMARAN SEKARANG
+                {submitting ? 'MENGIRIM LAMARAN...' : 'KIRIM LAMARAN SEKARANG'}
               </Text>
             </TouchableOpacity>
           </View>

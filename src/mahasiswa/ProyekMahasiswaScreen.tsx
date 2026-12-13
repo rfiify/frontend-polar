@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { Order, ordersApi } from '../services/orders.api';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 
@@ -19,6 +20,27 @@ type FilterTabKey = 'Berjalan' | 'Perlu Tindakan' | 'Riwayat';
 export default function ProyekMahasiswaScreen({ navigation }: Props) {
   const [selectedFilter, setSelectedFilter] = useState<FilterTabKey>('Berjalan');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Proyek');
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    ordersApi
+      .list()
+      .then(result => active && setOrders(result.data || []))
+      .catch(() => active && setOrders([]))
+      .finally(() => active && setLoadingOrders(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const runningOrders = orders.filter(order =>
+    ['PENDING', 'IN_PROGRESS', 'DELIVERED', 'REVISION'].includes(String(order.status)),
+  );
+  const historyOrders = orders.filter(order =>
+    ['COMPLETED', 'CANCELLED'].includes(String(order.status)),
+  );
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -72,7 +94,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Berjalan
             </Text>
             <View style={styles.badgeNavy}>
-              <Text style={styles.badgeNavyText}>2</Text>
+              <Text style={styles.badgeNavyText}>{runningOrders.length}</Text>
             </View>
           </TouchableOpacity>
 
@@ -91,7 +113,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Perlu{'\n'}Tindakan
             </Text>
             <View style={styles.badgeRedSoft}>
-              <Text style={styles.badgeRedText}>1</Text>
+              <Text style={styles.badgeRedText}>{orders.filter(order => String(order.status) === 'REVISION').length}</Text>
             </View>
           </TouchableOpacity>
 
@@ -110,7 +132,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Riwayat
             </Text>
             <View style={styles.badgeBlueSoft}>
-              <Text style={styles.badgeBlueText}>8</Text>
+              <Text style={styles.badgeBlueText}>{historyOrders.length}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -124,48 +146,309 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
           <Text style={styles.updateTimeText}>Update 12m lalu</Text>
         </View>
 
-        {/* Card Proyek Aktif 1: Berjalan */}
-        <View style={[styles.projectCard, styles.topBorderNavy]}>
-          <View style={styles.cardHeaderRow}>
-            <View style={styles.projectIconBox}>
-              <Image
-                source={require('../assets/Mahasiswa/office.png')}
-                style={styles.projectAssetIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={styles.projectHeaderInfo}>
-              <View style={styles.pillRunning}>
-                <Text style={styles.pillRunningText}>• Berjalan</Text>
-              </View>
-              <Text style={styles.projectTitle}>
-                Redesain UI/UX Landing Page Wisata Pahawang
-              </Text>
-              <Text style={styles.clientName}>
-                Dinas Pariwisata Kab. Pesawaran (Bpk. Hendra)
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.deadlineBox}>
-            <Text style={styles.deadlineLabel}>Tenggat Waktu</Text>
-            <View style={styles.inlineIconRow}>
-              <Image
-                source={require('../assets/Mahasiswa/clock.png')}
-                style={styles.deadlineNormalIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.deadlineValueNormal}>
-                28 Okt (Sisa 3 hari)
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.actionRow}>
+        {loadingOrders ? (
+          <Text style={{ color: '#64748B', marginBottom: 12 }}>Memuat pesanan proyek...</Text>
+        ) : orders.length === 0 ? (
+          <Text style={{ color: '#64748B', marginBottom: 12 }}>Belum ada pesanan proyek.</Text>
+        ) : (
+          runningOrders.map(order => (
             <TouchableOpacity
-              style={styles.outlineBtnHalf}
+              key={String(order.id)}
               activeOpacity={0.8}
-              onPress={() => navigation?.navigate('DetailProyekMahasiswa')}>
+              onPress={() => navigation?.navigate('DetailProyekMahasiswa', { orderId: order.id, order })}
+              style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 14, marginBottom: 10 }}>
+              <Text style={{ color: '#0F2942', fontWeight: '700' }}>{String(order.title || order.gig_title || `Pesanan #${order.id}`)}</Text>
+              <Text style={{ color: '#64748B', marginTop: 4 }}>Status: {String(order.status || 'PENDING')}</Text>
+              {order.deadline ? <Text style={{ color: '#64748B', marginTop: 4 }}>Tenggat: {String(order.deadline)}</Text> : null}
+            </TouchableOpacity>
+          ))
+        )}
+
+        {/* Card Proyek Aktif 2: Perlu Revisi */}
+        {runningOrders.length > 1 && (
+          <View style={[styles.projectCard, styles.topBorderAmber]}>
+            <View style={styles.cardHeaderRow}>
+              <View style={styles.projectIconBox}>
+                <Image
+                  source={require('../assets/Mahasiswa/laptop.png')}
+                  style={styles.projectAssetIcon}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.projectHeaderInfo}>
+                <View style={styles.pillRevision}>
+                  <Image
+                    source={require('../assets/Mahasiswa/inforevisi.png')}
+                    style={styles.pillRevisionIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.pillRevisionText}>Perlu Revisi</Text>
+                </View>
+                <Text style={styles.projectTitle}>
+                  Pembuatan Modul REST API Sistem Presensi Mahasiswa
+                </Text>
+                <Text style={styles.clientName}>Startup AgriTech Solusindo</Text>
+              </View>
+            </View>
+
+            <View style={styles.deadlineBox}>
+              <Text style={styles.deadlineLabel}>Tenggat Revisi</Text>
+              <View style={styles.inlineIconRow}>
+                <Image
+                  source={require('../assets/Mahasiswa/warning.png')}
+                  style={styles.deadlineDangerIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.deadlineValueDanger}>
+                  31 Okt (6 hari lagi)
+                </Text>
+              </View>
+            </View>
+
+            {/* Catatan Klien */}
+            <View style={styles.clientNoteBox}>
+              <View style={styles.clientNoteHeader}>
+                <Image
+                  source={require('../assets/Mahasiswa/ic-pesandanger.png')}
+                  style={styles.clientNoteIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.clientNoteTitle}>Catatan Klien:</Text>
+              </View>
+              <Text style={styles.clientNoteBody}>
+                "Perlu penyesuaian endpoint otentikasi JWT dan format respons QR
+                Code agar kompatibel dengan scanner kampus."
+              </Text>
+            </View>
+
+            <View style={styles.actionRow}>
+              <TouchableOpacity
+                style={styles.chatSquareBtn}
+                activeOpacity={0.8}
+                onPress={() =>
+                  navigation?.navigate('ChatProyekMahasiswa', {
+                    clientName: 'Startup AgriTech Solusindo',
+                    clientOrg: 'Klien Industri • Bandar Lampung',
+                  })
+                }>
+                <Image
+                  source={require('../assets/Mahasiswa/ic-pesan.png')}
+                  style={styles.chatSquareAssetIcon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.primaryBtnFlex}
+                activeOpacity={0.8}
+                onPress={() =>
+                  navigation?.navigate('KirimHasilKerjaMahasiswa', {
+                    isRevision: true,
+                  })
+                }>
+                <Image
+                  source={require('../assets/Mahasiswa/upload.png')}
+                  style={styles.primaryAssetIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.primaryBtnText}>Revisi</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* ==================== RIWAYAT PENGERJAAN PROYEK ==================== */}
+        <View style={styles.historySectionHeader}>
+          <Text style={styles.sectionTitle}>Riwayat Pengerjaan Proyek</Text>
+          <Text style={styles.historySubtitle}>
+            Total {historyOrders.length} Proyek Tuntas • Rata-rata 4.9/5.0
+          </Text>
+        </View>
+
+        {historyOrders.length === 0 ? (
+          <View style={styles.noDataBox}>
+            <Text style={styles.noDataText}>
+              Belum ada riwayat pengerjaan proyek.
+            </Text>
+          </View>
+        ) : (
+          historyOrders.map((order, index) => (
+            <View
+              key={String(order.id)}
+              style={[
+                styles.projectCard,
+                index === 0 ? styles.topBorderTeal : styles.borderTopNone,
+              ]}>
+              <View style={styles.cardHeaderRow}>
+                <View style={styles.projectIconBox}>
+                  <Image
+                    source={require('../assets/Mahasiswa/ic-proyek.png')}
+                    style={styles.projectAssetIcon}
+                    resizeMode="contain"
+                  />
+                </View>
+                <View style={styles.projectHeaderInfo}>
+                  <View style={styles.completedMetaRow}>
+                    <View style={styles.pillCompleted}>
+                      <Image
+                        source={require('../assets/Mahasiswa/checkbox.png')}
+                        style={styles.pillCompletedIcon}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.pillCompletedText}>Selesai</Text>
+                    </View>
+                    <Text style={styles.completedDate}>
+                      {order.completedDate}
+                    </Text>
+                  </View>
+                  <Text style={styles.projectTitle}>
+                    {order.title}
+                  </Text>
+                  <Text style={styles.clientName}>
+                    {order.clientName}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.disbursedRow}>
+                <View style={styles.pillDisbursed}>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.pillDisbursedIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
+                  <Image
+                    source={require('../assets/Mahasiswa/checkbox.png')}
+                    style={styles.pillDisbursedIcon}
+                    resizeMode="contain"
+                  />
+                </View>
+              </View>
+
+              {/* Ulasan Klien */}
+              <View style={styles.reviewBox}>
+                <View style={styles.reviewHeaderRow}>
+                  <View style={styles.starsRow}>
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <Image
+                        key={star}
+                        source={require('../assets/Mahasiswa/star.png')}
+                        style={styles.starAssetIcon}
+                        resizeMode="contain"
+                      />
+                    ))}
+                    <Text style={styles.ratingScore}>5.0</Text>
+                  </View>
+                  <Text style={styles.reviewLabel}>Ulasan Klien</Text>
+                </View>
+                <Text style={styles.reviewQuote}>
+                  "Pengerjaan sangat memuaskan, komunikasi aktif dan memahami
+                  kebutuhan sistem koperasi. Sangat direkomendasikan!"
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.outlineBtnFull}
+                activeOpacity={0.8}
+                onPress={() =>
+                  navigation?.navigate('DetailProyekSelesaiMahasiswa', {
+                    project: {
+                      title: 'Aplikasi Pendataan Panen Kopi\nBerbasis Web',
+                      completedDate: '15 Okt 2024',
+                    },
+                  })
+                }>
+                <Image
+                  source={require('../assets/Mahasiswa/info.png')}
+                  style={styles.outlineAssetIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.outlineBtnText}>Detail Proyek</Text>
+              </TouchableOpacity>
+            </View>
+          ))
+        )}
+
+        {/* Card Riwayat 2 */}
+        {historyOrders.length > 1 && (
+          <View style={[styles.projectCard, styles.topBorderTeal]}>
+            <View style={styles.cardHeaderRow}>
+              <View style={styles.projectIconBox}>
+                <Image
+                  source={require('../assets/Mahasiswa/desain.png')}
+                  style={styles.projectAssetIcon}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.projectHeaderInfo}>
+                <View style={styles.completedMetaRow}>
+                  <View style={styles.pillCompleted}>
+                    <Image
+                      source={require('../assets/Mahasiswa/checkbox.png')}
+                      style={styles.pillCompletedIcon}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.pillCompletedText}>Selesai</Text>
+                  </View>
+                  <Text style={styles.completedDate}>28 Sep 2024</Text>
+                </View>
+                <Text style={styles.projectTitle}>
+                  Branding & Desain Kemasan Produk UMKM Olahan Pisang
+                </Text>
+                <Text style={styles.clientName}>CV Siger Agro Mandiri</Text>
+              </View>
+            </View>
+
+            <View style={styles.disbursedRow}>
+              <View style={styles.pillDisbursed}>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.pillDisbursedIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
+                <Image
+                  source={require('../assets/Mahasiswa/checkbox.png')}
+                  style={styles.pillDisbursedIcon}
+                  resizeMode="contain"
+                />
+              </View>
+            </View>
+
+            {/* Ulasan Klien */}
+            <View style={styles.reviewBox}>
+              <View style={styles.reviewHeaderRow}>
+                <View style={styles.starsRow}>
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <Image
+                      key={star}
+                      source={require('../assets/Mahasiswa/star.png')}
+                      style={styles.starAssetIcon}
+                      resizeMode="contain"
+                    />
+                  ))}
+                  <Text style={styles.ratingScore}>4.8</Text>
+                </View>
+                <Text style={styles.reviewLabel}>Ulasan Klien</Text>
+              </View>
+              <Text style={styles.reviewQuote}>
+                "Hasil desain estetik dan siap cetak packaging. Sesuai standar
+                industri kreatif."
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.outlineBtnFull}
+              activeOpacity={0.8}
+              onPress={() =>
+                navigation?.navigate('DetailProyekSelesaiMahasiswa', {
+                  project: {
+                    title: 'Branding & Desain Kemasan Produk UMKM Olahan Pisang',
+                    completedDate: '28 Sep 2024',
+                  },
+                })
+              }>
               <Image
                 source={require('../assets/Mahasiswa/info.png')}
                 style={styles.outlineAssetIcon}
@@ -173,299 +456,8 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               />
               <Text style={styles.outlineBtnText}>Detail Proyek</Text>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.primaryBtnHalf}
-              activeOpacity={0.8}
-              onPress={() =>
-                navigation?.navigate('KirimHasilKerjaMahasiswa', {
-                  isRevision: false,
-                })
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/upload.png')}
-                style={styles.primaryAssetIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.primaryBtnText}>Kirim Hasil{'\n'}Kerja</Text>
-            </TouchableOpacity>
           </View>
-        </View>
-
-        {/* Card Proyek Aktif 2: Perlu Revisi */}
-        <View style={[styles.projectCard, styles.topBorderAmber]}>
-          <View style={styles.cardHeaderRow}>
-            <View style={styles.projectIconBox}>
-              <Image
-                source={require('../assets/Mahasiswa/laptop.png')}
-                style={styles.projectAssetIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={styles.projectHeaderInfo}>
-              <View style={styles.pillRevision}>
-                <Image
-                  source={require('../assets/Mahasiswa/inforevisi.png')}
-                  style={styles.pillRevisionIcon}
-                  resizeMode="contain"
-                />
-                <Text style={styles.pillRevisionText}>Perlu Revisi</Text>
-              </View>
-              <Text style={styles.projectTitle}>
-                Pembuatan Modul REST API Sistem Presensi Mahasiswa
-              </Text>
-              <Text style={styles.clientName}>Startup AgriTech Solusindo</Text>
-            </View>
-          </View>
-
-          <View style={styles.deadlineBox}>
-            <Text style={styles.deadlineLabel}>Tenggat Revisi</Text>
-            <View style={styles.inlineIconRow}>
-              <Image
-                source={require('../assets/Mahasiswa/warning.png')}
-                style={styles.deadlineDangerIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.deadlineValueDanger}>
-                31 Okt (6 hari lagi)
-              </Text>
-            </View>
-          </View>
-
-          {/* Catatan Klien */}
-          <View style={styles.clientNoteBox}>
-            <View style={styles.clientNoteHeader}>
-              <Image
-                source={require('../assets/Mahasiswa/ic-pesandanger.png')}
-                style={styles.clientNoteIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.clientNoteTitle}>Catatan Klien:</Text>
-            </View>
-            <Text style={styles.clientNoteBody}>
-              "Perlu penyesuaian endpoint otentikasi JWT dan format respons QR
-              Code agar kompatibel dengan scanner kampus."
-            </Text>
-          </View>
-
-          <View style={styles.actionRow}>
-            <TouchableOpacity
-              style={styles.chatSquareBtn}
-              activeOpacity={0.8}
-              onPress={() =>
-                navigation?.navigate('ChatProyekMahasiswa', {
-                  clientName: 'Startup AgriTech Solusindo',
-                  clientOrg: 'Klien Industri • Bandar Lampung',
-                })
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/ic-pesan.png')}
-                style={styles.chatSquareAssetIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.primaryBtnFlex}
-              activeOpacity={0.8}
-              onPress={() =>
-                navigation?.navigate('KirimHasilKerjaMahasiswa', {
-                  isRevision: true,
-                })
-              }>
-              <Image
-                source={require('../assets/Mahasiswa/upload.png')}
-                style={styles.primaryAssetIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.primaryBtnText}>Revisi</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* ==================== RIWAYAT PENGERJAAN PROYEK ==================== */}
-        <View style={styles.historySectionHeader}>
-          <Text style={styles.sectionTitle}>Riwayat Pengerjaan Proyek</Text>
-          <Text style={styles.historySubtitle}>
-            Total 8 Proyek Tuntas • Rata-rata 4.9/5.0
-          </Text>
-        </View>
-
-        {/* Card Riwayat 1 */}
-        <View style={[styles.projectCard, styles.topBorderTeal]}>
-          <View style={styles.cardHeaderRow}>
-            <View style={styles.projectIconBox}>
-              <Image
-                source={require('../assets/Mahasiswa/ic-proyek.png')}
-                style={styles.projectAssetIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={styles.projectHeaderInfo}>
-              <View style={styles.completedMetaRow}>
-                <View style={styles.pillCompleted}>
-                  <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
-                    style={styles.pillCompletedIcon}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.pillCompletedText}>Selesai</Text>
-                </View>
-                <Text style={styles.completedDate}>15 Okt 2024</Text>
-              </View>
-              <Text style={styles.projectTitle}>
-                Aplikasi Pendataan Panen Kopi Berbasis Web
-              </Text>
-              <Text style={styles.clientName}>
-                Koperasi Petani Kopi Lambar (Lampung Barat)
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.disbursedRow}>
-            <View style={styles.pillDisbursed}>
-              <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
-                style={styles.pillDisbursedIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
-              <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
-                style={styles.pillDisbursedIcon}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
-
-          {/* Ulasan Klien */}
-          <View style={styles.reviewBox}>
-            <View style={styles.reviewHeaderRow}>
-              <View style={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map(star => (
-                  <Image
-                    key={star}
-                    source={require('../assets/Mahasiswa/star.png')}
-                    style={styles.starAssetIcon}
-                    resizeMode="contain"
-                  />
-                ))}
-                <Text style={styles.ratingScore}>5.0</Text>
-              </View>
-              <Text style={styles.reviewLabel}>Ulasan Klien</Text>
-            </View>
-            <Text style={styles.reviewQuote}>
-              "Pengerjaan sangat memuaskan, komunikasi aktif dan memahami
-              kebutuhan sistem koperasi. Sangat direkomendasikan!"
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.outlineBtnFull}
-            activeOpacity={0.8}
-            onPress={() =>
-              navigation?.navigate('DetailProyekSelesaiMahasiswa', {
-                project: {
-                  title: 'Aplikasi Pendataan Panen Kopi\nBerbasis Web',
-                  completedDate: '15 Okt 2024',
-                },
-              })
-            }>
-            <Image
-              source={require('../assets/Mahasiswa/info.png')}
-              style={styles.outlineAssetIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.outlineBtnText}>Detail Proyek</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Card Riwayat 2 */}
-        <View style={[styles.projectCard, styles.topBorderTeal]}>
-          <View style={styles.cardHeaderRow}>
-            <View style={styles.projectIconBox}>
-              <Image
-                source={require('../assets/Mahasiswa/desain.png')}
-                style={styles.projectAssetIcon}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={styles.projectHeaderInfo}>
-              <View style={styles.completedMetaRow}>
-                <View style={styles.pillCompleted}>
-                  <Image
-                    source={require('../assets/Mahasiswa/checkbox.png')}
-                    style={styles.pillCompletedIcon}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.pillCompletedText}>Selesai</Text>
-                </View>
-                <Text style={styles.completedDate}>28 Sep 2024</Text>
-              </View>
-              <Text style={styles.projectTitle}>
-                Branding & Desain Kemasan Produk UMKM Olahan Pisang
-              </Text>
-              <Text style={styles.clientName}>CV Siger Agro Mandiri</Text>
-            </View>
-          </View>
-
-          <View style={styles.disbursedRow}>
-            <View style={styles.pillDisbursed}>
-              <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
-                style={styles.pillDisbursedIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.pillDisbursedText}>Dana Dicairkan</Text>
-              <Image
-                source={require('../assets/Mahasiswa/checkbox.png')}
-                style={styles.pillDisbursedIcon}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
-
-          {/* Ulasan Klien */}
-          <View style={styles.reviewBox}>
-            <View style={styles.reviewHeaderRow}>
-              <View style={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map(star => (
-                  <Image
-                    key={star}
-                    source={require('../assets/Mahasiswa/star.png')}
-                    style={styles.starAssetIcon}
-                    resizeMode="contain"
-                  />
-                ))}
-                <Text style={styles.ratingScore}>4.8</Text>
-              </View>
-              <Text style={styles.reviewLabel}>Ulasan Klien</Text>
-            </View>
-            <Text style={styles.reviewQuote}>
-              "Hasil desain estetik dan siap cetak packaging. Sesuai standar
-              industri kreatif."
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.outlineBtnFull}
-            activeOpacity={0.8}
-            onPress={() =>
-              navigation?.navigate('DetailProyekSelesaiMahasiswa', {
-                project: {
-                  title: 'Branding & Desain Kemasan Produk UMKM Olahan Pisang',
-                  completedDate: '28 Sep 2024',
-                },
-              })
-            }>
-            <Image
-              source={require('../assets/Mahasiswa/info.png')}
-              style={styles.outlineAssetIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.outlineBtnText}>Detail Proyek</Text>
-          </TouchableOpacity>
-        </View>
+        )}
 
         {/* ==================== CTA PROYEK BARU ==================== */}
         <View style={styles.ctaSection}>
@@ -1039,5 +1031,24 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-SemiBold',
     fontSize: 13,
     color: '#FFFFFF',
+  },
+  noDataBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  noDataText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#475569',
+    textAlign: 'center',
+  },
+  borderTopNone: {
+    borderTopWidth: 0,
   },
 });

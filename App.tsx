@@ -24,7 +24,7 @@ import DetailProyekMahasiswaScreen from './src/mahasiswa/DetailProyekMahasiswaSc
 import DetailProyekSelesaiMahasiswaScreen from './src/mahasiswa/DetailProyekSelesaiMahasiswaScreen';
 import EditPortofolioMahasiswaScreen from './src/mahasiswa/EditPortofolioMahasiswaScreen';
 import HapusPortofolioMahasiswaScreen from './src/mahasiswa/HapusPortofolioMahasiswaScreen';
-import InformasiPribadiAkademikMahasiswaScreen from './src/mahasiswa/InformasiPribadiAkademikMahasiswaScreen';
+import InformasiPribadiAkademikMahasiswaScreen from './src/mahasiswa/InformasiPribadiAkademikMahasiswaScreen.simplified';
 import KirimHasilKerjaMahasiswaScreen from './src/mahasiswa/KirimHasilKerjaMahasiswaScreen';
 import LamarLowonganMahasiswaScreen from './src/mahasiswa/LamarLowonganMahasiswaScreen';
 import LiveChatHelpdeskMahasiswaScreen from './src/mahasiswa/LiveChatHelpdeskMahasiswaScreen';
@@ -32,7 +32,7 @@ import LoginMahasiswaScreen from './src/mahasiswa/LoginMahasiswaScreen';
 import LowonganMahasiswaScreen from './src/mahasiswa/LowonganMahasiswaScreen';
 import LupaPasswordMahasiswa from './src/mahasiswa/LupaPasswordMahasiswa';
 import MBankingEWalletMahasiswaScreen from './src/mahasiswa/MBankingEWalletMahasiswaScreen';
-import MenuAkunMahasiswaScreen from './src/mahasiswa/MenuAkunMahasiswaScreen';
+import MenuAkunMahasiswaScreen from './src/mahasiswa/MenuAkunMahasiswaScreen.simplified';
 import MulaiChatMahasiswaScreen from './src/mahasiswa/MulaiChatMahasiswaScreen';
 import NotifikasiMahasiswaScreen from './src/mahasiswa/NotifikasiMahasiswaScreen';
 import PenawaranProyekMahasiswaScreen from './src/mahasiswa/PenawaranProyekMahasiswaScreen';
@@ -48,7 +48,7 @@ import StatusEscrowMahasiswaScreen from './src/mahasiswa/StatusEscrowMahasiswaSc
 import StatusLamaranMahasiswaScreen from './src/mahasiswa/StatusLamaranMahasiswaScreen';
 import StatusPengajuanPortofolioMahasiswaScreen from './src/mahasiswa/StatusPengajuanPortofolioMahasiswaScreen';
 import TambahMetodePembayaranMahasiswaScreen from './src/mahasiswa/TambahMetodePembayaranMahasiswaScreen';
-import TambahPortofolioMahasiswaScreen from './src/mahasiswa/TambahPortofolioMahasiswaScreen';
+import TambahPortofolioMahasiswaScreen from './src/mahasiswa/TambahPortofolioMahasiswaScreen.simplified';
 import TolakPenawaranProyekMahasiswaScreen from './src/mahasiswa/TolakPenawaranProyekMahasiswaScreen';
 import VerifikasiOTPLupaPasswordMahasiswa from './src/mahasiswa/VerifikasiOTPLupaPasswordMahasiswa';
 import VerifikasiOTPMahasiswa from './src/mahasiswa/VerifikasiOTPMahasiswa';

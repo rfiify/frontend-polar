@@ -1,16 +1,18 @@
+import { pick, types } from '@react-native-documents/picker';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
+  Alert,
   Image,
-  StyleSheet,
+  Platform,
   ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Platform,
-  StatusBar,
-  Alert,
+  View,
 } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 type Props = {
   navigation?: any;
@@ -22,6 +24,8 @@ type AttachedFile = {
   name: string;
   size: string;
   type: 'pdf' | 'zip';
+  uri?: string;
+  mimeType?: string | null;
 };
 
 export default function KirimHasilKerjaMahasiswaScreen({
@@ -30,49 +34,60 @@ export default function KirimHasilKerjaMahasiswaScreen({
 }: Props) {
   const isRevision = route?.params?.isRevision === true;
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [files, setFiles] = useState<AttachedFile[]>([
-    {
-      id: '1',
-      name: 'Laporan_Milestone_3_Revamp_V',
-      size: '3.2 MB',
-      type: 'pdf',
-    },
-    {
-      id: '2',
-      name: 'Preview_Responsif_Mobile_Desk',
-      size: '14.8 MB',
-      type: 'zip',
-    },
-  ]);
+  const [files, setFiles] = useState<AttachedFile[]>([]);
 
-  const [catatan, setCatatan] = useState(
-    'Halo tim CV Agro Lampung Mandiri, pengerjaan Milestone 3 telah selesai sesuai spesifikasi: integrasi katalog 12 varian kopi robusta, sistem filter kategori, dan alur',
-  );
+  const [catatan, setCatatan] = useState('');
 
-  const handleBrowseFile = () => {
-    const newId = String(Date.now());
-    setFiles(prev => [
-      ...prev,
-      {
-        id: newId,
-        name: `Revisi_Final_Milestone_${prev.length + 1}.zip`,
-        size: '6.4 MB',
-        type: 'zip',
-      },
-    ]);
+  const handleBrowseFile = async () => {
+    try {
+      const result = await pick({ type: [types.allFiles], allowMultiSelection: false });
+      const selected = Array.isArray(result) ? result[0] : result;
+      if (!selected) return;
+      setFiles(prev => [...prev, {
+        id: String(selected.uri || Date.now()),
+        name: selected.name || 'hasil-kerja',
+        size: selected.size ? `${(selected.size / 1024 / 1024).toFixed(1)} MB` : '-',
+        type: (selected.name || '').toLowerCase().endsWith('.pdf') ? 'pdf' : 'zip',
+        uri: selected.uri,
+        mimeType: selected.type,
+      }]);
+    } catch (error: any) {
+      if (!String(error?.message || '').toLowerCase().includes('cancel')) {
+        Alert.alert('Gagal Memilih Berkas', error?.message || 'Berkas tidak dapat dipilih.');
+      }
+    }
   };
 
   const handleRemoveFile = (id: string) => {
     setFiles(prev => prev.filter(item => item.id !== id));
   };
 
-  const handleSubmitReview = () => {
+  const handleSubmitReview = async () => {
     if (files.length === 0) {
       Alert.alert('Berkas Kosong', 'Harap lampirkan minimal 1 berkas.');
       return;
     }
-    setIsSubmitted(true);
+    const orderId = route?.params?.orderId;
+    if (!orderId) {
+      Alert.alert('Pesanan Tidak Valid', 'Buka layar ini dari detail pesanan mahasiswa.');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      const form = new FormData();
+      if (catatan.trim()) form.append('note', catatan.trim());
+      const selected = files[0];
+      form.append('file', { uri: selected.uri, name: selected.name, type: selected.mimeType || 'application/octet-stream' } as any);
+      await ordersApi.delivery(orderId, form);
+      setIsSubmitted(true);
+    } catch (error: any) {
+      Alert.alert('Gagal Mengirim Hasil', error?.message || 'Delivery tidak dapat dikirim.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleBackToDetail = () => {
@@ -84,7 +99,7 @@ export default function KirimHasilKerjaMahasiswaScreen({
   if (isSubmitted) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <StatusBar barStyle="dark-content" />
 
         {/* Top Bar Submission Success */}
         <View style={styles.successTopBar}>
@@ -299,7 +314,7 @@ export default function KirimHasilKerjaMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>

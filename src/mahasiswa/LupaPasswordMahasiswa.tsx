@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginMahasiswa/iconArrowBack.png'),
@@ -57,7 +58,7 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
   const [whatsapp, setWhatsapp] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (method === 'email') {
       const trimmed = emailOrNim.trim();
       if (!trimmed) {
@@ -76,32 +77,32 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
         return;
       }
 
-      setLoading(true);
-      setTimeout(() => {
-        setLoading(false);
-        navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', {
-          emailOrNim: trimmed,
-          method: 'email',
-        });
-      }, 250);
-    } else {
-      const cleanedPhone = whatsapp.replace(/[^0-9]/g, '');
-      if (!cleanedPhone || cleanedPhone.length < 9) {
+      if (!trimmed.includes('@')) {
         Alert.alert(
-          'Nomor Tidak Valid',
-          'Silakan masukkan nomor WhatsApp aktif yang terdaftar.',
+          'Email Diperlukan',
+          'Backend saat ini mengirim OTP reset password menggunakan email. Masukkan email kampus Anda.',
         );
         return;
       }
 
-      setLoading(true);
-      setTimeout(() => {
-        setLoading(false);
+      try {
+        setLoading(true);
+        await authService.forgotPassword(trimmed);
         navigation.navigate('VerifikasiOTPLupaPasswordMahasiswa', {
-          whatsapp: cleanedPhone,
-          method: 'whatsapp',
+          email: trimmed,
+          method: 'email',
         });
-      }, 250);
+      } catch (error: any) {
+        Alert.alert('Gagal Mengirim OTP', error?.message || 'Permintaan lupa password gagal diproses.');
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      Alert.alert(
+        'Metode Tidak Tersedia',
+        'Pemulihan kata sandi saat ini menggunakan email OTP sesuai dokumentasi backend.',
+      );
+      setMethod('email');
     }
   };
 
@@ -109,8 +110,6 @@ export default function LupaPasswordMahasiswa({ navigation }: Props) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
       />
 
       <KeyboardAvoidingView

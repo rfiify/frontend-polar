@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
   Image,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Platform,
-  StatusBar,
   Linking,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 type Props = {
   navigation?: any;
@@ -23,8 +24,7 @@ export default function DetailLowonganMahasiswaScreen({
   const [activeTab, setActiveTab] = useState<'Deskripsi' | 'Perusahaan'>(
     'Deskripsi',
   );
-
-  const job = route?.params?.job || {
+  const [job, setJob] = useState<any>(route?.params?.job || {
     initials: 'TI',
     subInitials: 'TELKOM',
     badges: ['Mitra Resmi Polinela', 'Magang / Full-time'],
@@ -33,7 +33,29 @@ export default function DetailLowonganMahasiswaScreen({
     division: 'Witel Lampung • Divisi Digital Service',
     location: 'Bandar Lampung (Hybrid)',
     skills: ['React.js', 'Tailwind CSS', 'REST API'],
-  };
+  });
+
+  useEffect(() => {
+    const jobId = route?.params?.jobId;
+    if (!jobId) return;
+    let active = true;
+    jobsApi.detail(jobId)
+      .then(result => {
+        if (!active) return;
+        const item = result.data as any;
+        setJob({
+          id: item.id,
+          title: item.title,
+          shortCompany: item.company_name,
+          company: item.company_name,
+          division: item.category || item.job_type,
+          location: item.location,
+          skills: typeof item.requirements === 'string' ? item.requirements.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+        });
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [route?.params?.jobId]);
 
   const handleLamar = () => {
     navigation?.navigate('LamarLowonganMahasiswa', { job });
@@ -48,7 +70,7 @@ export default function DetailLowonganMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top App Bar */}
       <View style={styles.topBar}>

@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authService } from '../services/authService';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   iconBack: require('../assets/loginMahasiswa/iconArrowBack.png'),
@@ -45,9 +46,10 @@ const COLORS = {
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
-export default function ResetPasswordMahasiswa({ navigation }: Props) {
+export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -82,7 +84,7 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
 
   const passwordValid = hasMinLength && hasUpperLower && hasNumber;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!password) {
       Alert.alert('Kata Sandi Kosong', 'Silakan masukkan kata sandi baru.');
       return;
@@ -104,11 +106,22 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
       return;
     }
 
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+    const email = route?.params?.email;
+    const otp = route?.params?.otp;
+    if (!email || !otp) {
+      Alert.alert('Sesi Reset Tidak Valid', 'Ulangi proses lupa password untuk mendapatkan OTP baru.');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await authService.resetPassword(email, otp, password);
       setShowSuccess(true);
-    }, 250);
+    } catch (error: any) {
+      Alert.alert('Gagal Mengubah Password', error?.message || 'Password baru tidak dapat disimpan.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLogin = () => {
@@ -120,8 +133,6 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
       />
 
       <KeyboardAvoidingView
@@ -376,7 +387,7 @@ export default function ResetPasswordMahasiswa({ navigation }: Props) {
               style={[
                 styles.saveButton,
                 (!passwordValid || !passwordsMatch || saving) &&
-                  styles.saveButtonDisabled,
+                styles.saveButtonDisabled,
               ]}
               activeOpacity={0.85}
               disabled={saving}

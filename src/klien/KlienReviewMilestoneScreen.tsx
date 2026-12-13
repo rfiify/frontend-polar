@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/review/iconBackArrow.png'),
@@ -104,7 +105,8 @@ export default function KlienReviewMilestoneScreen({ navigation, route }: any) {
     setReviewStatus('approved');
     if (navigation?.navigate) {
       navigation.navigate('KlienReviewHasilAkhir', {
-        projectCode: '#PLN-2024-8841',
+        orderId: route?.params?.orderId,
+        projectCode: route?.params?.orderId ? `#ORD-${route.params.orderId}` : '#PLN-2024-8841',
         amountLabel: 'Rp 4.500.000',
         projectTitle: 'Desain UI/UX Mobile App Kopi Krakatau',
         partnerLabel: 'UMKM Kopi Krakatau × Bagus Pratama',
@@ -120,9 +122,24 @@ export default function KlienReviewMilestoneScreen({ navigation, route }: any) {
     }
   };
 
-  const handleRequestRevision = () => {
+  const handleRequestRevision = async () => {
+    const orderId = route?.params?.orderId;
+    const numericId = Number(String(orderId || '').replace(/[^0-9]/g, ''));
+
+    if (orderId && numericId && !Number.isNaN(numericId)) {
+      try {
+        await ordersApi.revision(
+          numericId,
+          'Mohon penyesuaian ulang sesuai catatan review klien.',
+        );
+      } catch {
+        // Lanjut ke layar revisi agar user tetap bisa melihat status
+      }
+    }
+
     if (navigation?.navigate) {
       navigation.navigate('KlienAjukanRevisiScreen', {
+        orderId,
         onSubmitted: () => setReviewStatus('revision'),
       });
     } else {

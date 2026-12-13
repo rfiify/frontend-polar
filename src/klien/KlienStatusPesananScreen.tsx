@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/pesanan/iconBack.png'),
@@ -99,9 +100,53 @@ const DEFAULT_DATA = {
 export default function KlienStatusPesananScreen({ navigation, route }: any) {
   const params = route?.params || {};
   const orderId = params.orderId || DEFAULT_DATA.orderId;
-  const projectTitle = params.projectTitle || DEFAULT_DATA.projectTitle;
-  const freelancerName = params.freelancerName || DEFAULT_DATA.freelancerName;
-  const freelancerMajor = params.freelancerMajor || DEFAULT_DATA.freelancerMajor;
+  const [projectTitle, setProjectTitle] = useState(
+    params.projectTitle || DEFAULT_DATA.projectTitle,
+  );
+  const [freelancerName, setFreelancerName] = useState(
+    params.freelancerName || DEFAULT_DATA.freelancerName,
+  );
+  const [freelancerMajor, setFreelancerMajor] = useState(
+    params.freelancerMajor || DEFAULT_DATA.freelancerMajor,
+  );
+  const [statusBadge, setStatusBadge] = useState(DEFAULT_DATA.statusBadge);
+
+  useEffect(() => {
+    const numericId = Number(String(orderId).replace(/[^0-9]/g, ''));
+    if (!numericId || Number.isNaN(numericId)) {
+      return;
+    }
+
+    let mounted = true;
+    const loadOrderStatus = async () => {
+      try {
+        const res = await ordersApi.detail(numericId);
+        if (!mounted || !res?.data) {
+          return;
+        }
+        const order: any = res.data;
+        if (order.gig_title || order.title) {
+          setProjectTitle(String(order.gig_title || order.title));
+        }
+        if (order.student_name) {
+          setFreelancerName(String(order.student_name));
+        }
+        if (order.study_program) {
+          setFreelancerMajor(String(order.study_program));
+        }
+        if (order.status) {
+          setStatusBadge(String(order.status));
+        }
+      } catch {
+        // Pertahankan data dari params / default
+      }
+    };
+
+    loadOrderStatus();
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
 
   const handleOpenChat = () => {
     navigation?.navigate?.('KlienChat', {
@@ -150,7 +195,7 @@ export default function KlienStatusPesananScreen({ navigation, route }: any) {
             <View style={styles.processPill}>
               <View style={styles.processDot} />
               <Text style={styles.processPillText}>
-                {DEFAULT_DATA.statusBadge}
+                {statusBadge}
               </Text>
             </View>
 

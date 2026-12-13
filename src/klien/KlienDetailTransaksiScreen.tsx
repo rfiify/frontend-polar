@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Clipboard,
@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/pesanan/iconBack.png'),
@@ -73,17 +74,61 @@ export default function KlienDetailTransaksiScreen({ navigation, route }: any) {
   const [copied, setCopied] = useState(false);
 
   const orderId = params.orderId || DEFAULT_TRANSACTION.orderId;
-  const projectTitle = params.projectTitle || DEFAULT_TRANSACTION.projectTitle;
+  const [projectTitle, setProjectTitle] = useState(
+    params.projectTitle || DEFAULT_TRANSACTION.projectTitle,
+  );
   const categoryLabel = params.categoryLabel || DEFAULT_TRANSACTION.categoryLabel;
-  const freelancerName =
-    params.freelancerName || DEFAULT_TRANSACTION.freelancerName;
+  const [freelancerName, setFreelancerName] = useState(
+    params.freelancerName || DEFAULT_TRANSACTION.freelancerName,
+  );
   const freelancerInitials =
     params.freelancerInitials || DEFAULT_TRANSACTION.freelancerInitials;
   const freelancerMajor =
     params.freelancerMajor || DEFAULT_TRANSACTION.freelancerMajor;
-  const transactionDate = params.date || DEFAULT_TRANSACTION.transactionDate;
-  const amountText = params.amount || DEFAULT_TRANSACTION.amountText;
-  const totalPayment = params.amount || DEFAULT_TRANSACTION.totalPayment;
+  const [transactionDate, setTransactionDate] = useState(
+    params.date || DEFAULT_TRANSACTION.transactionDate,
+  );
+  const [amountText, setAmountText] = useState(
+    params.amount || DEFAULT_TRANSACTION.amountText,
+  );
+  const totalPayment = amountText;
+
+  useEffect(() => {
+    const paymentId = params.paymentId;
+    if (!paymentId) {
+      return;
+    }
+
+    let mounted = true;
+    const loadPayment = async () => {
+      try {
+        const res = await paymentsApi.detail(paymentId);
+        if (!mounted || !res?.data) {
+          return;
+        }
+        const payment: any = res.data;
+        if (payment.amount !== undefined && payment.amount !== null) {
+          setAmountText(`Rp ${Number(payment.amount).toLocaleString('id-ID')}`);
+        }
+        if (payment.item_name || payment.gig_title) {
+          setProjectTitle(String(payment.item_name || payment.gig_title));
+        }
+        if (payment.student_name) {
+          setFreelancerName(String(payment.student_name));
+        }
+        if (payment.created_at) {
+          setTransactionDate(String(payment.created_at).slice(0, 10));
+        }
+      } catch {
+        // Pertahankan data dari params / default
+      }
+    };
+
+    loadPayment();
+    return () => {
+      mounted = false;
+    };
+  }, [params.paymentId]);
 
   const handleCopyId = () => {
     try {

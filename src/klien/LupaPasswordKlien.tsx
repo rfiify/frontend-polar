@@ -13,6 +13,7 @@ import {
   Alert,
   Image,
 } from 'react-native';
+import {authApi} from '../services/auth.api';
 
 /* ============================================================
   ASSETS
@@ -53,8 +54,9 @@ const COLORS = {
 
 export default function LupaPasswordKlien({navigation}: any) {
   const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleKirim = () => {
+  const handleKirim = async () => {
     const emailTrimmed = email.trim();
 
     if (!emailTrimmed) {
@@ -65,9 +67,24 @@ export default function LupaPasswordKlien({navigation}: any) {
       return;
     }
 
-    navigation.navigate('VerifikasiOTPLupaPasswordKlien', {
-      email: emailTrimmed,
-    });
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.forgotPassword(emailTrimmed);
+      navigation.navigate('VerifikasiOTPLupaPasswordKlien', {
+        email: emailTrimmed,
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengirim OTP',
+        err?.message || 'Tidak dapat mengirim kode pemulihan.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

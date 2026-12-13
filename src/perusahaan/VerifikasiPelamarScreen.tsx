@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 /* ============================================================
   ASSETS
@@ -31,15 +33,90 @@ const portfolioEcommerce = require('../assets/perusahaan/portfolioEcommerce.png'
   COMPONENT
   ============================================================ */
 
-const VerifikasiPelamarScreen = ({navigation}: any) => {
+const VerifikasiPelamarScreen = ({navigation, route}: any) => {
+  const applicationId = route?.params?.applicationId;
+  const [applicantName, setApplicantName] = useState(
+    route?.params?.applicantName || 'Bagus Pratama',
+  );
+  const [nim, setNim] = useState(route?.params?.nim || '221051012');
+  const [major, setMajor] = useState(
+    route?.params?.major || 'Teknik Informatika',
+  );
+  const [jobTitle, setJobTitle] = useState(
+    route?.params?.jobTitle || 'Frontend Web Developer',
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let mounted = true;
+    applicationsApi
+      .detail(applicationId)
+      .then(res => {
+        if (!mounted || !res?.data) return;
+        const app: any = res.data;
+        if (app.student_name) setApplicantName(String(app.student_name));
+        if (app.student_number) setNim(String(app.student_number));
+        if (app.study_program) setMajor(String(app.study_program));
+        if (app.job_title) setJobTitle(String(app.job_title));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [applicationId]);
+
+  const handleAccept = async () => {
+    if (submitting) return;
+    if (applicationId) {
+      try {
+        setSubmitting(true);
+        await applicationsApi.updateStatus(applicationId, 'ACCEPTED');
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Menerima Pelamar',
+          err?.message || 'Tidak dapat memperbarui status lamaran.',
+        );
+        setSubmitting(false);
+        return;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+    navigation.navigate('VerifikasiAkademik', {
+      applicationId,
+      applicantName,
+      nim,
+      major,
+      jobTitle,
+    });
+  };
+
+  const handleReject = async () => {
+    if (submitting) return;
+    if (applicationId) {
+      try {
+        setSubmitting(true);
+        await applicationsApi.updateStatus(applicationId, 'REJECTED');
+        Alert.alert('Lamaran Ditolak', `Lamaran ${applicantName} telah ditolak.`);
+      } catch (err: any) {
+        Alert.alert(
+          'Gagal Menolak Pelamar',
+          err?.message || 'Tidak dapat memperbarui status lamaran.',
+        );
+        setSubmitting(false);
+        return;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+    navigation.navigate('ReviewPelamar');
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
 
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F7FAFD"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 
@@ -94,7 +171,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 <View style={styles.nameRow}>
 
                   <Text style={styles.profileName}>
-                    Bagus Pratama
+                    {applicantName}
                   </Text>
 
                   <Image
@@ -106,11 +183,11 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
                 </View>
 
                 <Text style={styles.nim}>
-                  NIM 221051012
+                  NIM {nim}
                 </Text>
 
                 <Text style={styles.major}>
-                  Teknik Informatika
+                  {major}
                 </Text>
 
                 <Text style={styles.detailText}>
@@ -421,7 +498,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.acceptButton}
-              onPress={() => navigation.navigate('VerifikasiAkademik')}
+              onPress={handleAccept}
             >
 
               <Image
@@ -461,7 +538,7 @@ const VerifikasiPelamarScreen = ({navigation}: any) => {
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={styles.rejectButton}
-                onPress={() => navigation.navigate('ReviewPelamar')}
+                onPress={handleReject}
               >
 
                 <Text style={styles.rejectX}>

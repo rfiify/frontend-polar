@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { authApi } from '../services/auth.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   logoPolar: require('../assets/loginPerusahaan/logoPolar.png'),
@@ -49,7 +50,9 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
   const email = route?.params?.email || 'hrd@perusahaan.co.id';
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([]);
 
   const handleChange = (value: string, index: number) => {
     const cleanValue = value.replace(/[^0-9]/g, '');
@@ -74,7 +77,7 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
     }
   };
 
-  const handleVerifikasi = () => {
+  const handleVerifikasi = async () => {
     const kode = otp.join('');
 
     if (kode.length !== 6) {
@@ -85,25 +88,58 @@ const VerifikasiOTPRegistrasiPerusahaan = ({
       return;
     }
 
-    navigation.navigate('LengkapiProfilPerusahaan', {
-      email,
-    });
+    if (loading) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.verifyOtp(email, kode);
+      Alert.alert(
+        'Verifikasi Berhasil',
+        'Akun perusahaan berhasil diverifikasi. Silakan login terlebih dahulu sebelum melengkapi profil.',
+        [
+          {
+            text: 'Login Sekarang',
+            onPress: () => navigation.navigate('LoginPerusahaan', { email }),
+          },
+        ],
+      );
+    } catch (err: any) {
+      Alert.alert(
+        'Verifikasi Gagal',
+        err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleKirimUlang = () => {
-    Alert.alert(
-      'Kode OTP Dikirim',
-      `Kode OTP baru telah dikirim ke ${email}.`,
-    );
+  const handleKirimUlang = async () => {
+    if (resending) {
+      return;
+    }
+
+    try {
+      setResending(true);
+      await authApi.resendOtp(email);
+      Alert.alert(
+        'Kode OTP Dikirim',
+        `Kode OTP baru telah dikirim ke ${email}.`,
+      );
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Kirim Ulang',
+        err?.message || 'Tidak dapat mengirim ulang kode OTP.',
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={styles.header}>

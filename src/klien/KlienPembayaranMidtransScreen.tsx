@@ -4,6 +4,7 @@ import {
   Clipboard,
   Image,
   ImageSourcePropType,
+  Linking,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -13,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -50,6 +52,10 @@ type Props = {
   route?: {
     params?: {
       orderId?: string;
+      rawOrderId?: number | string;
+      paymentId?: number | string;
+      snapToken?: string;
+      redirectUrl?: string;
       projectTitle?: string;
       freelancerName?: string;
       amount?: number | string;
@@ -115,21 +121,54 @@ const KlienPembayaranMidtransScreen = ({ navigation, route }: Props) => {
     Alert.alert('Disalin', `Order ID ${orderId} berhasil disalin.`);
   };
 
-  const handleDownloadQris = () => {
+  const handleDownloadQris = async () => {
+    if (params.redirectUrl) {
+      try {
+        await Linking.openURL(params.redirectUrl);
+        return;
+      } catch {
+        // Fallback ke alert jika browser tidak bisa dibuka
+      }
+    }
     Alert.alert(
       'Unduh QRIS',
       `QRIS untuk ${orderId} (${nmid}) siap disimpan ke galeri perangkat.`,
     );
   };
 
-  const handleCheckStatus = () => {
+  const handleCheckStatus = async () => {
+    let resolvedStatus = 'PENDING';
+    let resolvedMethod = methodLabel;
+    let resolvedAmount = totalTagihan;
+
+    if (params.paymentId) {
+      try {
+        const res = await paymentsApi.reconcile(params.paymentId);
+        const payment: any = res?.data || {};
+        if (payment.status) {
+          resolvedStatus = String(payment.status);
+        }
+        if (payment.payment_type) {
+          resolvedMethod = String(payment.payment_type);
+        }
+        if (payment.amount) {
+          resolvedAmount = parseAmount(payment.amount);
+        }
+      } catch {
+        // Lanjut tampilkan halaman status dengan parameter yang ada
+      }
+    }
+
     navigation.navigate('KlienStatusPembayaran', {
       orderId,
-      paymentTime: 'Hari ini, 14:32 WIB',
-      methodLabel,
+      rawOrderId: params.rawOrderId,
+      paymentId: params.paymentId,
+      paymentStatus: resolvedStatus,
+      paymentTime: 'Hari ini',
+      methodLabel: resolvedMethod,
       projectTitle,
       freelancerName: `${freelancerName} (D4 TRPL Polinela)`,
-      amount: totalTagihan,
+      amount: resolvedAmount,
     });
   };
 

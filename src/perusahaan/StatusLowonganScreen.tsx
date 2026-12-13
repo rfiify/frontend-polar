@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -9,6 +9,7 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 // ============================================================
 // ASSETS
@@ -24,22 +25,52 @@ const iconArrowRight = require('../assets/perusahaan/statusLowongan/iconArrowRig
 // SCREEN
 // ============================================================
 
-const StatusLowonganScreen = ({navigation}: any) => {
+const StatusLowonganScreen = ({navigation, route}: any) => {
+  const jobId = route?.params?.jobId;
+  const [jobTitle, setJobTitle] = useState(
+    route?.params?.jobTitle || 'Frontend Web Developer (React / Tailwind)',
+  );
+  const [jobStatus, setJobStatus] = useState('Aktif Tayang');
+
+  useEffect(() => {
+    if (!jobId) {
+      return;
+    }
+    let mounted = true;
+    jobsApi
+      .detail(jobId)
+      .then(res => {
+        if (!mounted || !res?.data) {
+          return;
+        }
+        if (res.data.title) {
+          setJobTitle(String(res.data.title));
+        }
+        if (res.data.status) {
+          setJobStatus(
+            String(res.data.status).toLowerCase() === 'closed'
+              ? 'Ditutup / Nonaktif'
+              : 'Aktif Tayang',
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [jobId]);
+
   const handleBack = () => {
     navigation.goBack();
   };
 
   const handleDetail = () => {
-    navigation.navigate('DetailLowongan');
+    navigation.navigate('DetailLowongan', { jobId });
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.container}>
 
@@ -94,13 +125,8 @@ const StatusLowonganScreen = ({navigation}: any) => {
           </Text>
 
           <Text style={styles.successDescription}>
-            Informasi dan kualifikasi lowongan Frontend
-            {'\n'}
-            Web Developer (React / Tailwind) telah
-            {'\n'}
-            diperbarui di sistem POLAR dan portal
-            {'\n'}
-            mahasiswa.
+            Informasi dan kualifikasi lowongan {jobTitle} telah diperbarui di
+            sistem POLAR dan portal mahasiswa.
           </Text>
 
           {/* ======================================================
@@ -111,7 +137,7 @@ const StatusLowonganScreen = ({navigation}: any) => {
             <View style={styles.statusDot} />
 
             <Text style={styles.statusText}>
-              Status: Aktif Tayang • Terverifikasi Kampus
+              Status: {jobStatus} • Terverifikasi Kampus
             </Text>
           </View>
 

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   Image,
   ImageSourcePropType,
   Platform,
@@ -11,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { paymentsApi } from '../services/payments.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   back: require('../assets/klien/negosiasi/iconBack.png'),
@@ -28,6 +30,7 @@ type Props = {
   navigation: any;
   route?: {
     params?: {
+      orderId?: number | string;
       projectId?: string;
       projectTitle?: string;
       freelancerName?: string;
@@ -101,6 +104,7 @@ const KlienPembayaranEscrowScreen = ({ navigation, route }: Props) => {
   const totalAmount = projectAmount + adminFee;
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodId>('qris');
+  const [submitting, setSubmitting] = useState(false);
 
   const paymentMethods = useMemo(
     () => [
@@ -129,19 +133,54 @@ const KlienPembayaranEscrowScreen = ({ navigation, route }: Props) => {
     [],
   );
 
-  const handlePayNow = () => {
+  const handlePayNow = async () => {
+    if (submitting) {
+      return;
+    }
+
     const methodLabel =
       paymentMethods.find(item => item.id === selectedMethod)?.title ||
       'QRIS Instan';
 
-    navigation.navigate('KlienPembayaranMidtrans', {
-      orderId: '#ESC-PRJ-2048',
-      projectTitle,
-      freelancerName: freelancerName.replace(/\(.*?\)/g, '').trim(),
-      amount: totalAmount,
-      methodLabel,
-      nmid: 'NMID: ID1020030040050',
-    });
+    const rawId = params.orderId ?? params.projectId;
+    const numericOrderId = Number(String(rawId || '').replace(/[^0-9]/g, ''));
+
+    if (!numericOrderId || Number.isNaN(numericOrderId)) {
+      navigation.navigate('KlienPembayaranMidtrans', {
+        orderId: rawId ? String(rawId) : '#ESC-PRJ-2048',
+        projectTitle,
+        freelancerName: freelancerName.replace(/\(.*?\)/g, '').trim(),
+        amount: totalAmount,
+        methodLabel,
+        nmid: 'NMID: ID1020030040050',
+      });
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      const res = await paymentsApi.create(numericOrderId);
+      const payment: any = res?.data || {};
+      navigation.navigate('KlienPembayaranMidtrans', {
+        orderId: String(payment.gateway_order_id || numericOrderId),
+        rawOrderId: numericOrderId,
+        paymentId: payment.payment_id,
+        snapToken: payment.snap_token,
+        redirectUrl: payment.redirect_url,
+        projectTitle,
+        freelancerName: freelancerName.replace(/\(.*?\)/g, '').trim(),
+        amount: payment.gross_amount || totalAmount,
+        methodLabel,
+        nmid: 'NMID: ID1020030040050',
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Membuat Pembayaran',
+        err?.message || 'Tidak dapat membuat invoice Midtrans.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { useAuth } from '../auth/AuthContext';
+import { profileApi } from '../services/profile.api';
 
 import PerusahaanHeader from './PerusahaanHeader';
 import PerusahaanNavbar from './PerusahaanNavbar';
@@ -48,6 +49,35 @@ const iconLogout = require('../assets/perusahaan/iconLogout.png');
 
 const ProfilePerusahaan = ({ navigation }: any) => {
   const { logout } = useAuth();
+  const [companyProfile, setCompanyProfile] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (mounted && res?.data) {
+          setCompanyProfile(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const companyName =
+    companyProfile?.company_name || 'PT Nusantara Digital Raya';
+  const companyIndustry =
+    companyProfile?.industry || 'Teknologi & Rekayasa Perangkat Lunak';
+  const companyIdLabel = companyProfile?.id
+    ? `ID: POL-MITRA-${companyProfile.id}`
+    : 'ID: POL-MITRA-092';
+  const verificationStatus = String(
+    companyProfile?.verification_status ||
+      companyProfile?.status_verification ||
+      'VERIFIED',
+  ).toUpperCase();
 
   const handleLogout = () => {
     Alert.alert(
@@ -155,7 +185,7 @@ const ProfilePerusahaan = ({ navigation }: any) => {
             {/* COMPANY ID */}
             <View style={styles.companyIdBox}>
               <Text style={styles.companyId}>
-                ID: POL-MITRA-092
+                {companyIdLabel}
               </Text>
             </View>
 
@@ -177,7 +207,7 @@ const ProfilePerusahaan = ({ navigation }: any) => {
               </View>
 
               <Text style={styles.companyName}>
-                PT Nusantara Digital Raya
+                {companyName}
               </Text>
 
               <View style={styles.industryRow}>
@@ -190,7 +220,7 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                 />
 
                 <Text style={styles.industryText}>
-                  Teknologi & Rekayasa Perangkat Lunak
+                  {companyIndustry}
                 </Text>
 
               </View>
@@ -231,7 +261,12 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                 />
 
                 <Text style={styles.verifiedText}>
-                  Terverifikasi
+                  {verificationStatus === 'VERIFIED' ||
+                  verificationStatus === 'APPROVED'
+                    ? 'Terverifikasi'
+                    : verificationStatus === 'REJECTED'
+                      ? 'Ditolak'
+                      : 'Menunggu Verifikasi'}
                 </Text>
 
               </View>

@@ -12,7 +12,9 @@ import {
   TextInput,
   Modal,
   Image,
+  Alert,
 } from 'react-native';
+import {authApi} from '../services/auth.api';
 
 /* ============================================================
    ASSETS
@@ -44,9 +46,12 @@ const COLORS = {
   greyPlaceholder: '#858F98',
 };
 
-export default function ResetPasswordKlien({navigation}: any) {
+export default function ResetPasswordKlien({navigation, route}: any) {
+  const email = route?.params?.email || '';
+  const otp = route?.params?.otp || '';
   const [password, setPassword] = useState('');
   const [konfirmasiPassword, setKonfirmasiPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
@@ -60,8 +65,8 @@ export default function ResetPasswordKlien({navigation}: any) {
   const hasNumberOrSymbol =
     /[0-9!@#$%^&*(),.?":{}|<>_\-+=]/.test(password);
 
-  const handleUpdate = () => {
-    if (!password || !konfirmasiPassword) return;
+  const handleUpdate = async () => {
+    if (!password || !konfirmasiPassword || loading) return;
 
     if (
       !hasMinLength ||
@@ -72,10 +77,27 @@ export default function ResetPasswordKlien({navigation}: any) {
     }
 
     if (password !== konfirmasiPassword) {
+      Alert.alert('Kata Sandi Tidak Cocok', 'Pastikan konfirmasi kata sandi sama.');
       return;
     }
 
-    setShowSuccess(true);
+    if (!email || !otp) {
+      Alert.alert('Sesi Tidak Valid', 'Silakan ulangi proses lupa kata sandi.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authApi.resetPassword(email, otp, password);
+      setShowSuccess(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Reset Kata Sandi',
+        err?.message || 'Tidak dapat memperbarui kata sandi.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { ordersApi } from '../services/orders.api';
 
 const ASSETS: Record<string, ImageSourcePropType> = {
   backArrow: require('../assets/klien/notifikasi/iconBackArrow.png'),
@@ -36,6 +37,7 @@ type Props = {
   navigation: any;
   route?: {
     params?: {
+      orderId?: number | string;
       projectCode?: string;
       projectTitle?: string;
       partnerLabel?: string;
@@ -71,12 +73,29 @@ export default function KlienKonfirmasiPencairanScreen({
     }
   };
 
-  const handleConfirmRelease = () => {
+  const handleConfirmRelease = async () => {
     if (releasing) return;
     setReleasing(true);
 
+    const rawId = params.orderId ?? projectCode;
+    const numericOrderId = Number(String(rawId || '').replace(/[^0-9]/g, ''));
+
+    try {
+      if (numericOrderId && !Number.isNaN(numericOrderId)) {
+        await ordersApi.approve(numericOrderId);
+      }
+    } catch (err: any) {
+      setReleasing(false);
+      Alert.alert(
+        'Gagal Mencairkan Dana',
+        err?.message || 'Tidak dapat memproses persetujuan pencairan dana.',
+      );
+      return;
+    }
+
     if (navigation?.navigate) {
       navigation.navigate('KlienDanaDirilis', {
+        orderId: params.orderId,
         projectCode,
         projectTitle,
         milestoneLabel: 'Milestone 2',

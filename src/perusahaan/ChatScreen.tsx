@@ -59,27 +59,7 @@ const ChatScreen = ({ navigation }: any) => {
     };
     load();
     const interval = setInterval(load, 5000);
-    const [activeFilter, setActiveFilter] = useState<'all' | 'unread' | 'applicant'>('all');
-  const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
-
-  const filteredConversations = conversations.filter((item: any) => {
-    const keyword = search.trim().toLowerCase();
-    const matchesSearch =
-      !keyword ||
-      String(item.name || '').toLowerCase().includes(keyword) ||
-      String(item.message || '').toLowerCase().includes(keyword) ||
-      String(item.position || '').toLowerCase().includes(keyword) ||
-      String(item.education || '').toLowerCase().includes(keyword);
-
-    if (!matchesSearch) return false;
-    if (activeFilter === 'unread') return Number(item.unread || 0) > 0;
-    if (activeFilter === 'applicant') {
-      return String(item.education || '').toLowerCase().includes('student');
-    }
-    return true;
-  });
-
-  return () => { active = false; clearInterval(interval); };
+    return () => { active = false; clearInterval(interval); };
   }, []);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'unread' | 'applicant'>('all');

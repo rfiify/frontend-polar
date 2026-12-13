@@ -225,7 +225,7 @@ const DataPerusahaanScreen = ({navigation}: any) => {
                 </Text>
 
                 <Text style={styles.legalValue}>
-                  PT Nusantara Digital Raya
+                  {company?.company_name || 'Perusahaan Mitra'}
                 </Text>
 
               </View>
@@ -376,9 +376,7 @@ const DataPerusahaanScreen = ({navigation}: any) => {
 
 
             <Text style={styles.addressText}>
-              Jl. ZA. Pagar Alam No. 88, Rajabasa, Bandar
-              {'\n'}
-              Lampung, Lampung 35144
+              {company?.address || 'Alamat perusahaan belum diisi'}
             </Text>
 
 

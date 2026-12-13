@@ -55,6 +55,8 @@ const iconSchedule =
 
 const ChatDetailScreen = ({ navigation, route }: any) => {
   const conversationId = route?.params?.conversationId ? String(route.params.conversationId) : null;
+  const partnerName = route?.params?.title || route?.params?.name || 'Kandidat POLAR';
+  const partnerSubtitle = route?.params?.subtitle || 'Percakapan POLAR';
   const [messages, setMessages] = useState<any[]>([]);
   const [draft, setDraft] = useState('');
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
@@ -144,11 +146,11 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
           <View style={styles.headerInfo}>
 
             <Text style={styles.headerName}>
-              Bagus Pratama
+              {partnerName}
             </Text>
 
             <Text style={styles.headerSubtitle}>
-              Pelamar Frontend Web
+              {partnerSubtitle}
             </Text>
 
           </View>
@@ -293,135 +295,54 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
           </View>
 
 
-          {/* =================================================
-              TANGGAL PENAWARAN
-          ================================================= */}
-
-          <View style={styles.datePill}>
-
-            <Text style={styles.dateIcon}>
-              ◈
-            </Text>
-
-            <Text style={styles.dateText}>
-              Hari ini • Penawaran Resmi POLAR #POL-8921
-            </Text>
-
-          </View>
-
-
-          {/* =================================================
-              PESAN BAGUS 1
-          ================================================= */}
-
-          <View style={styles.incomingRow}>
-
-            <Image
-              source={avaBagusPratama}
-              style={styles.messageAvatar}
-            />
-
-
-            <View style={styles.incomingMessage}>
-
-              <Text style={styles.messageText}>
-                Selamat siang Bapak/Ibu HRD PT Nusantara Digital Raya.
-                Terima kasih banyak atas tawaran kerja sama magang
-                bersertifikat untuk posisi Frontend Web Developer.
-                Saya sangat antusias untuk bergabung!
+          {messages.length === 0 ? (
+            <View style={styles.datePill}>
+              <Text style={styles.dateText}>
+                Belum ada pesan. Mulai percakapan sekarang.
               </Text>
-
-
-              <Text style={styles.messageTime}>
-                10:24 WIB
-              </Text>
-
             </View>
+          ) : (
+            messages.map((msg: any) => {
+              const isMine =
+                currentUserId !== null
+                  ? Number(msg.sender_id) === currentUserId
+                  : Boolean(msg.is_mine);
+              const timeStr = msg.created_at
+                ? String(msg.created_at).slice(11, 16)
+                : '';
 
-          </View>
+              if (isMine) {
+                return (
+                  <View key={String(msg.id)} style={styles.outgoingRow}>
+                    <View style={styles.outgoingMessage}>
+                      <Text style={styles.outgoingText}>
+                        {msg.message || msg.content || ''}
+                      </Text>
+                      <View style={styles.outgoingMeta}>
+                        <Text style={styles.outgoingTime}>{timeStr}</Text>
+                        <Text style={styles.checkIcon}>✓✓</Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              }
 
-
-          {/* =================================================
-              PESAN HRD
-          ================================================= */}
-
-          <View style={styles.outgoingRow}>
-
-            <View style={styles.outgoingMessage}>
-
-              <Text style={styles.outgoingText}>
-                Selamat siang Bagus. Kami sangat terkesan dengan
-                portofolio aplikasi rekam medis klinik dan proyek
-                e-commerce Tefamu. Sesuai penawaran, kami
-                mengundangmu untuk sesi diskusi awal teknis daring.
-              </Text>
-
-
-              <View style={styles.outgoingMeta}>
-
-                <Text style={styles.outgoingTime}>
-                  10:28 WIB
-                </Text>
-
-                <Text style={styles.checkIcon}>
-                  ✓✓
-                </Text>
-
-              </View>
-
-            </View>
-
-          </View>
-
-
-          {/* =================================================
-              PESAN BAGUS 2
-          ================================================= */}
-
-          <View style={styles.incomingRow}>
-
-            <Image
-              source={avaBagusPratama}
-              style={styles.messageAvatar}
-            />
-
-
-            <View style={styles.incomingMessage}>
-
-              <Text style={styles.messageText}>
-                Baik Bapak/Ibu, jadwal Rabu jam 14:00 WIB sangat cocok
-                dengan jadwal perkuliahan saya di Polinela. Saya siap
-                menghadiri sesi wawancara daring tersebut tepat waktu.
-              </Text>
-
-
-              <View style={styles.messageBottomRow}>
-
-                <View style={styles.scheduleBadge}>
-
+              return (
+                <View key={String(msg.id)} style={styles.incomingRow}>
                   <Image
-                    source={iconCalendar}
-                    style={styles.scheduleIcon}
-                    resizeMode="contain"
+                    source={avaBagusPratama}
+                    style={styles.messageAvatar}
                   />
-
-                  <Text style={styles.scheduleText}>
-                    Jadwal Disetujui
-                  </Text>
-
+                  <View style={styles.incomingMessage}>
+                    <Text style={styles.messageText}>
+                      {msg.message || msg.content || ''}
+                    </Text>
+                    <Text style={styles.messageTime}>{timeStr}</Text>
+                  </View>
                 </View>
-
-
-                <Text style={styles.messageTime}>
-                  10:32 WIB
-                </Text>
-
-              </View>
-
-            </View>
-
-          </View>
-
+              );
+            })
+          )}
 
           {/* =================================================
               STATUS AKTIF
@@ -432,7 +353,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
             <View style={styles.activeDot} />
 
             <Text style={styles.activeStatusText}>
-              Bagus Pratama sedang aktif di POLAR
+              {partnerName} sedang aktif di POLAR
             </Text>
 
           </View>

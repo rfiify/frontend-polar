@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { jobsApi } from '../services/jobs.api';
+import { profileApi } from '../services/profile.api';
 
 // ============================================================
 // ASSETS
@@ -70,10 +71,12 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
   // STATE
   // ==========================================================
 
-  const [title, setTitle] = useState('Frontend Web Developer (React / Tailwind)');
-  const [locationText, setLocationText] = useState('Bandar Lampung / Jakarta Selatan (Kantor Cabang)');
+  const [title, setTitle] = useState('');
+  const [locationText, setLocationText] = useState('');
   const [descriptionText, setDescriptionText] = useState('');
   const [requirementsText, setRequirementsText] = useState('');
+  const [companyName, setCompanyName] = useState('Perusahaan Mitra');
+  const [companyIdLabel, setCompanyIdLabel] = useState('Mitra Industri Resmi POLAR');
   const [isSaving, setIsSaving] = useState(false);
 
   const [selectedCategory, setSelectedCategory] = useState(
@@ -100,8 +103,20 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
   const [isPublished, setIsPublished] = useState(true);
 
   useEffect(() => {
-    if (!jobId) return;
     let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (!mounted || !res?.data) return;
+        if (res.data.company_name) setCompanyName(String(res.data.company_name));
+        if (res.data.id) setCompanyIdLabel(`Mitra Industri POLAR • ID: ${res.data.id}`);
+      })
+      .catch(() => null);
+    if (!jobId) {
+      return () => {
+        mounted = false;
+      };
+    }
     jobsApi
       .detail(jobId)
       .then(res => {
@@ -278,7 +293,7 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
             <View style={styles.companyContent}>
               <View style={styles.companyNameRow}>
                 <Text style={styles.companyName}>
-                  PT Nusantara Digital Raya
+                  {companyName}
                 </Text>
 
                 <Image
@@ -291,7 +306,7 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
               <Text
                 style={styles.companyDescription}
                 numberOfLines={1}>
-                Mitra Industri Resmi Polinela • ID: IND
+                {companyIdLabel}
               </Text>
             </View>
 

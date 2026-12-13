@@ -37,37 +37,60 @@ const iconStatusLowongan = require('../assets/perusahaan/iconStatusLowongan.png'
 const iconMore = require('../assets/perusahaan/iconMore.png');
 
 const NotifikasiPerusahaanScreen = ({navigation}: any) => {
-  const [unreadCount, setUnreadCount] = useState<number>(4);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState<number>(0);
 
   useEffect(() => {
     let mounted = true;
-    notificationsApi
-      .list()
-      .then(res => {
-        if (!mounted || !Array.isArray(res?.data)) {
-          return;
-        }
-        const unread = res.data.filter(
-          (n: any) => n?.is_read === false || n?.is_read === 0,
-        ).length;
-        setUnreadCount(unread);
-      })
-      .catch(() => {});
+    const load = () => {
+      notificationsApi
+        .list()
+        .then(res => {
+          if (!mounted || !Array.isArray(res?.data)) {
+            return;
+          }
+          setNotifications(res.data);
+          const unread = res.data.filter(
+            (n: any) => n?.is_read === false || n?.is_read === 0,
+          ).length;
+          setUnreadCount(unread);
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsub = navigation?.addListener?.('focus', load);
     return () => {
       mounted = false;
+      if (typeof unsub === 'function') unsub();
     };
-  }, []);
+  }, [navigation]);
 
   const handleMarkAllRead = async () => {
     try {
       await notificationsApi.markAllRead();
       setUnreadCount(0);
+      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       Alert.alert('Berhasil', 'Semua notifikasi ditandai sudah dibaca.');
     } catch (err: any) {
       Alert.alert(
         'Gagal',
         err?.message || 'Tidak dapat menandai semua notifikasi.',
       );
+    }
+  };
+
+  const handlePressNotification = (notif: any) => {
+    if (notif?.id && !notif.is_read) {
+      notificationsApi.markRead(notif.id).catch(() => {});
+      setNotifications(prev =>
+        prev.map(n => (n.id === notif.id ? { ...n, is_read: true } : n)),
+      );
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+    if (notif?.reference_id || notif?.entity_id) {
+      navigation.navigate('DetailPelamar', {
+        applicationId: notif.reference_id || notif.entity_id,
+      });
     }
   };
 
@@ -249,253 +272,76 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
             </View>
 
             <Text style={styles.sectionCount}>
-              3 Baru
+              {unreadCount} Baru
             </Text>
 
           </View>
 
-
-          {/* ==================================================
-              NOTIFIKASI BAGUS
-              ================================================== */}
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.notificationCard}
-            onPress={() => navigation.navigate('DetailPelamar')}>
-
-            <View style={styles.avatarContainer}>
-
-              <Image
-                source={avaBagusPratama}
-                style={styles.avatar}
-                resizeMode="cover"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Pelamar Baru • D4 TRPL
-                  </Text>
-
-                </View>
-
-                <View style={styles.unreadSmallDot} />
-
-              </View>
-
-
-              <Text style={styles.timeText}>
-                10 menit lalu
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Bagus Pratama melamar posisi{'\n'}
-                Frontend Web Developer
-              </Text>
-
-
-              <Text style={styles.description}>
-                IPK 3.82 • Portofolio Terverifikasi{'\n'}
-                Kemitraan Polinela. Berkas lamaran dan{'\n'}
-                portofolio proyek siap ditinjau oleh tim{'\n'}
-                HRD.
-              </Text>
-
-            </View>
-
-
-            {/* Titik tiga */}
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </TouchableOpacity>
-
-
-          {/* ==================================================
-              NOTIFIKASI MBKM
-              ================================================== */}
-
-          <View style={styles.notificationCard}>
-
-            <View style={styles.iconContainer}>
-
-              <Image
-                source={iconVerifikasiMBKM}
-                style={styles.notificationImage}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Verifikasi MBKM Polinela
-                  </Text>
-
-                </View>
-
-                <View style={styles.unreadSmallDot} />
-
-              </View>
-
-
-              <Text style={styles.timeText}>
-                2 jam lalu
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Dosen Pembimbing (DPL){'\n'}
-                menyetujui konversi 20 SKS
-              </Text>
-
-
-              <Text style={styles.description}>
-                Dr. Hendra, S.Kom., M.T. telah{'\n'}
-                memvalidasi silabus magang mahasiswa{'\n'}
-                untuk posisi Frontend Dev angkatan{'\n'}
-                genap.
-              </Text>
-
-            </View>
-
-
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </View>
-
-
-          {/* ==================================================
-              KEMARIN
-              ================================================== */}
-
-          <View style={styles.sectionHeaderYesterday}>
-
-            <View style={styles.sectionLeft}>
-
-              <Text style={styles.historyIcon}>
-                ◔
-              </Text>
-
-              <Text style={styles.sectionTitleYesterday}>
-                Kemarin
-              </Text>
-
-            </View>
-
-            <Text style={styles.sectionCount}>
-              2 Notifikasi
-            </Text>
-
-          </View>
-
-
-          {/* ==================================================
-              NOTIFIKASI STATUS LOWONGAN
-              ================================================== */}
-
-          <View style={styles.notificationCardLast}>
-
-            <View style={styles.iconContainer}>
-
-              <Image
-                source={iconStatusLowongan}
-                style={styles.notificationImage}
-                resizeMode="contain"
-              />
-
-            </View>
-
-
-            <View style={styles.notificationBody}>
-
-              <View style={styles.tagRow}>
-
-                <View style={styles.tag}>
-
-                  <Text style={styles.tagText}>
-                    Status Lowongan
-                  </Text>
-
-                </View>
-
-              </View>
-
-
-              <Text style={styles.timeText}>
-                Kemarin, 14:30{'\n'}
-                WIB
-              </Text>
-
-
-              <Text style={styles.notificationTitle}>
-                Lowongan 'Frontend Web{'\n'}
-                Developer' telah ditutup di portal{'\n'}
-                mahasiswa
-              </Text>
-
-
-              <Text style={styles.description}>
-                14 mahasiswa vokasi telah melihat rincian{'\n'}
-                lowongan kerja Anda dalam 24 jam{'\n'}
-                pertama.
-              </Text>
-
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.statisticButton}>
-
-                <Text style={styles.statisticText}>
-                  Lihat Statistik Lowongan →
+          {notifications.length === 0 ? (
+            <View style={styles.notificationCard}>
+              <View style={styles.notificationBody}>
+                <Text style={styles.notificationTitle}>
+                  Belum ada notifikasi
                 </Text>
+                <Text style={styles.description}>
+                  Pembaruan pelamar, verifikasi, dan aktivitas lowongan akan muncul di sini.
+                </Text>
+              </View>
+            </View>
+          ) : (
+            notifications.map((notif: any, idx: number) => (
+              <TouchableOpacity
+                key={String(notif.id || idx)}
+                activeOpacity={0.8}
+                style={
+                  idx === notifications.length - 1
+                    ? styles.notificationCardLast
+                    : styles.notificationCard
+                }
+                onPress={() => handlePressNotification(notif)}>
+                <View style={styles.iconContainer}>
+                  <Image
+                    source={iconStatusLowongan}
+                    style={styles.notificationImage}
+                    resizeMode="contain"
+                  />
+                </View>
 
+                <View style={styles.notificationBody}>
+                  <View style={styles.tagRow}>
+                    <View style={styles.tag}>
+                      <Text style={styles.tagText}>
+                        {notif.type || 'Notifikasi'}
+                      </Text>
+                    </View>
+                    {(!notif.is_read || notif.is_read === 0) && (
+                      <View style={styles.unreadSmallDot} />
+                    )}
+                  </View>
+
+                  <Text style={styles.timeText}>
+                    {notif.created_at ? String(notif.created_at).slice(0, 16).replace('T', ' ') : ''}
+                  </Text>
+
+                  <Text style={styles.notificationTitle}>
+                    {notif.title || 'Pembaruan Aktivitas'}
+                  </Text>
+
+                  <Text style={styles.description}>
+                    {notif.message || notif.body || ''}
+                  </Text>
+                </View>
+
+                <View style={styles.moreButton}>
+                  <Image
+                    source={iconMore}
+                    style={styles.moreIcon}
+                    resizeMode="contain"
+                  />
+                </View>
               </TouchableOpacity>
-
-            </View>
-
-
-            <View style={styles.moreButton}>
-
-              <Image
-                source={iconMore}
-                style={styles.moreIcon}
-                resizeMode="contain"
-              />
-
-            </View>
-
-          </View>
+            ))
+          )}
 
         </ScrollView>
 

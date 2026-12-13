@@ -43,7 +43,8 @@ const iconHelp = require('../assets/perusahaan/statusPengajuanData/iconHelp.png'
 // ============================================================
 
 const StatusPengajuanDataScreen = ({navigation}: any) => {
-  const [companyName, setCompanyName] = useState('PT Nusantara Digital Raya');
+  const [companyName, setCompanyName] = useState('Perusahaan Mitra');
+  const [companyAddress, setCompanyAddress] = useState('Belum diisi');
   const [verificationStatus, setVerificationStatus] = useState('PENDING');
 
   useEffect(() => {
@@ -56,6 +57,9 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
         }
         if (res.data.company_name) {
           setCompanyName(String(res.data.company_name));
+        }
+        if (res.data.address) {
+          setCompanyAddress(String(res.data.address));
         }
         const status =
           res.data.verification_status || res.data.status_verification;
@@ -362,7 +366,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
             </Text>
 
             <Text style={styles.dataValue}>
-              PT Nusantara Digital Raya
+              {companyName}
             </Text>
 
           </View>
@@ -417,8 +421,7 @@ const StatusPengajuanDataScreen = ({navigation}: any) => {
             </Text>
 
             <Text style={styles.addressValue}>
-              Jl. ZA. Pagar Alam No. 88, Rajabasa, Bandar{'\n'}
-              Lampung
+              {companyAddress}
             </Text>
 
           </View>

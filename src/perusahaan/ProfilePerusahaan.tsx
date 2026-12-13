@@ -50,33 +50,39 @@ const iconLogout = require('../assets/perusahaan/iconLogout.png');
 const ProfilePerusahaan = ({ navigation }: any) => {
   const { logout } = useAuth();
   const [companyProfile, setCompanyProfile] = useState<any>(null);
+  const [accountEmail, setAccountEmail] = useState<string>('');
 
   useEffect(() => {
     let mounted = true;
-    profileApi
-      .getProfile()
-      .then((res: any) => {
-        if (mounted && res?.data) {
-          setCompanyProfile(res.data);
-        }
-      })
-      .catch(() => {});
+    const load = () => {
+      Promise.all([
+        profileApi.getProfile().catch(() => null),
+        profileApi.getAccount().catch(() => null),
+      ]).then(([profRes, accRes]: any) => {
+        if (!mounted) return;
+        if (profRes?.data) setCompanyProfile(profRes.data);
+        if (accRes?.data?.email) setAccountEmail(String(accRes.data.email));
+      });
+    };
+    load();
+    const unsub = navigation?.addListener?.('focus', load);
     return () => {
       mounted = false;
+      if (typeof unsub === 'function') unsub();
     };
-  }, []);
+  }, [navigation]);
 
   const companyName =
-    companyProfile?.company_name || 'PT Nusantara Digital Raya';
+    companyProfile?.company_name || 'Perusahaan Mitra';
   const companyIndustry =
-    companyProfile?.industry || 'Teknologi & Rekayasa Perangkat Lunak';
+    companyProfile?.industry || 'Mitra Industri POLAR';
   const companyIdLabel = companyProfile?.id
     ? `ID: POL-MITRA-${companyProfile.id}`
-    : 'ID: POL-MITRA-092';
+    : 'ID: POL-MITRA';
   const verificationStatus = String(
     companyProfile?.verification_status ||
       companyProfile?.status_verification ||
-      'VERIFIED',
+      'PENDING',
   ).toUpperCase();
 
   const handleLogout = () => {
@@ -338,7 +344,7 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                 </Text>
 
                 <Text style={styles.infoValue}>
-                  Solusi IT & Software House Nusantara
+                  {companyProfile?.company_name || 'Belum diisi'}
                 </Text>
 
               </View>
@@ -362,7 +368,7 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                 </Text>
 
                 <Text style={styles.infoValue}>
-                  Bandar Lampung & Jakarta Selatan
+                  {companyProfile?.address || 'Belum diisi'}
                 </Text>
 
               </View>
@@ -386,11 +392,11 @@ const ProfilePerusahaan = ({ navigation }: any) => {
                 </Text>
 
                 <Text style={styles.infoValue}>
-                  contact@nusantaradigital.id •
+                  {accountEmail || '-'} •
                 </Text>
 
                 <Text style={styles.infoValue}>
-                  nusantaradigital.id
+                  {companyProfile?.website || companyProfile?.phone || '-'}
                 </Text>
 
               </View>

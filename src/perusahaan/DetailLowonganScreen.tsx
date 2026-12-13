@@ -153,7 +153,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
             {/* JUDUL */}
 
             <Text style={styles.jobTitle}>
-              {job?.title || 'Frontend Web Developer (React /Tailwind)'}
+              {job?.title || 'Lowongan Kerja'}
             </Text>
 
             {/* PROGRAM */}
@@ -166,7 +166,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
               />
 
               <Text style={styles.programText}>
-                Magang MBKM Terpadu Polinela
+                {job?.category || 'Program Mitra POLAR'}
               </Text>
             </View>
 
@@ -176,7 +176,7 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
               <Text style={styles.deadlineLabel}>Batas Lamaran</Text>
 
               <Text style={styles.deadlineDate}>
-                {job?.deadline ? String(job.deadline).slice(0, 10) : '30 Nov 2024'}
+                {job?.deadline ? String(job.deadline).slice(0, 10) : '-'}
               </Text>
             </View>
           </View>
@@ -314,12 +314,19 @@ const DetailLowonganScreen = ({navigation, route}: any) => {
             </Text>
 
             <Text style={styles.descriptionText}>
-              Sebagai peserta magang Frontend Developer,
-              mahasiswa akan berkolaborasi langsung dengan
-              tim Product Engineering internal kami untuk
-              mengimplementasikan antarmuka modul Sistem
-              Informasi Akademik Generasi Baru.
+              {job?.description || 'Belum ada deskripsi lowongan.'}
             </Text>
+
+            {job?.requirements ? (
+              <>
+                <Text style={styles.responsibilityTitle}>
+                  Persyaratan & Kualifikasi:
+                </Text>
+                <Text style={styles.descriptionText}>
+                  {job.requirements}
+                </Text>
+              </>
+            ) : null}
 
             <Text style={styles.responsibilityTitle}>
               Tanggung Jawab Harian:

@@ -222,7 +222,7 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
             <View style={styles.profileTop}>
 
               <Image
-                source={avaBagusPratama}
+                source={detail?.profile_photo ? { uri: detail.profile_photo } : avaBagusPratama}
                 style={styles.avatar}
                 resizeMode="cover"
               />
@@ -232,13 +232,13 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
                 <View style={styles.nameRow}>
 
                   <Text style={styles.name}>
-                    Bagus Pratama
+                    {detail?.student_name || detail?.name || 'Pelamar Diterima'}
                   </Text>
 
                   <View style={styles.nimBadge}>
 
                     <Text style={styles.nimText}>
-                      NIM 21753042
+                      {detail?.student_number ? `NIM ${detail.student_number}` : 'ACCEPTED'}
                     </Text>
 
                   </View>
@@ -247,12 +247,13 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
 
 
                 <Text style={styles.profileDetail}>
-                  D4 Rekayasa Perangkat Lunak • Smt 7
+                  {detail?.student_major || detail?.study_program || '-'}
+                  {detail?.student_semester ? ` • Smt ${detail.student_semester}` : ''}
                 </Text>
 
 
                 <Text style={styles.campus}>
-                  Politeknik Negeri Lampung (Polinela)
+                  {detail?.job_title || 'Politeknik Negeri Lampung (Polinela)'}
                 </Text>
 
               </View>
@@ -284,7 +285,7 @@ const DetailPelamarDiterimaScreen = ({navigation, route}: any) => {
                 </Text>
 
                 <Text style={styles.ipkText}>
-                  IPK: 3.82
+                  {detail?.student_gpa ? `IPK: ${detail.student_gpa}` : 'Terverifikasi'}
                 </Text>
 
               </View>

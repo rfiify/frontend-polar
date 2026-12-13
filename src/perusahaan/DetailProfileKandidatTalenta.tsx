@@ -130,28 +130,28 @@ const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
               <View style={styles.profileInfo}>
 
                 <Text style={styles.profileName}>
-                  Bagus Pratama
+                  {displayName}
                 </Text>
 
                 <Text style={styles.nim}>
-                  NIM: 21753042
+                  {gigDetail?.student_number ? `NIM: ${gigDetail.student_number}` : kandidatParam?.jurusan || 'Mahasiswa POLAR'}
                 </Text>
 
                 <Text style={styles.studyProgram}>
-                  D4 Rekayasa Perangkat Lunak (TRPL)
+                  {gigDetail?.student_major || gigDetail?.category || kandidatParam?.jurusan || '-'}
                 </Text>
 
                 <View style={styles.profileTags}>
 
                   <View style={styles.blueTag}>
                     <Text style={styles.blueTagText}>
-                      Semester 7
+                      {gigDetail?.student_semester ? `Semester ${gigDetail.student_semester}` : kandidatParam?.status || 'Tersedia'}
                     </Text>
                   </View>
 
                   <View style={styles.blueTag}>
                     <Text style={styles.blueTagText}>
-                      ★ IPK 3.82
+                      ★ {gigDetail?.average_rating || kandidatParam?.rating || '0'} ({gigDetail?.total_reviews || reviews.length || 0} ulasan)
                     </Text>
                   </View>
 

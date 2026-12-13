@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   View,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { jobsApi } from '../services/jobs.api';
 import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 // ============================================================
 // ASSETS
@@ -97,25 +98,39 @@ const skillAwal = [
 // ============================================================
 
 const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
+  const [companyName, setCompanyName] = useState('Perusahaan Mitra');
+  const [companyIdLabel, setCompanyIdLabel] = useState('Mitra Industri POLAR');
   const [kategoriAktif, setKategoriAktif] = useState('technology');
   const [sistemKerja, setSistemKerja] = useState('offline');
   const [lokasiKerja, setLokasiKerja] = useState('kantor');
 
-  const [judulPosisi, setJudulPosisi] = useState(
-    'Frontend Web Developer (React / Tailwind)',
-  );
+  const [judulPosisi, setJudulPosisi] = useState('');
 
-  const [alamat, setAlamat] = useState(
-    'Bandar Lampung / Jakarta Selatan (Kantor Cabang)',
-  );
+  const [alamat, setAlamat] = useState('');
 
   const [skillInput, setSkillInput] = useState('');
 
   const [skills, setSkills] = useState(skillAwal);
 
-  const [deskripsi, setDeskripsi] = useState(
-    'Kami mencari talenta mahasiswa/lulusan baru Polinela yang antusias membangun antarmuka web modern, responsif, dan berkinerja tinggi bersama tim engineering kami.\n\nTanggung jawab utama:',
-  );
+  const [deskripsi, setDeskripsi] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getProfile()
+      .then((res: any) => {
+        if (!mounted || !res?.data) return;
+        if (res.data.company_name) setCompanyName(String(res.data.company_name));
+        if (res.data.id) setCompanyIdLabel(`Mitra Industri POLAR • ID: ${res.data.id}`);
+        if (res.data.address) {
+          setAlamat(prev => prev || String(res.data.address));
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // ============================================================
   // TAMBAH SKILL
@@ -253,7 +268,7 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
               <Text
                 style={styles.companyName}
                 numberOfLines={1}>
-                PT Nusantara Digital Raya
+                {companyName}
               </Text>
 
               <Image
@@ -265,7 +280,7 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
             <Text
               style={styles.companySubtitle}
               numberOfLines={1}>
-              Mitra Industri Resmi Polinela • ID: IND
+              {companyIdLabel}
             </Text>
           </View>
 

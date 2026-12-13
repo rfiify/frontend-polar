@@ -59,12 +59,48 @@ const ChatScreen = ({ navigation }: any) => {
     };
     load();
     const interval = setInterval(load, 5000);
-    const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
+    const [activeFilter, setActiveFilter] = useState<'all' | 'unread' | 'applicant'>('all');
+  const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
+
+  const filteredConversations = conversations.filter((item: any) => {
+    const keyword = search.trim().toLowerCase();
+    const matchesSearch =
+      !keyword ||
+      String(item.name || '').toLowerCase().includes(keyword) ||
+      String(item.message || '').toLowerCase().includes(keyword) ||
+      String(item.position || '').toLowerCase().includes(keyword) ||
+      String(item.education || '').toLowerCase().includes(keyword);
+
+    if (!matchesSearch) return false;
+    if (activeFilter === 'unread') return Number(item.unread || 0) > 0;
+    if (activeFilter === 'applicant') {
+      return String(item.education || '').toLowerCase().includes('student');
+    }
+    return true;
+  });
 
   return () => { active = false; clearInterval(interval); };
   }, []);
 
+  const [activeFilter, setActiveFilter] = useState<'all' | 'unread' | 'applicant'>('all');
   const unreadCount = conversations.filter((c: any) => Number(c.unread || 0) > 0).length;
+
+  const filteredConversations = conversations.filter((item: any) => {
+    const keyword = search.trim().toLowerCase();
+    const matchesSearch =
+      !keyword ||
+      String(item.name || '').toLowerCase().includes(keyword) ||
+      String(item.message || '').toLowerCase().includes(keyword) ||
+      String(item.position || '').toLowerCase().includes(keyword) ||
+      String(item.education || '').toLowerCase().includes(keyword);
+
+    if (!matchesSearch) return false;
+    if (activeFilter === 'unread') return Number(item.unread || 0) > 0;
+    if (activeFilter === 'applicant') {
+      return String(item.education || '').toLowerCase().includes('student');
+    }
+    return true;
+  });
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -131,6 +167,9 @@ const ChatScreen = ({ navigation }: any) => {
             <TouchableOpacity
               activeOpacity={0.7}
               style={styles.filterIconButton}
+              onPress={() =>
+                setActiveFilter(prev => (prev === 'all' ? 'unread' : 'all'))
+              }
             >
               <Image
                 source={iconFilter}
@@ -155,21 +194,23 @@ const ChatScreen = ({ navigation }: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.activeFilter}
+              onPress={() => setActiveFilter('all')}
+              style={activeFilter === 'all' ? styles.activeFilter : styles.filterChip}
             >
-              <Text style={styles.activeFilterText}>
+              <Text style={activeFilter === 'all' ? styles.activeFilterText : styles.filterText}>
                 Semua
               </Text>
 
-              <View style={styles.activeFilterDot} />
+              {activeFilter === 'all' && <View style={styles.activeFilterDot} />}
             </TouchableOpacity>
 
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterChip}
+              onPress={() => setActiveFilter('unread')}
+              style={activeFilter === 'unread' ? styles.activeFilter : styles.filterChip}
             >
-              <Text style={styles.filterText}>
+              <Text style={activeFilter === 'unread' ? styles.activeFilterText : styles.filterText}>
                 Belum Dibaca
               </Text>
 
@@ -183,9 +224,10 @@ const ChatScreen = ({ navigation }: any) => {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.filterChip}
+              onPress={() => setActiveFilter('applicant')}
+              style={activeFilter === 'applicant' ? styles.activeFilter : styles.filterChip}
             >
-              <Text style={styles.filterText}>
+              <Text style={activeFilter === 'applicant' ? styles.activeFilterText : styles.filterText}>
                 Pelamar Lowongan
               </Text>
             </TouchableOpacity>
@@ -199,7 +241,15 @@ const ChatScreen = ({ navigation }: any) => {
 
           <View style={styles.conversationList}>
 
-            {conversations.map((item, index) => (
+            {filteredConversations.length === 0 ? (
+              <View style={styles.conversationCard}>
+                <View style={styles.conversationContent}>
+                  <Text style={styles.studentName}>
+                    Tidak ada percakapan ditemukan
+                  </Text>
+                </View>
+              </View>
+            ) : filteredConversations.map((item, index) => (
 
               <TouchableOpacity
                 key={index}

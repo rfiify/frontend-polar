@@ -3,7 +3,6 @@ import {
   Alert,
   Image,
   ImageSourcePropType,
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -85,18 +84,7 @@ export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
 
   const passwordValid = hasMinLength && hasUpperLower && hasNumber;
 
-<<<<<<< HEAD
-  const handleSave = () => {
-    Keyboard.dismiss();
-    console.log('[ResetPasswordMahasiswa] handleSave ditekan', {
-      passwordValid,
-      passwordsMatch,
-      saving,
-    });
-
-=======
   const handleSave = async () => {
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     if (!password) {
       Alert.alert('Kata Sandi Kosong', 'Silakan masukkan kata sandi baru.');
       return;
@@ -125,20 +113,19 @@ export default function ResetPasswordMahasiswa({ navigation, route }: Props) {
       return;
     }
 
+    if (saving) {
+      return;
+    }
+
     try {
       setSaving(true);
       await authService.resetPassword(email, otp, password);
       setShowSuccess(true);
-<<<<<<< HEAD
-      console.log('[ResetPasswordMahasiswa] showSuccess di-set ke true');
-    }, 250);
-=======
     } catch (error: any) {
       Alert.alert('Gagal Mengubah Password', error?.message || 'Password baru tidak dapat disimpan.');
     } finally {
       setSaving(false);
     }
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   };
 
   const handleLogin = () => {

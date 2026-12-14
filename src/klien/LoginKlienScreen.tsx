@@ -30,27 +30,13 @@ const iconGoogle = require('../assets/klien/loginKlien/iconGoogle.png');
    COLORS
 ============================================================ */
 
-// Sesuaikan nama file dan path folder assets dengan struktur proyek lo
-const ASSETS = {
-  logoPolar: require('../assets/klien/logo-polar.png'),
-  iconBack: require('../assets/klien/ic-back.png'),
-  iconProfile: require('../assets/klien/ic-profile.png'),
-  iconBadgeStore: require('../assets/klien/ic-store.png'),
-  iconMail: require('../assets/klien/ic-mail.png'),
-  iconLock: require('../assets/klien/ic-lock.png'),
-  iconEyeOpen: require('../assets/klien/ic-eye-open.png'),
-  iconEyeClosed: require('../assets/klien/ic-eye-closed.png'),
-  iconArrowRight: require('../assets/klien/ic-arrow-right.png'),
-  iconGoogle: require('../assets/klien/ic-google.png'),
-};
-
 const COLORS = {
-  background: '#F4F8FB',
+  background: '#F8FAFC',
   white: '#FFFFFF',
   navy: '#062D47',
   text: '#062D47',
-  textSecondary: '#5B6A77',
-  border: '#E6EEF5',
+  textSecondary: '#596771',
+  border: '#F0F4F8',
   blueSoft: '#EBF4FA',
   accentBlue: '#286184',
 };
@@ -67,52 +53,14 @@ export default function LoginKlienScreen({ navigation }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
-  const handleTogglePassword = () => {
-    setShowPassword(prev => !prev);
-  };
-
-  const handleBackToRoleSelection = () => {
-    navigation.navigate('RoleSelection');
-  };
-
   const handleLogin = async () => {
-    const emailTrimmed = email.trim();
-
-    if (!emailTrimmed || !password.trim()) {
+    if (!email.trim() || !password.trim()) {
       Alert.alert('Login Gagal', 'Email dan kata sandi wajib diisi.');
       return;
     }
 
     try {
       setLoading(true);
-<<<<<<< HEAD
-      const response = await fetch('http://10.0.2.2:5000/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: emailTrimmed,
-          password: password,
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert('Login Gagal', data.message || 'Email atau kata sandi salah.');
-        return;
-      }
-
-      Alert.alert('Login Berhasil', 'Selamat datang kembali di POLAR!', [
-        {
-          text: 'OK',
-          onPress: () => {
-            // Sesuaikan dengan nama route BerandaKlienScreen.tsx di navigator lo
-            navigation.replace('BerandaKlien');
-          },
-        },
-      ]);
-=======
 
       await login(email.trim(), password, 'client');
 
@@ -124,7 +72,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
           },
         ],
       });
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     } catch (error) {
       Alert.alert(
         'Login Gagal',
@@ -154,18 +101,11 @@ export default function LoginKlienScreen({ navigation }: Props) {
           <View style={styles.headerLeft}>
 
             <TouchableOpacity
-              onPress={handleBackToRoleSelection}
+              onPress={() => navigation.goBack()}
               style={styles.backButton}
-<<<<<<< HEAD
-              activeOpacity={0.7}
-              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-              <Image
-                source={ASSETS.iconBack}
-=======
               activeOpacity={0.7}>
               <Image
                 source={iconBack}
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 style={styles.backIcon}
                 resizeMode="contain"
               />
@@ -173,13 +113,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
 
             <View style={styles.logoContainer}>
               <Image
-<<<<<<< HEAD
-                source={ASSETS.logoPolar}
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
-              <Text style={styles.logoText}>POLAR</Text>
-=======
                 source={logoPolar}
                 style={styles.logoImage}
                 resizeMode="contain"
@@ -188,22 +121,15 @@ export default function LoginKlienScreen({ navigation }: Props) {
               <Text style={styles.logoText}>
                 POLAR
               </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </View>
 
           </View>
 
-<<<<<<< HEAD
-          <TouchableOpacity style={styles.profileButton} activeOpacity={0.8}>
-            <Image
-              source={ASSETS.iconProfile}
-=======
           <TouchableOpacity
             style={styles.profileCircle}
             activeOpacity={0.8}>
             <Image
               source={iconProfile}
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               style={styles.profileIcon}
               resizeMode="contain"
             />
@@ -218,14 +144,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
           {/* TITLE SECTION */}
           <View style={styles.titleContainer}>
             <View style={styles.badge}>
-<<<<<<< HEAD
-              <Image
-                source={ASSETS.iconBadgeStore}
-                style={styles.badgeIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.badgeText}>Klien Individu / UMKM</Text>
-=======
               <Text style={styles.badgeIcon}>
                 💼
               </Text>
@@ -233,7 +151,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
               <Text style={styles.badgeText}>
                 Klien Individu / UMKM
               </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </View>
 
             <Text style={styles.title}>
@@ -256,22 +173,14 @@ export default function LoginKlienScreen({ navigation }: Props) {
             </Text>
 
             <View style={styles.inputWrapper}>
-<<<<<<< HEAD
-              <Image
-                source={ASSETS.iconMail}
-                style={styles.inputIcon}
-                resizeMode="contain"
-              />
-=======
               <Text style={styles.inputIcon}>
                 ✉
               </Text>
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               <TextInput
                 style={styles.input}
                 placeholder="Masukkan alamat email Anda"
-                placeholderTextColor="#8E9BA8"
+                placeholderTextColor="#8A9BAA"
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -279,20 +188,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
                 autoCorrect={false}
               />
             </View>
-<<<<<<< HEAD
-            <Text style={styles.emailHelper}>
-              Gunakan email aktif Anda yang terdaftar di akun Klien.
-            </Text>
-
-            {/* PASSWORD */}
-            <Text style={[styles.label, {marginTop: 18}]}>Kata Sandi</Text>
-            <View style={styles.inputWrapper}>
-              <Image
-                source={ASSETS.iconLock}
-                style={styles.inputIcon}
-                resizeMode="contain"
-              />
-=======
 
             <Text style={styles.emailHelper}>
               Gunakan email aktif Anda yang terdaftar
@@ -318,32 +213,14 @@ export default function LoginKlienScreen({ navigation }: Props) {
                 resizeMode="contain"
               />
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               <TextInput
                 style={styles.input}
                 placeholder="Masukkan kata sandi"
-                placeholderTextColor="#8E9BA8"
+                placeholderTextColor="#8A9BAA"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoCorrect={false}
               />
-<<<<<<< HEAD
-              <TouchableOpacity
-                onPress={handleTogglePassword}
-                style={styles.eyeBtn}
-                activeOpacity={0.7}
-                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                accessibilityLabel={
-                  showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
-                }>
-                <Image
-                  source={showPassword ? ASSETS.iconEyeOpen : ASSETS.iconEyeClosed}
-                  style={styles.eyeIcon}
-                  resizeMode="contain"
-                />
-=======
 
               <TouchableOpacity
                 onPress={() =>
@@ -361,7 +238,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
                   )}
                 </View>
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               </TouchableOpacity>
             </View>
 
@@ -370,12 +246,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
 
               <TouchableOpacity
                 style={styles.rememberContainer}
-<<<<<<< HEAD
-                onPress={() => setRememberMe(prev => !prev)}
-                activeOpacity={0.7}>
-                <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-                  {rememberMe && <Text style={styles.checkMark}>✓</Text>}
-=======
                 onPress={() =>
                   setRememberMe(!rememberMe)
                 }
@@ -394,7 +264,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
                     </Text>
                   )}
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 </View>
 
                 <Text style={styles.rememberText}>
@@ -418,17 +287,12 @@ export default function LoginKlienScreen({ navigation }: Props) {
 
             {/* LOGIN BUTTON */}
             <TouchableOpacity
-<<<<<<< HEAD
-              style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-              activeOpacity={0.85}
-=======
               style={[
                 styles.loginButton,
                 loading &&
                 styles.loginButtonDisabled,
               ]}
               activeOpacity={0.8}
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               onPress={handleLogin}
               disabled={loading}>
 
@@ -438,18 +302,11 @@ export default function LoginKlienScreen({ navigation }: Props) {
                     ? 'Memproses...'
                     : 'Masuk'}
                 </Text>
-<<<<<<< HEAD
-                {!loading && (
-                  <Image
-                    source={ASSETS.iconArrowRight}
-                    style={styles.loginArrowIcon}
-=======
 
                 {!loading && (
                   <Image
                     source={iconArrowRight}
                     style={styles.loginArrow}
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                     resizeMode="contain"
                   />
                 )}
@@ -469,15 +326,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
             </View>
 
             {/* GOOGLE LOGIN */}
-<<<<<<< HEAD
-            <TouchableOpacity style={styles.googleButton} activeOpacity={0.85}>
-              <Image
-                source={ASSETS.iconGoogle}
-                style={styles.googleIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.googleText}>Masuk dengan Google</Text>
-=======
             <TouchableOpacity
               style={styles.googleButton}
               activeOpacity={0.8}>
@@ -495,7 +343,6 @@ export default function LoginKlienScreen({ navigation }: Props) {
                 Masuk dengan Google
               </Text>
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </TouchableOpacity>
 
           </View>
@@ -536,7 +383,7 @@ const styles = StyleSheet.create({
 
   container: {
     flexGrow: 1,
-    paddingBottom: 36,
+    paddingBottom: 40,
     backgroundColor: COLORS.background,
   },
 
@@ -545,11 +392,6 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   header: {
-<<<<<<< HEAD
-    height: Platform.OS === 'android' ? 62 + (StatusBar.currentHeight || 0) : 64,
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
-=======
     height:
       Platform.OS === 'android'
         ? 64 + (StatusBar.currentHeight || 0)
@@ -562,7 +404,6 @@ const styles = StyleSheet.create({
         ? StatusBar.currentHeight || 0
         : 40,
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -570,7 +411,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
 
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: '#F0F4F8',
   },
 
   headerLeft: {
@@ -579,21 +420,13 @@ const styles = StyleSheet.create({
   },
 
   backButton: {
-<<<<<<< HEAD
-    width: 36,
-    height: 36,
-=======
     height: 40,
     width: 40,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+    marginRight: 12,
   },
-<<<<<<< HEAD
-=======
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   backIcon: {
     width: 22,
     height: 22,
@@ -603,13 +436,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-<<<<<<< HEAD
-  logoImage: {
-    width: 36,
-    height: 36,
-    marginRight: 10,
-  },
-=======
 
   logoImage: {
     width: 34,
@@ -617,44 +443,27 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   logoText: {
     color: COLORS.navy,
-    fontSize: 20,
-    lineHeight: 24,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
+    fontSize: 22,
+    fontWeight: 'bold',
+    letterSpacing: 1,
   },
-<<<<<<< HEAD
-  profileButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-=======
 
   profileCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
     backgroundColor: COLORS.navy,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-<<<<<<< HEAD
-  profileIcon: {
-    width: 38,
-    height: 38,
-=======
 
   profileIcon: {
     width: 20,
     height: 20,
     tintColor: '#FFFFFF',
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   /* ============================================================
@@ -662,39 +471,37 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   titleContainer: {
-    paddingHorizontal: 22,
-    paddingTop: 22,
-    paddingBottom: 18,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 20,
   },
 
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.blueSoft,
+    backgroundColor: '#EBF4FA',
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    marginBottom: 14,
+    marginBottom: 12,
   },
 
   badgeIcon: {
-    width: 14,
-    height: 14,
+    fontSize: 14,
     marginRight: 6,
   },
 
   badgeText: {
-    color: COLORS.accentBlue,
+    color: '#286184',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
 
   title: {
     color: COLORS.navy,
     fontSize: 32,
-    lineHeight: 38,
-    fontWeight: '800',
+    fontWeight: 'bold',
     marginBottom: 8,
   },
 
@@ -709,16 +516,10 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   card: {
-    marginHorizontal: 22,
+    marginHorizontal: 24,
     backgroundColor: COLORS.white,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 20,
-<<<<<<< HEAD
-    shadowColor: '#0F172A',
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-=======
 
     shadowColor: '#000',
     shadowOffset: {
@@ -728,40 +529,37 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     elevation: 2,
   },
 
   label: {
     color: COLORS.navy,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: 'bold',
     marginBottom: 8,
   },
 
   inputWrapper: {
-    height: 54,
-    backgroundColor: '#EEF4FA',
+    height: 56,
+    backgroundColor: '#EDF4FB',
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
   },
 
   inputIcon: {
-    width: 18,
-    height: 18,
+    fontSize: 20,
+    color: '#8A9BAA',
     marginRight: 12,
   },
 
   emailHelper: {
     fontSize: 12,
-    color: '#6E7E8D',
-    lineHeight: 17,
+    color: '#8A9BAA',
+    lineHeight: 18,
     marginTop: 8,
   },
-<<<<<<< HEAD
-=======
 
   lockIcon: {
     width: 20,
@@ -769,22 +567,15 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   input: {
     flex: 1,
     color: COLORS.navy,
     fontSize: 15,
-    paddingVertical: 0,
   },
 
   eyeBtn: {
-    padding: 4,
+    padding: 5,
   },
-<<<<<<< HEAD
-  eyeIcon: {
-    width: 20,
-    height: 20,
-=======
 
   eyeIconContainer: {
     width: 24,
@@ -820,7 +611,6 @@ const styles = StyleSheet.create({
         rotate: '45deg',
       },
     ],
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   /* ============================================================
@@ -831,8 +621,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 22,
+    marginTop: 15,
+    marginBottom: 24,
   },
 
   rememberContainer: {
@@ -841,26 +631,24 @@ const styles = StyleSheet.create({
   },
 
   checkbox: {
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     borderWidth: 1.5,
-    borderColor: '#C5D0DC',
+    borderColor: '#CBD5E1',
     borderRadius: 4,
-    marginRight: 9,
-    backgroundColor: COLORS.white,
+    marginRight: 10,
+    backgroundColor: '#FFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   checkboxChecked: {
     borderColor: COLORS.navy,
-    backgroundColor: COLORS.navy,
   },
 
   checkMark: {
-    color: COLORS.white,
-    fontSize: 12,
-    lineHeight: 14,
+    color: COLORS.navy,
+    fontSize: 14,
     fontWeight: 'bold',
   },
 
@@ -870,9 +658,9 @@ const styles = StyleSheet.create({
   },
 
   forgotText: {
-    color: COLORS.accentBlue,
+    color: '#286184',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
 
   /* ============================================================
@@ -880,7 +668,7 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   loginButton: {
-    height: 54,
+    height: 56,
     borderRadius: 12,
     backgroundColor: COLORS.navy,
     justifyContent: 'center',
@@ -900,38 +688,15 @@ const styles = StyleSheet.create({
   loginButtonText: {
     color: COLORS.white,
     fontSize: 16,
-    lineHeight: 20,
-    fontWeight: '700',
+    fontWeight: 'bold',
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
-<<<<<<< HEAD
-  loginArrowIcon: {
-    width: 18,
-    height: 18,
-    marginLeft: 8,
-  },
-  orRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 20,
-  },
-  orLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#E8EEF4',
-  },
-  orText: {
-    marginHorizontal: 14,
-    color: '#8E9BA8',
-    fontSize: 13,
-=======
 
   loginArrow: {
     width: 20,
     height: 20,
     marginLeft: 10,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   /* ============================================================
@@ -939,19 +704,13 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   googleButton: {
-    height: 52,
+    height: 56,
     borderRadius: 12,
-    backgroundColor: '#F3F6F9',
+    backgroundColor: '#F1F5F9',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
-<<<<<<< HEAD
-  googleIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 10,
-=======
 
   googleIconContainer: {
     width: 24,
@@ -976,13 +735,12 @@ const styles = StyleSheet.create({
   googleIcon: {
     width: 18,
     height: 18,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   googleText: {
     color: COLORS.navy,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 
   orRow: {
@@ -1008,7 +766,7 @@ const styles = StyleSheet.create({
   ============================================================ */
 
   registerContainer: {
-    marginTop: 28,
+    marginTop: 32,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1022,7 +780,7 @@ const styles = StyleSheet.create({
   registerLink: {
     color: COLORS.navy,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: 'bold',
     marginLeft: 5,
     textDecorationLine: 'underline',
   },

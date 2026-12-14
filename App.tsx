@@ -137,7 +137,6 @@ import RegistrasiKlienScreen from './src/klien/RegistrasiKlienScreen';
 import ResetPasswordKlien from './src/klien/ResetPasswordKlien';
 import TawarkanProyekScreen from './src/klien/TawarkanProyekScreen';
 import VerifikasiOTPLupaPasswordKlien from './src/klien/VerifikasiOTPLupaPasswordKlien';
-import RegistrasiKlienScreen from './src/klien/RegistrasiKlienScreen';
 import VerifikasiOTPRegistrasiKlien from './src/klien/VerifikasiOTPRegistrasiKlien';
 
 // Di dalam <Stack.Navigator>:

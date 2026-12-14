@@ -45,10 +45,11 @@ const COLORS = {
 
 type Props = {
   navigation: any;
+  route?: any;
 };
 
-const LoginMahasiswaScreen = ({ navigation }: Props) => {
-  const [email, setEmail] = useState('');
+const LoginMahasiswaScreen = ({ navigation, route }: Props) => {
+  const [email, setEmail] = useState(String(route?.params?.email || ''));
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -66,11 +67,7 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
     if (!trimmedEmail.endsWith('@student.polinela.ac.id')) {
       Alert.alert(
         'Email Tidak Valid',
-<<<<<<< HEAD
-        'Gunakan email resmi institusi kampus (@student.polinela.ac.id).',
-=======
         'Gunakan email mahasiswa (@student.polinela.ac.id).',
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
       );
       return;
     }
@@ -89,7 +86,10 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
         routes: [{ name: 'BerandaMahasiswa' }],
       });
     } catch (error: any) {
-      Alert.alert('Login Gagal', error?.message || 'Tidak dapat masuk ke akun mahasiswa.');
+      Alert.alert(
+        'Login Gagal',
+        error?.message || 'Email atau kata sandi tidak sesuai.',
+      );
     } finally {
       setLoading(false);
     }
@@ -189,7 +189,7 @@ const LoginMahasiswaScreen = ({ navigation }: Props) => {
                 resizeMode="contain"
               />
               <Text style={styles.helperText}>
-                Gunakan alamat email resmi institusi kampus Anda (@student.polinela.ac.id).
+                Gunakan alamat email resmi institusi kampus Anda.
               </Text>
             </View>
 

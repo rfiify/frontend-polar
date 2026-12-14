@@ -24,20 +24,6 @@ const iconArrowRight = require('../assets/klien/loginKlien/iconArrowRight.png');
 const iconResend = require('../assets/klien/loginKlien/iconResend.png');
 const iconSecurity = require('../assets/klien/loginKlien/iconSecurity.png');
 
-// Semua ikon & logo di-import dari src/assets/klien/
-// Sesuaikan nama file jika di folder aset lo memakai nama file lain
-const ASSETS = {
-  iconBack: require('../assets/klien/ic-back.png'),
-  iconProfile: require('../assets/klien/ic-profile.png'),
-  iconMailCheck: require('../assets/klien/ic-mail-check.png'),
-  iconRecoveryLock: require('../assets/klien/ic-recovery-lock.png'),
-  iconMail: require('../assets/klien/ic-mail.png'),
-  iconHourglass: require('../assets/klien/ic-hourglass.png'),
-  iconArrowRight: require('../assets/klien/ic-arrow-right.png'),
-  iconResend: require('../assets/klien/ic-resend.png'),
-  iconLockFooter: require('../assets/klien/ic-lock.png'),
-};
-
 const COLORS = {
   background: '#F3F8FC',
   white: '#FFFFFF',
@@ -61,16 +47,10 @@ export default function VerifikasiOTPLupaPasswordKlien({
 }: any) {
   const email = route?.params?.email || '';
 
-<<<<<<< HEAD
-  const [otp, setOtp] = useState(['8', '4', '0', '', '', '']);
-  const [seconds, setSeconds] = useState(55);
-  const [loading, setLoading] = useState(false);
-=======
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [seconds, setSeconds] = useState(60);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
 
   const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([]);
 
@@ -117,39 +97,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
       return;
     }
 
-<<<<<<< HEAD
-    try {
-      setLoading(true);
-      const response = await fetch(
-        'http://10.0.2.2:5000/auth/verify-otp-forgot-password/klien',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email,
-            otp: otpCode,
-          }),
-        },
-      );
-
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert(
-          'Verifikasi Gagal',
-          data.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
-        );
-        return;
-      }
-
-      navigation.navigate('ResetPasswordKlien', {
-        email,
-        otp: otpCode,
-      });
-    } catch (error) {
-      navigation.navigate('ResetPasswordKlien', {email, otp: otpCode});
-=======
     if (loading) {
       return;
     }
@@ -163,31 +110,12 @@ export default function VerifikasiOTPLupaPasswordKlien({
         'Verifikasi Gagal',
         err?.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.',
       );
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     } finally {
       setLoading(false);
     }
   };
 
   const handleResend = async () => {
-<<<<<<< HEAD
-    if (seconds > 0) return;
-
-    try {
-      await fetch('http://10.0.2.2:5000/auth/forgot-password/klien', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({email}),
-      });
-    } catch (_) {
-      // Tetap reset timer agar pengguna bisa mencoba kembali
-    }
-
-    setSeconds(55);
-    Alert.alert('OTP Dikirim', 'Kode OTP baru telah dikirim ke email Anda.');
-=======
     if (seconds > 0 || resending) return;
 
     try {
@@ -207,10 +135,7 @@ export default function VerifikasiOTPLupaPasswordKlien({
     } finally {
       setResending(false);
     }
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   };
-
-  const firstEmptyIndex = otp.findIndex(v => v === '');
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -219,24 +144,12 @@ export default function VerifikasiOTPLupaPasswordKlien({
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+
         {/* ================= HEADER ================= */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity
               style={styles.backButton}
-<<<<<<< HEAD
-              activeOpacity={0.7}
-              onPress={() => navigation.goBack()}
-              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-              <Image
-                source={ASSETS.iconBack}
-                style={styles.backIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-
-            <Text style={styles.headerTitle}>Verifikasi Akun</Text>
-=======
               onPress={() => navigation.goBack()}>
 
               <Image
@@ -249,17 +162,12 @@ export default function VerifikasiOTPLupaPasswordKlien({
             <Text style={styles.headerTitle}>
               Verifikasi Akun
             </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
           </View>
 
           <View style={styles.headerProfile}>
             <View style={styles.profileCircle}>
               <Image
-<<<<<<< HEAD
-                source={ASSETS.iconProfile}
-=======
                 source={iconProfile}
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 style={styles.profileIcon}
                 resizeMode="contain"
               />
@@ -271,17 +179,16 @@ export default function VerifikasiOTPLupaPasswordKlien({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
+
           <View style={styles.content}>
+
             {/* BADGE */}
             <View style={styles.badge}>
               <View style={styles.badgeDots}>
                 <View style={styles.badgeDot} />
                 <View style={styles.badgeDotSmall} />
               </View>
-<<<<<<< HEAD
-=======
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               <Text style={styles.badgeText}>
                 VERIFIKASI KODE OTP • POLAR KLIEN
               </Text>
@@ -289,29 +196,11 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
             {/* ILLUSTRATION */}
             <View style={styles.illustrationArea}>
-<<<<<<< HEAD
-              <View style={styles.circleBg}>
-                <Image
-                  source={ASSETS.iconMailCheck}
-                  style={styles.mailCheckIcon}
-                  resizeMode="contain"
-                />
-              </View>
-
-              <View style={styles.badgeOverlap}>
-                <Image
-                  source={ASSETS.iconRecoveryLock}
-                  style={styles.overlapLockIcon}
-                  resizeMode="contain"
-                />
-              </View>
-=======
               <Image
                 source={iconVerification}
                 style={styles.verificationIcon}
                 resizeMode="contain"
               />
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </View>
 
             {/* TITLE */}
@@ -320,26 +209,14 @@ export default function VerifikasiOTPLupaPasswordKlien({
             </Text>
 
             <Text style={styles.description}>
-<<<<<<< HEAD
-              Masukkan 6 digit kode verifikasi yang telah dikirimkan ke email
-              Klien/Mitra Anda:
-=======
               Masukkan 6 digit kode verifikasi yang telah
               dikirimkan ke email Klien/Mitra Anda:
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </Text>
 
             {/* EMAIL INFO CARD */}
             <View style={styles.infoCard}>
               <View style={styles.emailRow}>
                 <Image
-<<<<<<< HEAD
-                  source={ASSETS.iconMail}
-                  style={styles.emailIconSmall}
-                  resizeMode="contain"
-                />
-                <Text style={styles.emailText}>{email}</Text>
-=======
                   source={iconEmail}
                   style={styles.emailIconSmall}
                   resizeMode="contain"
@@ -348,20 +225,10 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 <Text style={styles.emailText}>
                   {email}
                 </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               </View>
 
               <View style={styles.expiredRow}>
                 <Image
-<<<<<<< HEAD
-                  source={ASSETS.iconHourglass}
-                  style={styles.hourglassIcon}
-                  resizeMode="contain"
-                />
-                <Text style={styles.expiredText}>
-                  Kode kedaluwarsa dalam{' '}
-                  <Text style={styles.boldText}>5 menit</Text>
-=======
                   source={iconHourglass}
                   style={styles.hourglassIcon}
                   resizeMode="contain"
@@ -372,7 +239,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
                   <Text style={styles.boldText}>
                     5 menit
                   </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 </Text>
               </View>
             </View>
@@ -393,18 +259,12 @@ export default function VerifikasiOTPLupaPasswordKlien({
 
               <View style={styles.otpInputRow}>
                 {otp.map((value, index) => {
-<<<<<<< HEAD
-                  const isActive =
-                    index === firstEmptyIndex ||
-                    (firstEmptyIndex === -1 && index === 5);
-=======
                   const firstEmptyIndex =
                     otp.findIndex(v => v === '');
 
                   const isActive =
                     index === firstEmptyIndex ||
                     (otp.every(v => v !== '') && index === 5);
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
 
                   return (
                     <View
@@ -414,37 +274,25 @@ export default function VerifikasiOTPLupaPasswordKlien({
                         value !== '' && styles.otpBoxFilled,
                         isActive && styles.otpBoxActive,
                       ]}>
-<<<<<<< HEAD
-=======
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                       <TextInput
                         ref={ref => {
                           inputRefs.current[index] = ref;
                         }}
                         value={value}
-<<<<<<< HEAD
-                        onChangeText={text => handleOtpChange(text, index)}
-                        onKeyPress={event => handleKeyPress(event, index)}
-=======
                         onChangeText={text =>
                           handleOtpChange(text, index)
                         }
                         onKeyPress={event =>
                           handleKeyPress(event, index)
                         }
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                         keyboardType="number-pad"
                         maxLength={1}
                         style={styles.textInput}
                         placeholder={index >= 4 ? '-' : ''}
-<<<<<<< HEAD
-                        placeholderTextColor={COLORS.otpPlaceholder}
-=======
                         placeholderTextColor={
                           COLORS.otpPlaceholder
                         }
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                       />
                     </View>
                   );
@@ -452,37 +300,13 @@ export default function VerifikasiOTPLupaPasswordKlien({
               </View>
 
               <Text style={styles.securityNote}>
-<<<<<<< HEAD
-                Pastikan tidak membagikan kode OTP kepada siapapun termasuk pihak
-                POLAR.
-=======
                 Pastikan tidak membagikan kode OTP kepada
                 siapapun termasuk pihak POLAR.
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
               </Text>
             </View>
 
             {/* PRIMARY BUTTON */}
             <TouchableOpacity
-<<<<<<< HEAD
-              style={[
-                styles.primaryButton,
-                loading && styles.primaryButtonDisabled,
-              ]}
-              activeOpacity={0.85}
-              onPress={handleVerify}
-              disabled={loading}>
-              <Text style={styles.primaryButtonText}>
-                {loading ? 'Memverifikasi...' : 'Lanjutkan Buat Sandi Baru'}
-              </Text>
-              {!loading && (
-                <Image
-                  source={ASSETS.iconArrowRight}
-                  style={styles.arrowIcon}
-                  resizeMode="contain"
-                />
-              )}
-=======
               style={styles.primaryButton}
               onPress={handleVerify}>
 
@@ -495,7 +319,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 style={styles.arrowIcon}
                 resizeMode="contain"
               />
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </TouchableOpacity>
 
             {/* RESEND SECTION */}
@@ -508,16 +331,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 style={styles.resendButton}
                 disabled={seconds > 0}
                 onPress={handleResend}>
-<<<<<<< HEAD
-                <Image
-                  source={ASSETS.iconResend}
-                  style={styles.resendIcon}
-                  resizeMode="contain"
-                />
-                <Text style={styles.resendLink}>
-                  Kirim Ulang OTP{' '}
-                  <Text style={styles.timerText}>(Tunggu {seconds}s)</Text>
-=======
 
                 <Image
                   source={iconResend}
@@ -530,7 +343,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
                   <Text style={styles.timerText}>
                     (Tunggu {seconds}s)
                   </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 </Text>
               </TouchableOpacity>
             </View>
@@ -538,16 +350,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
             {/* SECONDARY BUTTON */}
             <TouchableOpacity
               style={styles.backToLoginButton}
-<<<<<<< HEAD
-              activeOpacity={0.8}
-              onPress={() => navigation.navigate('LoginKlien')}>
-              <Image
-                source={ASSETS.iconBack}
-                style={styles.backToLoginIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.backToLoginText}>Kembali ke Login Klien</Text>
-=======
               onPress={() =>
                 navigation.navigate('LoginKlien')
               }>
@@ -561,19 +363,10 @@ export default function VerifikasiOTPLupaPasswordKlien({
               <Text style={styles.backToLoginText}>
                 Kembali ke Login Klien
               </Text>
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
             </TouchableOpacity>
 
             {/* FOOTER */}
             <View style={styles.footer}>
-<<<<<<< HEAD
-              <View style={styles.footerRow}>
-                <Image
-                  source={ASSETS.iconLockFooter}
-                  style={styles.footerLockIcon}
-                  resizeMode="contain"
-                />
-=======
               <View style={styles.footerBadge}>
                 <Image
                   source={iconSecurity}
@@ -581,7 +374,6 @@ export default function VerifikasiOTPLupaPasswordKlien({
                   resizeMode="contain"
                 />
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
                 <Text style={styles.footerBadgeText}>
                   Enkripsi SSL 256-Bit • Rekening Bersama POLAR
                 </Text>
@@ -591,6 +383,7 @@ export default function VerifikasiOTPLupaPasswordKlien({
                 Politeknik Negeri Lampung © 2025 Mitra Industri
               </Text>
             </View>
+
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -610,28 +403,19 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 42,
+    paddingBottom: 40,
   },
 
   header: {
-<<<<<<< HEAD
-    height: Platform.OS === 'android' ? 66 + (StatusBar.currentHeight || 0) : 68,
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
-=======
     height: 110,
     paddingTop: 45,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     backgroundColor: COLORS.white,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderBottomColor: '#F0F0F0',
   },
 
   headerLeft: {
@@ -640,77 +424,56 @@ const styles = StyleSheet.create({
   },
 
   backButton: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     justifyContent: 'center',
-<<<<<<< HEAD
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  backIcon: {
-    width: 24,
-    height: 24,
-=======
     marginRight: 8,
   },
 
   backIcon: {
     width: 22,
     height: 22,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   headerTitle: {
     fontSize: 18,
-<<<<<<< HEAD
-    lineHeight: 22,
-=======
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     fontWeight: '700',
     color: COLORS.navy,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
   },
 
   headerProfile: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'flex-end',
   },
 
   profileCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.navyDark,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.navy,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
-<<<<<<< HEAD
-  profileIcon: {
-    width: 22,
-    height: 22,
-=======
 
   profileIcon: {
     width: 18,
     height: 18,
     tintColor: COLORS.white,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   content: {
     alignItems: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 18,
+    paddingHorizontal: 25,
+    paddingTop: 15,
   },
 
   badge: {
     backgroundColor: '#E7F2FC',
     paddingHorizontal: 15,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -720,7 +483,7 @@ const styles = StyleSheet.create({
   badgeDots: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 7,
+    marginRight: 6,
   },
 
   badgeDot: {
@@ -740,81 +503,47 @@ const styles = StyleSheet.create({
   },
 
   badgeText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
     color: '#2D6B8E',
     letterSpacing: 0.5,
   },
 
   illustrationArea: {
-    width: 118,
-    height: 118,
+    width: 120,
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
-    position: 'relative',
+    marginBottom: 10,
   },
-<<<<<<< HEAD
-  circleBg: {
-    width: 94,
-    height: 94,
-    borderRadius: 47,
-    backgroundColor: '#EBF5FF',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mailCheckIcon: {
-    width: 40,
-    height: 40,
-  },
-  badgeOverlap: {
-    position: 'absolute',
-    bottom: 8,
-    right: 8,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.navyDark,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: COLORS.background,
-  },
-  overlapLockIcon: {
-    width: 16,
-    height: 16,
-=======
 
   verificationIcon: {
     width: 120,
     height: 120,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   mainTitle: {
-    fontSize: 30,
-    lineHeight: 36,
+    fontSize: 28,
     fontWeight: '800',
     color: COLORS.navy,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 5,
   },
 
   description: {
-    fontSize: 15,
+    fontSize: 14,
     color: COLORS.secondary,
     textAlign: 'center',
     paddingHorizontal: 10,
-    lineHeight: 22,
+    lineHeight: 20,
     marginBottom: 20,
   },
 
   infoCard: {
     width: '100%',
     backgroundColor: COLORS.white,
-    borderRadius: 18,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    borderRadius: 15,
+    paddingVertical: 15,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#EDF1F5',
@@ -828,19 +557,13 @@ const styles = StyleSheet.create({
   },
 
   emailIconSmall: {
-<<<<<<< HEAD
-    width: 19,
-    height: 19,
-    marginRight: 9,
-=======
     width: 20,
     height: 15,
     marginRight: 10,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   emailText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.navy,
   },
@@ -851,17 +574,13 @@ const styles = StyleSheet.create({
   },
 
   hourglassIcon: {
-    width: 16,
+    width: 12,
     height: 16,
-<<<<<<< HEAD
-    marginRight: 7,
-=======
     marginRight: 8,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   expiredText: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.secondary,
     fontWeight: '500',
   },
@@ -874,34 +593,30 @@ const styles = StyleSheet.create({
   otpCard: {
     width: '100%',
     backgroundColor: COLORS.white,
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 18,
     borderWidth: 1,
     borderColor: '#EDF1F5',
     marginBottom: 20,
-    elevation: 2,
+    elevation: 3,
     shadowColor: '#000',
-<<<<<<< HEAD
-    shadowOffset: {width: 0, height: 3},
-=======
     shadowOffset: {
       width: 0,
       height: 4,
     },
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     shadowOpacity: 0.03,
-    shadowRadius: 10,
+    shadowRadius: 15,
   },
 
   otpHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 15,
   },
 
   otpLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     color: '#4A5568',
     letterSpacing: 0.5,
@@ -909,13 +624,13 @@ const styles = StyleSheet.create({
 
   autoBadge: {
     backgroundColor: '#E6F3FF',
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 6,
   },
 
   autoText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
     color: COLORS.blue,
   },
@@ -923,12 +638,12 @@ const styles = StyleSheet.create({
   otpInputRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 15,
   },
 
   otpBox: {
-    width: 48,
-    height: 58,
+    width: 46,
+    height: 56,
     backgroundColor: '#F7FAFC',
     borderRadius: 14,
     justifyContent: 'center',
@@ -944,25 +659,23 @@ const styles = StyleSheet.create({
 
   otpBoxActive: {
     borderColor: '#123F5A',
-    borderWidth: 2,
     backgroundColor: COLORS.white,
   },
 
   textInput: {
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: '800',
     color: COLORS.navy,
     textAlign: 'center',
     width: '100%',
     height: '100%',
-    paddingVertical: 0,
   },
 
   securityNote: {
-    fontSize: 12.5,
+    fontSize: 11,
     color: COLORS.secondary,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 16,
   },
 
   primaryButton: {
@@ -973,40 +686,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 18,
-  },
-  primaryButtonDisabled: {
-    opacity: 0.7,
+    marginBottom: 15,
   },
 
   primaryButtonText: {
-    fontSize: 15.5,
+    fontSize: 15,
     fontWeight: '800',
     color: COLORS.white,
-    lineHeight: 20,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
   },
 
   arrowIcon: {
-<<<<<<< HEAD
-    marginLeft: 10,
-    width: 18,
-    height: 18,
-=======
     width: 20,
     height: 20,
     marginLeft: 12,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   resendArea: {
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 20,
   },
 
   resendLabel: {
-    fontSize: 14.5,
+    fontSize: 13,
     color: COLORS.secondary,
     marginBottom: 6,
   },
@@ -1015,10 +716,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-<<<<<<< HEAD
-=======
 
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   resendIcon: {
     width: 16,
     height: 16,
@@ -1026,7 +724,7 @@ const styles = StyleSheet.create({
   },
 
   resendLink: {
-    fontSize: 14.5,
+    fontSize: 13,
     fontWeight: '800',
     color: COLORS.blue,
   },
@@ -1038,72 +736,58 @@ const styles = StyleSheet.create({
 
   backToLoginButton: {
     width: '100%',
-    height: 52,
-    backgroundColor: '#EAF3FC',
+    height: 48,
+    backgroundColor: '#F0F7FF',
     borderRadius: 14,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 25,
   },
-<<<<<<< HEAD
-  backToLoginIcon: {
-    width: 18,
-    height: 18,
-=======
 
   backToLoginIcon: {
     width: 20,
     height: 20,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     marginRight: 10,
   },
 
   backToLoginText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
     color: COLORS.navy,
   },
 
   footer: {
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 10,
     width: '100%',
   },
-<<<<<<< HEAD
-  footerRow: {
-=======
 
   footerBadge: {
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
+    backgroundColor: '#E7F2FC',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 25,
+    marginBottom: 10,
   },
-<<<<<<< HEAD
-  footerLockIcon: {
-    width: 15,
-    height: 15,
-    marginRight: 6,
-=======
 
   securityIcon: {
     width: 16,
     height: 18,
     marginRight: 10,
->>>>>>> 3cdf80d5f7e868f210b640bcb7607a659a9b5a58
   },
 
   footerBadgeText: {
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontSize: 10,
+    fontWeight: '800',
     color: '#526D7D',
   },
 
   copyrightText: {
-    fontSize: 12.5,
-    color: '#94A3B8',
+    fontSize: 11,
+    color: '#A0AEC0',
     textAlign: 'center',
     fontWeight: '500',
   },

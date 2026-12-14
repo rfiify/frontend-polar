@@ -1,18 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  ImageSourcePropType,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
+  Text,
+  Image,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+  StatusBar,
+  Alert,
+  ImageSourcePropType,
 } from 'react-native';
-import { notificationsApi } from '../services/notifications.api';
+
+export const NOTIFIKASI_ASSETS = {
+  backArrow: require('../assets/Mahasiswa/ic-back.png'),
+  editDoc: require('../assets/Mahasiswa/edit-doc.png'),
+  vidio: require('../assets/Mahasiswa/vidio.png'),
+  clock: require('../assets/Mahasiswa/clock.png'),
+  refresh: require('../assets/Mahasiswa/refresh.png'),
+  briefcase: require('../assets/Mahasiswa/briefcase.png'),
+  mail: require('../assets/Mahasiswa/mail.png'),
+  checkg: require('../assets/Mahasiswa/checkg.png'),
+  server: require('../assets/Mahasiswa/server.png'),
+  calendar: require('../assets/Mahasiswa/calendar.png'),
+} satisfies Record<string, ImageSourcePropType>;
 
 type Props = {
   navigation?: any;
@@ -37,45 +48,169 @@ type NotificationItem = {
   bodyParts: { text: string; bold?: boolean; italic?: boolean; red?: boolean }[];
 };
 
+const INITIAL_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: '1',
+    section: 'HARI INI',
+    category: 'pesanan',
+    badgeText: 'Status Pesanan • Revisi',
+    badgeVariant: 'red',
+    timeLabel: '15 mnt lalu',
+    title: 'Permintaan Revisi Milestone 3',
+    iconSource: NOTIFIKASI_ASSETS.editDoc,
+    iconBg: '#EBF4FA',
+    iconTint: '#06263D',
+    unread: true,
+    bodyParts: [
+      { text: 'Klien ' },
+      { text: 'Hendra Wijaya', bold: true },
+      { text: ' (CV Agro Lampung Mandiri) meminta revisi untuk proyek ' },
+      { text: 'Revamp Landing Page.', italic: true },
+    ],
+  },
+  {
+    id: '2',
+    section: 'HARI INI',
+    category: 'lowongan',
+    badgeText: 'Status Lamaran • Wawancara',
+    badgeVariant: 'blue',
+    timeLabel: '1 jam lalu',
+    title: 'Lamaran Diterima: Tahap Wawancara',
+    iconSource: NOTIFIKASI_ASSETS.vidio,
+    iconBg: '#E0F2FE',
+    iconTint: '#0284C7',
+    unread: false,
+    scheduleNote: 'Jumat, 25 Okt 2024 • 14:00 WIB via Google Meet',
+    bodyParts: [
+      { text: 'PT Bukalapak Mitra Hub', bold: true },
+      { text: ' mengundang Anda untuk sesi wawancara daring untuk posisi ' },
+      { text: 'UI/UX & Product Design Intern.', bold: true },
+    ],
+  },
+  {
+    id: '3',
+    section: 'HARI INI',
+    category: 'pesanan',
+    badgeText: 'Deadline Mendesak',
+    badgeVariant: 'red',
+    timeLabel: '3 jam lalu',
+    title: 'Peringatan Deadline: Sisa 2 Hari 14 Jam',
+    iconSource: NOTIFIKASI_ASSETS.clock,
+    iconBg: '#FEE2E2',
+    iconTint: '#DC2626',
+    unread: true,
+    bodyParts: [
+      { text: 'Batas akhir pengiriman revisi ' },
+      { text: 'Milestone 3', bold: true },
+      { text: ' sebelum ' },
+      { text: '31 Okt 2024, 23:59 WIB', bold: true, red: true },
+      { text: ' agar escrow tidak otomatis dibatalkan.' },
+    ],
+  },
+  {
+    id: '4',
+    section: 'KEMARIN',
+    category: 'pesanan',
+    badgeText: 'Status Pesanan • Berjalan',
+    badgeVariant: 'cyan',
+    timeLabel: 'Kemarin, 18:40',
+    title: 'Milestone 2 Telah Disetujui & Masuk Tahap Berjalan',
+    iconSource: NOTIFIKASI_ASSETS.refresh,
+    iconBg: '#EBF4FA',
+    iconTint: '#0284C7',
+    unread: false,
+    bodyParts: [
+      { text: 'Proyek ' },
+      { text: '“Desain Mobile App POS”', bold: true },
+      {
+        text: ' sedang berlangsung. Anda kini dapat melanjutkan pengerjaan Milestone 3 (Desain Final & Prototyping).',
+      },
+    ],
+  },
+  {
+    id: '5',
+    section: 'KEMARIN',
+    category: 'lowongan',
+    badgeText: 'Lowongan Baru',
+    badgeVariant: 'blue',
+    timeLabel: 'Kemarin, 11:15',
+    title: 'Lowongan Baru Cocok 94%: Junior Frontend Engineer',
+    iconSource: NOTIFIKASI_ASSETS.briefcase,
+    iconBg: '#EBF4FA',
+    iconTint: '#06263D',
+    unread: false,
+    bodyParts: [
+      { text: 'Rekomendasi kemitraan Polinela di ' },
+      { text: 'PT Indosat Ooredoo', bold: true },
+      { text: ' sesuai dengan profil kompetensi MBKM Anda.' },
+    ],
+  },
+  {
+    id: '6',
+    section: 'KEMARIN',
+    category: 'pesanan',
+    badgeText: 'Pesan Masuk',
+    badgeVariant: 'blue',
+    timeLabel: 'Kemarin, 09:20',
+    title: 'Pesan Baru dari CV Agro Lampung Mandiri',
+    iconSource: NOTIFIKASI_ASSETS.mail,
+    iconBg: '#EBF4FA',
+    iconTint: '#06263D',
+    unread: false,
+    bodyParts: [
+      { text: 'Hendra Wijaya', bold: true },
+      { text: ' mengirim pesan: ' },
+      {
+        text: '“Pagi, saya sudah mengunggah aset font dan guideline warna di drive...”',
+        italic: true,
+      },
+    ],
+  },
+  {
+    id: '7',
+    section: 'SEBELUMNYA',
+    category: 'pesanan',
+    badgeText: 'Status Pesanan • Selesai',
+    badgeVariant: 'teal',
+    timeLabel: '22 Okt 2024',
+    title: 'Pesanan Selesai & Escrow Rp 850.000 Dicairkan',
+    iconSource: NOTIFIKASI_ASSETS.checkg,
+    iconBg: '#E0F2FE',
+    iconTint: '#0369A1',
+    unread: false,
+    bodyParts: [
+      { text: 'Proyek ' },
+      { text: '“Landing Page & Katalog Produk Kopi Robusta”', bold: true },
+      { text: ' selesai tuntas. Dana telah ditransfer ke Saldo POLAR.' },
+    ],
+  },
+  {
+    id: '8',
+    section: 'SEBELUMNYA',
+    category: 'sistem',
+    badgeText: 'Info Sistem',
+    badgeVariant: 'navy',
+    timeLabel: '20 Okt 2024',
+    title: 'Pemeliharaan Sistem & Pembaruan Fitur SKPI',
+    iconSource: NOTIFIKASI_ASSETS.server,
+    iconBg: '#06263D',
+    iconTint: '#FFFFFF',
+    unread: false,
+    bodyParts: [
+      {
+        text: 'Layanan verifikasi portofolio Polinela telah diperbarui dengan integrasi QR Code sertifikat otomatis. Tidak ada gangguan pada transaksi escrow yang sedang aktif.',
+      },
+    ],
+  },
+];
+
 export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<'semua' | 'pesanan' | 'lowongan'>(
     'semua',
   );
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  const loadNotifications = async () => {
-    try {
-      setLoading(true);
-      setLoadError(null);
-      const result = await notificationsApi.list();
-      const mapped = (result.data || []).map((item: any, index: number): NotificationItem => ({
-        id: String(item.id ?? index),
-        section: 'HARI INI',
-        category: String(item.type || '').toLowerCase().includes('job') ? 'lowongan' : 'pesanan',
-        badgeText: String(item.type || 'Aktivitas'),
-        badgeVariant: item.is_read ? 'navy' : 'cyan',
-        timeLabel: item.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '',
-        title: String(item.title || 'Notifikasi'),
-        iconSource: require('../assets/Mahasiswa/mail.png'),
-        iconBg: '#EBF4FA',
-        iconTint: '#0A2942',
-        unread: !item.is_read,
-        bodyParts: [{ text: String(item.message || '') }],
-      }));
-      setNotifications(mapped);
-    } catch (error: any) {
-      setNotifications([]);
-      setLoadError(error?.message || 'Gagal memuat notifikasi.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadNotifications();
-  }, []);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    INITIAL_NOTIFICATIONS,
+  );
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
@@ -91,9 +226,11 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   ];
 
   const handlePressNotif = (target: NotificationItem) => {
-    notificationsApi.markRead(target.id).then(() => {
-      setNotifications(prev => prev.map(item => item.id === target.id ? { ...item, unread: false } : item));
-    }).catch(() => undefined);
+    setNotifications(prev =>
+      prev.map(item =>
+        item.id === target.id ? { ...item, unread: false } : item,
+      ),
+    );
     Alert.alert(target.title, target.bodyParts.map(p => p.text).join(''));
   };
 
@@ -124,7 +261,7 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
         return {
           bg: '#E2E8F0',
           color: '#1E293B',
-          dot: '#0A2942',
+          dot: '#06263D',
           hasDot: false,
         };
       default:
@@ -137,255 +274,20 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-
-        <View style={styles.topHeader}>
-          <TouchableOpacity
-            style={styles.backButton}
-            activeOpacity={0.75}
-            onPress={() => navigation?.goBack()}>
-            <Text style={styles.backIcon}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.topHeaderTitle}>NOTIFIKASI</Text>
-        </View>
-
-        <View style={styles.tabsWrapper}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScrollContent}>
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'semua' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('semua')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'semua' && styles.tabLabelTextActive,
-                ]}>
-                Semua
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'semua' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'semua' && styles.tabCountTextActive,
-                  ]}>
-                  8
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'pesanan' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('pesanan')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'pesanan' && styles.tabLabelTextActive,
-                ]}>
-                Status Pesanan
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'pesanan' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'pesanan' && styles.tabCountTextActive,
-                  ]}>
-                  3
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'lowongan' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('lowongan')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'lowongan' && styles.tabLabelTextActive,
-                ]}>
-                Lowongan
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'lowongan' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'lowongan' && styles.tabCountTextActive,
-                  ]}>
-                  1
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
-
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#2563EB" />
-          <Text style={styles.loadingText}>Memuat notifikasi...</Text>
-        </View>
-      </View>
-    );
-  }
-
-  if (loadError) {
-    return (
-      <View style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-
-        <View style={styles.topHeader}>
-          <TouchableOpacity
-            style={styles.backButton}
-            activeOpacity={0.75}
-            onPress={() => navigation?.goBack()}>
-            <Text style={styles.backIcon}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.topHeaderTitle}>NOTIFIKASI</Text>
-        </View>
-
-        <View style={styles.tabsWrapper}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScrollContent}>
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'semua' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('semua')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'semua' && styles.tabLabelTextActive,
-                ]}>
-                Semua
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'semua' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'semua' && styles.tabCountTextActive,
-                  ]}>
-                  8
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'pesanan' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('pesanan')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'pesanan' && styles.tabLabelTextActive,
-                ]}>
-                Status Pesanan
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'pesanan' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'pesanan' && styles.tabCountTextActive,
-                  ]}>
-                  3
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.tabPill,
-                activeTab === 'lowongan' && styles.tabPillActive,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => setActiveTab('lowongan')}>
-              <Text
-                style={[
-                  styles.tabLabelText,
-                  activeTab === 'lowongan' && styles.tabLabelTextActive,
-                ]}>
-                Lowongan
-              </Text>
-              <View
-                style={[
-                  styles.tabCountBadge,
-                  activeTab === 'lowongan' && styles.tabCountBadgeActive,
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    activeTab === 'lowongan' && styles.tabCountTextActive,
-                  ]}>
-                  1
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
-
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{loadError}</Text>
-          <TouchableOpacity
-            style={styles.retryButton}
-            activeOpacity={0.8}
-            onPress={loadNotifications}>
-            <Text style={styles.retryButtonText}>Coba Lagi</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
 
       <View style={styles.topHeader}>
         <TouchableOpacity
           style={styles.backButton}
           activeOpacity={0.75}
           onPress={() => navigation?.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image
+            source={NOTIFIKASI_ASSETS.backArrow}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
         <Text style={styles.topHeaderTitle}>NOTIFIKASI</Text>
       </View>
@@ -595,7 +497,7 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
                       {item.scheduleNote && (
                         <View style={styles.schedulePillBox}>
                           <Image
-                            source={require('../assets/Mahasiswa/calendar.png')}
+                            source={NOTIFIKASI_ASSETS.calendar}
                             style={styles.scheduleCalendarAsset}
                             resizeMode="contain"
                           />
@@ -625,73 +527,79 @@ const styles = StyleSheet.create({
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F4F8FC',
     paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 14,
-    paddingBottom: 12,
+      Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 18 : 20,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     gap: 14,
   },
   backButton: {
-    padding: 4,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backIcon: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    color: '#0F172A',
+    width: 20,
+    height: 20,
+    tintColor: '#0F172A',
   },
   topHeaderTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 18,
     color: '#0F172A',
     letterSpacing: 0.4,
   },
 
   tabsWrapper: {
-    backgroundColor: '#FFFFFF',
-    paddingBottom: 12,
+    backgroundColor: '#F4F8FC',
+    paddingBottom: 13,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#E8EFF6',
   },
   tabsScrollContent: {
     paddingHorizontal: 16,
-    gap: 8,
+    gap: 9,
   },
   tabPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    gap: 7,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    gap: 8,
   },
   tabPillActive: {
-    backgroundColor: '#05263B',
+    backgroundColor: '#06263D',
+    borderColor: '#06263D',
   },
   tabLabelText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#475569',
   },
   tabLabelTextActive: {
     color: '#FFFFFF',
   },
   tabCountBadge: {
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#DCEBF7',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
   },
   tabCountBadgeActive: {
     backgroundColor: '#1E4663',
   },
   tabCountText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#0369A1',
   },
   tabCountTextActive: {
@@ -703,13 +611,13 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
   },
   sectionBlock: {
-    marginBottom: 10,
+    marginBottom: 12,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 11,
     marginTop: 4,
   },
   sectionLeftInline: {
@@ -719,24 +627,24 @@ const styles = StyleSheet.create({
   },
   sectionUpperTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: '#334155',
     letterSpacing: 0.4,
   },
   newNavyPill: {
-    backgroundColor: '#05263B',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 10,
+    backgroundColor: '#06263D',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 11,
   },
   newNavyPillText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
+    fontSize: 10.5,
     color: '#FFFFFF',
   },
   sectionRightHint: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
 
@@ -744,12 +652,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    padding: 13,
-    gap: 11,
-    marginBottom: 11,
+    padding: 15,
+    gap: 12,
+    marginBottom: 12,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   notifCardUnread: {
     backgroundColor: '#FAFCFF',
@@ -759,23 +672,23 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   notifIconSquare: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   notifIconAsset: {
-    width: 17,
-    height: 17,
+    width: 19,
+    height: 19,
   },
   unreadRedDot: {
     position: 'absolute',
     top: -2,
     right: -2,
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: '#DC2626',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -789,43 +702,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-    marginBottom: 5,
+    marginBottom: 6,
   },
   statusTagPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 9,
     gap: 5,
     flexShrink: 1,
   },
   statusTagDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   statusTagText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 9.5,
+    fontSize: 11,
   },
   notifTimeText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 10.5,
+    fontSize: 11.5,
     color: '#64748B',
   },
   notifTitleText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 15,
     color: '#0F172A',
-    lineHeight: 18,
-    marginBottom: 4,
+    lineHeight: 20.5,
+    marginBottom: 5,
   },
   notifDescText: {
     fontFamily: 'Inter-Regular',
-    fontSize: 11.5,
+    fontSize: 13,
     color: '#475569',
-    lineHeight: 17,
+    lineHeight: 19,
   },
   descBold: {
     fontFamily: 'Inter-Bold',
@@ -842,66 +755,24 @@ const styles = StyleSheet.create({
   schedulePillBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F6FB',
-    borderRadius: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    gap: 7,
-    marginTop: 9,
+    backgroundColor: '#F4F8FC',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E8EFF6',
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    gap: 8,
+    marginTop: 10,
   },
   scheduleCalendarAsset: {
-    width: 13,
-    height: 13,
-    tintColor: '#0A2942',
+    width: 14,
+    height: 14,
+    tintColor: '#06263D',
   },
   scheduleNoteText: {
     fontFamily: 'Inter-SemiBold',
-    fontSize: 10.5,
+    fontSize: 12,
     color: '#1E293B',
     flex: 1,
-  },
-
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingImage: {
-    width: 80,
-    height: 80,
-    marginBottom: 12,
-  },
-  loadingText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 14,
-    color: '#64748B',
-  },
-
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  errorText: {
-    fontFamily: 'Inter-Regular',
-    fontSize: 14,
-    color: '#DC2626',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  retryButton: {
-    backgroundColor: '#1E3A8A',
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-  },
-  retryButtonText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
   },
 });

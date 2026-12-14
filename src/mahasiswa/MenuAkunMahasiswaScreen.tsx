@@ -1,25 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Alert,
+  View,
+  Text,
   Image,
   ImageSourcePropType,
-  ScrollView,
-  StatusBar,
   StyleSheet,
-  Text,
+  ScrollView,
   TouchableOpacity,
-  View,
+  StatusBar,
+  Alert,
 } from 'react-native';
-import { useAuth } from '../auth/AuthContext';
-import { Order, ordersApi } from '../services/orders.api';
-import { Payment, paymentsApi } from '../services/payments.api';
-import { profileApi } from '../services/profile.api';
-import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import HeaderMahasiswa from './HeaderMahasiswa';
 
 export const MENU_AKUN_ASSETS = {
   shield: require('../assets/Mahasiswa/shield.png'),
-  avatar: require('../assets/Mahasiswa/user-badge.png'),
+  avatar: require('../assets/kandidat/profile-rayhan.png'),
   checkbox: require('../assets/Mahasiswa/checkbox.png'),
   gradCap: require('../assets/Mahasiswa/grad-cap.png'),
   star: require('../assets/Mahasiswa/star.png'),
@@ -37,86 +33,7 @@ type Props = {
 };
 
 export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
-  const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTabKey>('Menu/Akun');
-  const [accountEmail, setAccountEmail] = useState('');
-  const [profile, setProfile] = useState<Record<string, any> | null>(null);
-  const [gigs, setGigs] = useState<Record<string, any>[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [transactions, setTransactions] = useState<Payment[]>([]);
-
-  useEffect(() => {
-    let mounted = true;
-
-    Promise.allSettled([
-      profileApi.getAccount(),
-      profileApi.getProfile(),
-      profileApi.getMyGigs(),
-      ordersApi.list(),
-      paymentsApi.transactions(),
-    ]).then(results => {
-      if (!mounted) return;
-
-      const accountResult = results[0];
-      const profileResult = results[1];
-      const gigsResult = results[2];
-      const ordersResult = results[3];
-      const transactionsResult = results[4];
-
-      if (accountResult.status === 'fulfilled') {
-        setAccountEmail(String(accountResult.value.data?.email || ''));
-      }
-      if (profileResult.status === 'fulfilled') {
-        setProfile((profileResult.value.data as Record<string, any>) || null);
-      }
-      if (gigsResult.status === 'fulfilled') {
-        setGigs(Array.isArray(gigsResult.value.data) ? gigsResult.value.data : []);
-      }
-      if (ordersResult.status === 'fulfilled') {
-        setOrders(Array.isArray(ordersResult.value.data) ? ordersResult.value.data : []);
-      }
-      if (transactionsResult.status === 'fulfilled') {
-        setTransactions(Array.isArray(transactionsResult.value.data) ? transactionsResult.value.data : []);
-      }
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const name = profile?.name ? String(profile.name) : 'Tidak ada data nama';
-  const npm = profile?.student_number ? String(profile.student_number) : 'Tidak ada NPM';
-  const major = profile?.major || profile?.title ? String(profile.major || profile.title) : 'Tidak ada program studi';
-  const semester = profile?.semester ? `Smstr ${String(profile.semester)}` : '';
-  const address = String(profile?.address || '');
-  const photoUri = profile?.profile_photo ? String(profile.profile_photo) : null;
-  const completedOrders = orders.filter(order => String(order.status).toUpperCase() === 'COMPLETED').length;
-  const activeOrders = orders.filter(order =>
-    ['PENDING', 'IN_PROGRESS', 'DELIVERED', 'REVISION'].includes(String(order.status).toUpperCase()),
-  ).length;
-  const ratings = gigs
-    .map(gig => Number(gig.average_rating || gig.rating || 0))
-    .filter(rating => rating > 0);
-  const profileRating = Number(profile?.average_rating || 0);
-  const rating = profileRating > 0
-    ? profileRating
-    : ratings.length > 0
-      ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length
-      : 0;
-  const portfolioTitles = gigs
-    .map(gig => String(gig.title || gig.name || ''))
-    .filter(Boolean)
-    .slice(0, 3);
-
-  const bankName = String(profile?.bank_name || profile?.primary_bank || '');
-  const accountNumber = String(profile?.bank_account_number || profile?.account_number || '');
-  const walletName = String(profile?.wallet_name || profile?.e_wallet || '');
-  const bankSummary = bankName
-    ? `${bankName}${accountNumber ? ` (•••• ${accountNumber.slice(-4)})` : ''}`
-    : accountNumber
-      ? `Rekening (•••• ${accountNumber.slice(-4)})`
-      : 'Tidak ada metode pencairan';
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -142,13 +59,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         {
           text: 'Keluar',
           style: 'destructive',
-          onPress: async () => {
-            await logout();
-            navigation?.reset({
-              index: 0,
-              routes: [{ name: 'LoginMahasiswa' }],
-            });
-          },
+          onPress: () => navigation?.replace('LoginMahasiswa'),
         },
       ],
     );
@@ -156,7 +67,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       {/* Header */}
       <HeaderMahasiswa navigation={navigation} subtitle="Menu & Akun" />
@@ -178,7 +89,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             {/* Foto Profil dari Asset + Centang Hijau */}
             <View style={styles.avatarWrapper}>
               <Image
-                source={photoUri ? { uri: photoUri } : MENU_AKUN_ASSETS.avatar}
+                source={MENU_AKUN_ASSETS.avatar}
                 style={styles.avatarImage}
                 resizeMode="cover"
               />
@@ -193,8 +104,8 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
 
             {/* Info Nama, NPM & Kampus */}
             <View style={styles.profileInfo}>
-              <Text style={styles.userName}>{name}</Text>
-              <Text style={styles.userNpm}>NPM: {npm}</Text>
+              <Text style={styles.userName}>Rayhan Pratama</Text>
+              <Text style={styles.userNpm}>NPM: 21753024</Text>
               <View style={styles.campusRow}>
                 <Image
                   source={MENU_AKUN_ASSETS.gradCap}
@@ -202,7 +113,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                   resizeMode="contain"
                 />
                 <Text style={styles.userCampus} numberOfLines={1}>
-                  {'Politeknik Negeri Lampung (Polinela)'}
+                  Politeknik Negeri Lampung (Polinela)
                 </Text>
               </View>
             </View>
@@ -219,11 +130,11 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         <View style={styles.statsCard}>
           <Text style={styles.statsLabel}>Proyek Selesai</Text>
           <View style={styles.statsValueRow}>
-            <Text style={styles.statsNumber}>{completedOrders}</Text>
+            <Text style={styles.statsNumber}>12</Text>
             <Text style={styles.statsUnit}>Gigs</Text>
           </View>
           <View style={styles.ratingRow}>
-            <Text style={styles.statsRating}>{rating ? `Rating ${rating.toFixed(1)}` : 'Belum ada rating'}</Text>
+            <Text style={styles.statsRating}>Rating 4.9</Text>
             <Image
               source={MENU_AKUN_ASSETS.star}
               style={styles.statsStarAsset}
@@ -251,7 +162,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Data Diri & Akademik</Text>
               <Text style={styles.menuSubtitle} numberOfLines={1}>
-                {name} • {major}{semester ? ` • ${semester}` : ''}
+                Rayhan Pratama • D4 TRPL • Smstr 6
               </Text>
             </View>
             <Image
@@ -280,7 +191,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Pesanan & Transaksi</Text>
               <Text style={styles.menuSubtitle} numberOfLines={1}>
-                {activeOrders} pesanan aktif • {transactions.length} transaksi
+                Penawaran masuk, pesanan aktif & M
               </Text>
             </View>
             <Image
@@ -305,7 +216,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>M-Banking & E-Wallet</Text>
               <Text style={styles.menuSubtitle} numberOfLines={1}>
-                {walletName ? `${bankSummary} • ${walletName}` : bankSummary}
+                Mandiri (•••• 8291) • GoPay Terverifik
               </Text>
             </View>
             <Image
@@ -330,7 +241,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Portofolio & Karya Saya</Text>
               <Text style={styles.menuSubtitle} numberOfLines={1}>
-                {portfolioTitles.length ? portfolioTitles.join(', ') : 'Belum ada karya di portofolio'}
+                Web Alumni, IoT Smart Farming, UI Rec
               </Text>
             </View>
             <Image

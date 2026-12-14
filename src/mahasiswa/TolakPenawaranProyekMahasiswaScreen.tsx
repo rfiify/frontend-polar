@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Alert,
-  Image,
-  Modal,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
   View,
+  Text,
+  Image,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Platform,
+  StatusBar,
+  Modal,
 } from 'react-native';
-import { ordersApi } from '../services/orders.api';
 
 type Props = {
   navigation?: any;
@@ -64,7 +62,7 @@ export default function TolakPenawaranProyekMahasiswaScreen({
 }: Props) {
   const offer = route?.params?.offer;
 
-  const senderName = offer?.senderName || '';
+  const senderName = offer?.senderName || 'Bpk. Fajar S';
   const organization = offer?.subtitle || 'Koperasi Kopi Tanggamus';
   const budgetText =
     offer?.metaPillText || 'Budget: Rp 4.500.000 • Durasi 3 minggu';
@@ -77,23 +75,8 @@ export default function TolakPenawaranProyekMahasiswaScreen({
   const [blockFutureMessages, setBlockFutureMessages] =
     useState<boolean>(false);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const handleConfirmReject = async () => {
-    if (isSubmitting) return;
-    const reasonText = [selectedReason, additionalNote.trim()].filter(Boolean).join(': ');
-    if (offer?.id) {
-      try {
-        setIsSubmitting(true);
-        await ordersApi.decline(offer.id, reasonText || 'Ditolak oleh mahasiswa');
-      } catch (err: any) {
-        Alert.alert('Gagal Menolak', err?.message || 'Tidak dapat menolak penawaran.');
-        setIsSubmitting(false);
-        return;
-      } finally {
-        setIsSubmitting(false);
-      }
-    }
+  const handleConfirmReject = () => {
     setShowSuccessModal(true);
   };
 

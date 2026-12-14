@@ -17,12 +17,12 @@ import {
 import { authService } from '../services/authService';
 
 const COLORS = {
-  background: '#F8FAFC',
+  background: '#F3F7FB',
   white: '#FFFFFF',
-  navy: '#062D47',
+  navy: '#0D3450',
   text: '#062D47',
-  textSecondary: '#596771',
-  border: '#F0F4F8',
+  textSecondary: '#64748B',
+  border: '#E6EDF5',
   blueSoft: '#EBF4FA',
   accentBlue: '#286184',
 };
@@ -104,10 +104,10 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}>
-          <View style={styles.content}>
+          <View style={styles.card}>
             <Text style={styles.title}>Daftar Mahasiswa</Text>
             <Text style={styles.subtitle}>
-              Buat akun POLAR untuk akses magang dan proyek kampus Polinela.
+              Buat akun POLAR untuk akses magang dan proyek{'\n'}kampus Polinela.
             </Text>
 
             <View style={styles.divider} />
@@ -129,8 +129,8 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
               />
             </View>
 
-            {/* NIM */}
-            <Text style={styles.label}>Nomor Induk Mahasiswa (NIM)</Text>
+            {/* NPM */}
+            <Text style={styles.label}>Nomor Pokok Mahasiswa (NPM)</Text>
             <View style={styles.inputWrapper}>
               <Image
                 source={require('../assets/Mahasiswa/id-card.png')}
@@ -157,7 +157,7 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
               />
               <TextInput
                 style={styles.input}
-                placeholder="nama@polinela.ac.id"
+                placeholder="nama@student.polinela.ac.id"
                 placeholderTextColor="#8A9BAA"
                 value={email}
                 onChangeText={setEmail}
@@ -237,18 +237,18 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
                 )}
               </View>
             </TouchableOpacity>
+          </View>
 
-            {/* FOOTER */}
-            <View style={styles.footer}>
-              <Image
-                source={require('../assets/Mahasiswa/lock.png')}
-                style={styles.footerAssetIcon}
-                resizeMode="contain"
-              />
-              <Text style={styles.footerText}>
-                Data terenkripsi & terhubung aman SSO Polinela
-              </Text>
-            </View>
+          {/* FOOTER */}
+          <View style={styles.footer}>
+            <Image
+              source={require('../assets/Mahasiswa/lock.png')}
+              style={styles.footerAssetIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.footerText}>
+              Data terenkripsi & terhubung aman SSO Polinela
+            </Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -306,106 +306,117 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     backgroundColor: COLORS.background,
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 20,
+    justifyContent: 'space-between',
   },
   header: {
     height:
-      Platform.OS === 'android' ? 64 + (StatusBar.currentHeight || 0) : 100,
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 40,
+      Platform.OS === 'android' ? 58 + (StatusBar.currentHeight || 0) : 92,
+    paddingHorizontal: 18,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
+    borderBottomColor: '#EEF2F6',
   },
   backButton: {
     width: 32,
-    height: 40,
+    height: 36,
     justifyContent: 'center',
   },
   backText: {
     fontFamily: 'Inter-Bold',
-    fontSize: 28,
-    color: '#062D47',
+    fontSize: 22,
+    color: '#0B2239',
   },
   headerTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 18,
-    color: '#062D47',
+    fontSize: 16,
+    color: '#0B2239',
   },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 32,
+  card: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 24,
+    borderWidth: 1,
+    borderColor: '#EDF2F7',
   },
   title: {
     fontFamily: 'Inter-Bold',
-    fontSize: 32,
+    fontSize: 26,
     color: '#062D47',
-    marginBottom: 12,
+    marginBottom: 8,
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontFamily: 'Inter-Regular',
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#596771',
-    marginBottom: 32,
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#64748B',
+    marginBottom: 22,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
-    marginBottom: 32,
+    backgroundColor: '#F1F5F9',
+    marginBottom: 22,
   },
   label: {
     fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    color: '#062D47',
+    fontSize: 13,
+    color: '#0B2239',
     marginBottom: 8,
   },
   inputWrapper: {
-    height: 56,
+    height: 50,
     backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E6EDF5',
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     marginBottom: 16,
   },
   inputAssetIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 12,
-    tintColor: '#8A9BAA',
+    width: 18,
+    height: 18,
+    marginRight: 11,
+    tintColor: '#94A3B8',
   },
   input: {
     fontFamily: 'Inter-Regular',
     flex: 1,
     color: '#062D47',
-    fontSize: 15,
+    fontSize: 14,
   },
   eyeBtn: {
     padding: 5,
   },
   eyeAssetIcon: {
-    width: 22,
-    height: 22,
-    tintColor: '#8A9BAA',
+    width: 20,
+    height: 20,
+    tintColor: '#94A3B8',
   },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: 8,
-    marginBottom: 32,
+    marginTop: 6,
+    marginBottom: 24,
   },
   checkbox: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 4,
-    marginRight: 12,
+    borderColor: '#DCE5EF',
+    borderRadius: 5,
+    marginRight: 10,
+    marginTop: 2,
     backgroundColor: COLORS.white,
     justifyContent: 'center',
     alignItems: 'center',
@@ -414,23 +425,23 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   checkboxAssetIcon: {
-    width: 14,
-    height: 14,
+    width: 12,
+    height: 12,
     tintColor: COLORS.navy,
   },
   checkboxText: {
     fontFamily: 'Inter-Regular',
     flex: 1,
-    fontSize: 14,
-    color: '#596771',
-    lineHeight: 20,
+    fontSize: 13,
+    color: '#64748B',
+    lineHeight: 19,
   },
   boldText: {
     fontFamily: 'Inter-Bold',
-    color: '#062D47',
+    color: '#0B2239',
   },
   submitButton: {
-    height: 56,
+    height: 52,
     backgroundColor: COLORS.navy,
     borderRadius: 12,
     justifyContent: 'center',
@@ -443,20 +454,20 @@ const styles = StyleSheet.create({
   submitButtonText: {
     fontFamily: 'Inter-Bold',
     color: COLORS.white,
-    fontSize: 16,
+    fontSize: 15,
   },
   buttonArrowAsset: {
-    width: 20,
-    height: 20,
-    marginLeft: 10,
+    width: 18,
+    height: 18,
+    marginLeft: 8,
     tintColor: COLORS.white,
   },
   footer: {
-    marginTop: 48,
+    marginTop: 32,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 4,
   },
   footerAssetIcon: {
     width: 14,

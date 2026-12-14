@@ -256,11 +256,7 @@ export default function KlienNotifikasiScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={s.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={s.topBar}>

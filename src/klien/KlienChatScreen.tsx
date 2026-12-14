@@ -419,11 +419,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
 
     return (
       <SafeAreaView style={r.safeArea}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={COLORS.white}
-          translucent={false}
-        />
+        <StatusBar barStyle="dark-content" />
 
         {/* Ruang Chat Header */}
         <View style={r.header}>
@@ -578,11 +574,7 @@ export default function KlienChatScreen({ navigation, route }: any) {
 
   return (
     <SafeAreaView style={c.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={c.headerWrapper}>
         <KlienHeader title="Chat" navigation={navigation} />

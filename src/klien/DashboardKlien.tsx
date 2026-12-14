@@ -214,9 +214,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.headerWrapper}>
         <KlienHeader navigation={navigation} title="Beranda" />

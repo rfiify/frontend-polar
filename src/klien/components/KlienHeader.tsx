@@ -52,23 +52,20 @@ export default function KlienHeader({
     StatusBar.setBarStyle('dark-content', true);
 
     if (Platform.OS === 'android') {
-      if (typeof StatusBar.setBackgroundColor === 'function') {
-        StatusBar.setBackgroundColor('#F7F9FC');
+      const sb = StatusBar as any;
+      if (typeof sb.setBackgroundColor === 'function') {
+        sb.setBackgroundColor('#F7F9FC');
       }
 
-      if (typeof StatusBar.setTranslucent === 'function') {
-        StatusBar.setTranslucent(true);
+      if (typeof sb.setTranslucent === 'function') {
+        sb.setTranslucent(true);
       }
     }
   }, []);
 
   return (
     <View style={styles.headerContainer}>
-      <StatusBar
-        barStyle="dark-content"
-        translucent={true}
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
         {/* LEFT */}

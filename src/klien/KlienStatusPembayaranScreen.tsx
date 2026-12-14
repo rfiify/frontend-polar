@@ -163,11 +163,7 @@ const KlienStatusPembayaranScreen = ({ navigation, route }: Props) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <View style={styles.headerWrapper}>

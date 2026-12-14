@@ -254,11 +254,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={s.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#F7F9FC"
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={s.headerWrapper}>
         <KlienHeader navigation={navigation} title="Akun" />
@@ -683,7 +679,7 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
         </View>
       </ScrollView>
 
-      <KlienBottomNav activeTab="Akun" navigation={navigation} />
+      <KlienBottomNav active="KlienProfil" navigation={navigation} />
     </SafeAreaView>
   );
 }

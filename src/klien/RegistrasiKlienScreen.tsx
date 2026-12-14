@@ -99,10 +99,7 @@ export default function RegistrasiKlienScreen({navigation}: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#E9EEF2"
-      />
+      <StatusBar barStyle="dark-content" />
 
       {/* =====================================================
           WHITE LAYER DI ATAS BACKGROUND ABU

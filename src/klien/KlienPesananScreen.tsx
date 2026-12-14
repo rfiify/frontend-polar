@@ -164,11 +164,7 @@ export default function KlienPesananScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
-        translucent={false}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.headerWrapper}>
         <KlienHeader title="Pesanan" navigation={navigation} />

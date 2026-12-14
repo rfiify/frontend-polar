@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { klienService } from './klienService';
+import { gigsApi } from '../services/gigs.api';
 
 const avatars: ImageSourcePropType[] = [
   require('../assets/kandidat/bagusPratama.png'),
@@ -36,32 +36,50 @@ const ICONS = {
 };
 
 export default function PenawaranBerhasilScreen({ navigation, route }: any) {
-  const talents = klienService.getTalents() || [];
-  const talentId = route?.params?.talentId;
-  const talent = talents.find(item => item.id === talentId) ||
-    talents[0] || {
-      id: '1',
-      name: 'Bagus Pratama',
-      major: 'D4 TRPL',
-      semester: 7,
-      rating: 4.9,
-      completedProjects: 18,
-    };
-  const talentIndex = talents.findIndex(item => item.id === talent.id);
+  const talentId = route?.params?.talentId || route?.params?.gigId;
+  const [talent, setTalent] = useState<any>({
+    id: String(talentId || '1'),
+    name: route?.params?.talentName || route?.params?.freelancerName || 'Mahasiswa POLAR',
+    major: route?.params?.talentMajor || 'Talenta POLAR',
+    semester: route?.params?.semester || '-',
+    rating: Number(route?.params?.rating || 0),
+    completedProjects: Number(route?.params?.completedProjects || 0),
+  });
+  const talentIndex = 0;
 
-  const projectTitle =
-    route?.params?.projectTitle ||
-    'Pembuatan Fitur Checkout & Pembayaran E-Commerce Krakatau';
-  const deadlineText = route?.params?.deadline || '18 April 2025';
-  const durationText = route?.params?.duration || 'Durasi: 14 Hari';
-  const sentTimeText = route?.params?.sentTime || 'Hari ini, 15:40 WIB';
-  const specDocumentName =
-    route?.params?.attachmentName || 'RS_Payment_Flow_v1.pdf';
+  useEffect(() => {
+    let mounted = true;
+    if (!talentId) return;
+    gigsApi
+      .detail(talentId)
+      .then((res: any) => {
+        if (!mounted) return;
+        const item = res?.data ?? res;
+        if (!item) return;
+        setTalent((prev: any) => ({
+          ...prev,
+          id: String(item.id_service ?? item.id ?? prev.id),
+          name: item.student_name || item.title || prev.name,
+          major: item.student_major || item.category || prev.major,
+          rating: Number(item.average_rating ?? prev.rating),
+          completedProjects: Number(item.total_reviews ?? prev.completedProjects),
+        }));
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [talentId]);
+
+  const projectTitle = route?.params?.projectTitle || 'Penawaran Proyek Baru';
+  const deadlineText = route?.params?.deadline || 'Sesuai kesepakatan';
+  const durationText = route?.params?.duration || 'Menunggu konfirmasi';
+  const sentTimeText = route?.params?.sentTime || 'Baru saja';
+  const specDocumentName = route?.params?.attachmentName || 'Brief Proyek';
   const shortAcademicText =
-    (talent as any).shortAcademic ||
-    `D4 TRPL Smt ${talent.semester || 7} Polinela`;
-  const projectCountText = `${talent.completedProjects || 18} Proyek`;
-  const tefaLevelText = (talent as any).tefaLevel || 'TEFA Level 3';
+    (talent as any).shortAcademic || `${talent.major || 'Polinela'}`;
+  const projectCountText = `${talent.completedProjects || 0} Proyek`;
+  const tefaLevelText = (talent as any).tefaLevel || 'Terverifikasi POLAR';
 
   return (
     <SafeAreaView style={styles.safeArea}>

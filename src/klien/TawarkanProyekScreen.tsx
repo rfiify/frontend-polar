@@ -76,19 +76,11 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
     major: 'Memuat profil...',
     average_rating: 0,
   });
-  const [title, setTitle] = useState(
-    'Pembuatan Fitur Checkout & Integrasi Midtrans untuk Marketplace UMKM Krakatau',
-  );
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Web & Mobile Development');
-  const [deadline, setDeadline] = useState('18/04/2025');
-  const [description, setDescription] = useState(
-    'Membantu perapihan integrasi endpoint Midtrans Snap di aplikasi React existing, validasi webhook, serta styling ringkasan pesanan invoice.',
-  );
-  const [attachment, setAttachment] = useState<AttachedFile | null>({
-    name: 'SRS_Payment_Flow_v1.pdf',
-    sizeText: '2.4 MB',
-    typeLabel: 'PDF Document',
-  });
+  const [deadline, setDeadline] = useState('');
+  const [description, setDescription] = useState('');
+  const [attachment, setAttachment] = useState<AttachedFile | null>(null);
 
   useEffect(() => {
     if (!talentId) return;
@@ -144,25 +136,35 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
       return;
     }
 
-    const selectedGigId = Number(gigId || (talent.gigs || []).find((gig: any) => gig.status === 'active')?.id);
+    const firstGig = (talent.gigs || []).find((gig: any) => String(gig.status || 'active').toLowerCase() === 'active') || (talent.gigs || [])[0];
+    const selectedGigId = Number(gigId || firstGig?.id_service || firstGig?.id || talentId);
     if (!selectedGigId) {
-      Alert.alert('Jasa Belum Tersedia', 'Mahasiswa ini belum memiliki gig aktif untuk ditawarkan pesanan.');
+      Alert.alert('Jasa Belum Tersedia', 'Mahasiswa ini belum memiliki jasa aktif untuk ditawarkan pesanan.');
       return;
     }
 
     try {
-      const response = await ordersApi.create({
+      const briefText = `${title.trim()}\nKategori: ${category}\nTenggat: ${deadline.trim()}\n\n${description.trim()}`;
+      const response: any = await ordersApi.create({
+        service_id: selectedGigId,
         gig_id: selectedGigId,
-        requirements: `${title}\nKategori: ${category}\nTenggat: ${deadline}\n\n${description}`,
+        brief: briefText,
+        requirements: briefText,
       });
-      const budget = response.data?.total_price || (talent.gigs || []).find((gig: any) => gig.id === selectedGigId)?.price;
+      const orderData = response?.data ?? response;
+      const budget = orderData?.amount || orderData?.total_price || firstGig?.price;
       navigation.navigate('PenawaranBerhasil', {
-        talentId: talent.id,
-        projectTitle: title,
+        talentId: talent.id ?? talentId,
+        gigId: selectedGigId,
+        talentName: talent.name,
+        talentMajor: talent.major,
+        rating: talent.average_rating,
+        completedProjects: talent.total_reviews,
+        projectTitle: title.trim(),
         budget: budget ? `Rp ${Number(budget).toLocaleString('id-ID')}` : '-',
-        deadline,
+        deadline: deadline.trim(),
         attachmentName: attachment?.name || '',
-        orderId: response.data?.id,
+        orderId: orderData?.id_marketplace_order ?? orderData?.id,
       });
     } catch (error: any) {
       Alert.alert('Gagal Membuat Pesanan', error?.message || 'Tidak dapat terhubung ke backend.');

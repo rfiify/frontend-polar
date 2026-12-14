@@ -111,9 +111,10 @@ export default function KlienDetailTalentaScreen({ navigation, route }: any) {
         if (d) {
           setTalent({
             ...d,
-            name: d.student_name || d.name || 'Mahasiswa POLAR',
+            id: d.id_service ?? d.id,
+            name: d.student_name || d.title || d.name || 'Mahasiswa POLAR',
             major: d.student_major || d.category || '-',
-            user_id: d.student_user_id || d.user_id,
+            user_id: d.student_user_id || d.seller_student_id || d.user_id,
           });
           setNotFound(false);
         } else {

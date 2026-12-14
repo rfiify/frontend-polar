@@ -500,12 +500,13 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
 
           </View>
 
-          {messages.map((msg: any) => {
-            const mine = currentUserId !== null && Number(msg.sender_id) === currentUserId;
+          {messages.map((msg: any, index: number) => {
+            const mine = currentUserId !== null && Number(msg.id_user ?? msg.sender_id) === currentUserId;
             const text = String(msg.message || msg.text || '');
             const time = msg.sent_at ? new Date(String(msg.sent_at)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+            const msgKey = String(msg.id_message || msg.id || index);
             return mine ? (
-              <View key={String(msg.id)} style={styles.outgoingRow}>
+              <View key={msgKey} style={styles.outgoingRow}>
                 <View style={styles.outgoingMessage}>
                   {text ? <Text style={styles.outgoingText}>{text}</Text> : null}
                   {msg.attachment_url ? <Text style={styles.outgoingText}>{String(msg.attachment_url)}</Text> : null}
@@ -513,7 +514,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
                 </View>
               </View>
             ) : (
-              <View key={String(msg.id)} style={styles.incomingRow}>
+              <View key={msgKey} style={styles.incomingRow}>
                 <View style={styles.incomingMessage}>
                   {text ? <Text style={styles.messageText}>{text}</Text> : null}
                   {msg.attachment_url ? <Text style={styles.messageText}>{String(msg.attachment_url)}</Text> : null}

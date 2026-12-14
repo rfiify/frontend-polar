@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { chatApi } from '../services/chat.api';
 
 /* ============================================================
   ASSETS
@@ -270,9 +271,21 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
                 <TouchableOpacity
                   activeOpacity={0.85}
                   style={styles.chatButton}
-                  onPress={() =>
-                    navigation.navigate('Chat')
-                  }>
+                  onPress={async () => {
+                    let convId: string | number | undefined;
+                    if (candidate.studentUserId) {
+                      try {
+                        const res = await chatApi.createConversation(candidate.studentUserId);
+                        convId = res?.conversation_id;
+                      } catch { }
+                    }
+                    navigation.navigate('ChatDetail', {
+                      conversationId: convId,
+                      recipientId: candidate.studentUserId,
+                      title: candidate.name,
+                      subtitle: `${candidate.major} • ${jobTitle}`,
+                    });
+                  }}>
                   <Image
                     source={iconChat}
                     style={styles.chatIcon}

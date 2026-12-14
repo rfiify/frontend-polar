@@ -11,6 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { chatApi } from '../services/chat.api';
 
 /* ============================================================
   ASSETS
@@ -118,6 +119,24 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
       }
     }
     navigation.navigate('ReviewPelamar');
+  };
+
+  const handleContact = async () => {
+    let convId: string | number | undefined;
+    if (studentUserId) {
+      try {
+        const res = await chatApi.createConversation(studentUserId);
+        convId = res?.conversation_id;
+      } catch {
+        // Fallback: ChatDetail will resolve via recipientId
+      }
+    }
+    navigation.navigate('ChatDetail', {
+      conversationId: convId,
+      recipientId: studentUserId,
+      title: applicantName,
+      subtitle: `${major} • ${jobTitle}`,
+    });
   };
 
   return (
@@ -526,7 +545,7 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={styles.contactButton}
-                onPress={() => navigation.navigate('ChatDetail')}
+                onPress={handleContact}
               >
 
                 <Image

@@ -12,7 +12,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import Clipboard from '../utils/clipboard';
 import { profileApi } from '../services/profile.api';
 
 type Props = {
@@ -63,7 +63,7 @@ export default function BagikanPortofolioMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={styles.topHeader}>

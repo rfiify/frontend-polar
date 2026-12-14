@@ -11,7 +11,7 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import Clipboard from '../utils/clipboard';
 import { profileApi } from '../services/profile.api';
 
 type Props = {
@@ -113,7 +113,7 @@ export default function DetailPortofolioMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={styles.topHeader}>

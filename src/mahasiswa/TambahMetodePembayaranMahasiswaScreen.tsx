@@ -13,7 +13,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import Clipboard from '../utils/clipboard';
 import { profileApi } from '../services/profile.api';
 
 export const TAMBAH_METODE_ASSETS = {
@@ -165,7 +165,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
     return (
       <View style={styles.successContainer}>
-        <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
+        <StatusBar barStyle="dark-content" />
 
         {/* Top Header */}
         <View style={styles.successTopBar}>
@@ -360,7 +360,7 @@ export default function TambahMetodePembayaranMahasiswaScreen({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F6F9FC" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
       <View style={styles.topHeader}>

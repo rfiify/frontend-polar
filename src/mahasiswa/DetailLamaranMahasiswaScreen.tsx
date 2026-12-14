@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Clipboard from '@react-native-clipboard/clipboard';
+import Clipboard from '../utils/clipboard';
 import { applicationsApi } from '../services/applications.api';
 import { profileApi } from '../services/profile.api';
 
@@ -136,7 +136,7 @@ export default function DetailLamaranMahasiswaScreen({
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
+      <StatusBar barStyle="dark-content" />
 
       <View style={styles.topBar}>
         <TouchableOpacity

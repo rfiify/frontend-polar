@@ -1,6 +1,8 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, getDashboardRoute, useAuth } from './src/auth/AuthContext';
 
 // ===============================
@@ -146,7 +148,17 @@ function AuthenticatedApp() {
   const { initializing, user } = useAuth();
 
   if (initializing) {
-    return null;
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#FFFFFF',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+        <ActivityIndicator size="large" color="#062D47" />
+      </View>
+    );
   }
 
   const initialRouteName = user ? getDashboardRoute(user.role) : 'RoleSelection';
@@ -814,8 +826,10 @@ function AuthenticatedApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AuthenticatedApp />
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <AuthenticatedApp />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

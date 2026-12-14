@@ -27,6 +27,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .then(savedSession => {
                 if (mounted) setSession(savedSession);
             })
+            .catch(() => {
+                if (mounted) setSession(null);
+            })
             .finally(() => {
                 if (mounted) setInitializing(false);
             });

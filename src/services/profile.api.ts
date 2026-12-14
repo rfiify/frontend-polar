@@ -30,4 +30,8 @@ export const profileApi = {
     uploadAvatar: (form: FormData) => api.post<ApiEnvelope<{ url: string }>>('/api/v1/profile/avatar', form, { auth: true, timeoutMs: 120000 }),
     uploadCompanyDocument: (form: FormData) => api.post<ApiEnvelope<RoleProfile>>('/api/v1/company/documents', form, { auth: true, timeoutMs: 120000 }),
     getDashboard: () => api.get<ApiEnvelope<{ profile: RoleProfile; statistics: Record<string, any> }>>('/api/v1/company/dashboard', { auth: true }),
+    getMyGigs: () => api.get<ApiEnvelope<RoleProfile[]>>('/api/v1/student/services', { auth: true }),
+    registerDevice: (token: string, platform: string) => api.post<ApiEnvelope<RoleProfile>>('/api/v1/me/devices', { token, platform }, { auth: true }),
+    getDevices: () => api.get<ApiEnvelope<RoleProfile[]>>('/api/v1/me/devices', { auth: true }),
+    deleteDevices: (token?: string) => api.delete<ApiEnvelope<null>>(token ? `/api/v1/me/devices?token=${encodeURIComponent(token)}` : '/api/v1/me/devices', { auth: true }),
 };

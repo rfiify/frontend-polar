@@ -25,18 +25,20 @@ export const authService = {
     login: async (email: string, password: string): Promise<{ user: AuthUser; session: AuthSession }> => {
         const result = await api.post<any>('/auth/login', { email, password }, { auth: false });
         const data = result?.data;
-        const accessToken = data?.accessToken;
-        const refreshToken = data?.refreshToken;
-        const user = data?.user;
+        const accessToken = data?.accessToken || data?.token;
+        const refreshToken = data?.refreshToken || accessToken;
+        const rawUser = data?.user || data?.profile;
+        const userId = rawUser?.id ?? rawUser?.id_user;
+        const rawRole = String(rawUser?.role || '').toLowerCase();
 
-        if (!accessToken || !refreshToken || !user?.id || !user?.role) {
+        if (!accessToken || !userId || !rawRole) {
             throw new Error('Respons login tidak memuat token atau data pengguna yang diperlukan.');
         }
 
         const normalizedUser: AuthUser = {
-            id: user.id,
-            email: user.email,
-            role: user.role,
+            id: Number(userId),
+            email: rawUser.email,
+            role: rawRole as PolarRole,
         };
         const session: AuthSession = { accessToken, refreshToken, user: normalizedUser };
         await saveAuthSession(session);

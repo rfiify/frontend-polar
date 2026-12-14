@@ -1,7 +1,7 @@
 import {
     clearAuthSession,
     getAuthSession,
-    updateAccessToken,
+    saveAuthSession,
 } from '../auth/sessionStorage';
 import { API_BASE_URL } from '../config/env';
 
@@ -33,6 +33,16 @@ export type ApiOptions = {
 };
 
 let refreshPromise: Promise<string | null> | null = null;
+let authExpiredListener: (() => void) | null = null;
+
+export function setAuthExpiredListener(listener: (() => void) | null) {
+    authExpiredListener = listener;
+}
+
+async function notifyAuthExpired() {
+    await clearAuthSession();
+    authExpiredListener?.();
+}
 
 async function refreshAccessToken(): Promise<string | null> {
     if (!refreshPromise) {
@@ -44,20 +54,36 @@ async function refreshAccessToken(): Promise<string | null> {
                 const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ refreshToken: session.refreshToken }),
+                    body: JSON.stringify({
+                        refreshToken: session.refreshToken,
+                        refresh_token: session.refreshToken,
+                    }),
                 });
                 const result = await parseResponse(response);
                 if (!response.ok) throw new Error(result?.message || 'Refresh token ditolak.');
 
                 const accessToken =
                     (result as any)?.data?.accessToken ||
-                    (result as any)?.accessToken;
+                    (result as any)?.data?.access_token ||
+                    (result as any)?.accessToken ||
+                    (result as any)?.access_token;
                 if (!accessToken) throw new Error('Respons refresh tidak memuat access token.');
 
-                await updateAccessToken(accessToken);
+                const nextRefreshToken =
+                    (result as any)?.data?.refreshToken ||
+                    (result as any)?.data?.refresh_token ||
+                    (result as any)?.refreshToken ||
+                    (result as any)?.refresh_token ||
+                    session.refreshToken;
+
+                await saveAuthSession({
+                    ...session,
+                    accessToken,
+                    refreshToken: nextRefreshToken,
+                });
                 return accessToken;
             } catch {
-                await clearAuthSession();
+                await notifyAuthExpired();
                 return null;
             } finally {
                 refreshPromise = null;
@@ -120,7 +146,7 @@ export async function apiRequest<T = unknown>(
     };
 
     try {
-        const session = options.auth ? await getAuthSession() : null;
+        const session = options.auth !== false ? await getAuthSession() : null;
         let response = await performRequest(session?.accessToken);
 
         if (
@@ -130,7 +156,7 @@ export async function apiRequest<T = unknown>(
         ) {
             const newAccessToken = await refreshAccessToken();
             if (newAccessToken) response = await performRequest(newAccessToken);
-            else await clearAuthSession();
+            else await notifyAuthExpired();
         }
 
         const result = await parseResponse(response);

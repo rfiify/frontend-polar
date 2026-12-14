@@ -195,7 +195,6 @@ const TambahLowonganScreen = ({ navigation }: any) => {
         deadline: deadlineValue || null,
         id_job_category: matchedCat?.id_job_category ?? null,
         skills: tags,
-        status: publishDirectly ? 'PUBLISHED' : 'DRAFT',
       });
 
       Alert.alert(

@@ -181,9 +181,16 @@ const DashboardKlien = ({ navigation, route }: Props) => {
           if (mounted) setActiveProjects([]);
         });
 
-      profileApi.getProfile()
+      profileApi.getAccount()
         .then((res: any) => {
-          if (mounted && res?.data) setClientProfile(res.data);
+          if (!mounted || !res?.data) return;
+          const acc = res.data;
+          const prof = acc.profile || {};
+          setClientProfile({
+            ...prof,
+            name: prof.client_name || prof.name || acc.full_name || acc.email,
+            company_name: prof.business_name || prof.company_name || 'Mitra Klien POLAR',
+          });
         })
         .catch(() => null);
     };

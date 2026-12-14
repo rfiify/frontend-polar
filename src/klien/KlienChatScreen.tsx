@@ -1,3 +1,4 @@
+import { pick, types } from '@react-native-documents/picker';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -116,7 +117,8 @@ export default function KlienChatScreen({ navigation, route }: any) {
 
   useEffect(() => {
     profileApi.getAccount().then((res: any) => {
-      if (res?.data?.id) setCurrentUserId(Number(res.data.id));
+      const uid = res?.data?.id_user ?? res?.data?.id;
+      if (uid) setCurrentUserId(Number(uid));
     }).catch(() => null);
   }, []);
 
@@ -127,12 +129,13 @@ export default function KlienChatScreen({ navigation, route }: any) {
         if (!active || !Array.isArray(res?.data)) return;
         setChats(res.data.map((chat: any) => {
           const p = chat.other_participant || {};
+          const convId = String(chat.conversation_id ?? chat.id_conversation ?? chat.id);
           return {
-            id: String(chat.conversation_id || chat.id),
-            conversationId: String(chat.conversation_id || chat.id),
-            name: String(p.name || chat.other_name || p.email || 'Pengguna POLAR'),
+            id: convId,
+            conversationId: convId,
+            name: String(p.full_name || p.name || chat.other_name || p.email || 'Pengguna POLAR'),
             role: String(p.role || 'Mahasiswa POLAR'),
-            message: String(chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan')),
+            message: String(chat.last_message?.message_text || chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan')),
             time: chat.last_message?.sent_at ? formatTimeWib(chat.last_message.sent_at) : '',
             unread: Number(chat.unread_count || 0),
             avatar: ASSETS.avatarBagus,
@@ -154,14 +157,15 @@ export default function KlienChatScreen({ navigation, route }: any) {
       chatApi.messages(roomId).then(res => {
         if (!active || !Array.isArray(res?.data)) return;
         setMessages(res.data.map((m: any) => {
-          const isMine = currentUserId !== null ? Number(m.sender_id) === currentUserId : Boolean(m.is_mine);
+          const senderId = m.sender_user_id ?? m.sender_id;
+          const isMine = currentUserId !== null && senderId !== undefined ? Number(senderId) === currentUserId : Boolean(m.is_mine);
           return {
-            id: String(m.id),
+            id: String(m.id_message ?? m.id),
             type: isMine ? 'outgoing_text' : 'incoming_text',
             senderName: activePartner.name,
             senderRole: activePartner.role,
-            text: String(m.message || m.content || ''),
-            time: m.created_at ? formatTimeWib(m.created_at) : '',
+            text: String(m.message_text || m.message || m.content || ''),
+            time: (m.sent_at || m.created_at) ? formatTimeWib(m.sent_at || m.created_at) : '',
             read: Boolean(m.is_read),
           };
         }));
@@ -245,8 +249,45 @@ export default function KlienChatScreen({ navigation, route }: any) {
     );
   };
 
-  const handleAttach = () => {
-    Alert.alert('Lampiran', 'Pilih berkas atau tautan untuk dikirim.');
+  const handleAttach = async () => {
+    if (!roomId) {
+      Alert.alert('Percakapan Belum Terhubung', 'Pilih percakapan terlebih dahulu untuk mengirim lampiran.');
+      return;
+    }
+    try {
+      const results = await pick({
+        type: [types.pdf, types.images, types.zip],
+        allowMultiSelection: false,
+        mode: 'import',
+      });
+      const file = Array.isArray(results) ? results[0] : results;
+      if (!file?.uri) return;
+      const form = new FormData();
+      form.append('attachment', {
+        uri: file.uri,
+        type: file.type || 'application/octet-stream',
+        name: file.name || 'lampiran',
+      } as any);
+      if (draft.trim()) {
+        form.append('message', draft.trim());
+      }
+      await chatApi.send(roomId, form);
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `msg-${Date.now()}`,
+          type: 'outgoing_text',
+          text: draft.trim() ? `${draft.trim()} (${file.name || 'lampiran'})` : `Lampiran: ${file.name || 'berkas'}`,
+          time: formatTimeWib(),
+          read: true,
+        },
+      ]);
+      setDraft('');
+    } catch (error: any) {
+      if (!String(error?.message || '').toLowerCase().includes('cancel')) {
+        Alert.alert('Gagal Mengirim Lampiran', error?.message || 'Tidak dapat mengunggah lampiran.');
+      }
+    }
   };
 
   const handleMore = () => {

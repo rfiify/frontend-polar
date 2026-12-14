@@ -86,28 +86,32 @@ export default function KlienEditInformasiScreen({
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([
-      profileApi.getProfile().catch(() => null),
-      profileApi.getAccount().catch(() => null),
-    ]).then(([profRes, accRes]: any) => {
-      if (!mounted) return;
-      const p = profRes?.data || {};
-      if (!initial?.fullName && (p.name || accRes?.data?.name)) {
-        setFullName(String(p.name || accRes.data.name));
-      }
-      if (!initial?.businessName && (p.company_name || p.business_name)) {
-        setBusinessName(String(p.company_name || p.business_name));
-      }
-      if (!initial?.email && accRes?.data?.email) {
-        setEmail(String(accRes.data.email));
-      }
-      if (!initial?.whatsapp && p.phone) {
-        setWhatsapp(String(p.phone));
-      }
-      if (!initial?.address && p.address) {
-        setAddress(String(p.address));
-      }
-    });
+    profileApi
+      .getAccount()
+      .catch(() => null)
+      .then((accRes: any) => {
+        if (!mounted) return;
+        const acc = accRes?.data || {};
+        const p = acc?.profile || {};
+        const resolvedName = p.client_name || p.name || acc.full_name || acc.name;
+        const resolvedBusiness = p.business_name || p.company_name;
+        const resolvedPhone = p.phone || acc.phone;
+        if (!initial?.fullName && resolvedName) {
+          setFullName(String(resolvedName));
+        }
+        if (!initial?.businessName && resolvedBusiness) {
+          setBusinessName(String(resolvedBusiness));
+        }
+        if (!initial?.email && acc.email) {
+          setEmail(String(acc.email));
+        }
+        if (!initial?.whatsapp && resolvedPhone) {
+          setWhatsapp(String(resolvedPhone));
+        }
+        if (!initial?.address && p.address) {
+          setAddress(String(p.address));
+        }
+      });
     return () => {
       mounted = false;
     };
@@ -150,12 +154,13 @@ export default function KlienEditInformasiScreen({
 
     try {
       setSubmitting(true);
-      await profileApi.updateProfile({
-        name: payload.fullName,
-        company_name: payload.businessName,
+      await profileApi.updateAccount({
+        full_name: payload.fullName,
         phone: payload.whatsapp,
+        client_name: payload.fullName,
+        business_name: payload.businessName,
         address: payload.address,
-      });
+      } as any);
       if (route?.params?.onSubmit) {
         await route.params.onSubmit(payload);
       }

@@ -1,3 +1,4 @@
+import { pick, types } from '@react-native-documents/picker';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -95,22 +96,23 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
     const load = () => {
       Promise.all([
         profileApi.getAccount().catch(() => null),
-        profileApi.getProfile().catch(() => null),
         ordersApi.list().catch(() => null),
-      ]).then(([accRes, profRes, ordRes]: any) => {
+      ]).then(([accRes, ordRes]: any) => {
         if (!mounted) return;
-        if (accRes?.data) setAccountData(accRes.data);
-        if (profRes?.data) {
-          setProfileData(profRes.data);
-          if (profRes.data.bank_account_number) {
+        const acc = accRes?.data || null;
+        if (acc) setAccountData(acc);
+        const prof = acc?.profile || null;
+        if (prof) {
+          setProfileData(prof);
+          if (prof.bank_account_number) {
             setAccounts([
               {
                 id: 'primary-bank',
-                providerId: String(profRes.data.bank_name || 'bank').toLowerCase(),
-                providerName: String(profRes.data.bank_name || 'Bank'),
+                providerId: String(prof.bank_name || 'bank').toLowerCase(),
+                providerName: String(prof.bank_name || 'Bank'),
                 providerType: 'Bank',
-                accountNumber: String(profRes.data.bank_account_number),
-                holderName: String(profRes.data.bank_account_holder || profRes.data.name || 'Pemilik Rekening'),
+                accountNumber: String(prof.bank_account_number),
+                holderName: String(prof.bank_account_holder || prof.client_name || prof.name || acc?.full_name || 'Pemilik Rekening'),
                 isPrimary: true,
               },
             ]);
@@ -131,12 +133,13 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
     };
   }, [navigation]);
 
-  const clientName = profileData?.name || accountData?.name || 'Klien POLAR';
-  const businessName = profileData?.company_name || profileData?.business_name || 'Mitra Klien POLAR';
+  const clientName = profileData?.client_name || profileData?.name || accountData?.full_name || accountData?.name || 'Klien POLAR';
+  const businessName = profileData?.business_name || profileData?.company_name || 'Mitra Klien POLAR';
   const clientEmail = accountData?.email || '-';
-  const clientPhone = profileData?.phone || '-';
+  const clientPhone = profileData?.phone || accountData?.phone || '-';
   const clientAddress = profileData?.address || 'Belum diisi';
-  const clientIdText = accountData?.id ? `#KLN-${accountData.id}` : '#KLN';
+  const rawUserId = accountData?.id_user ?? accountData?.id;
+  const clientIdText = rawUserId ? `#KLN-${rawUserId}` : '#KLN';
 
   const upsertAccount = (incoming: WithdrawalAccount) => {
     if (!incoming?.accountNumber) return;
@@ -172,11 +175,28 @@ export default function KlienProfilScreen({ navigation, route }: Props) {
     return ASSETS.walletIcon;
   };
 
-  const handleChangePhoto = () => {
-    Alert.alert(
-      'Foto Profil',
-      'Membuka galeri atau kamera untuk mengganti foto profil UMKM Kopi Krakatau.',
-    );
+  const handleChangePhoto = async () => {
+    try {
+      const results = await pick({
+        type: [types.images],
+        allowMultiSelection: false,
+        mode: 'import',
+      });
+      const file = Array.isArray(results) ? results[0] : results;
+      if (!file?.uri) return;
+      const form = new FormData();
+      form.append('avatar', {
+        uri: file.uri,
+        type: file.type || 'image/jpeg',
+        name: file.name || 'avatar.jpg',
+      } as any);
+      await profileApi.uploadAvatar(form);
+      Alert.alert('Berhasil', 'Foto profil berhasil diperbarui.');
+    } catch (err: any) {
+      if (!String(err?.message || '').toLowerCase().includes('cancel')) {
+        Alert.alert('Gagal', err?.message || 'Tidak dapat mengunggah foto profil.');
+      }
+    }
   };
 
   const handleAddWithdrawalAccount = () => {

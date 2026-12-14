@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const INFO_PRIBADI_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -40,30 +41,73 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
   route,
 }: Props) {
   const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [avatarUri, setAvatarUri] = useState<string | null>(
     route?.params?.avatarUri || null,
   );
-  const [personalEmail, setPersonalEmail] = useState(
-    'rayhanpratama.work@gmail.com',
-  );
-  const [whatsappNumber, setWhatsappNumber] = useState('+62 821-7890-4321');
-  const [domicileAddress, setDomicileAddress] = useState(
-    'Jl. Soekarno Hatta No. 10, Rajabasa, Bandar Lampung 35141',
-  );
+  const [student, setStudent] = useState<any>(null);
+  const [accountEmail, setAccountEmail] = useState<string>('');
+  const [personalEmail, setPersonalEmail] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [domicileAddress, setDomicileAddress] = useState('');
 
-  const handleSaveContact = () => {
-    if (
-      !personalEmail.trim() ||
-      !whatsappNumber.trim() ||
-      !domicileAddress.trim()
-    ) {
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      profileApi.getAccount().catch(() => null),
+      profileApi.getStudentProfile().catch(() => null),
+    ]).then(([accRes, stuRes]: any[]) => {
+      if (!mounted) return;
+      const acc = accRes?.data;
+      const stu = stuRes?.data;
+      if (acc?.email) setAccountEmail(acc.email);
+      if (stu) {
+        setStudent(stu);
+        setPersonalEmail(stu.personal_email || acc?.email || '');
+        setWhatsappNumber(stu.phone || acc?.phone || '');
+        setDomicileAddress(stu.bio || stu.address || '');
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentNpm = student?.npm || '-';
+  const studentMajor = student?.major || 'Teknologi Informasi';
+  const studentProgram = student?.study_program || 'Politeknik Negeri Lampung';
+  const studentInitials =
+    studentName
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w: string) => w[0] || '')
+      .join('')
+      .toUpperCase() || 'MH';
+
+  const handleSaveContact = async () => {
+    if (!whatsappNumber.trim() || !domicileAddress.trim()) {
       Alert.alert(
         'Validasi Data',
-        'Email pribadi, nomor WhatsApp, dan alamat domisili wajib diisi.',
+        'Nomor WhatsApp dan bio/alamat domisili wajib diisi.',
       );
       return;
     }
-    setIsSaved(true);
+    try {
+      setSaving(true);
+      await profileApi.updateStudentProfile({
+        phone: whatsappNumber.trim(),
+        bio: domicileAddress.trim(),
+      });
+      setIsSaved(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Menyimpan',
+        err?.message || 'Tidak dapat memperbarui profil mahasiswa.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (isSaved) {
@@ -122,12 +166,12 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             {/* Student Identity Strip */}
             <View style={styles.studentStripCard}>
               <View style={styles.rpAvatarSquare}>
-                <Text style={styles.rpAvatarText}>RP</Text>
+                <Text style={styles.rpAvatarText}>{studentInitials}</Text>
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.stripName}>Rayhan Pratama</Text>
-                <Text style={styles.stripNpm}>NPM: 21753024</Text>
+                <Text style={styles.stripName}>{studentName}</Text>
+                <Text style={styles.stripNpm}>NPM: {studentNpm}</Text>
               </View>
 
               <View style={styles.activeStudentBadge}>
@@ -346,7 +390,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
           <Text style={styles.fieldLabel}>Nama Lengkap Sesuai KTP / Ijazah</Text>
           <View style={styles.lockedInputBox}>
-            <Text style={styles.lockedInputText}>Rayhan Pratama</Text>
+            <Text style={styles.lockedInputText}>{studentName}</Text>
             <Image
               source={INFO_PRIBADI_ASSETS.lock}
               style={styles.trailingMutedAsset}
@@ -358,7 +402,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
             Nomor Pokok Mahasiswa
           </Text>
           <View style={styles.lockedInputBox}>
-            <Text style={styles.lockedInputText}>21753024</Text>
+            <Text style={styles.lockedInputText}>{studentNpm}</Text>
             <Image
               source={INFO_PRIBADI_ASSETS.tamengCeklis}
               style={styles.trailingMutedAsset}
@@ -418,16 +462,16 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
           <Text style={[styles.academicSmallLabel, { marginTop: 13 }]}>
             Jurusan
           </Text>
-          <Text style={styles.academicBoldValue}>Teknologi Informasi</Text>
+          <Text style={styles.academicBoldValue}>{studentMajor}</Text>
 
           <Text style={[styles.academicSmallLabel, { marginTop: 13 }]}>
             Program Studi & Jenjang
           </Text>
           <Text style={styles.academicBoldValue}>
-            D4 Teknologi Rekayasa Perangkat Lunak{'\n'}(TRPL)
+            {studentProgram}
           </Text>
           <Text style={styles.academicDegreeSub}>
-            Sarjana Terapan Komputer (S.Tr.Kom)
+            Politeknik Negeri Lampung
           </Text>
         </View>
 
@@ -462,7 +506,7 @@ export default function InformasiPribadiAkademikMahasiswaScreen({
 
           <View style={styles.lockedInputBox}>
             <Text style={styles.lockedInputText}>
-              rayhan.p@student.polinela.ac.id
+              {accountEmail || '-'}
             </Text>
             <Image
               source={INFO_PRIBADI_ASSETS.lock}

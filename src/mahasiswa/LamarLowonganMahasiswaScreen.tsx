@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
 
 const ASSETS = {
   backArrow: require('../assets/Mahasiswa/lamarlowongan/ic-back.png'),
@@ -139,8 +140,83 @@ export default function LamarLowonganMahasiswaScreen({
   const salaryRange =
     paramJob?.salaryRange || 'Rp 3.500.000 - Rp 4.500.000 /bln';
 
-  const [documents, setDocuments] = useState<DocumentItem[]>(INITIAL_DOCS);
+  const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [studentProfile, setStudentProfile] = useState<any>(null);
+  const [accountEmail, setAccountEmail] = useState<string>('-');
+  const [portfolioCount, setPortfolioCount] = useState<number>(0);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      profileApi.getAccount().catch(() => null),
+      profileApi.getStudentProfile().catch(() => null),
+      profileApi.getStudentDocuments().catch(() => null),
+      profileApi.getStudentPortfolios().catch(() => null),
+    ]).then(([accRes, profRes, docsRes, portRes]: any[]) => {
+      if (!mounted) return;
+      if (accRes?.data?.email) setAccountEmail(accRes.data.email);
+      const p = profRes?.data;
+      if (p) setStudentProfile(p);
+      const items: DocumentItem[] = [];
+      if (p?.cv_url) {
+        items.push({
+          id: 'cv-main',
+          title: String(p.cv_url).split('/').pop() || 'CV_Mahasiswa.pdf',
+          subtitle: 'CV Utama • Tersimpan di Database POLAR',
+          iconType: 'doc',
+          actionType: 'preview',
+          url: p.cv_url,
+        });
+      }
+      const docRows = Array.isArray(docsRes?.data) ? docsRes.data : [];
+      docRows.forEach((d: any, idx: number) => {
+        items.push({
+          id: `doc-${d.id_student_document || idx}`,
+          title: d.file_name || 'Dokumen_Mahasiswa.pdf',
+          subtitle: `${d.document_type || 'DOKUMEN'} • ${d.verification_status || 'VERIFIED'}`,
+          iconType: 'doc',
+          actionType: 'preview',
+          url: d.file_url,
+        });
+      });
+      if (p?.portfolio_url) {
+        items.push({
+          id: 'portfolio-url',
+          title: p.portfolio_url.replace(/^https?:\/\//, ''),
+          subtitle: 'Tautan Portofolio Mahasiswa',
+          iconType: 'globe',
+          actionType: 'url',
+          url: p.portfolio_url,
+        });
+      }
+      if (p?.github_url) {
+        items.push({
+          id: 'github-url',
+          title: p.github_url.replace(/^https?:\/\//, ''),
+          subtitle: 'Profil GitHub Mahasiswa',
+          iconType: 'terminal',
+          actionType: 'url',
+          url: p.github_url,
+        });
+      }
+      const ports = Array.isArray(portRes?.data) ? portRes.data : [];
+      setPortfolioCount(ports.length);
+      if (ports.length > 0 && !p?.portfolio_url) {
+        items.push({
+          id: 'polar-portfolios',
+          title: `${ports.length} Karya Portofolio POLAR`,
+          subtitle: ports.slice(0, 2).map((x: any) => x.title).join(', '),
+          iconType: 'globe',
+          actionType: 'preview',
+        });
+      }
+      setDocuments(items);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const appendPickedFile = (
     name: string,
@@ -191,43 +267,10 @@ export default function LamarLowonganMahasiswaScreen({
       }
     }
 
-    try {
-      const expoPicker: any = await import('expo-document-picker');
-      const getDocAsync =
-        expoPicker?.getDocumentAsync || expoPicker?.default?.getDocumentAsync;
-      if (typeof getDocAsync === 'function') {
-        const res = await getDocAsync({ copyToCacheDirectory: false });
-        if (!res?.canceled && res?.assets?.[0]) {
-          const asset = res.assets[0];
-          appendPickedFile(
-            asset.name || 'Dokumen_Terpilih.pdf',
-            formatFileSize(asset.size),
-            asset.uri,
-          );
-          return;
-        }
-        return;
-      }
-    } catch {
-      // Fallback ke simulasi pilihan berkas jika paket picker belum terpasang
-    }
-
     Alert.alert(
-      'Pilih File dari Emulator',
-      'Paket document picker belum terpasang. Pilih berkas contoh dari penyimpanan emulator:',
-      [
-        {
-          text: 'Transkrip_Nilai_Polinela.pdf',
-          onPress: () =>
-            appendPickedFile('Transkrip_Nilai_Polinela.pdf', '840 KB'),
-        },
-        {
-          text: 'Sertifikat_Kompetensi.pdf',
-          onPress: () =>
-            appendPickedFile('Sertifikat_Kompetensi.pdf', '1.4 MB'),
-        },
-        { text: 'Batal', style: 'cancel' },
-      ],
+      'Unggah Berkas',
+      'Gunakan menu Profil > Informasi Akademik atau pilih paket document picker perangkat untuk melampirkan berkas tambahan.',
+      [{ text: 'Mengerti' }],
     );
   };
 
@@ -237,12 +280,12 @@ export default function LamarLowonganMahasiswaScreen({
     if (submitting) return;
     const jobId = route?.params?.jobId || route?.params?.job?.id_job || route?.params?.job?.id;
     if (!jobId || isNaN(Number(jobId))) {
-      setIsSubmitted(true);
+      Alert.alert('Lowongan Tidak Valid', 'ID lowongan tidak ditemukan.');
       return;
     }
     try {
       setSubmitting(true);
-      const pickedCv = docs.find(d => d.uri);
+      const pickedCv = documents.find(d => d.uri);
       if (pickedCv?.uri) {
         const form = new FormData();
         form.append('cover_letter', 'Lamaran dikirim melalui aplikasi mobile POLAR.');
@@ -429,7 +472,9 @@ export default function LamarLowonganMahasiswaScreen({
                 onPress={() =>
                   Alert.alert(
                     'Pratinjau Dokumen',
-                    'Membuka CV_Muhammad_Rayhan_2025.pdf',
+                    studentProfile?.cv_url
+                      ? `Berkas CV: ${String(studentProfile.cv_url).split('/').pop()}`
+                      : 'Belum ada CV terunggah di profil.',
                   )
                 }>
                 <View style={styles.docLeadIconBox}>
@@ -441,10 +486,12 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    CV_Muhammad_Rayhan_2025.
+                    {studentProfile?.cv_url
+                      ? String(studentProfile.cv_url).split('/').pop()
+                      : 'CV_Mahasiswa.pdf'}
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    2.4 MB • Terverifikasi Akademik{'\n'}Kampus
+                    Terverifikasi Akademik POLAR
                   </Text>
                 </View>
                 <View style={styles.docActionCircle}>
@@ -467,10 +514,10 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    3 Proyek Terverifikasi POLAR
+                    {portfolioCount} Proyek Portofolio POLAR
                   </Text>
                   <Text style={styles.docSubtitle}>
-                    Rating 5.0 • Web Portal Alumni &{'\n'}AgroTech IoT
+                    Tersinkron dengan database POLAR
                   </Text>
                 </View>
                 <View style={styles.submittedSolidCheck}>
@@ -486,7 +533,13 @@ export default function LamarLowonganMahasiswaScreen({
               <TouchableOpacity
                 style={[styles.docItemCard, { marginBottom: 0 }]}
                 activeOpacity={0.8}
-                onPress={() => Linking.openURL('https://rayhanpratama.dev')}>
+                onPress={() =>
+                  Linking.openURL(
+                    studentProfile?.github_url ||
+                      studentProfile?.portfolio_url ||
+                      'https://github.com',
+                  )
+                }>
                 <View style={styles.docLeadIconBox}>
                   <Image
                     source={ASSETS.terminalCode}
@@ -496,10 +549,13 @@ export default function LamarLowonganMahasiswaScreen({
                 </View>
                 <View style={styles.docTextCol}>
                   <Text style={styles.docTitle} numberOfLines={1}>
-                    rayhanpratama.dev & GitHub
+                    {(studentProfile?.github_url ||
+                      studentProfile?.portfolio_url ||
+                      'github.com'
+                    ).replace(/^https?:\/\//, '')}
                   </Text>
                   <Text style={styles.docSubtitle} numberOfLines={1}>
-                    Tautan web live & 18 repositori publik
+                    Tautan Portofolio & GitHub
                   </Text>
                 </View>
                 <View style={styles.docActionCircle}>
@@ -626,11 +682,15 @@ export default function LamarLowonganMahasiswaScreen({
 
                 <View style={styles.candidateMetaCol}>
                   <Text style={styles.candidateName}>
-                    Muhammad Rayhan Pratama
+                    {studentProfile?.name || 'Mahasiswa POLAR'}
                   </Text>
-                  <Text style={styles.candidateNim}>NIM: 21753088</Text>
+                  <Text style={styles.candidateNim}>
+                    NPM: {studentProfile?.npm || '-'}
+                  </Text>
                   <Text style={styles.candidateMajor}>
-                    D4 Rekayasa Perangkat Lunak (TRPL)
+                    {studentProfile?.study_program ||
+                      studentProfile?.major ||
+                      'Politeknik Negeri Lampung'}
                   </Text>
                 </View>
               </View>
@@ -639,19 +699,23 @@ export default function LamarLowonganMahasiswaScreen({
                 <View style={styles.infoKvRow}>
                   <Text style={styles.infoKvLabel}>Email Kampus</Text>
                   <Text style={styles.infoKvValueRight}>
-                    rayhan.pratama@mhs.polinela.ac{'\n'}.id
+                    {accountEmail}
                   </Text>
                 </View>
 
                 <View style={styles.infoKvRow}>
                   <Text style={styles.infoKvLabel}>Whatsapp</Text>
-                  <Text style={styles.infoKvValueSingle}>+62 812-7890-4321</Text>
+                  <Text style={styles.infoKvValueSingle}>
+                    {studentProfile?.phone || '-'}
+                  </Text>
                 </View>
 
                 <View style={[styles.infoKvRow, { marginBottom: 0 }]}>
-                  <Text style={styles.infoKvLabel}>Domisili</Text>
+                  <Text style={styles.infoKvLabel}>Program Studi</Text>
                   <Text style={styles.infoKvValueSingle}>
-                    Bandar Lampung, Lampung
+                    {studentProfile?.study_program ||
+                      studentProfile?.major ||
+                      'Polinela'}
                   </Text>
                 </View>
               </View>

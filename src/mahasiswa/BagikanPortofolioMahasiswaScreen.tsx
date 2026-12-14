@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import {
   Alert,
   Share,
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -22,7 +24,28 @@ export default function BagikanPortofolioMahasiswaScreen({
   navigation,
 }: Props) {
   const [isPublicVisible, setIsPublicVisible] = useState(true);
-  const portfolioUrl = 'polar.polinela.ac.id/p/rayhan-pratama';
+  const [student, setStudent] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getStudentProfile()
+      .then((res: any) => {
+        if (mounted && res?.data) setStudent(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentMajor = student?.study_program || student?.major || 'Polinela';
+  const slug = student?.npm || student?.id_student || 'mahasiswa';
+  const portfolioUrl = `polar-polinela.web.id/portfolio/${slug}`;
+  const cvFilename = student?.cv_url
+    ? String(student.cv_url).split('/').pop()
+    : 'CV_Mahasiswa_POLAR.pdf';
 
   const handleNativeShare = async () => {
     try {
@@ -102,7 +125,7 @@ export default function BagikanPortofolioMahasiswaScreen({
 
             <View style={styles.profileInfoCol}>
               <View style={styles.nameVerifiedRow}>
-                <Text style={styles.profileName}>Rayhan Pratama</Text>
+                <Text style={styles.profileName}>{studentName}</Text>
                 <Image
                   source={require('../assets/Mahasiswa/shield-check.png')}
                   style={styles.verifiedBadgeAsset}
@@ -110,7 +133,7 @@ export default function BagikanPortofolioMahasiswaScreen({
                 />
               </View>
               <Text style={styles.profileMajor}>
-                D4 Manajemen Informatika • Polinela
+                {studentMajor} • Polinela
               </Text>
             </View>
 
@@ -139,12 +162,13 @@ export default function BagikanPortofolioMahasiswaScreen({
             <TouchableOpacity
               style={styles.listItemRow}
               activeOpacity={0.75}
-              onPress={() =>
+              onPress={() => {
+                Clipboard.setString(`https://${portfolioUrl}`);
                 Alert.alert(
                   'Tautan Disalin',
                   `https://${portfolioUrl} berhasil disalin ke clipboard.`,
-                )
-              }>
+                );
+              }}>
               <View style={[styles.iconSquare, styles.iconSquareLink]}>
                 <Image
                   source={require('../assets/Mahasiswa/link.png')}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -13,6 +13,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
 
 export const DETAIL_LOWONGAN_ASSETS = {
   backArrow: require('../assets/Mahasiswa/detaillamaran/ic-back.png'),
@@ -67,18 +70,67 @@ export default function DetailLamaranMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const application = route?.params?.application;
+  const paramApp = route?.params?.application;
+  const applicationId = paramApp?.id_application || paramApp?.id || route?.params?.applicationId;
+
+  const [detail, setDetail] = useState<any>(paramApp || null);
+  const [student, setStudent] = useState<any>(null);
+  const [portfolios, setPortfolios] = useState<any[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    if (applicationId && !isNaN(Number(applicationId))) {
+      applicationsApi
+        .studentDetail(applicationId)
+        .then((res: any) => {
+          if (mounted && res?.data) setDetail(res.data);
+        })
+        .catch(() => {});
+    }
+    profileApi
+      .getStudentProfile()
+      .then((res: any) => {
+        if (mounted && res?.data) setStudent(res.data);
+      })
+      .catch(() => {});
+    profileApi
+      .getStudentPortfolios()
+      .then((res: any) => {
+        if (mounted && Array.isArray(res?.data)) setPortfolios(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [applicationId]);
 
   const companyName =
-    application?.companyName || 'PT Telkom Indonesia (Persero) Tbk';
-  const jobTitle = application?.jobTitle || 'Frontend Web Developer Intern';
-  const regCode = application?.regCode || '#PLR-TLK-2025-0842';
-  const logoSource = resolveCompanyLogo(application, companyName);
+    detail?.company_name || detail?.companyName || 'Perusahaan Mitra POLAR';
+  const jobTitle = detail?.job_title || detail?.jobTitle || 'Lowongan Magang / Kerja';
+  const regCode =
+    detail?.regCode ||
+    (detail?.id_application ? `#PLR-APP-${detail.id_application}` : '#PLR-APP');
+  const logoSource = resolveCompanyLogo(detail, companyName);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentNpm = student?.npm || '-';
+  const studentMajor = student?.study_program || student?.major || 'Politeknik Negeri Lampung';
+  const studentInitials = studentName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w: string) => w[0]?.toUpperCase() || '')
+    .join('') || 'MP';
+  const cvFilename = detail?.cv_url || student?.cv_url
+    ? String(detail?.cv_url || student?.cv_url).split('/').pop()
+    : 'Belum ada CV terunggah';
+  const githubUrl = student?.github_url || 'https://github.com';
 
   const handleCopyReg = () => {
+    Clipboard.setString(regCode);
     Alert.alert(
       'Disalin',
-      `No. Registrasi SIAKAD ${regCode} berhasil disalin.`,
+      `No. Registrasi ${regCode} berhasil disalin.`,
     );
   };
 
@@ -365,7 +417,7 @@ export default function DetailLamaranMahasiswaScreen({
           onPress={() =>
             Alert.alert(
               'Pratinjau Dokumen',
-              'Membuka CV_Muhammad_Rayhan_2025.pdf',
+              `Berkas CV: ${cvFilename}`,
             )
           }>
           <View style={styles.iconBoxPdf}>
@@ -377,10 +429,10 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
-              CV_Muhammad_Rayhan_2025.pdf
+              {cvFilename}
             </Text>
             <Text style={styles.attachmentSub} numberOfLines={1}>
-              2.4 MB • Terverifikasi Akademik TRPL
+              Terverifikasi Akademik POLAR
             </Text>
           </View>
           <Image
@@ -393,12 +445,7 @@ export default function DetailLamaranMahasiswaScreen({
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
-          onPress={() =>
-            Alert.alert(
-              'Portofolio POLAR Hub',
-              'Menampilkan 3 Proyek Unggulan: Smart Farming IoT, Portal Alumni, AgroGateway.',
-            )
-          }>
+          onPress={() => navigation?.navigate('PortfolioOverviewMahasiswa')}>
           <View style={styles.iconBoxBlue}>
             <Image
               source={DETAIL_LOWONGAN_ASSETS.docPortfolio}
@@ -408,10 +455,12 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
-              3 Proyek Unggulan POLAR Hub
+              {portfolios.length} Proyek Portofolio POLAR Hub
             </Text>
             <Text style={styles.attachmentSub} numberOfLines={1}>
-              Smart Farming IoT, Portal Alumni, AgroGatew
+              {portfolios.length > 0
+                ? portfolios.slice(0, 3).map(p => p.title).join(', ')
+                : 'Belum ada portofolio'}
             </Text>
           </View>
           <Image
@@ -424,7 +473,7 @@ export default function DetailLamaranMahasiswaScreen({
         <TouchableOpacity
           style={styles.attachmentCard}
           activeOpacity={0.8}
-          onPress={() => Linking.openURL('https://github.com')}>
+          onPress={() => Linking.openURL(githubUrl)}>
           <View style={styles.iconBoxTeal}>
             <Image
               source={DETAIL_LOWONGAN_ASSETS.docCode}
@@ -434,10 +483,10 @@ export default function DetailLamaranMahasiswaScreen({
           </View>
           <View style={styles.attachmentMeta}>
             <Text style={styles.attachmentTitle} numberOfLines={1}>
-              rayhanpratama.dev & GitHub
+              {githubUrl.replace(/^https?:\/\//, '')}
             </Text>
             <Text style={styles.attachmentSub} numberOfLines={1}>
-              18 Repositori Publik • Aktivitas Aktif
+              Repositori Publik Mahasiswa
             </Text>
           </View>
           <Image
@@ -447,46 +496,15 @@ export default function DetailLamaranMahasiswaScreen({
           />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.attachmentCard}
-          activeOpacity={0.8}
-          onPress={() =>
-            Alert.alert(
-              'Pratinjau Dokumen',
-              'Membuka Rekomendasi_Magang_TRPL_Polinela.pdf',
-            )
-          }>
-          <View style={styles.iconBoxBlue}>
-            <Image
-              source={DETAIL_LOWONGAN_ASSETS.docRecommendation}
-              style={[styles.attachmentLeadAsset, { tintColor: '#2570A3' }]}
-              resizeMode="contain"
-            />
-          </View>
-          <View style={styles.attachmentMeta}>
-            <Text style={styles.attachmentTitle} numberOfLines={1}>
-              Rekomendasi_Magang_TRPL_Polinela.pdf
-            </Text>
-            <Text style={styles.attachmentSub} numberOfLines={1}>
-              Ditandatangani Kaprodi TRPL Polinela
-            </Text>
-          </View>
-          <Image
-            source={DETAIL_LOWONGAN_ASSETS.externalLink}
-            style={styles.attachmentTrailingAsset}
-            resizeMode="contain"
-          />
-        </TouchableOpacity>
-
         <View style={styles.profileFooterCard}>
           <View style={styles.rpAvatarCircle}>
-            <Text style={styles.rpAvatarText}>RP</Text>
+            <Text style={styles.rpAvatarText}>{studentInitials}</Text>
           </View>
 
           <View style={styles.rpMeta}>
-            <Text style={styles.rpName}>Rayhan Pratama</Text>
+            <Text style={styles.rpName}>{studentName}</Text>
             <Text style={styles.rpSub}>
-              NPM 21753042 • D4 Teknologi Rekayasa{'\n'}Perangkat Lunak
+              NPM {studentNpm} • {studentMajor}
             </Text>
           </View>
 

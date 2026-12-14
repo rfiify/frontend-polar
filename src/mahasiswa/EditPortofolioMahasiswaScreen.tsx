@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -52,30 +53,70 @@ export default function EditPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const initialTitle: string =
-    route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
+  const paramPortfolio = route?.params?.portfolio;
+  const portfolioId =
+    route?.params?.portfolioId || paramPortfolio?.id_portfolio || paramPortfolio?.id;
 
-  const [projectTitle, setProjectTitle] = useState(initialTitle);
-  const [selectedCategory, setSelectedCategory] = useState('IoT & Web');
+  const [projectTitle, setProjectTitle] = useState(
+    paramPortfolio?.title || route?.params?.title || '',
+  );
+  const [selectedCategory, setSelectedCategory] = useState(
+    paramPortfolio?.category || 'IoT & Web',
+  );
   const [roleTitle, setRoleTitle] = useState(
-    'Fullstack IoT Developer & System Architect',
+    paramPortfolio?.responsibilities || paramPortfolio?.execution_type || 'Developer',
   );
-  const [description, setDescription] = useState(
-    'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela dengan pemantauan sensor realtime dan kontrol otomatis.',
+  const [description, setDescription] = useState(paramPortfolio?.summary || '');
+  const [techStacks, setTechStacks] = useState<string[]>(
+    paramPortfolio?.tech_stack
+      ? String(paramPortfolio.tech_stack)
+          .split(',')
+          .map((s: string) => s.trim())
+          .filter(Boolean)
+      : ['React Native', 'Laravel'],
   );
-  const [techStacks, setTechStacks] = useState<string[]>([
-    'React.js',
-    'Node.js',
-    'ESP32 Arduino',
-    'MQTT Protocol',
-  ]);
-  const [repoUrl, setRepoUrl] = useState(
-    'https://github.com/polinela/smart-farming-iot',
-  );
+  const [repoUrl, setRepoUrl] = useState(paramPortfolio?.github_url || '');
   const [liveDemoUrl, setLiveDemoUrl] = useState(
-    'https://smartfarm.polinela.ac.id',
+    paramPortfolio?.demo_url || paramPortfolio?.project_url || '',
   );
-  const [showToRecruiter, setShowToRecruiter] = useState(true);
+  const [showToRecruiter, setShowToRecruiter] = useState(
+    String(paramPortfolio?.publication_status || 'PUBLISHED').toUpperCase() !== 'DRAFT',
+  );
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!portfolioId || paramPortfolio) return;
+    let mounted = true;
+    profileApi
+      .getStudentPortfolio(portfolioId)
+      .then((res: any) => {
+        if (!mounted || !res?.data) return;
+        const p = res.data;
+        setProjectTitle(p.title || '');
+        if (p.category) setSelectedCategory(p.category);
+        if (p.responsibilities || p.execution_type) {
+          setRoleTitle(p.responsibilities || p.execution_type);
+        }
+        setDescription(p.summary || '');
+        if (p.tech_stack) {
+          setTechStacks(
+            String(p.tech_stack)
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean),
+          );
+        }
+        setRepoUrl(p.github_url || '');
+        setLiveDemoUrl(p.demo_url || p.project_url || '');
+        setShowToRecruiter(
+          String(p.publication_status || 'PUBLISHED').toUpperCase() !== 'DRAFT',
+        );
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [portfolioId, paramPortfolio]);
 
   const handleRemoveStack = (target: string) => {
     setTechStacks(prev => prev.filter(item => item !== target));
@@ -101,22 +142,46 @@ export default function EditPortofolioMahasiswaScreen({
     ]);
   };
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = async () => {
     if (!projectTitle.trim()) {
       Alert.alert('Validasi', 'Judul Proyek / Produk wajib diisi.');
       return;
     }
-    navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
-      mode: 'edit',
-      title: projectTitle,
-      role: roleTitle,
-      category: selectedCategory.toUpperCase(),
-      charCount: Math.max(238, description.length),
-    });
+    if (!portfolioId) {
+      Alert.alert('Error', 'ID portofolio tidak ditemukan.');
+      return;
+    }
+    try {
+      setSaving(true);
+      await profileApi.updateStudentPortfolio(portfolioId, {
+        title: projectTitle.trim(),
+        category: selectedCategory,
+        responsibilities: roleTitle.trim(),
+        summary: description.trim(),
+        tech_stack: techStacks.join(', '),
+        github_url: repoUrl.trim() || null,
+        demo_url: liveDemoUrl.trim() || null,
+        project_url: liveDemoUrl.trim() || repoUrl.trim() || null,
+        publication_status: showToRecruiter ? 'PUBLISHED' : 'DRAFT',
+      });
+      navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
+        mode: 'edit',
+        title: projectTitle.trim(),
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Memperbarui',
+        err?.message || 'Tidak dapat menyimpan perubahan portofolio.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDeletePortfolio = () => {
     navigation?.navigate('HapusPortofolioMahasiswa', {
+      portfolioId,
+      portfolio: paramPortfolio,
       title: projectTitle,
       category: selectedCategory,
     });

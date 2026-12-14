@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,10 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 export const DETAIL_CHAT_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -30,8 +33,9 @@ type Props = {
   route?: any;
 };
 
-type ExtraMessage = {
+type ChatMessageItem = {
   id: string;
+  sender: 'me' | 'other';
   text: string;
   time: string;
 };
@@ -41,15 +45,32 @@ export default function DetailChatMahasiswaScreen({
   route,
 }: Props) {
   const [inputText, setInputText] = useState('');
-  const [extraMessages, setExtraMessages] = useState<ExtraMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [myUserId, setMyUserId] = useState<number | null>(null);
+  const [myInitials, setMyInitials] = useState<string>(
+    route?.params?.myInitials || 'MH',
+  );
+  const scrollRef = useRef<any>(null);
+
+  const conversationId =
+    route?.params?.conversationId || route?.params?.chatId || null;
 
   // Menangkap seluruh data profil dari PesanMahasiswaScreen / MulaiChatMahasiswaScreen
-  const chatTitle = route?.params?.title || 'HRD Telkom Witel Lampu';
-  const chatSubtitle =
-    route?.params?.subtitle || 'Bpk. Dimas Ardiansyah • Mitra Magang\nMBKM';
+  const chatTitle = route?.params?.title || 'Percakapan POLAR';
+  const chatSubtitle = route?.params?.subtitle || 'Mitra POLAR';
   const avatarImage = route?.params?.avatarImage;
   const avatarIcon = route?.params?.avatarIcon;
-  const avatarText = route?.params?.avatarText || 'TLK';
+  const avatarText =
+    route?.params?.avatarText ||
+    String(chatTitle)
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w: string) => w[0] || '')
+      .join('')
+      .toUpperCase() ||
+    'PL';
   const avatarBg = route?.params?.avatarBg || '#06263D';
   const avatarTextColor = route?.params?.avatarTextColor || '#FFFFFF';
   const isOnline = route?.params?.isOnline ?? true;
@@ -57,25 +78,111 @@ export default function DetailChatMahasiswaScreen({
 
   const myAvatarSource: ImageSourcePropType | null =
     route?.params?.myAvatarImage || null;
-  const myInitials = route?.params?.myInitials || 'MR';
 
-  const handleSend = () => {
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getAccount()
+      .then((res: any) => {
+        if (!mounted || !res?.data) return;
+        const uid = Number(res.data.id_user || res.data.id || 0);
+        if (uid) setMyUserId(uid);
+        const name = String(res.data.full_name || '').trim();
+        if (name) {
+          setMyInitials(
+            name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w: string) => w[0] || '')
+              .join('')
+              .toUpperCase() || 'MH',
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!conversationId || isNaN(Number(conversationId))) {
+      setLoading(false);
+      return;
+    }
+    let mounted = true;
+    const loadMessages = () => {
+      chatApi
+        .messages(conversationId)
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          setMessages(
+            rows.map((m: any): ChatMessageItem => {
+              const senderId = Number(m.id_user || m.sender_id || 0);
+              const isMe = myUserId ? senderId === myUserId : false;
+              const sentAt = m.sent_at || m.created_at;
+              return {
+                id: String(m.id_message || m.id),
+                sender: isMe ? 'me' : 'other',
+                text: String(m.message || m.text || ''),
+                time: sentAt
+                  ? `${new Date(String(sentAt)).toLocaleTimeString('id-ID', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })} WIB`
+                  : '',
+              };
+            }),
+          );
+          setLoading(false);
+        })
+        .catch(() => {
+          if (mounted) setLoading(false);
+        });
+      chatApi.markRead(conversationId).catch(() => {});
+    };
+    loadMessages();
+    const timer = setInterval(loadMessages, 5000);
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, [conversationId, myUserId]);
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
-    if (!trimmed) return;
+    if (!trimmed || sending) return;
+    if (!conversationId || isNaN(Number(conversationId))) {
+      Alert.alert('Percakapan Tidak Valid', 'ID percakapan tidak ditemukan.');
+      return;
+    }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    setExtraMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        text: trimmed,
-        time: `${hours}.${minutes} WIB`,
-      },
-    ]);
-    setInputText('');
+    try {
+      setSending(true);
+      setInputText('');
+      const res: any = await chatApi.send(conversationId, { message: trimmed });
+      const sent = res?.data;
+      const now = new Date();
+      const timeLabel = `${String(now.getHours()).padStart(2, '0')}.${String(
+        now.getMinutes(),
+      ).padStart(2, '0')} WIB`;
+      setMessages(prev => [
+        ...prev,
+        {
+          id: String(sent?.id_message || Date.now()),
+          sender: 'me',
+          text: String(sent?.message || trimmed),
+          time: timeLabel,
+        },
+      ]);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    } catch (err: any) {
+      setInputText(trimmed);
+      Alert.alert('Gagal Mengirim', err?.message || 'Tidak dapat mengirim pesan.');
+    } finally {
+      setSending(false);
+    }
   };
 
   // Helper render avatar kecil di sebelah kiri bubble pesan masuk
@@ -191,134 +298,54 @@ export default function DetailChatMahasiswaScreen({
 
       {/* Area Chat */}
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={styles.chatScrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Divider Waktu: Hari Ini • 14:15 WIB */}
-        <View style={styles.datePillWrapper}>
-          <View style={styles.datePill}>
-            <Text style={styles.datePillText}>Hari Ini • 14:15 WIB</Text>
+        {loading ? (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator size="small" color="#0B2D48" />
           </View>
-        </View>
-
-        {/* Pesan 1 */}
-        <View style={styles.incomingRow}>
-          {renderIncomingSmallAvatar()}
-
-          <View style={styles.incomingCol}>
-            <View style={styles.incomingBubble}>
-              <Text style={styles.incomingText}>
-                Halo Rayhan, selamat siang. Terima kasih sudah mengajukan
-                lamaran untuk posisi{' '}
-                <Text style={styles.boldText}>
-                  Frontend Web Developer Intern
-                </Text>{' '}
-                di PT Telkom Witel Lampung.
+        ) : messages.length === 0 ? (
+          <View style={styles.datePillWrapper}>
+            <View style={styles.datePill}>
+              <Text style={styles.datePillText}>
+                Belum ada pesan. Mulai percakapan sekarang!
               </Text>
             </View>
-            <Text style={styles.incomingTime}>14:15 WIB</Text>
           </View>
-        </View>
-
-        {/* Pesan 2 */}
-        <View style={styles.incomingRow}>
-          {renderIncomingSmallAvatar()}
-
-          <View style={styles.incomingCol}>
-            <View style={styles.incomingBubble}>
-              <Text style={styles.incomingText}>
-                Kami sudah meninjau berkas portofolio kamu di POLAR, terutama
-                proyek{' '}
-                <Text style={styles.blueLinkText}>
-                  Web Portal Alumni Polinela
-                </Text>{' '}
-                dan <Text style={styles.blueLinkText}>IoT Dashboard</Text>.
-                Sangat sesuai dengan tech stack kami (
-                <Text style={styles.boldText}>Next.js & Tailwind CSS</Text>).
-              </Text>
-            </View>
-            <Text style={styles.incomingTime}>14:18 WIB</Text>
-          </View>
-        </View>
-
-        {/* Pesan 3: Rayhan */}
-        <View style={styles.outgoingRow}>
-          <View style={styles.outgoingCol}>
-            <View style={styles.outgoingBubble}>
-              <Text style={styles.outgoingText}>
-                Selamat siang Bpk. Dimas. Terima kasih banyak atas kesempatannya!
-                Saya sangat antusias untuk mengikuti tahap selanjutnya. Jadwal
-                Kamis, 20 Februari 2025 pukul 10:00 WIB sangat cocok untuk saya.
-              </Text>
-            </View>
-            <View style={styles.outgoingTimeRow}>
-              <Text style={styles.outgoingTime}>14:28 WIB</Text>
-              <Image
-                source={DETAIL_CHAT_ASSETS.doubleCheck}
-                style={styles.doubleCheckAsset}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
-
-          {renderOutgoingSmallAvatar()}
-        </View>
-
-        {/* Pesan 4 */}
-        <View style={styles.incomingRow}>
-          {renderIncomingSmallAvatar()}
-
-          <View style={styles.incomingCol}>
-            <View style={styles.incomingBubble}>
-              <Text style={styles.incomingText}>
-                Halo Rayhan, berkas konfirmasi kamu sudah kami terima. Silakan
-                persiapkan lingkungan coding lokal dan repositori GitHub yang
-                relevan ya. Semangat!
-              </Text>
-            </View>
-            <Text style={styles.incomingTime}>14:45 WIB</Text>
-          </View>
-        </View>
-
-        {/* Pesan 5: Rayhan */}
-        <View style={styles.outgoingRow}>
-          <View style={styles.outgoingCol}>
-            <View style={styles.outgoingBubble}>
-              <Text style={styles.outgoingText}>Siap, terima kasih! 👍</Text>
-            </View>
-            <View style={styles.outgoingTimeRow}>
-              <Text style={styles.outgoingTime}>22.48 WIB</Text>
-              <Image
-                source={DETAIL_CHAT_ASSETS.doubleCheck}
-                style={styles.doubleCheckAsset}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
-
-          {renderOutgoingSmallAvatar()}
-        </View>
-
-        {/* Pesan Baru yang Dikirim User */}
-        {extraMessages.map(msg => (
-          <View key={msg.id} style={styles.outgoingRow}>
-            <View style={styles.outgoingCol}>
-              <View style={styles.outgoingBubble}>
-                <Text style={styles.outgoingText}>{msg.text}</Text>
+        ) : (
+          messages.map(msg =>
+            msg.sender === 'me' ? (
+              <View key={msg.id} style={styles.outgoingRow}>
+                <View style={styles.outgoingCol}>
+                  <View style={styles.outgoingBubble}>
+                    <Text style={styles.outgoingText}>{msg.text}</Text>
+                  </View>
+                  <View style={styles.outgoingTimeRow}>
+                    <Text style={styles.outgoingTime}>{msg.time}</Text>
+                    <Image
+                      source={DETAIL_CHAT_ASSETS.doubleCheck}
+                      style={styles.doubleCheckAsset}
+                      resizeMode="contain"
+                    />
+                  </View>
+                </View>
+                {renderOutgoingSmallAvatar()}
               </View>
-              <View style={styles.outgoingTimeRow}>
-                <Text style={styles.outgoingTime}>{msg.time}</Text>
-                <Image
-                  source={DETAIL_CHAT_ASSETS.doubleCheck}
-                  style={styles.doubleCheckAsset}
-                  resizeMode="contain"
-                />
+            ) : (
+              <View key={msg.id} style={styles.incomingRow}>
+                {renderIncomingSmallAvatar()}
+                <View style={styles.incomingCol}>
+                  <View style={styles.incomingBubble}>
+                    <Text style={styles.incomingText}>{msg.text}</Text>
+                  </View>
+                  <Text style={styles.incomingTime}>{msg.time}</Text>
+                </View>
               </View>
-            </View>
-
-            {renderOutgoingSmallAvatar()}
-          </View>
-        ))}
+            ),
+          )
+        )}
       </ScrollView>
 
       {/* Input Bar Bawah */}

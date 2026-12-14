@@ -287,7 +287,7 @@ export default function BuktiResiMahasiswaScreen({ navigation, route }: Props) {
                     <Text style={styles.npmPillText}>NPM 21753024</Text>
                   </View>
                 </View>
-                <Text style={styles.partyName}>Rayhan Pratama</Text>
+                <Text style={styles.partyName}>Mahasiswa POLAR</Text>
                 <Text style={styles.partySubBank}>
                   Bank Mandiri • •••• •••• 8291
                 </Text>

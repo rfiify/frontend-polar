@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   Image,
@@ -11,6 +12,8 @@ import {
   StatusBar,
   ImageSourcePropType,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 export const MULAI_CHAT_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -179,22 +182,82 @@ const DOSEN_PEMBIMBING: ContactItem[] = [
 
 export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
+  const [contacts, setContacts] = useState<ContactItem[]>([]);
 
-  const openChatWithContact = (item: ContactItem) => {
-    navigation?.navigate('DetailChatMahasiswa', {
-      chatId: item.id,
-      title: item.name,
-      subtitle: item.subLine2
-        ? `${item.subLine1} • ${item.subLine2.replace('\n', ' ')}`
-        : item.subLine1,
-      avatarImage: item.avatarImage,
-      avatarIcon: item.avatarIcon,
-      avatarText: item.avatarText,
-      avatarBg: item.avatarBg || '#06263D',
-      avatarTextColor: item.avatarTextColor || '#FFFFFF',
-      isOnline: item.isOnline ?? false,
-      verifiedType: item.verifiedType ?? null,
-    });
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getStudentChatContacts(search)
+      .then((res: any) => {
+        if (!mounted) return;
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        setContacts(
+          rows.map((u: any): ContactItem => {
+            const displayName =
+              u.company_name || u.client_name || u.full_name || 'Pengguna POLAR';
+            const role = String(u.role || '').toUpperCase();
+            const initials =
+              String(displayName)
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w: string) => w[0] || '')
+                .join('')
+                .toUpperCase() || 'PL';
+            return {
+              id: String(u.id_user),
+              name: displayName,
+              subLine1:
+                role === 'COMPANY'
+                  ? 'Mitra Perusahaan POLAR'
+                  : role === 'CLIENT'
+                    ? 'Klien Proyek POLAR'
+                    : 'Admin POLAR',
+              subLine2: u.full_name || role,
+              isOnline: true,
+              verifiedType: role === 'COMPANY' ? 'badge' : null,
+              avatarText: initials,
+              avatarBg: role === 'COMPANY' ? '#06263D' : '#1E5B88',
+              avatarTextColor: '#FFFFFF',
+            };
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [search]);
+
+  const openChatWithContact = async (item: ContactItem) => {
+    const uid = Number(item.id);
+    if (!uid || isNaN(uid)) {
+      navigation?.navigate('LiveChatHelpdeskMahasiswa');
+      return;
+    }
+    try {
+      const res: any = await chatApi.createConversation(uid);
+      const convId = res?.data?.id_conversation || res?.data?.id;
+      navigation?.navigate('DetailChatMahasiswa', {
+        conversationId: convId,
+        chatId: convId,
+        title: item.name,
+        subtitle: item.subLine2
+          ? `${item.subLine1} • ${item.subLine2.replace('\n', ' ')}`
+          : item.subLine1,
+        avatarImage: item.avatarImage,
+        avatarIcon: item.avatarIcon,
+        avatarText: item.avatarText,
+        avatarBg: item.avatarBg || '#06263D',
+        avatarTextColor: item.avatarTextColor || '#FFFFFF',
+        isOnline: item.isOnline ?? false,
+        verifiedType: item.verifiedType ?? null,
+      });
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Memulai Chat',
+        err?.message || 'Tidak dapat membuka percakapan dengan kontak ini.',
+      );
+    }
   };
 
   const filterList = (list: ContactItem[]) =>
@@ -206,9 +269,15 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
           item.subLine2.toLowerCase().includes(search.toLowerCase())),
     );
 
-  const filteredRekan = filterList(REKAN_MAHASISWA);
-  const filteredMitra = filterList(MITRA_INDUSTRI);
-  const filteredDosen = filterList(DOSEN_PEMBIMBING);
+  const filteredRekan = filterList(
+    contacts.filter(c => c.subLine1.includes('Admin') || c.subLine1.includes('Klien')),
+  );
+  const filteredMitra = filterList(
+    contacts.filter(c => c.subLine1.includes('Perusahaan')),
+  );
+  const filteredDosen = filterList(
+    contacts.filter(c => c.subLine1.includes('Admin')),
+  );
 
   const renderContactRow = (item: ContactItem, isLast: boolean) => (
     <TouchableOpacity
@@ -390,7 +459,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.frequentRow}>
-          {FREQUENT_CONTACTS.map(item => (
+          {contacts.slice(0, 4).map(item => (
             <TouchableOpacity
               key={item.id}
               style={styles.frequentItem}
@@ -462,7 +531,7 @@ export default function MulaiChatMahasiswaScreen({ navigation }: Props) {
             />
             <Text style={styles.capsSectionLabel}>REKAN MAHASISWA & TIM</Text>
           </View>
-          <Text style={styles.groupRightCount}>4 Rekan</Text>
+          <Text style={styles.groupRightCount}>{filteredRekan.length} Kontak</Text>
         </View>
 
         <View style={styles.groupCard}>

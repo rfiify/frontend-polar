@@ -12,6 +12,8 @@ import {
   Alert,
 } from 'react-native';
 
+import { profileApi } from '../services/profile.api';
+
 export const DETAIL_PROYEK_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
   clientAvatar: require('../assets/kandidat/profile-rayhan.png'),
@@ -34,6 +36,13 @@ export default function DetailProyekMahasiswaScreen({
   route,
 }: Props) {
   const [hasSubmittedWork, setHasSubmittedWork] = useState(false);
+  const [orderDetail, setOrderDetail] = useState<any>(
+    route?.params?.order || null,
+  );
+  const orderId =
+    route?.params?.orderId ||
+    route?.params?.order?.id_marketplace_order ||
+    route?.params?.project?.id;
 
   useEffect(() => {
     if (route?.params?.hasSubmittedWork) {
@@ -41,25 +50,69 @@ export default function DetailProyekMahasiswaScreen({
     }
   }, [route?.params?.hasSubmittedWork]);
 
-  const project = route?.params?.project || {
-    status: 'Sedang Berjalan',
-    title: 'Redesain UI/UX Landing Page Wisata Pahawang',
-    category: 'UI/UX Design',
-    clientName: 'Bpk. Hendra S.',
-    clientOrg: 'Dispar Kab. Pesawaran',
-    deadline: '28 Okt 2024',
-    remainingText: 'Sisa 3 hari lagi',
+  useEffect(() => {
+    if (!orderId || isNaN(Number(orderId))) return;
+    let mounted = true;
+    profileApi
+      .getStudentOrderDetail(orderId)
+      .then((res: any) => {
+        if (mounted && res?.data?.order) {
+          setOrderDetail(res.data.order);
+          if (
+            String(res.data.order.status || '').toUpperCase() === 'DELIVERED' ||
+            (Array.isArray(res.data.deliveries) && res.data.deliveries.length > 0)
+          ) {
+            setHasSubmittedWork(true);
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
+  const project = {
+    status:
+      orderDetail?.status ||
+      route?.params?.project?.status ||
+      'Sedang Berjalan',
+    title:
+      orderDetail?.service_title ||
+      route?.params?.project?.title ||
+      'Proyek Mahasiswa POLAR',
+    category: orderDetail?.buyer_type || route?.params?.project?.category || 'Marketplace',
+    clientName:
+      route?.params?.project?.clientName ||
+      route?.params?.project?.client ||
+      orderDetail?.order_code ||
+      'Klien POLAR',
+    clientOrg:
+      route?.params?.project?.clientOrg ||
+      orderDetail?.buyer_type ||
+      'Klien POLAR',
+    deadline: orderDetail?.deadline
+      ? new Date(String(orderDetail.deadline)).toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })
+      : route?.params?.project?.deadline || '-',
+    remainingText: orderDetail?.order_code || 'Proyek Aktif',
   };
 
   const handleOpenChat = () => {
     navigation?.navigate('ChatProyekMahasiswa', {
       clientName: project.clientName,
       clientOrg: project.clientOrg,
+      orderCode: orderDetail?.order_code,
     });
   };
 
   const handleUpload = () => {
     navigation?.navigate('KirimHasilKerjaMahasiswa', {
+      orderId,
+      order: orderDetail,
       isRevision: hasSubmittedWork,
     });
   };

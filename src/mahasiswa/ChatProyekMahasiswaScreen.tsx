@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   Image,
@@ -12,6 +13,8 @@ import {
   StatusBar,
   KeyboardAvoidingView,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 export const CHAT_PROYEK_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -82,31 +85,112 @@ export default function ChatProyekMahasiswaScreen({
   route,
 }: Props) {
   const [inputText, setInputText] = useState('');
-  const [todayMessages, setTodayMessages] = useState<MessageItem[]>(
-    INITIAL_MESSAGES_HARI_INI,
+  const [todayMessages, setTodayMessages] = useState<MessageItem[]>([]);
+  const [myUserId, setMyUserId] = useState<number | null>(null);
+  const [conversationId, setConversationId] = useState<number | null>(
+    route?.params?.conversationId ? Number(route.params.conversationId) : null,
   );
 
-  const clientName = route?.params?.clientName || 'Bpk. Hendra S.';
-  const clientOrg = route?.params?.clientOrg || 'Dispar Kab. Pesa';
+  const clientName =
+    route?.params?.clientName || route?.params?.buyerName || 'Klien Proyek POLAR';
+  const clientOrg =
+    route?.params?.clientOrg || route?.params?.orderCode || 'Proyek Marketplace POLAR';
 
-  const handleSend = () => {
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getAccount()
+      .then((res: any) => {
+        if (mounted && res?.data) {
+          setMyUserId(Number(res.data.id_user || res.data.id || 0));
+        }
+      })
+      .catch(() => {});
+
+    const targetUserId = route?.params?.targetUserId || route?.params?.clientUserId;
+    if (!conversationId && targetUserId) {
+      chatApi
+        .createConversation(Number(targetUserId))
+        .then((res: any) => {
+          if (mounted && res?.data?.id_conversation) {
+            setConversationId(Number(res.data.id_conversation));
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [conversationId, route?.params?.targetUserId, route?.params?.clientUserId]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    let mounted = true;
+    const loadMsgs = () => {
+      chatApi
+        .messages(conversationId)
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          setTodayMessages(
+            rows.map((m: any, idx: number): MessageItem => {
+              const isMe = myUserId ? Number(m.id_user) === myUserId : false;
+              const sentAt = m.sent_at || m.created_at;
+              return {
+                id: String(m.id_message || idx),
+                sender: isMe ? 'me' : 'client',
+                text: String(m.message || ''),
+                time: sentAt
+                  ? new Date(String(sentAt)).toLocaleTimeString('id-ID', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : '',
+                showAvatar: !isMe,
+              };
+            }),
+          );
+        })
+        .catch(() => {});
+    };
+    loadMsgs();
+    const t = setInterval(loadMsgs, 5000);
+    return () => {
+      mounted = false;
+      clearInterval(t);
+    };
+  }, [conversationId, myUserId]);
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    if (!conversationId) {
+      Alert.alert(
+        'Percakapan Belum Terhubung',
+        'Buka percakapan dari daftar Pesan atau detail proyek terlebih dahulu.',
+      );
+      return;
+    }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    setTodayMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        sender: 'me',
-        text: trimmed,
-        time: `${hours}:${minutes}`,
-      },
-    ]);
-    setInputText('');
+    try {
+      setInputText('');
+      const res: any = await chatApi.send(conversationId, { message: trimmed });
+      const now = new Date();
+      setTodayMessages(prev => [
+        ...prev,
+        {
+          id: String(res?.data?.id_message || Date.now()),
+          sender: 'me',
+          text: trimmed,
+          time: `${String(now.getHours()).padStart(2, '0')}:${String(
+            now.getMinutes(),
+          ).padStart(2, '0')}`,
+        },
+      ]);
+    } catch (err: any) {
+      setInputText(trimmed);
+      Alert.alert('Gagal Mengirim', err?.message || 'Pesan tidak dapat dikirim.');
+    }
   };
 
   return (
@@ -201,72 +285,10 @@ export default function ChatProyekMahasiswaScreen({
         style={{ flex: 1 }}
         contentContainerStyle={styles.chatScrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Divider Tanggal: Kemarin, 27 Oktober */}
-        <View style={styles.datePillWrapper}>
-          <View style={styles.datePill}>
-            <Text style={styles.datePillText}>Kemarin, 27 Oktober</Text>
-          </View>
-        </View>
-
-        {/* Daftar Pesan Kemarin */}
-        {INITIAL_MESSAGES_KEMARIN.map(msg =>
-          msg.sender === 'client' ? (
-            <View key={msg.id} style={styles.clientMsgRow}>
-              <View style={styles.clientSmallAvatarCol}>
-                {msg.showAvatar ? (
-                  <View style={styles.clientSmallAvatar}>
-                    <Image
-                      source={CHAT_PROYEK_ASSETS.office}
-                      style={styles.clientSmallAvatarAsset}
-                      resizeMode="contain"
-                    />
-                  </View>
-                ) : (
-                  <View style={styles.clientAvatarSpacer} />
-                )}
-              </View>
-
-              <View style={styles.clientBubble}>
-                <Text style={styles.clientBubbleText}>{msg.text}</Text>
-                <Text style={styles.clientTimeText}>{msg.time}</Text>
-              </View>
-            </View>
-          ) : (
-            <View key={msg.id} style={styles.myMsgWrapper}>
-              <View style={styles.myBubble}>
-                <Text style={styles.myBubbleText}>
-                  {'        '}
-                  {msg.text}
-                </Text>
-              </View>
-              <View style={styles.myTimesCol}>
-                <View style={styles.myTimeRow}>
-                  <Text style={styles.myTimeText}>{msg.time}</Text>
-                  <Image
-                    source={CHAT_PROYEK_ASSETS.doubleCheck}
-                    style={styles.doubleCheckAsset}
-                    resizeMode="contain"
-                  />
-                </View>
-                {msg.extraTime ? (
-                  <View style={styles.myTimeRow}>
-                    <Text style={styles.myTimeText}>{msg.extraTime}</Text>
-                    <Image
-                      source={CHAT_PROYEK_ASSETS.doubleCheck}
-                      style={styles.doubleCheckAsset}
-                      resizeMode="contain"
-                    />
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          ),
-        )}
-
         {/* Divider Tanggal: Hari Ini */}
         <View style={styles.datePillWrapper}>
           <View style={styles.datePill}>
-            <Text style={styles.datePillText}>Hari Ini</Text>
+            <Text style={styles.datePillText}>Percakapan Proyek</Text>
           </View>
         </View>
 

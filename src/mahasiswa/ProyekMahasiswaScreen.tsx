@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import { profileApi } from '../services/profile.api';
 
 const ASSETS = {
   office: require('../assets/Mahasiswa/proyek/office.png'),
@@ -37,6 +38,7 @@ type FilterTabKey = 'Berjalan' | 'Perlu Tindakan' | 'Riwayat';
 
 type ActiveProjectItem = {
   id: string;
+  raw?: any;
   kind: 'running' | 'revision';
   icon: ImageSourcePropType;
   badgeText: string;
@@ -53,6 +55,7 @@ type ActiveProjectItem = {
 
 type HistoryProjectItem = {
   id: string;
+  raw?: any;
   icon: ImageSourcePropType;
   completedDate: string;
   title: string;
@@ -61,64 +64,88 @@ type HistoryProjectItem = {
   reviewQuote: string;
 };
 
-const ACTIVE_PROJECTS: ActiveProjectItem[] = [
-  {
-    id: 'act-1',
-    kind: 'running',
-    icon: ASSETS.office,
-    badgeText: '• Berjalan',
-    title: 'Redesain UI/UX Landing Page Wisata\nPahawang',
-    client: 'Dinas Pariwisata Kab. Pesawaran (Bpk.\nHendra)',
-    deadlineLabel: 'Tenggat Waktu',
-    deadlineValue: '28 Okt (Sisa 3 hari)',
-    detailRoute: 'DetailProyekMahasiswa',
-    submitRoute: 'KirimHasilKerjaMahasiswa',
-    isRevision: false,
-  },
-  {
-    id: 'act-2',
-    kind: 'revision',
-    icon: ASSETS.laptop,
-    badgeText: 'Perlu Revisi',
-    title: 'Pembuatan Modul REST API Sistem\nPresensi Mahasiswa',
-    client: 'Startup AgriTech Solusindo',
-    deadlineLabel: 'Tenggat Revisi',
-    deadlineValue: '31 Okt (6 hari lagi)',
-    clientNote:
-      '"Perlu penyesuaian endpoint otentikasi JWT dan\nformat respons QR Code agar kompatibel dengan\nscanner kampus."',
-    detailRoute: 'DetailProyekMahasiswa',
-    submitRoute: 'KirimHasilKerjaMahasiswa',
-    isRevision: true,
-    chatOrg: 'Klien Industri • Bandar Lampung',
-  },
-];
-
-const HISTORY_PROJECTS: HistoryProjectItem[] = [
-  {
-    id: 'hist-1',
-    icon: ASSETS.proyek,
-    completedDate: '15 Okt 2024',
-    title: 'Aplikasi Pendataan Panen Kopi\nBerbasis Web',
-    client: 'Koperasi Petani Kopi Lambar\n(Lampung Barat)',
-    rating: '5.0',
-    reviewQuote:
-      '"Pengerjaan sangat memuaskan, komunikasi aktif\ndan\nmemahami kebutuhan sistem koperasi. Sangat\ndirekomendasikan!"',
-  },
-  {
-    id: 'hist-2',
-    icon: ASSETS.desain,
-    completedDate: '28 Sep 2024',
-    title: 'Branding & Desain Kemasan Produk\nUMKM Olahan Pisang',
-    client: 'CV Siger Agro Mandiri',
-    rating: '4.8',
-    reviewQuote:
-      '"Hasil desain estetik dan siap cetak packaging.\nSesuai\nstandar industri kreatif."',
-  },
-];
-
 export default function ProyekMahasiswaScreen({ navigation }: Props) {
   const [selectedFilter, setSelectedFilter] = useState<FilterTabKey>('Berjalan');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Proyek');
+  const [activeProjects, setActiveProjects] = useState<ActiveProjectItem[]>([]);
+  const [historyProjects, setHistoryProjects] = useState<HistoryProjectItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadOrders = () => {
+      profileApi
+        .getStudentOrders('?per_page=30')
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          const act: ActiveProjectItem[] = [];
+          const hist: HistoryProjectItem[] = [];
+          rows.forEach((o: any) => {
+            const st = String(o.status || '').toUpperCase();
+            const isCompleted =
+              st === 'COMPLETED' || st === 'CANCELLED' || st === 'DECLINED';
+            const isRevision = st === 'REVISION' || st === 'WAITING_PAYMENT';
+            if (isCompleted) {
+              hist.push({
+                id: String(o.id_marketplace_order || o.id),
+                raw: o,
+                icon: ASSETS.proyek,
+                completedDate: o.completed_at
+                  ? new Date(String(o.completed_at)).toLocaleDateString('id-ID', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : st,
+                title: String(o.service_title || 'Proyek POLAR'),
+                client: `${o.buyer_type || 'Klien'} • ${o.order_code || ''}`,
+                rating: '5.0',
+                reviewQuote: String(o.brief || 'Proyek selesai dikerjakan.'),
+              });
+            } else {
+              act.push({
+                id: String(o.id_marketplace_order || o.id),
+                raw: o,
+                kind: isRevision ? 'revision' : 'running',
+                icon: isRevision ? ASSETS.laptop : ASSETS.office,
+                badgeText:
+                  st === 'REVISION'
+                    ? 'Perlu Revisi'
+                    : st === 'DELIVERED'
+                      ? 'Menunggu Review'
+                      : st === 'WAITING_PAYMENT'
+                        ? 'Menunggu Pembayaran'
+                        : '• Berjalan',
+                title: String(o.service_title || 'Proyek POLAR'),
+                client: `${o.buyer_type || 'Klien'} • ${o.order_code || ''}`,
+                deadlineLabel: isRevision ? 'Tenggat Revisi' : 'Tenggat Waktu',
+                deadlineValue: o.deadline
+                  ? new Date(String(o.deadline)).toLocaleDateString('id-ID', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : 'Fleksibel',
+                clientNote: o.revision_message || undefined,
+                detailRoute: 'DetailProyekMahasiswa',
+                submitRoute: 'KirimHasilKerjaMahasiswa',
+                isRevision,
+                chatOrg: o.order_code || 'Proyek POLAR',
+              });
+            }
+          });
+          setActiveProjects(act);
+          setHistoryProjects(hist);
+        })
+        .catch(() => {});
+    };
+    loadOrders();
+    const unsub = navigation?.addListener?.('focus', loadOrders);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -140,10 +167,15 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
       return [];
     }
     if (selectedFilter === 'Perlu Tindakan') {
-      return ACTIVE_PROJECTS.filter(item => item.kind === 'revision');
+      return activeProjects.filter(item => item.kind === 'revision');
     }
-    return ACTIVE_PROJECTS;
-  }, [selectedFilter]);
+    return activeProjects;
+  }, [selectedFilter, activeProjects]);
+
+  const revisionCount = useMemo(
+    () => activeProjects.filter(item => item.kind === 'revision').length,
+    [activeProjects],
+  );
 
   const showHistorySection =
     selectedFilter === 'Berjalan' || selectedFilter === 'Riwayat';
@@ -264,7 +296,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Berjalan
             </Text>
             <View style={styles.badgeNavy}>
-              <Text style={styles.badgeNavyText}>2</Text>
+              <Text style={styles.badgeNavyText}>{activeProjects.length}</Text>
             </View>
           </TouchableOpacity>
 
@@ -283,7 +315,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Perlu{'\n'}Tindakan
             </Text>
             <View style={styles.badgeRedSoft}>
-              <Text style={styles.badgeRedText}>1</Text>
+              <Text style={styles.badgeRedText}>{revisionCount}</Text>
             </View>
           </TouchableOpacity>
 
@@ -302,7 +334,7 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
               Riwayat
             </Text>
             <View style={styles.badgeBlueSoft}>
-              <Text style={styles.badgeBlueText}>8</Text>
+              <Text style={styles.badgeBlueText}>{historyProjects.length}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -425,6 +457,8 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                         activeOpacity={0.85}
                         onPress={() =>
                           navigation?.navigate(project.submitRoute, {
+                            orderId: project.id,
+                            order: project.raw,
                             isRevision: true,
                           })
                         }>
@@ -442,6 +476,8 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
                       activeOpacity={0.85}
                       onPress={() =>
                         navigation?.navigate(project.submitRoute, {
+                          orderId: project.id,
+                          order: project.raw,
                           isRevision: false,
                         })
                       }>
@@ -467,11 +503,11 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
             <View style={styles.historySectionHeader}>
               <Text style={styles.sectionTitle}>Riwayat Pengerjaan Proyek</Text>
               <Text style={styles.historySubtitle}>
-                Total 8 Proyek Tuntas • Rata-rata 4.9/5.0
+                Total {historyProjects.length} Proyek Tuntas
               </Text>
             </View>
 
-            {HISTORY_PROJECTS.map(renderHistoryCard)}
+            {historyProjects.map(renderHistoryCard)}
           </>
         )}
 

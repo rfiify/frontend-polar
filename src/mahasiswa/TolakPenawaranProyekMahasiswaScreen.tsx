@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   View,
   Text,
   Image,
@@ -11,6 +12,7 @@ import {
   StatusBar,
   Modal,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -62,22 +64,41 @@ export default function TolakPenawaranProyekMahasiswaScreen({
 }: Props) {
   const offer = route?.params?.offer;
 
-  const senderName = offer?.senderName || 'Bpk. Fajar S';
-  const organization = offer?.subtitle || 'Koperasi Kopi Tanggamus';
-  const budgetText =
-    offer?.metaPillText || 'Budget: Rp 4.500.000 • Durasi 3 minggu';
-  const quoteText =
-    offer?.messageQuote ||
-    '“Selamat siang Dek Rayhan, kami tertarik dengan sistem monitoring panen yang pernah Anda buat.”';
+  const senderName = offer?.senderName || offer?.company_name || 'Mitra POLAR';
+  const organization = offer?.subtitle || offer?.company_name || 'Perusahaan Mitra';
+  const budgetText = offer?.metaPillText || 'Penawaran Proyek POLAR';
+  const quoteText = offer?.messageQuote || offer?.message || 'Detail penawaran proyek.';
 
   const [selectedReason, setSelectedReason] = useState<string>('kapasitas');
   const [additionalNote, setAdditionalNote] = useState<string>('');
   const [blockFutureMessages, setBlockFutureMessages] =
     useState<boolean>(false);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleConfirmReject = () => {
-    setShowSuccessModal(true);
+  const handleConfirmReject = async () => {
+    if (submitting) return;
+    const offerId = offer?.id_offer || offer?.id;
+    const orderId = offer?.id_marketplace_order;
+    try {
+      setSubmitting(true);
+      if (offerId && !isNaN(Number(offerId))) {
+        await profileApi.respondStudentOffer(offerId, 'DECLINED');
+      } else if (orderId && !isNaN(Number(orderId))) {
+        await profileApi.declineStudentOrder(
+          orderId,
+          additionalNote.trim() || selectedReason,
+        );
+      }
+      setShowSuccessModal(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Menolak Penawaran',
+        err?.message || 'Tidak dapat memproses penolakan.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCloseModalAndBack = () => {

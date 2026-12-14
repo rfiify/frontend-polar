@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -33,70 +34,130 @@ export default function LiveChatHelpdeskMahasiswaScreen({
 }: Props) {
   const initialTopic: string =
     route?.params?.topic || 'Kendala Pencairan Honor';
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
 
   const [inputText, setInputText] = useState('');
-  const [messages, setMessages] = useState<HelpdeskMessage[]>([
-    {
-      id: '1',
-      sender: 'cs',
-      csName: 'Maya',
-      csRole: 'CS POLAR',
-      textParts: [
-        { text: 'Halo ' },
-        { text: 'Rayhan Pratama', bold: true },
-        {
-          text: ' (NPM 21753024)! Selamat datang di Layanan Bantuan Mahasiswa POLAR. Ada yang bisa kami bantu terkait pesanan, pencairan honor, atau portofolio Anda hari ini?',
-        },
-      ],
-      time: '10:14 WIB',
-    },
-    {
-      id: '2',
-      sender: 'me',
-      textParts: [
-        {
-          text: 'Halo Mbak Maya, saya ingin menanyakan status pencairan honor Proyek IoT Smart Greenhouse dari Teaching Factory. Pada halaman riwayat statusnya "Sedang Diverifikasi Bank", kira-kira estimasi masuk ke rekening BCA saya kapan ya?',
-        },
-      ],
-      time: '10:15 WIB',
-    },
-    {
-      id: '3',
-      sender: 'cs',
-      csName: 'Maya',
-      csRole: 'CS POLAR',
-      textParts: [
-        {
-          text: 'Baik Rayhan, terima kasih atas informasinya. Setelah kami cek pada sistem Escrow POLAR, berkas laporan dan SPJ Anda sudah disetujui Dosen Pembimbing per kemarin sore.',
-        },
-      ],
-      time: '10:16 WIB',
-    },
-  ]);
+  const [sending, setSending] = useState(false);
+  const [messages, setMessages] = useState<HelpdeskMessage[]>([]);
 
-  const handleSendMessage = () => {
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      profileApi.getStudentProfile().catch(() => null),
+      profileApi.getStudentIssueReports().catch(() => null),
+    ]).then(([profRes, repRes]: any[]) => {
+      if (!mounted) return;
+      const p = profRes?.data;
+      const studentName = p?.name || 'Mahasiswa POLAR';
+      const studentNpm = p?.npm || '-';
+      const baseList: HelpdeskMessage[] = [
+        {
+          id: 'welcome',
+          sender: 'cs',
+          csName: 'CS POLAR',
+          csRole: 'Helpdesk Polinela',
+          textParts: [
+            { text: 'Halo ' },
+            { text: studentName, bold: true },
+            {
+              text: ` (NPM ${studentNpm})! Selamat datang di Layanan Bantuan Mahasiswa POLAR. Tulis keluhan atau pertanyaan Anda di bawah untuk membuat tiket resmi ke tim Helpdesk.`,
+            },
+          ],
+          time: 'Aktif',
+        },
+      ];
+      const reports = Array.isArray(repRes?.data) ? repRes.data : [];
+      reports
+        .slice()
+        .reverse()
+        .forEach((r: any) => {
+          baseList.push({
+            id: `rep-${r.id_report}`,
+            sender: 'me',
+            textParts: [
+              { text: `[${r.ticket_code || 'TIKET'}] ${r.subject}: `, bold: true },
+              { text: r.chronology || '' },
+            ],
+            time: r.submitted_at
+              ? new Date(String(r.submitted_at)).toLocaleTimeString('id-ID', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }) + ' WIB'
+              : '',
+          });
+          baseList.push({
+            id: `rep-ack-${r.id_report}`,
+            sender: 'cs',
+            csName: 'CS POLAR',
+            csRole: `Status: ${r.status || 'OPEN'}`,
+            textParts: [
+              {
+                text: `Tiket ${r.ticket_code} tercatat pada kategori "${r.category}" dengan status ${r.status || 'OPEN'}.`,
+              },
+            ],
+            time: '',
+          });
+        });
+      setMessages(baseList);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleSendMessage = async () => {
     const trimmed = inputText.trim();
-    if (!trimmed) return;
+    if (!trimmed || sending) return;
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
+    try {
+      setSending(true);
+      const res: any = await profileApi.createStudentIssueReport({
+        category: initialTopic,
+        subject: trimmed.slice(0, 120),
+        chronology: trimmed,
+      });
+      const created = res?.data;
+      const now = new Date();
+      const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
+        now.getMinutes(),
+      ).padStart(2, '0')} WIB`;
 
-    setMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        sender: 'me',
-        textParts: [{ text: trimmed }],
-        time: `${hours}:${minutes} WIB`,
-      },
-    ]);
-    setInputText('');
+      setMessages(prev => [
+        ...prev,
+        {
+          id: String(Date.now()),
+          sender: 'me',
+          textParts: [{ text: trimmed }],
+          time: timeLabel,
+        },
+        {
+          id: `ack-${Date.now()}`,
+          sender: 'cs',
+          csName: 'CS POLAR',
+          csRole: 'Tiket Tercatat',
+          textParts: [
+            {
+              text: `Laporan Anda berhasil dikirim dengan nomor tiket ${
+                created?.ticket_code || 'BARU'
+              }. Tim Helpdesk akan menindaklanjuti segera.`,
+            },
+          ],
+          time: timeLabel,
+        },
+      ]);
+      setInputText('');
 
-    setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 100);
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengirim Laporan',
+        err?.message || 'Tidak dapat mengirim tiket bantuan.',
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

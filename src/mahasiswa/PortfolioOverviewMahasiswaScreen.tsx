@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const PORTFOLIO_OVERVIEW_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -38,6 +39,7 @@ type Props = {
 
 type PortfolioItem = {
   id: string;
+  raw?: any;
   thumbnail: ImageSourcePropType;
   categoryLabel: string;
   categoryIcon: ImageSourcePropType;
@@ -49,49 +51,75 @@ type PortfolioItem = {
   tags: string[];
 };
 
-const PORTFOLIO_LIST: PortfolioItem[] = [
-  {
-    id: '1',
-    thumbnail: require('../assets/Mahasiswa/portfolio-smart-farming.png'),
-    categoryLabel: 'IoT & Web',
-    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.leaf,
-    mediaBadge: '3 Media',
-    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.imageGallery,
-    title: 'Sistem Monitoring Smart Farming Polinela',
-    description:
-      'Platform telemetri hidroponik presisi berbasis IoT untuk greenhouse Kampus Polinela....',
-    tags: ['React.js', 'Node.js', 'ESP32 Arduino', 'MQTT'],
-  },
-  {
-    id: '2',
-    thumbnail: require('../assets/Mahasiswa/portfolio-uiux-tani.png'),
-    categoryLabel: 'Desain UI/UX',
-    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.desain,
-    partnerBadge: 'Mitra MBKM',
-    mediaBadge: 'Video (0:45) + 4 Layar',
-    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.vidio,
-    title: 'Redesain UI/UX Marketplace Hasil Tani Lampung',
-    description:
-      'Riset pengguna dan prototipe mobile app berfokus pada kemudahan akses petani lokal',
-    tags: ['Figma', 'Design System', 'User Testing', 'Prototyping'],
-  },
-  {
-    id: '3',
-    thumbnail: require('../assets/Mahasiswa/portfolio-rekam-medis.png'),
-    categoryLabel: 'Mobile App',
-    categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.phone,
-    partnerBadge: 'Proyek D3/D4 Veteriner',
-    mediaBadge: 'APK v1.2 Build',
-    mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.imageGallery,
-    title: 'Aplikasi Rekam Medis Hewan Klinik Polinela',
-    description:
-      'Aplikasi pencatatan rekam medis hewan terintegrasi barcode scan pasien, rekam...',
-    tags: ['Flutter', 'Firebase Firestore', 'Cloud Messaging'],
-  },
+const THUMB_POOL = [
+  require('../assets/Mahasiswa/portfolio-smart-farming.png'),
+  require('../assets/Mahasiswa/portfolio-uiux-tani.png'),
+  require('../assets/Mahasiswa/portfolio-rekam-medis.png'),
 ];
 
 export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<'all' | 'docs'>('all');
+  const [student, setStudent] = useState<any>(null);
+  const [portfolios, setPortfolios] = useState<PortfolioItem[]>([]);
+  const [documents, setDocuments] = useState<any[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadAll = () => {
+      profileApi
+        .getStudentProfile()
+        .then((res: any) => {
+          if (mounted && res?.data) setStudent(res.data);
+        })
+        .catch(() => {});
+      profileApi
+        .getStudentPortfolios()
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          setPortfolios(
+            rows.map((p: any, idx: number): PortfolioItem => ({
+              id: String(p.id_portfolio || p.id || idx),
+              raw: p,
+              thumbnail: THUMB_POOL[idx % THUMB_POOL.length],
+              categoryLabel: String(p.category || 'Web & Mobile'),
+              categoryIcon: PORTFOLIO_OVERVIEW_ASSETS.leaf,
+              partnerBadge: p.client_name ? String(p.client_name) : undefined,
+              mediaBadge: String(p.publication_status || 'PUBLISHED'),
+              mediaIcon: PORTFOLIO_OVERVIEW_ASSETS.imageGallery,
+              title: String(p.title || 'Karya Portofolio'),
+              description: String(p.summary || 'Tidak ada ringkasan proyek.'),
+              tags: p.tech_stack
+                ? String(p.tech_stack)
+                    .split(',')
+                    .map((t: string) => t.trim())
+                    .filter(Boolean)
+                : ['POLAR'],
+            })),
+          );
+        })
+        .catch(() => {});
+      profileApi
+        .getStudentDocuments()
+        .then((res: any) => {
+          if (mounted && Array.isArray(res?.data)) setDocuments(res.data);
+        })
+        .catch(() => {});
+    };
+    loadAll();
+    const unsub = navigation?.addListener?.('focus', loadAll);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentMajor = student?.study_program || student?.major || 'Polinela';
+  const studentNpm = student?.npm || '-';
+  const cvFilename = student?.cv_url
+    ? String(student.cv_url).split('/').pop()
+    : 'Belum ada CV terunggah';
 
   return (
     <View style={styles.container}>
@@ -136,7 +164,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
             </View>
 
             <View style={styles.profileMetaCol}>
-              <Text style={styles.profileName}>Rayhan Pratama</Text>
+              <Text style={styles.profileName}>{studentName}</Text>
 
               <View style={styles.verifiedGreenPill}>
                 <Image
@@ -148,7 +176,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
               </View>
 
               <Text style={styles.majorText} numberOfLines={1}>
-                D4 Manajemen Informatika • NPM
+                {studentMajor} • NPM {studentNpm}
               </Text>
 
               <View style={styles.campusRow}>
@@ -166,12 +194,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
             <TouchableOpacity
               style={styles.shareCircleBtn}
               activeOpacity={0.75}
-              onPress={() =>
-                Alert.alert(
-                  'Bagikan Portofolio',
-                  'Tautan portofolio resmi Rayhan Pratama telah disalin.',
-                )
-              }>
+              onPress={() => navigation?.navigate('BagikanPortofolioMahasiswa')}>
               <Image
                 source={PORTFOLIO_OVERVIEW_ASSETS.share}
                 style={styles.shareAsset}
@@ -192,7 +215,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
           </View>
 
           <View style={styles.totalWorkBox}>
-            <Text style={styles.totalWorkNumber}>6</Text>
+            <Text style={styles.totalWorkNumber}>{portfolios.length}</Text>
             <Text style={styles.totalWorkLabel}>Total Karya</Text>
           </View>
         </View>
@@ -236,7 +259,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                   styles.filterCountText,
                   activeTab === 'all' && styles.filterCountTextActive,
                 ]}>
-                6
+                {portfolios.length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -294,10 +317,10 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
 
             <View style={{ flex: 1 }}>
               <Text style={styles.cvFileName} numberOfLines={1}>
-                Rayhan_Pratama_CV_2025.pdf
+                {cvFilename}
               </Text>
               <Text style={styles.cvFileMeta}>
-                Update: 2 hari lalu • Versi{'\n'}Siap Magang Industri
+                Dokumen CV Mahasiswa • POLAR
               </Text>
             </View>
 
@@ -307,7 +330,9 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
               onPress={() =>
                 Alert.alert(
                   'Pratinjau CV',
-                  'Membuka dokumen Rayhan_Pratama_CV_2025.pdf',
+                  student?.cv_url
+                    ? `Berkas CV tersimpan: ${cvFilename}`
+                    : 'Belum ada CV terunggah. Unggah CV melalui menu Informasi Pribadi & Akademik.',
                 )
               }>
               <Image
@@ -337,9 +362,47 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
         </View>
 
         {/* Portfolio List Section */}
-        <Text style={styles.sectionHeading}>Daftar Karya & Portofolio</Text>
+        <Text style={styles.sectionHeading}>
+          {activeTab === 'docs'
+            ? 'Dokumen & Sertifikat'
+            : 'Daftar Karya & Portofolio'}
+        </Text>
 
-        {PORTFOLIO_LIST.map(item => (
+        {activeTab === 'docs' ? (
+          documents.length === 0 ? (
+            <View style={styles.portfolioCard}>
+              <View style={{ padding: 20 }}>
+                <Text style={styles.portfolioDesc}>
+                  Belum ada dokumen atau sertifikat tambahan di database.
+                </Text>
+              </View>
+            </View>
+          ) : (
+            documents.map((doc: any, idx: number) => (
+              <View
+                key={String(doc.id_student_document || idx)}
+                style={styles.portfolioCard}>
+                <View style={{ padding: 16 }}>
+                  <Text style={styles.portfolioDesc}>
+                    {doc.document_type || 'DOKUMEN'} • {doc.file_name}
+                  </Text>
+                  <Text style={styles.cvFileMeta}>
+                    Status: {doc.verification_status || 'VERIFIED'}
+                  </Text>
+                </View>
+              </View>
+            ))
+          )
+        ) : portfolios.length === 0 ? (
+          <View style={styles.portfolioCard}>
+            <View style={{ padding: 20 }}>
+              <Text style={styles.portfolioDesc}>
+                Belum ada portofolio. Ketuk "+ Tambah Portofolio" untuk menambahkan karya pertamamu.
+              </Text>
+            </View>
+          </View>
+        ) : (
+          portfolios.map(item => (
           <View key={item.id} style={styles.portfolioCard}>
             <View style={styles.coverWrapper}>
               <Image
@@ -416,6 +479,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                   onPress={() =>
                     navigation?.navigate('EditPortofolioMahasiswa', {
                       portfolioId: item.id,
+                      portfolio: item.raw,
                       title: item.title,
                     })
                   }>
@@ -433,6 +497,7 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
                   onPress={() =>
                     navigation?.navigate('DetailPortofolioMahasiswa', {
                       portfolioId: item.id,
+                      portfolio: item.raw,
                       title: item.title,
                     })
                   }>
@@ -446,7 +511,8 @@ export default function PortfolioOverviewMahasiswaScreen({ navigation }: Props) 
               </View>
             </View>
           </View>
-        ))}
+        ))
+        )}
       </ScrollView>
     </View>
   );

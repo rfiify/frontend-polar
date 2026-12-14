@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+import { chatApi } from '../services/chat.api';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -31,56 +33,116 @@ export default function ChatPenawaranProyekMahasiswaScreen({
   route,
 }: Props) {
   const offer = route?.params?.offer;
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
 
-  const senderName = offer?.senderName || 'Bpk. Fajar Setiawan';
-  const organization = offer?.subtitle || 'Koperasi Kopi Tanggamus';
+  const senderName = offer?.senderName || offer?.company_name || 'Mitra POLAR';
+  const organization = offer?.subtitle || offer?.company_name || 'Perusahaan Mitra';
   const initialQuote =
     offer?.messageQuote ||
-    '“Selamat siang Dek Rayhan, kami tertarik dengan sistem monitoring panen yang pernah Anda buat. Bisakah bantu kami buat landing page katalog ekspor kopi?”';
+    offer?.message ||
+    'Detail penawaran proyek dari mitra.';
   const budgetInfo =
-    offer?.metaPillText || 'Budget: Rp 4.500.000 • Durasi 3 Minggu';
+    offer?.metaPillText || 'Penawaran Proyek POLAR';
 
   const [inputText, setInputText] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'm1',
-      sender: 'me',
-      text: 'Selamat siang, Bapak Fajar.\nTerima kasih telah menghubungi saya dan tertarik dengan sistem monitoring panen yang pernah saya buat.\nTentu, saya bersedia membantu Bapak dalam pembuatan landing page katalog ekspor kopi.\nAgar hasilnya sesuai dengan kebutuhan Koperasi Kopi Tanggamus, mungkin Bapak bisa menjelaskan sedikit mengenai konsep, fitur, dan informasi apa saja yang ingin ditampilkan pada landing page tersebut. Saya siap berdiskusi lebih lanjut mengenai proyek ini. Terima kasih, Pak.',
-      time: '10:30 WIB',
-      read: true,
-    },
-    {
-      id: 'm2',
-      sender: 'client',
-      text: 'Baik Rayhan, terima kasih atas respons cepatnya! saya akan buatkan apa saja yang saya butuhkan dalam bentuk dokumen.',
-      time: '10:32 WIB',
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversationId, setConversationId] = useState<number | null>(
+    offer?.conversationId ? Number(offer.conversationId) : null,
+  );
+  const [myUserId, setMyUserId] = useState<number | null>(null);
 
-  const handleSend = () => {
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getAccount()
+      .then((res: any) => {
+        if (mounted && res?.data) setMyUserId(Number(res.data.id_user || res.data.id || 0));
+      })
+      .catch(() => {});
+
+    const targetUid = offer?.company_user_id || offer?.targetUserId;
+    if (!conversationId && targetUid) {
+      chatApi
+        .createConversation(Number(targetUid))
+        .then((res: any) => {
+          if (mounted && res?.data?.id_conversation) {
+            setConversationId(Number(res.data.id_conversation));
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [conversationId, offer?.company_user_id, offer?.targetUserId]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    let mounted = true;
+    chatApi
+      .messages(conversationId)
+      .then((res: any) => {
+        if (!mounted) return;
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        setMessages(
+          rows.map((m: any, idx: number): ChatMessage => {
+            const isMe = myUserId ? Number(m.id_user) === myUserId : false;
+            const sentAt = m.sent_at || m.created_at;
+            return {
+              id: String(m.id_message || idx),
+              sender: isMe ? 'me' : 'client',
+              text: String(m.message || ''),
+              time: sentAt
+                ? `${new Date(String(sentAt)).toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })} WIB`
+                : '',
+              read: true,
+            };
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [conversationId, myUserId]);
+
+  const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    if (!conversationId) {
+      Alert.alert(
+        'Percakapan Belum Tersedia',
+        'Akun mitra tidak memiliki ID percakapan aktif.',
+      );
+      return;
+    }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-    setMessages(prev => [
-      ...prev,
-      {
-        id: String(Date.now()),
-        sender: 'me',
-        text: trimmed,
-        time: `${hours}:${minutes} WIB`,
-        read: true,
-      },
-    ]);
-    setInputText('');
-
-    setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 100);
+    try {
+      setInputText('');
+      const res: any = await chatApi.send(conversationId, { message: trimmed });
+      const now = new Date();
+      setMessages(prev => [
+        ...prev,
+        {
+          id: String(res?.data?.id_message || Date.now()),
+          sender: 'me',
+          text: trimmed,
+          time: `${String(now.getHours()).padStart(2, '0')}:${String(
+            now.getMinutes(),
+          ).padStart(2, '0')} WIB`,
+          read: true,
+        },
+      ]);
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    } catch (err: any) {
+      setInputText(trimmed);
+      Alert.alert('Gagal Mengirim', err?.message || 'Tidak dapat mengirim pesan.');
+    }
   };
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const MBANKING_EWALLET_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -25,7 +26,30 @@ type Props = {
 };
 
 export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
-  const [primaryBank, setPrimaryBank] = useState<'mandiri' | 'bca'>('mandiri');
+  const [accounts, setAccounts] = useState<any[]>([]);
+  const [primaryId, setPrimaryId] = useState<string>('');
+
+  useEffect(() => {
+    let mounted = true;
+    const loadAccounts = () => {
+      profileApi
+        .getStudentPayoutAccounts()
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          setAccounts(rows);
+          const prim = rows.find((a: any) => a.is_primary) || rows[0];
+          if (prim) setPrimaryId(String(prim.id_payout_account));
+        })
+        .catch(() => {});
+    };
+    loadAccounts();
+    const unsub = navigation?.addListener?.('focus', loadAccounts);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
@@ -108,166 +132,95 @@ export default function MBankingEWalletMahasiswaScreen({ navigation }: Props) {
           </Text>
         </View>
 
-        {/* Bank Mandiri Card */}
-        <TouchableOpacity
-          style={[
-            styles.bankCard,
-            primaryBank === 'mandiri' && styles.bankCardSelected,
-          ]}
-          activeOpacity={0.85}
-          onPress={() => setPrimaryBank('mandiri')}>
-          <View style={styles.bankTopRow}>
-            <View style={styles.bankIconSquare}>
-              <Image
-                source={MBANKING_EWALLET_ASSETS.bank}
-                style={styles.bankIconAsset}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.bankName}>Bank Mandiri</Text>
-
-              <View style={styles.verifiedDarkGreenPill}>
-                <Image
-                  source={MBANKING_EWALLET_ASSETS.checkGreen}
-                  style={styles.verifiedCheckAsset}
-                  resizeMode="contain"
-                />
-                <Text style={styles.verifiedGreenText}>
-                  Verified Kampus & Dukcapil
-                </Text>
-              </View>
-
-              <Text style={styles.accountNumber}>114-00-••••8291</Text>
-              <Text style={styles.accountHolder}>a.n. Rayhan Pratama</Text>
-            </View>
-
-            {primaryBank === 'mandiri' ? (
-              <View style={styles.radioSelectedBlue}>
-                <Image
-                  source={MBANKING_EWALLET_ASSETS.checkBlue}
-                  style={styles.radioCheckWhiteAsset}
-                  resizeMode="contain"
-                />
-              </View>
-            ) : (
-              <View style={styles.radioUnselected} />
-            )}
+        {/* Payout Accounts List */}
+        {accounts.length === 0 ? (
+          <View style={styles.bankCard}>
+            <Text style={styles.sectionSubDesc}>
+              Belum ada rekening pencairan tersimpan. Tambahkan metode pembayaran baru di bawah.
+            </Text>
           </View>
-
-          <View style={styles.bankCardDivider} />
-
-          <View style={styles.bankBottomRow}>
-            {primaryBank === 'mandiri' ? (
-              <>
-                <View style={styles.primaryActivePill}>
-                  <View style={styles.primaryBlueDot} />
-                  <Text style={styles.primaryActiveText}>
-                    Rekening Utama (Aktif)
-                  </Text>
-                </View>
-                <Text style={styles.autoPayoutText}>Pencairan Otomatis</Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.secondaryAccountText}>
-                  Rekening Sekunder
-                </Text>
-                <TouchableOpacity
-                  style={styles.setPrimaryBtn}
-                  activeOpacity={0.8}
-                  onPress={() => setPrimaryBank('mandiri')}>
-                  <View style={styles.setPrimaryRadioOuter}>
-                    <View style={styles.setPrimaryRadioInner} />
+        ) : (
+          accounts.map((acc: any) => {
+            const accId = String(acc.id_payout_account);
+            const isPrim = primaryId === accId;
+            return (
+              <TouchableOpacity
+                key={accId}
+                style={[styles.bankCard, isPrim && styles.bankCardSelected]}
+                activeOpacity={0.85}
+                onPress={() => setPrimaryId(accId)}>
+                <View style={styles.bankTopRow}>
+                  <View style={styles.bankIconSquare}>
+                    <Image
+                      source={MBANKING_EWALLET_ASSETS.bank}
+                      style={styles.bankIconAsset}
+                      resizeMode="contain"
+                    />
                   </View>
-                  <Text style={styles.setPrimaryText}>Jadikan Utama</Text>
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        </TouchableOpacity>
-
-        {/* Bank BCA Card */}
-        <TouchableOpacity
-          style={[
-            styles.bankCard,
-            primaryBank === 'bca' && styles.bankCardSelected,
-          ]}
-          activeOpacity={0.85}
-          onPress={() => setPrimaryBank('bca')}>
-          <View style={styles.bankTopRow}>
-            <View style={styles.bankIconSquare}>
-              <Image
-                source={MBANKING_EWALLET_ASSETS.bank}
-                style={styles.bankIconAsset}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <View style={styles.bankTitleInlineRow}>
-                <Text style={styles.bankName}>Bank BCA</Text>
-                <View style={styles.verifiedEmeraldPill}>
-                  <Image
-                    source={MBANKING_EWALLET_ASSETS.checkGreen}
-                    style={styles.verifiedCheckAsset}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.verifiedGreenText}>
-                    Verified Dukcapil
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={styles.accountNumber}>028-19-••••4102</Text>
-              <Text style={styles.accountHolder}>a.n. Rayhan Pratama</Text>
-            </View>
-
-            {primaryBank === 'bca' ? (
-              <View style={styles.radioSelectedBlue}>
-                <Image
-                  source={MBANKING_EWALLET_ASSETS.checkBlue}
-                  style={styles.radioCheckWhiteAsset}
-                  resizeMode="contain"
-                />
-              </View>
-            ) : (
-              <View style={styles.radioUnselected} />
-            )}
-          </View>
-
-          <View style={styles.bankCardDivider} />
-
-          <View style={styles.bankBottomRow}>
-            {primaryBank === 'bca' ? (
-              <>
-                <View style={styles.primaryActivePill}>
-                  <View style={styles.primaryBlueDot} />
-                  <Text style={styles.primaryActiveText}>
-                    Rekening Utama (Aktif)
-                  </Text>
-                </View>
-                <Text style={styles.autoPayoutText}>Pencairan Otomatis</Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.secondaryAccountText}>
-                  Rekening Sekunder
-                </Text>
-                <TouchableOpacity
-                  style={styles.setPrimaryBtn}
-                  activeOpacity={0.8}
-                  onPress={() => setPrimaryBank('bca')}>
-                  <View style={styles.setPrimaryRadioOuter}>
-                    <View style={styles.setPrimaryRadioInner} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.bankName}>{acc.provider_name}</Text>
+                    <View style={styles.verifiedDarkGreenPill}>
+                      <Image
+                        source={MBANKING_EWALLET_ASSETS.checkGreen}
+                        style={styles.verifiedCheckAsset}
+                        resizeMode="contain"
+                      />
+                      <Text style={styles.verifiedGreenText}>
+                        {acc.verification_status || 'VERIFIED'}
+                      </Text>
+                    </View>
+                    <Text style={styles.accountNumber}>
+                      ••••-••••-{acc.account_last4 || '0000'}
+                    </Text>
+                    <Text style={styles.accountHolder}>
+                      a.n. {acc.account_holder}
+                    </Text>
                   </View>
-                  <Text style={styles.setPrimaryText}>Jadikan Utama</Text>
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        </TouchableOpacity>
+                  {isPrim ? (
+                    <View style={styles.radioSelectedBlue}>
+                      <Image
+                        source={MBANKING_EWALLET_ASSETS.checkBlue}
+                        style={styles.radioCheckWhiteAsset}
+                        resizeMode="contain"
+                      />
+                    </View>
+                  ) : (
+                    <View style={styles.radioUnselected} />
+                  )}
+                </View>
+                <View style={styles.bankCardDivider} />
+                <View style={styles.bankBottomRow}>
+                  {isPrim ? (
+                    <>
+                      <View style={styles.primaryActivePill}>
+                        <View style={styles.primaryBlueDot} />
+                        <Text style={styles.primaryActiveText}>
+                          Rekening Utama (Aktif)
+                        </Text>
+                      </View>
+                      <Text style={styles.autoPayoutText}>Pencairan Otomatis</Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text style={styles.secondaryAccountText}>
+                        Rekening Sekunder
+                      </Text>
+                      <TouchableOpacity
+                        style={styles.setPrimaryBtn}
+                        activeOpacity={0.8}
+                        onPress={() => setPrimaryId(accId)}>
+                        <View style={styles.setPrimaryRadioOuter}>
+                          <View style={styles.setPrimaryRadioInner} />
+                        </View>
+                        <Text style={styles.setPrimaryText}>Jadikan Utama</Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        )}
 
         {/* Add Method Card */}
         <View style={styles.addMethodCard}>

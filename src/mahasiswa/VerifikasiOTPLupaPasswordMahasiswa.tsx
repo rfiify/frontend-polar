@@ -24,7 +24,7 @@ export default function VerifikasiOTPLupaPasswordMahasiswa({
 }: Props) {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
 
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<Array<any>>([]);
 
   const method = route?.params?.method || 'email';
   const email = route?.params?.email || '';

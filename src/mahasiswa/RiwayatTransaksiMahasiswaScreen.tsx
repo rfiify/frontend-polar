@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const RIWAYAT_TRANSAKSI_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -141,6 +142,59 @@ const TRANSACTIONS: TransactionItem[] = [
 ];
 
 export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
+  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getStudentTransactions()
+      .then((res: any) => {
+        if (!mounted) return;
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        setTransactions(
+          rows.map((t: any, idx: number): TransactionItem => {
+            const st = String(t.status || 'PENDING').toUpperCase();
+            const isSuccess = st === 'PAID' || st === 'SETTLED' || st === 'COMPLETED';
+            const amountNum = Number(t.amount || 0);
+            const formattedAmount = `Rp ${amountNum.toLocaleString('id-ID')}`;
+            return {
+              id: String(t.id_marketplace_payment || t.id || idx),
+              accentColor: isSuccess ? '#064E3B' : '#B45309',
+              iconBg: isSuccess ? '#DCFCE7' : '#FEF3C7',
+              iconAsset: isSuccess
+                ? RIWAYAT_TRANSAKSI_ASSETS.money
+                : RIWAYAT_TRANSAKSI_ASSETS.hourglass,
+              iconTint: isSuccess ? '#15803D' : '#B45309',
+              title: String(t.service_title || 'Transaksi Proyek POLAR'),
+              amount: `${isSuccess ? '+' : ''}${formattedAmount}`,
+              amountIsPositive: isSuccess,
+              client: String(t.order_code || 'POLAR Marketplace'),
+              project: String(t.service_title || 'Proyek Mahasiswa'),
+              statusLabel: isSuccess ? 'Berhasil' : st,
+              statusType: isSuccess ? 'success' : 'pending',
+              boxTitle: 'Nilai Transaksi:',
+              boxAmount: formattedAmount,
+              refId: `Ref ID: ${t.order_code || t.id_marketplace_payment || '-'}`,
+              dateTime: t.paid_at || t.created_at
+                ? new Date(String(t.paid_at || t.created_at)).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : '-',
+              footerIcon: RIWAYAT_TRANSAKSI_ASSETS.office,
+              footerLabel: String(t.payment_method || 'Midtrans POLAR'),
+              actionType: isSuccess ? 'receipt' : 'escrow',
+            };
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -182,7 +236,7 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           </TouchableOpacity>
 
           <View style={styles.countBadgePill}>
-            <Text style={styles.countBadgeBold}>4</Text>
+            <Text style={styles.countBadgeBold}>{transactions.length}</Text>
             <Text style={styles.countBadgeText}> Transaksi Terdata</Text>
           </View>
         </View>
@@ -191,14 +245,21 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
           <View style={styles.activeStatusChip}>
             <Text style={styles.activeStatusChipText}>Semua Status</Text>
             <View style={styles.chipCountCircle}>
-              <Text style={styles.chipCountText}>4</Text>
+              <Text style={styles.chipCountText}>{transactions.length}</Text>
             </View>
           </View>
         </View>
 
         <Text style={styles.sectionHeading}>Riwayat Mutasi Dana</Text>
 
-        {TRANSACTIONS.map(item => (
+        {transactions.length === 0 ? (
+          <View style={styles.trxCard}>
+            <Text style={styles.countBadgeText}>
+              Belum ada riwayat transaksi pada akun ini.
+            </Text>
+          </View>
+        ) : (
+          transactions.map(item => (
           <View
             key={item.id}
             style={[
@@ -334,7 +395,8 @@ export default function RiwayatTransaksiMahasiswaScreen({ navigation }: Props) {
               )}
             </View>
           </View>
-        ))}
+        ))
+        )}
       </ScrollView>
     </View>
   );

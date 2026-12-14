@@ -11,6 +11,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -23,12 +24,38 @@ export default function HapusPortofolioMahasiswaScreen({
 }: Props) {
   const [isDeleted, setIsDeleted] = useState(false);
   const [isPopupVisible, setIsPopupVisible] = useState(true);
+  const [deleting, setDeleting] = useState(false);
 
+  const portfolioId =
+    route?.params?.portfolioId || route?.params?.portfolio?.id_portfolio;
   const projectTitle: string =
-    route?.params?.title || 'Sistem Monitoring Smart Farming Polinela';
+    route?.params?.title || route?.params?.portfolio?.title || 'Portofolio Mahasiswa';
   const majorYear: string =
-    route?.params?.majorYear || 'Teknologi Rekayasa Komputer • 2024';
-  const categoryLabel: string = route?.params?.category || 'IoT & Web';
+    route?.params?.majorYear || route?.params?.portfolio?.period_label || 'POLAR Polinela';
+  const categoryLabel: string =
+    route?.params?.category || route?.params?.portfolio?.category || 'Web & Mobile';
+
+  const handleConfirmDelete = async () => {
+    if (deleting) return;
+    if (!portfolioId || isNaN(Number(portfolioId))) {
+      setIsPopupVisible(false);
+      setIsDeleted(true);
+      return;
+    }
+    try {
+      setDeleting(true);
+      await profileApi.deleteStudentPortfolio(portfolioId);
+      setIsPopupVisible(false);
+      setIsDeleted(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Menghapus',
+        err?.message || 'Tidak dapat menghapus portofolio.',
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleClosePopup = () => {
     setIsPopupVisible(false);
@@ -297,10 +324,8 @@ export default function HapusPortofolioMahasiswaScreen({
               <TouchableOpacity
                 style={styles.deletePermanentBtn}
                 activeOpacity={0.85}
-                onPress={() => {
-                  setIsPopupVisible(false);
-                  setIsDeleted(true);
-                }}>
+                disabled={deleting}
+                onPress={handleConfirmDelete}>
                 <Image
                   source={require('../assets/Mahasiswa/trash.png')}
                   style={styles.deletePermanentAsset}
@@ -579,7 +604,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   backdropTouchArea: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   popupCard: {
     width: '100%',

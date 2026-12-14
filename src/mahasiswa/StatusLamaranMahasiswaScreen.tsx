@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { profileApi } from '../services/profile.api';
 
 const ASSETS = {
   backArrow: require('../assets/Mahasiswa/lamaranmahasiswa/ic-back.png'),
@@ -115,9 +116,20 @@ const APPLICATION_LIST: ApplicationItem[] = [
 export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
   const [selectedTab, setSelectedTab] = useState<FilterTabKey>('Semua');
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
+  const [studentIdentity, setStudentIdentity] = useState('MAHASISWA POLINELA');
 
   useEffect(() => {
     let mounted = true;
+    profileApi
+      .getStudentProfile()
+      .then((res: any) => {
+        if (!mounted || !res?.data) return;
+        const p = res.data;
+        const name = String(p.name || 'Mahasiswa').toUpperCase();
+        const prog = String(p.study_program || p.major || 'POLINELA').toUpperCase();
+        setStudentIdentity(`${name} (${prog})`);
+      })
+      .catch(() => {});
     const loadApps = () => {
       applicationsApi
         .myApplications()
@@ -271,12 +283,12 @@ export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
           <View style={styles.studentInfoLeft}>
             <View style={styles.tealDot} />
             <Text style={styles.studentIdentityText}>
-              RAYHAN PRATAMA (D4 TI POLINELA)
+              {studentIdentity}
             </Text>
           </View>
 
           <View style={styles.countBadge}>
-            <Text style={styles.countBadgeText}>4 Terdata</Text>
+            <Text style={styles.countBadgeText}>{applications.length} Terdata</Text>
           </View>
         </View>
 

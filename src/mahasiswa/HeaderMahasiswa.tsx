@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { notificationsApi } from '../services/notifications.api';
 
 const ASSETS = {
   logoPolar: require('../assets/Mahasiswa/header/logo-polar.png'),
@@ -58,9 +59,35 @@ export default function HeaderMahasiswa({
   navigation,
   subtitle,
   activeRoute,
-  hasUnreadNotification = true,
+  hasUnreadNotification,
 }: HeaderProps) {
   const currentSubtitle = resolveSubtitle(navigation, subtitle, activeRoute);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadUnread = () => {
+      notificationsApi
+        .unreadCount()
+        .then((res: any) => {
+          if (mounted) {
+            setUnreadCount(Number(res?.data?.unread_count ?? res?.unread_count ?? 0));
+          }
+        })
+        .catch(() => {});
+    };
+    loadUnread();
+    const unsub = navigation?.addListener?.('focus', loadUnread);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
+
+  const showDot =
+    typeof hasUnreadNotification === 'boolean'
+      ? hasUnreadNotification
+      : unreadCount > 0;
 
   return (
     <View style={styles.wrapper}>
@@ -88,7 +115,7 @@ export default function HeaderMahasiswa({
           style={styles.notifButton}
           activeOpacity={0.7}
           onPress={() => navigation?.navigate('NotifikasiMahasiswa')}>
-          {hasUnreadNotification && <View style={styles.redDot} />}
+          {showDot && <View style={styles.redDot} />}
           <Image
             source={ASSETS.bell}
             style={styles.bellImage}

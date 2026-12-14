@@ -38,6 +38,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTabKey>('Menu/Akun');
   const [studentProfile, setStudentProfile] = useState<any>(null);
+  const [studentStats, setStudentStats] = useState<any>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -45,8 +46,9 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
       profileApi
         .getStudentDashboard()
         .then((res: any) => {
-          if (mounted && res?.data?.profile) {
-            setStudentProfile(res.data.profile);
+          if (mounted && res?.data) {
+            if (res.data.profile) setStudentProfile(res.data.profile);
+            if (res.data.statistics) setStudentStats(res.data.statistics);
           }
         })
         .catch(() => null);
@@ -141,7 +143,7 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
                 {studentProfile?.full_name || studentProfile?.name || 'Mahasiswa POLAR'}
               </Text>
               <Text style={styles.userNpm}>
-                NPM: {studentProfile?.student_number || '-'}
+                NPM: {studentProfile?.npm || studentProfile?.student_number || '-'}
               </Text>
               <View style={styles.campusRow}>
                 <Image
@@ -165,13 +167,17 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
 
         {/* Statistik Proyek Selesai */}
         <View style={styles.statsCard}>
-          <Text style={styles.statsLabel}>Proyek Selesai</Text>
+          <Text style={styles.statsLabel}>Proyek & Portofolio</Text>
           <View style={styles.statsValueRow}>
-            <Text style={styles.statsNumber}>12</Text>
-            <Text style={styles.statsUnit}>Gigs</Text>
+            <Text style={styles.statsNumber}>
+              {Number(studentStats?.marketplace_orders ?? 0)}
+            </Text>
+            <Text style={styles.statsUnit}>Proyek</Text>
           </View>
           <View style={styles.ratingRow}>
-            <Text style={styles.statsRating}>Rating 4.9</Text>
+            <Text style={styles.statsRating}>
+              {Number(studentStats?.portfolios ?? 0)} Karya
+            </Text>
             <Image
               source={MENU_AKUN_ASSETS.star}
               style={styles.statsStarAsset}
@@ -199,7 +205,9 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
             <View style={styles.menuTextCol}>
               <Text style={styles.menuTitle}>Data Diri & Akademik</Text>
               <Text style={styles.menuSubtitle} numberOfLines={1}>
-                Rayhan Pratama • D4 TRPL • Smstr 6
+                {studentProfile?.name || studentProfile?.full_name || 'Mahasiswa POLAR'} •{' '}
+                {studentProfile?.study_program || studentProfile?.major || 'Polinela'}
+                {studentProfile?.semester ? ` • Smstr ${studentProfile.semester}` : ''}
               </Text>
             </View>
             <Image

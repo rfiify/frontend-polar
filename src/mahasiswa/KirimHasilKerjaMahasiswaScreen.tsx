@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const KIRIM_HASIL_KERJA_ASSETS = {
   checkboxAura: require('../assets/Mahasiswa/kirimhasilkerja/checkboxaura.png'),
@@ -46,26 +47,12 @@ export default function KirimHasilKerjaMahasiswaScreen({
   route,
 }: Props) {
   const isRevision = route?.params?.isRevision === true;
+  const orderId = route?.params?.orderId || route?.params?.order?.id_marketplace_order;
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [files, setFiles] = useState<AttachedFile[]>([
-    {
-      id: '1',
-      name: 'Laporan_Milestone_3_Revamp_V',
-      size: '3.2 MB',
-      type: 'pdf',
-    },
-    {
-      id: '2',
-      name: 'Preview_Responsif_Mobile_Desk',
-      size: '14.8 MB',
-      type: 'zip',
-    },
-  ]);
-
-  const [catatan, setCatatan] = useState(
-    'Halo tim CV Agro Lampung Mandiri, pengerjaan Milestone 3 telah selesai sesuai spesifikasi: integrasi katalog 12 varian kopi robusta, sistem filter kategori, dan alur',
-  );
+  const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [catatan, setCatatan] = useState('');
 
   const handleBrowseFile = () => {
     const newId = String(Date.now());
@@ -73,8 +60,8 @@ export default function KirimHasilKerjaMahasiswaScreen({
       ...prev,
       {
         id: newId,
-        name: `Revisi_Final_Milestone_${prev.length + 1}.zip`,
-        size: '6.4 MB',
+        name: `Hasil_Kerja_Milestone_${prev.length + 1}.zip`,
+        size: 'Berkas Terlampir',
         type: 'zip',
       },
     ]);
@@ -84,16 +71,35 @@ export default function KirimHasilKerjaMahasiswaScreen({
     setFiles(prev => prev.filter(item => item.id !== id));
   };
 
-  const handleSubmitReview = () => {
-    if (files.length === 0) {
-      Alert.alert('Berkas Kosong', 'Harap lampirkan minimal 1 berkas.');
+  const handleSubmitReview = async () => {
+    if (!catatan.trim()) {
+      Alert.alert('Catatan Wajib Diisi', 'Harap tuliskan ringkasan hasil kerja.');
       return;
     }
-    setIsSubmitted(true);
+    if (!orderId || isNaN(Number(orderId))) {
+      Alert.alert('Proyek Tidak Valid', 'ID proyek tidak ditemukan.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      await profileApi.deliverStudentOrder(orderId, {
+        submission_note: catatan.trim(),
+        submission_file_name: files[0]?.name,
+      });
+      setIsSubmitted(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengirim Hasil Kerja',
+        err?.message || 'Tidak dapat mengirim hasil kerja ke server.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleBackToDetail = () => {
     navigation?.navigate('DetailProyekMahasiswa', {
+      orderId,
       hasSubmittedWork: true,
     });
   };

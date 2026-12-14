@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,8 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { profileApi } from '../services/profile.api';
 
 type Props = {
   navigation?: any;
@@ -62,10 +64,50 @@ export default function DetailPortofolioMahasiswaScreen({
   navigation,
   route,
 }: Props) {
-  const projectTitle: string =
-    route?.params?.title ||
-    'Sistem Monitoring IoT Smart Greenhouse Polinela';
+  const paramPortfolio = route?.params?.portfolio;
+  const portfolioId =
+    route?.params?.portfolioId || paramPortfolio?.id_portfolio || paramPortfolio?.id;
+  const [portfolio, setPortfolio] = useState<any>(paramPortfolio || null);
+  const [student, setStudent] = useState<any>(null);
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
+
+  useEffect(() => {
+    let mounted = true;
+    if (portfolioId && !isNaN(Number(portfolioId))) {
+      profileApi
+        .getStudentPortfolio(portfolioId)
+        .then((res: any) => {
+          if (mounted && res?.data) setPortfolio(res.data);
+        })
+        .catch(() => {});
+    }
+    profileApi
+      .getStudentProfile()
+      .then((res: any) => {
+        if (mounted && res?.data) setStudent(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [portfolioId]);
+
+  const projectTitle: string =
+    portfolio?.title || route?.params?.title || 'Portofolio Mahasiswa';
+  const categoryLabel: string = String(
+    portfolio?.category || 'PORTOFOLIO KARYA',
+  ).toUpperCase();
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentNpm = student?.npm || '-';
+  const recordCode = portfolio?.id_portfolio
+    ? `PORT-POLAR-${portfolio.id_portfolio}`
+    : 'PORT-POLAR';
+  const techList = portfolio?.tech_stack
+    ? String(portfolio.tech_stack)
+        .split(',')
+        .map((s: string) => s.trim())
+        .filter(Boolean)
+    : TECH_TAGS;
 
   const activeSlide = MEDIA_SLIDES[selectedSlideIndex];
 
@@ -113,7 +155,7 @@ export default function DetailPortofolioMahasiswaScreen({
           </View>
 
           <View style={styles.categoryBadgePill}>
-            <Text style={styles.categoryBadgeText}>IOT & WEB APPLICATION</Text>
+            <Text style={styles.categoryBadgeText}>{categoryLabel}</Text>
           </View>
 
           <Text style={styles.heroProjectTitle}>{projectTitle}</Text>
@@ -128,9 +170,9 @@ export default function DetailPortofolioMahasiswaScreen({
             </View>
 
             <View style={styles.authorMetaCol}>
-              <Text style={styles.authorName}>Rayhan Pratama</Text>
+              <Text style={styles.authorName}>{studentName}</Text>
               <Text style={styles.authorSub}>
-                NPM 21753024 • Lead Frontend & IoT Integrator
+                NPM {studentNpm} • {portfolio?.responsibilities || portfolio?.execution_type || 'Mahasiswa Polinela'}
               </Text>
             </View>
           </View>
@@ -138,18 +180,19 @@ export default function DetailPortofolioMahasiswaScreen({
           <View style={styles.recordIdBox}>
             <View style={styles.recordIdCol}>
               <Text style={styles.recordIdLabel}>ID REKAM PORTOFOLIO</Text>
-              <Text style={styles.recordIdValue}>PORT-POLINELA-2024-8842</Text>
+              <Text style={styles.recordIdValue}>{recordCode}</Text>
             </View>
 
             <TouchableOpacity
               style={styles.copyIdBtn}
               activeOpacity={0.8}
-              onPress={() =>
+              onPress={() => {
+                Clipboard.setString(recordCode);
                 Alert.alert(
                   'ID Disalin',
-                  'PORT-POLINELA-2024-8842 berhasil disalin ke clipboard.',
-                )
-              }>
+                  `${recordCode} berhasil disalin ke clipboard.`,
+                );
+              }}>
               <Image
                 source={require('../assets/Mahasiswa/copy.png')}
                 style={styles.copyIdAsset}
@@ -572,6 +615,8 @@ export default function DetailPortofolioMahasiswaScreen({
               activeOpacity={0.85}
               onPress={() =>
                 navigation?.navigate('EditPortofolioMahasiswa', {
+                  portfolioId,
+                  portfolio,
                   title: projectTitle,
                 })
               }>
@@ -958,7 +1003,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   videoThumbOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(15, 23, 42, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',

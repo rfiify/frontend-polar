@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
+import { profileApi } from '../services/profile.api';
 
 export const PESANAN_TRANSAKSI_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -27,6 +28,37 @@ type Props = {
 export default function PesananTransaksiMahasiswaScreen({
   navigation,
 }: Props) {
+  const [offers, setOffers] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getStudentOffers()
+      .then((res: any) => {
+        if (mounted && Array.isArray(res?.data)) setOffers(res.data);
+      })
+      .catch(() => {});
+    profileApi
+      .getStudentOrders('?per_page=20')
+      .then((res: any) => {
+        if (mounted && Array.isArray(res?.data)) setOrders(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const pendingOffers = offers.filter(
+    o => String(o.status || 'PENDING').toUpperCase() === 'PENDING',
+  );
+  const latestOffer = pendingOffers[0] || offers[0];
+  const activeOrders = orders.filter(
+    o => !['COMPLETED', 'CANCELLED', 'DECLINED'].includes(String(o.status || '').toUpperCase()),
+  );
+  const latestOrder = activeOrders[0] || orders[0];
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#F4F8FC" />
@@ -72,7 +104,9 @@ export default function PesananTransaksiMahasiswaScreen({
             </View>
 
             <View style={styles.badgePillBlue}>
-              <Text style={styles.badgeTextBlue}>4 Pending</Text>
+              <Text style={styles.badgeTextBlue}>
+                {pendingOffers.length} Pending
+              </Text>
             </View>
           </View>
 
@@ -91,12 +125,14 @@ export default function PesananTransaksiMahasiswaScreen({
                   resizeMode="contain"
                 />
                 <Text style={styles.previewClientName} numberOfLines={1}>
-                  Bpk. Fajar Setiawan
+                  {latestOffer?.company_name || 'Belum ada penawaran masuk'}
                 </Text>
               </View>
 
               <View style={styles.statusSubPill}>
-                <Text style={styles.statusSubPillText}>Menunggu Respon</Text>
+                <Text style={styles.statusSubPillText}>
+                  {latestOffer?.status || 'Menunggu'}
+                </Text>
               </View>
             </View>
 
@@ -139,7 +175,9 @@ export default function PesananTransaksiMahasiswaScreen({
             </View>
 
             <View style={styles.badgePillMint}>
-              <Text style={styles.badgeTextMint}>1 Dikerjakan</Text>
+              <Text style={styles.badgeTextMint}>
+                {activeOrders.length} Dikerjakan
+              </Text>
             </View>
           </View>
 
@@ -158,22 +196,26 @@ export default function PesananTransaksiMahasiswaScreen({
                   resizeMode="contain"
                 />
                 <Text style={styles.previewClientName} numberOfLines={1}>
-                  PT Agro Digital Solusindo
+                  {latestOrder
+                    ? `${latestOrder.buyer_type || 'Klien'} • ${latestOrder.order_code}`
+                    : 'Belum ada proyek aktif'}
                 </Text>
               </View>
 
               <View style={styles.sisaHariPill}>
-                <Text style={styles.sisaHariText}>Sisa 5 Hari</Text>
+                <Text style={styles.sisaHariText}>
+                  {latestOrder?.status || 'Siap'}
+                </Text>
               </View>
             </View>
 
             <View style={styles.previewBottomRow}>
               <Text style={styles.previewProjectTitle} numberOfLines={1}>
-                Dashboard IoT Monitoring Tani
+                {latestOrder?.service_title || 'Tidak ada pesanan berjalan'}
               </Text>
               <View style={styles.milestoneInline}>
                 <View style={styles.milestoneDot} />
-                <Text style={styles.milestoneText}>Milestone 2/3</Text>
+                <Text style={styles.milestoneText}>POLAR Escrow</Text>
               </View>
             </View>
           </View>

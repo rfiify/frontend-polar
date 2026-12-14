@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,8 +12,9 @@ import {
   Platform,
   StatusBar,
   Alert,
-  Clipboard,
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { profileApi } from '../services/profile.api';
 
 export const TAMBAH_METODE_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -82,11 +83,29 @@ export default function TambahMetodePembayaranMahasiswaScreen({
   navigation,
 }: Props) {
   const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [selectedBankId, setSelectedBankId] = useState('bca');
   const [showDropdown, setShowDropdown] = useState(false);
-  const [accountNumber, setAccountNumber] = useState('02819284102');
+  const [accountNumber, setAccountNumber] = useState('');
   const [isAccountVerified, setIsAccountVerified] = useState(false);
   const [isPrimary, setIsPrimary] = useState(true);
+  const [student, setStudent] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    profileApi
+      .getStudentProfile()
+      .then((res: any) => {
+        if (mounted && res?.data) setStudent(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const studentName = student?.name || 'Mahasiswa POLAR';
+  const studentNpm = student?.npm || '-';
 
   const selectedBank =
     BANK_OPTIONS.find(b => b.id === selectedBankId) || BANK_OPTIONS[0];
@@ -110,15 +129,34 @@ export default function TambahMetodePembayaranMahasiswaScreen({
     setIsAccountVerified(true);
   };
 
-  const handleSaveAccount = () => {
-    if (accountNumber.replace(/\D/g, '').length < 8) {
+  const handleSaveAccount = async () => {
+    const cleanDigits = accountNumber.replace(/\D/g, '');
+    if (cleanDigits.length < 8) {
       Alert.alert(
         'Validasi Nomor Rekening',
         'Masukkan minimal 8 digit nomor rekening yang valid.',
       );
       return;
     }
-    setIsSaved(true);
+    if (saving) return;
+    try {
+      setSaving(true);
+      await profileApi.createStudentPayoutAccount({
+        account_type: 'BANK',
+        provider_name: selectedBank.shortName,
+        account_holder: studentName,
+        account_number: cleanDigits,
+        is_primary: isPrimary,
+      });
+      setIsSaved(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Menyimpan Rekening',
+        err?.message || 'Tidak dapat menyimpan metode pembayaran.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (isSaved) {
@@ -253,8 +291,8 @@ export default function TambahMetodePembayaranMahasiswaScreen({
               </View>
 
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.ownerNameBold}>RAYHAN PRATAMA</Text>
-                <Text style={styles.ownerNpmMuted}>NPM 21753024</Text>
+                <Text style={styles.ownerNameBold}>{studentName.toUpperCase()}</Text>
+                <Text style={styles.ownerNpmMuted}>NPM {studentNpm}</Text>
               </View>
             </View>
 

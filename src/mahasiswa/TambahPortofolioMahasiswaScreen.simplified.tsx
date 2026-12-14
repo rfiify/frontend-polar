@@ -14,16 +14,7 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: { naviga
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
-    profileApi.getMyGigs()
-      .then(result => {
-        if (!mounted) return;
-        const rows = Array.isArray(result.data) ? result.data : [];
-        setGigs(rows);
-        if (rows.length > 0) setGigId(String(rows[0].id));
-      })
-      .catch(error => mounted && Alert.alert('Gagal Memuat Gig', error instanceof Error ? error.message : 'Gig tidak dapat dimuat.'));
-    return () => { mounted = false; };
+    return () => {};
   }, []);
 
   const pickFile = async () => {
@@ -49,20 +40,12 @@ export default function TambahPortofolioMahasiswaScreen({ navigation }: { naviga
     if (!file && !projectUrl.trim()) { Alert.alert('Validasi', 'Lampirkan berkas atau tautan proyek.'); return; }
     try {
       setSaving(true);
-      if (gigId) {
-        const form = new FormData();
-        form.append('title', title.trim());
-        form.append('description', description.trim());
-        if (projectUrl.trim()) form.append('project_url', projectUrl.trim());
-        if (file) form.append('file', { uri: file.uri, name: file.name || 'portfolio-file', type: file.type || 'application/octet-stream' } as any);
-        await gigsApi.uploadPortfolio(gigId, form);
-      } else if (file) {
-        const form = new FormData();
-        form.append('file', { uri: file.uri, name: file.name || 'portfolio-file', type: file.type || 'application/octet-stream' } as any);
-        form.append('title', title.trim());
-        form.append('description', description.trim());
-        await gigsApi.uploadGeneralFile(form);
-      }
+      await profileApi.createStudentPortfolio({
+        title: title.trim(),
+        summary: description.trim(),
+        project_url: projectUrl.trim() || undefined,
+        demo_url: projectUrl.trim() || undefined,
+      });
       navigation?.navigate('StatusPengajuanPortofolioMahasiswa', {
         mode: 'add', title, charCount: description.length,
         fileName: file?.name, fileType: file?.type, thumbnailUri: file?.uri,

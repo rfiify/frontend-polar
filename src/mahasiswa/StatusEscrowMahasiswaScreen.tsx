@@ -187,7 +187,7 @@ export default function StatusEscrowMahasiswaScreen({
                   resizeMode="contain"
                 />
                 <Text style={styles.repoLinkText} numberOfLines={1}>
-                  github.com/rayhan-p/iot-polinela-agro
+                  github.com/polar-polinela/project
                 </Text>
               </View>
             </View>

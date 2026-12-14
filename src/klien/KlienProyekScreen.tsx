@@ -55,9 +55,11 @@ export default function KlienProyekScreen({ navigation }: any) {
                 Alert.alert('Belum ada layanan', 'Belum ada jasa mahasiswa yang tersedia untuk dipesan.');
                 return;
             }
+            const defaultDeadline = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
             await ordersApi.create({
                 service_id: serviceId,
                 brief: `${title.trim()} (Anggaran: ${budget.trim()}) - ${description.trim()}`,
+                deadline: defaultDeadline,
             });
             setAdd(false); setTitle(''); setDescription(''); setBudget('');
             await loadProjects();

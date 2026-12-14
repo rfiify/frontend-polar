@@ -9,6 +9,7 @@ import {
   Alert,
   Image,
   ImageSourcePropType,
+  Modal,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -81,20 +82,47 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
   const [deadline, setDeadline] = useState('');
   const [description, setDescription] = useState('');
   const [attachment, setAttachment] = useState<AttachedFile | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const formatYmd = (daysFromNow: number) => {
+    const d = new Date(Date.now() + daysFromNow * 86400000);
+    return d.toISOString().slice(0, 10);
+  };
+
+  const normalizeDeadlineForApi = (raw: string): string => {
+    const trimmed = raw.trim();
+    const dmy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    return trimmed;
+  };
 
   useEffect(() => {
-    if (!talentId) return;
-    gigsApi.talentDetail(talentId)
-      .then(response => {
-        if (response.data) {
-          setTalent(response.data);
-          const gigs = Array.isArray(response.data.gigs) ? response.data.gigs as any[] : [];
-          const activeGig = gigs.find((gig: any) => gig.status === 'active');
-          if (activeGig) setTitle(activeGig.title);
+    const serviceLookupId = gigId || talentId;
+    if (!serviceLookupId) return;
+    gigsApi.detail(serviceLookupId)
+      .then((response: any) => {
+        const d = response?.data ?? response;
+        if (d) {
+          setTalent({
+            ...d,
+            id: d.id_service ?? d.id ?? serviceLookupId,
+            name: d.student_name || d.title || d.name || 'Mahasiswa POLAR',
+            major: d.student_major || d.category || 'Jasa Mahasiswa POLAR',
+            average_rating: Number(d.average_rating || 0),
+            total_reviews: Number(d.total_reviews || 0),
+          });
+          if (d.title) setTitle(String(d.title));
+          if (d.category) setCategory(String(d.category));
         }
       })
-      .catch(() => undefined);
-  }, [talentId]);
+      .catch(() => {
+        setTalent((prev: any) => ({
+          ...prev,
+          name: 'Talenta POLAR',
+          major: 'Layanan Mahasiswa',
+        }));
+      });
+  }, [talentId, gigId]);
 
   const reviewCount = Number(talent.total_reviews || 0);
   const semesterBadge = talent.major || talent.title || 'Profil mahasiswa belum lengkap';
@@ -144,12 +172,14 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
     }
 
     try {
-      const briefText = `${title.trim()}\nKategori: ${category}\nTenggat: ${deadline.trim()}\n\n${description.trim()}`;
+      const normalizedDeadline = normalizeDeadlineForApi(deadline);
+      const briefText = `${title.trim()}\nKategori: ${category}\nTenggat: ${normalizedDeadline}\n\n${description.trim()}`;
       const response: any = await ordersApi.create({
         service_id: selectedGigId,
         gig_id: selectedGigId,
         brief: briefText,
         requirements: briefText,
+        deadline: normalizedDeadline,
       });
       const orderData = response?.data ?? response;
       const budget = orderData?.amount || orderData?.total_price || firstGig?.price;
@@ -253,7 +283,9 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
                 style={styles.achievementIcon}
                 resizeMode="contain"
               />
-              <Text style={styles.achievementText}>Juara 2 KMIPN</Text>
+              <Text style={styles.achievementText}>
+                {talent.category || 'Jasa Digital'}
+              </Text>
             </View>
 
             <View style={styles.achievementPill}>
@@ -263,7 +295,9 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
                 resizeMode="contain"
               />
               <Text style={styles.achievementText}>
-                Frontend & Mobile Specialist
+                {talent.price
+                  ? `Rp ${Number(talent.price).toLocaleString('id-ID')}`
+                  : 'Terverifikasi POLAR'}
               </Text>
             </View>
           </View>
@@ -310,16 +344,84 @@ export default function TawarkanProyekScreen({ navigation, route }: any) {
             <TextInput
               value={deadline}
               onChangeText={setDeadline}
-              placeholder="DD/MM/YYYY"
+              placeholder="YYYY-MM-DD (atau klik kalender)"
               placeholderTextColor="#94A3B8"
               style={styles.dateTextInput}
             />
-            <Image
-              source={ICONS.calendar}
-              style={styles.calendarIcon}
-              resizeMode="contain"
-            />
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setShowDatePicker(true)}
+              style={{ padding: 4 }}>
+              <Image
+                source={ICONS.calendar}
+                style={styles.calendarIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
           </View>
+          <Modal
+            visible={showDatePicker}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setShowDatePicker(false)}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => setShowDatePicker(false)}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(10,41,66,0.45)',
+                justifyContent: 'center',
+                padding: 24,
+              }}>
+              <View
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: 16,
+                  padding: 18,
+                  gap: 10,
+                }}>
+                <Text style={{ fontSize: 16, fontWeight: '800', color: '#0A2942' }}>
+                  Pilih Tenggat Waktu
+                </Text>
+                {[
+                  { label: '3 Hari dari sekarang', days: 3 },
+                  { label: '7 Hari (1 Minggu)', days: 7 },
+                  { label: '14 Hari (2 Minggu)', days: 14 },
+                  { label: '30 Hari (1 Bulan)', days: 30 },
+                ].map(opt => {
+                  const val = formatYmd(opt.days);
+                  return (
+                    <TouchableOpacity
+                      key={opt.days}
+                      onPress={() => {
+                        setDeadline(val);
+                        setShowDatePicker(false);
+                      }}
+                      style={{
+                        paddingVertical: 12,
+                        paddingHorizontal: 14,
+                        borderRadius: 10,
+                        backgroundColor: '#EEF5FB',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                      }}>
+                      <Text style={{ color: '#0A2942', fontWeight: '700' }}>
+                        {opt.label}
+                      </Text>
+                      <Text style={{ color: '#1E6E9E', fontWeight: '700' }}>
+                        {val}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+                <TouchableOpacity
+                  onPress={() => setShowDatePicker(false)}
+                  style={{ alignItems: 'center', paddingTop: 6 }}>
+                  <Text style={{ color: '#64748B', fontWeight: '600' }}>Tutup</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </Modal>
 
           <Text style={styles.helperCaption}>
             Estimasi durasi: ~2 minggu kerja aktif.

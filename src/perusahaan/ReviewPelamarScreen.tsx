@@ -47,6 +47,8 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
       setCandidates(
         (result.data || []).map((app: any) => ({
           id: app.id,
+          studentUserId: app.student_user_id,
+          nim: app.student_number || '-',
           name: app.student_name || app.name || 'Mahasiswa POLAR',
           major: app.student_major || app.major || '-',
           semester:
@@ -243,6 +245,11 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
                     navigation.navigate('VerifikasiPelamar', {
                       applicationId: candidate.id,
                       jobId,
+                      jobTitle,
+                      applicantName: candidate.name,
+                      nim: candidate.nim,
+                      major: candidate.major,
+                      studentUserId: candidate.studentUserId,
                     })
                   }>
                   <Image

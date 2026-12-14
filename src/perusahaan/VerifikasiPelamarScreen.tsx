@@ -43,7 +43,10 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
     route?.params?.major || 'Teknik Informatika',
   );
   const [jobTitle, setJobTitle] = useState(
-    route?.params?.jobTitle || 'Frontend Web Developer',
+    route?.params?.jobTitle || 'Posisi Lowongan',
+  );
+  const [studentUserId, setStudentUserId] = useState<number | string | null>(
+    route?.params?.studentUserId || null,
   );
   const [submitting, setSubmitting] = useState(false);
 
@@ -55,10 +58,13 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
       .then(res => {
         if (!mounted || !res?.data) return;
         const app: any = res.data;
-        if (app.student_name) setApplicantName(String(app.student_name));
-        if (app.student_number) setNim(String(app.student_number));
-        if (app.study_program) setMajor(String(app.study_program));
-        if (app.job_title) setJobTitle(String(app.job_title));
+        const st = app.student || {};
+        const jb = app.job || {};
+        if (st.name || app.student_name) setApplicantName(String(st.name || app.student_name));
+        if (st.student_number || app.student_number) setNim(String(st.student_number || app.student_number));
+        if (st.major || app.study_program || app.major) setMajor(String(st.major || app.study_program || app.major));
+        if (jb.title || app.job_title) setJobTitle(String(jb.title || app.job_title));
+        if (st.user_id || app.student_user_id) setStudentUserId(st.user_id || app.student_user_id);
       })
       .catch(() => {});
     return () => {
@@ -89,6 +95,7 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
       nim,
       major,
       jobTitle,
+      studentUserId,
     });
   };
 

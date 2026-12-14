@@ -10,6 +10,7 @@ import {
   Image,
 } from 'react-native';
 import { applicationsApi } from '../services/applications.api';
+import { chatApi } from '../services/chat.api';
 
 /* ============================================================
    ASSETS
@@ -33,6 +34,10 @@ const VerifikasiAkademikScreen = ({navigation, route}: any) => {
   const [jobTitle, setJobTitle] = useState(
     route?.params?.jobTitle || 'Posisi Lowongan',
   );
+  const [studentUserId, setStudentUserId] = useState<number | string | null>(
+    route?.params?.studentUserId || null,
+  );
+  const [openingChat, setOpeningChat] = useState(false);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -42,16 +47,41 @@ const VerifikasiAkademikScreen = ({navigation, route}: any) => {
       .then(res => {
         if (!mounted || !res?.data) return;
         const app: any = res.data;
-        if (app.student_name) setApplicantName(String(app.student_name));
-        if (app.student_number) setNim(String(app.student_number));
-        if (app.study_program) setMajor(String(app.study_program));
-        if (app.job_title) setJobTitle(String(app.job_title));
+        const st = app.student || {};
+        const jb = app.job || {};
+        if (st.name || app.student_name) setApplicantName(String(st.name || app.student_name));
+        if (st.student_number || app.student_number) setNim(String(st.student_number || app.student_number));
+        if (st.major || app.study_program || app.major) setMajor(String(st.major || app.study_program || app.major));
+        if (jb.title || app.job_title) setJobTitle(String(jb.title || app.job_title));
+        if (st.user_id || app.student_user_id) setStudentUserId(st.user_id || app.student_user_id);
       })
       .catch(() => {});
     return () => {
       mounted = false;
     };
   }, [applicationId]);
+
+  const handleOpenChat = async () => {
+    if (openingChat) return;
+    let convId: string | number | undefined;
+    if (studentUserId) {
+      try {
+        setOpeningChat(true);
+        const res = await chatApi.createConversation(studentUserId);
+        convId = res?.conversation_id;
+      } catch {
+        // Fallback: ChatDetail will resolve via recipientId
+      } finally {
+        setOpeningChat(false);
+      }
+    }
+    navigation.navigate('ChatDetail', {
+      conversationId: convId,
+      recipientId: studentUserId,
+      title: applicantName,
+      subtitle: `${major} • ${jobTitle}`,
+    });
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -189,7 +219,9 @@ const VerifikasiAkademikScreen = ({navigation, route}: any) => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.chatButton}>
+            style={styles.chatButton}
+            disabled={openingChat}
+            onPress={handleOpenChat}>
 
             <Image
               source={iconChat}

@@ -83,7 +83,7 @@ export default function KlienNotifikasiScreen({ navigation }: any) {
               ? 'pesanan'
               : 'sistem';
             return {
-              id: String(n.id),
+              id: String(n.id ?? n.id_notification ?? Math.random()),
               section: 'today',
               category,
               unread: !n.is_read,

@@ -76,27 +76,29 @@ export default function KlienPesananScreen({ navigation }: any) {
           setActiveCount(activeList.length);
           if (activeList.length > 0) {
             const first: any = activeList[0];
+            const orderId = first.id_marketplace_order ?? first.id;
+            const orderTitle = String(first.service_title || first.gig_title || first.title || `Pesanan #${orderId}`);
             setActiveOrder({
-              id: String(first.id),
-              title: String(first.gig_title || first.title || `Pesanan #${first.id}`),
+              id: String(orderId),
+              title: orderTitle,
               assignee: String(first.student_name || 'Mahasiswa POLAR'),
               major: String(first.study_program || first.student_major || 'Talenta POLAR'),
               statusLabel: String(first.status || 'PROSES'),
-              stageText: `Order #${first.id}`,
+              stageText: `Order #${orderId}`,
               stageRightText: String(first.status || 'Sedang dikerjakan'),
               deadlineText: first.deadline ? `Deadline: ${String(first.deadline).slice(0, 10)}` : '-',
               ctaLabel: 'Lihat Status',
               ctaRoute: 'KlienStatusPesanan',
               ctaParams: {
-                orderId: String(first.id),
-                projectTitle: String(first.gig_title || first.title || `Pesanan #${first.id}`),
+                orderId: String(orderId),
+                projectTitle: orderTitle,
                 freelancerName: String(first.student_name || 'Mahasiswa POLAR'),
                 freelancerMajor: String(first.study_program || first.student_major || 'Talenta POLAR'),
               },
               chatParams: {
-                orderId: String(first.id),
+                orderId: String(orderId),
                 freelancerName: String(first.student_name || 'Mahasiswa POLAR'),
-                projectTitle: String(first.gig_title || first.title || `Pesanan #${first.id}`),
+                projectTitle: orderTitle,
               },
             });
           } else {
@@ -106,6 +108,9 @@ export default function KlienPesananScreen({ navigation }: any) {
 
         if (txRes.status === 'fulfilled' && Array.isArray(txRes.value?.data)) {
           const mapped = txRes.value.data.map((tx: any) => {
+            const paymentId = tx.id_marketplace_payment ?? tx.id;
+            const orderId = tx.order_id ?? tx.marketplace_order_id ?? paymentId;
+            const txTitle = String(tx.service_title || tx.gig_title || tx.item_name || `Pesanan #${orderId}`);
             const formattedAmount = `Rp ${Number(tx.amount || 0).toLocaleString('id-ID')}`;
             const freelancerName = String(tx.student_name || 'Mahasiswa POLAR');
             const initials = freelancerName
@@ -115,8 +120,8 @@ export default function KlienPesananScreen({ navigation }: any) {
               .join('')
               .toUpperCase();
             return {
-              id: String(tx.gateway_order_id || `#PAY-${tx.id}`),
-              title: String(tx.gig_title || tx.item_name || `Pesanan #${tx.order_id}`),
+              id: String(tx.gateway_order_id || tx.order_code || `#PAY-${paymentId}`),
+              title: txTitle,
               assignee: freelancerName,
               status: String(tx.status || 'PAID'),
               date: tx.created_at ? String(tx.created_at).slice(0, 10) : '-',
@@ -124,9 +129,9 @@ export default function KlienPesananScreen({ navigation }: any) {
               paymentMethod: String(tx.payment_type || tx.gateway || 'Midtrans'),
               detailRoute: 'KlienDetailTransaksi',
               detailParams: {
-                paymentId: tx.id,
-                orderId: String(tx.order_id || tx.id),
-                projectTitle: String(tx.gig_title || tx.item_name || `Pesanan #${tx.order_id}`),
+                paymentId,
+                orderId: String(orderId),
+                projectTitle: txTitle,
                 categoryLabel: String(tx.category || 'Proyek POLAR'),
                 freelancerName,
                 freelancerInitials: initials || 'MP',

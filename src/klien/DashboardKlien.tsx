@@ -148,11 +148,12 @@ const DashboardKlien = ({ navigation, route }: Props) => {
         .then(response => {
           if (!mounted) return;
           const items = (response.data || []).slice(0, 3).map((gig: any) => ({
-            id: gig.id,
-            userId: gig.student_user_id || gig.user_id,
-            name: gig.student_name || 'Mahasiswa POLAR',
+            id: gig.id ?? gig.id_service,
+            userId: gig.student_user_id || gig.seller_student_id || gig.user_id,
+            name: gig.student_name || gig.title || 'Talenta POLAR',
             major: gig.student_major || gig.category || 'Program studi belum diisi',
             roleTag: gig.title || 'Talenta Mahasiswa',
+            price: Number(gig.price || 0),
             achievement: `${gig.total_reviews || 0} ulasan`,
             rating: Number(gig.average_rating || 0).toFixed(1),
             reviewCount: Number(gig.total_reviews || 0),
@@ -322,7 +323,7 @@ const DashboardKlien = ({ navigation, route }: Props) => {
           <View style={styles.orderCard}>
             <View style={styles.orderTopRow}>
               <Text style={styles.orderTitle}>
-                {activeProjects[0]?.title || 'Pesanan Proyek'}
+                {activeProjects[0]?.service_title || activeProjects[0]?.title || 'Pesanan Proyek'}
               </Text>
               <View style={[styles.statusPill, styles.statusPillInfo]}>
                 <View style={[styles.statusDot, styles.statusDotInfo]} />

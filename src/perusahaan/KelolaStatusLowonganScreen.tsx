@@ -61,8 +61,8 @@ const KelolaStatusLowonganScreen = ({navigation, route}: any) => {
         try {
           await jobsApi.remove(jobId);
         } catch (delErr: any) {
-          if (delErr?.status === 404) {
-            await jobsApi.updateStatus(jobId, 'closed');
+          if (delErr?.status === 404 || delErr?.status === 405) {
+            await jobsApi.updateStatus(jobId, 'CLOSED');
           } else {
             throw delErr;
           }

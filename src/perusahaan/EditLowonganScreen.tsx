@@ -226,7 +226,7 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
         placement_address: locationText.trim(),
         location: locationText.trim(),
         skills,
-        status: isPublished ? 'PENDING_VERIFICATION' : 'DRAFT',
+        status: isPublished ? 'PUBLISHED' : 'DRAFT',
       });
       Alert.alert('Berhasil', 'Lowongan berhasil diperbarui.', [
         { text: 'OK', onPress: () => navigation.goBack() },

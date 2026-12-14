@@ -83,42 +83,6 @@ const ISSUE_CATEGORIES: IssueCategory[] = [
     },
 ];
 
-const HISTORY_ITEMS = [
-    {
-        id: '#LAP-2026-955',
-        date: '26 Sep 2026',
-        title: 'Koreksi Format Penulisan Laporan',
-        freelancer: 'Anisa Tri (D3 Akuntansi)',
-        badge: 'Selesai Mufakat',
-        badgeType: 'info' as const,
-        desc: 'Kesepakatan tercapai setelah revisi sheet neraca saldo disesuaikan standar PSAK kampus.',
-        footerLeft: 'Pencairan Escrow 100% Freelancer',
-        footerIcon: 'check-circle' as const,
-    },
-    {
-        id: '#LAP-2026-812',
-        date: '18 Agu 2026',
-        title: 'Keterlambatan Penyerahan Source',
-        freelancer: 'Fikri Ramadhan (D4 TRPL)',
-        badge: 'Ditutup Solusi',
-        badgeType: 'neutral' as const,
-        desc: 'Freelancer berhalangan sakit opname. Mediasi menyepakati pengembalian dana sebagian dari serah...',
-        footerLeft: 'Refund Escrow: 70% Klien / 30% Parsial',
-        footerIcon: 'refresh-cw' as const,
-    },
-    {
-        id: '#LAP-2026-604',
-        date: '19 Mei 2026',
-        title: 'Revisi Modul Integrasi Payment G',
-        freelancer: 'Dimas Aryo (D3 Manajemen)',
-        badge: 'Selesai Mufakat',
-        badgeType: 'info' as const,
-        desc: 'Tambahan waktu pengerjaan 3 hari disetujui tanpa penalti setelah kendala sandbox API dari pihak ketiga...',
-        footerLeft: 'Adendum SPK Perpanjangan Waktu',
-        footerIcon: 'file-text' as const,
-    },
-];
-
 export default function KlienLaporanScreen({ navigation }: any) {
     const [mode, setMode] = useState<ScreenMode>('list');
     const [historyFilter, setHistoryFilter] = useState<'Semua' | 'Dalam Proses' | 'Selesai'>('Semua');
@@ -166,9 +130,18 @@ export default function KlienLaporanScreen({ navigation }: any) {
     };
 
     const handleSubmitReport = async () => {
+        if (chronology.trim().length < 10) {
+            Alert.alert('Form belum lengkap', 'Deskripsi kronologi minimal 10 karakter.');
+            return;
+        }
         try {
-            await reportsApi.create('Laporan Kendala Proyek', chronology);
-            setMode('status');
+            const catTitle = ISSUE_CATEGORIES.find(c => c.id === selectedCategory)?.title || 'Laporan Kendala Proyek';
+            await reportsApi.create(catTitle, chronology.trim());
+            setChronology('');
+            setAttachments([]);
+            await loadHistory();
+            setMode('list');
+            Alert.alert('Berhasil', 'Laporan kendala berhasil dikirim.');
         } catch (error: any) {
             Alert.alert('Gagal Mengirim', error?.message || 'Laporan gagal dikirim ke server.');
         }
@@ -179,7 +152,21 @@ export default function KlienLaporanScreen({ navigation }: any) {
             setHistoryLoading(true);
             setHistoryError(null);
             const result = await reportsApi.mine();
-            setHistoryItems(result.data || []);
+            const rows = Array.isArray(result?.data) ? result.data : [];
+            setHistoryItems(rows.map((r: any) => {
+                const st = String(r.status || 'OPEN').toUpperCase();
+                const isOpen = ['OPEN', 'PENDING', 'IN_PROGRESS'].includes(st);
+                return {
+                    ...r,
+                    id: String(r.id_issue_report ?? r.id),
+                    date: r.created_at ? new Date(r.created_at).toLocaleDateString('id-ID') : '-',
+                    title: String(r.title || 'Laporan Kendala'),
+                    description: String(r.description || '-'),
+                    status: st,
+                    statusLabel: st,
+                    badgeType: isOpen ? 'info' : 'done',
+                };
+            }));
         } catch (error: any) {
             setHistoryItems([]);
             setHistoryError(error?.message || 'Gagal memuat laporan.');
@@ -560,147 +547,108 @@ export default function KlienLaporanScreen({ navigation }: any) {
                 <View style={s.kpiRow}>
                     <View style={s.kpiCard}>
                         <Text style={s.kpiCaption}>Total</Text>
-                        <Text style={s.kpiNum}>4</Text>
+                        <Text style={s.kpiNum}>{historyItems.length}</Text>
                         <Text style={s.kpiSub}>• Arsip</Text>
                     </View>
 
                     <View style={[s.kpiCard, s.kpiCardActive]}>
                         <Text style={s.kpiCaption}>Mediasi</Text>
-                        <Text style={[s.kpiNum, s.kpiNumBlue]}>1</Text>
+                        <Text style={[s.kpiNum, s.kpiNumBlue]}>
+                            {historyItems.filter((item: any) => ['OPEN', 'PENDING', 'IN_PROGRESS'].includes(String(item.status))).length}
+                        </Text>
                         <Text style={[s.kpiSub, s.kpiSubBlue]}>• Aktif</Text>
                     </View>
 
                     <View style={s.kpiCard}>
                         <Text style={s.kpiCaption}>Selesai</Text>
-                        <Text style={s.kpiNum}>3</Text>
+                        <Text style={s.kpiNum}>
+                            {historyItems.filter((item: any) => ['RESOLVED', 'CLOSED', 'COMPLETED'].includes(String(item.status))).length}
+                        </Text>
                         <Text style={s.kpiSub}>• Mufakat</Text>
                     </View>
                 </View>
 
                 {/* Active Mediation Case */}
-                <View style={s.activeSectionHeader}>
-                    <View style={s.rowCenter}>
-                        <View style={s.liveRedDot} />
-                        <Text style={s.sectionTitle}>Kasus Dalam Proses Mediasi</Text>
-                    </View>
-                    <View style={s.openCasePill}>
-                        <Text style={s.openCaseText}>{historyItems.filter((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status))).length} Kasus Terbuka</Text>
-                    </View>
-                </View>
-
-                <View style={s.caseCard}>
-                    <View style={s.caseTopMeta}>
-                        <View style={s.caseIdPill}>
-                            <Text style={s.caseIdText}>#{historyItems.find((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status)))?.id || '-'}</Text>
-                        </View>
-                        <Text style={s.caseDateText}>{historyItems.find((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status)))?.created_at ? new Date(historyItems.find((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status))).created_at).toLocaleDateString('id-ID') : '-'}</Text>
-                    </View>
-
-                    <Text style={s.caseTitle}>{historyItems.find((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status)))?.title || 'Tidak ada kasus terbuka'}</Text>
-                    <Text style={s.caseFreelancer}>{historyItems.find((item: any) => ['PENDING', 'IN_PROGRESS'].includes(String(item.status)))?.description || '-'}</Text>
-
-                    {/* Stepper Box */}
-                    <View style={s.stepperBox}>
-                        <View style={s.stepperTopRow}>
-                            <Text style={s.stepperLabel}>Status Penanganan:</Text>
-                            <View style={s.stageBadge}>
-                                <Text style={s.stageBadgeText}>Tahap 2: Mediasi PIC Kampus</Text>
-                            </View>
-                        </View>
-
-                        <View style={s.stepBarRow}>
-                            <View style={s.stepItem}>
-                                <View style={s.stepLineDone} />
-                                <View style={s.stepCircleDone}>
-                                    <Feather name="check" size={10} color={COLORS.white} />
+                {(() => {
+                    const openCases = historyItems.filter((item: any) => ['OPEN', 'PENDING', 'IN_PROGRESS'].includes(String(item.status)));
+                    const openCase = openCases[0];
+                    return (
+                        <>
+                            <View style={s.activeSectionHeader}>
+                                <View style={s.rowCenter}>
+                                    <View style={s.liveRedDot} />
+                                    <Text style={s.sectionTitle}>Kasus Dalam Proses Mediasi</Text>
                                 </View>
-                                <Text style={s.stepCaptionDone}>1. Diterima</Text>
-                            </View>
-
-                            <View style={s.stepItem}>
-                                <View style={s.stepLineDone} />
-                                <View style={s.stepCircleActive}>
-                                    <Text style={s.stepCircleActiveText}>2</Text>
+                                <View style={s.openCasePill}>
+                                    <Text style={s.openCaseText}>{openCases.length} Kasus Terbuka</Text>
                                 </View>
-                                <Text style={s.stepCaptionActive}>2. Mediasi PIC</Text>
                             </View>
 
-                            <View style={s.stepItem}>
-                                <View style={s.stepLinePending} />
-                                <View style={s.stepCirclePending}>
-                                    <Text style={s.stepCirclePendingText}>3</Text>
+                            {openCase ? (
+                                <View style={s.caseCard}>
+                                    <View style={s.caseTopMeta}>
+                                        <View style={s.caseIdPill}>
+                                            <Text style={s.caseIdText}>#LAP-{openCase.id}</Text>
+                                        </View>
+                                        <Text style={s.caseDateText}>{openCase.date}</Text>
+                                    </View>
+
+                                    <Text style={s.caseTitle}>{openCase.title}</Text>
+                                    <Text style={s.caseFreelancer}>Status: {openCase.status}</Text>
+
+                                    <Text style={s.miniBlockLabel}>KENDALA YANG DILAPORKAN</Text>
+                                    <View style={s.quoteBox}>
+                                        <Text style={s.quoteText}>{openCase.description}</Text>
+                                    </View>
+
+                                    <View style={s.caseBtnRow}>
+                                        <TouchableOpacity
+                                            activeOpacity={0.85}
+                                            onPress={() => setMode('create')}
+                                            style={s.editCaseBtn}>
+                                            <Feather name="edit-2" size={13} color={COLORS.navy} />
+                                            <Text style={s.editCaseBtnText}>Buat Laporan Baru</Text>
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity
+                                            activeOpacity={0.85}
+                                            onPress={() =>
+                                                Alert.alert(
+                                                    'Batalkan Laporan',
+                                                    'Apakah Anda yakin ingin membatalkan laporan ini?',
+                                                    [
+                                                        { text: 'Tidak', style: 'cancel' },
+                                                        {
+                                                            text: 'Ya, Batalkan',
+                                                            style: 'destructive',
+                                                            onPress: async () => {
+                                                                try {
+                                                                    await reportsApi.cancel(openCase.id);
+                                                                    await loadHistory();
+                                                                    Alert.alert('Berhasil', 'Laporan berhasil dibatalkan.');
+                                                                } catch (err: any) {
+                                                                    Alert.alert('Gagal', err?.message || 'Tidak dapat membatalkan laporan.');
+                                                                }
+                                                            },
+                                                        },
+                                                    ],
+                                                )
+                                            }
+                                            style={s.cancelCaseBtn}>
+                                            <Feather name="x-circle" size={13} color={COLORS.redText} />
+                                            <Text style={s.cancelCaseBtnText}>Batalkan Laporan</Text>
+                                        </TouchableOpacity>
+                                    </View>
                                 </View>
-                                <Text style={s.stepCaptionPending}>3. Solusi Mufakat</Text>
-                            </View>
-                        </View>
-                    </View>
-
-                    {/* Reported Issue Quote */}
-                    <Text style={s.miniBlockLabel}>KENDALA YANG DILAPORKAN</Text>
-                    <View style={s.quoteBox}>
-                        <Text style={s.quoteText}>
-                            "Pekerjaan belum diserahkan hingga batas deadline milestone 2 (Figma
-                            Prototype), dan freelancer belum memberikan konfirmasi perbaikan revisi
-                            selama 4 hari kerja."
-                        </Text>
-                    </View>
-
-                    {/* Evidence Chips */}
-                    <Text style={s.miniBlockLabel}>Bukti Masalah & Dokumen</Text>
-                    <View style={s.evidenceRow}>
-                        <View style={s.evidenceChip}>
-                            <Feather name="image" size={12} color={COLORS.blue} />
-                            <Text style={s.evidenceChipText}>bukti_milestone2.png</Text>
-                        </View>
-                        <View style={s.evidenceChip}>
-                            <Feather name="file-text" size={12} color={COLORS.blue} />
-                            <Text style={s.evidenceChipText}>spk_krakatau.pdf</Text>
-                        </View>
-                    </View>
-
-                    {/* PIC Response Box */}
-                    <View style={s.picBox}>
-                        <View style={s.picHeaderRow}>
-                            <View style={s.rowCenter}>
-                                <Feather name="message-square" size={13} color={COLORS.navy} />
-                                <Text style={s.picTitle}>Tanggapan PIC Career Center</Text>
-                            </View>
-                            <Text style={s.picTime}>Hari ini, 09:30 WIB</Text>
-                        </View>
-                        <Text style={s.picBody}>
-                            "Tim Mediasi telah menghubungi Dosen Pembimbing mahasiswa bersangkutan.
-                            Mahasiswa sedang dalam pendampingan perbaikan file dan dijadwalkan sesi
-                            klarifikasi daring besok pukul 14:00 WIB."
-                        </Text>
-                        <Text style={s.picAuthor}>
-                            — Dr. Ir. Hendra E., M.T. (Koordinator Mediasi Kemahasiswaan Polinela)
-                        </Text>
-                    </View>
-
-                    {/* Card Buttons */}
-                    <View style={s.caseBtnRow}>
-                        <TouchableOpacity
-                            activeOpacity={0.85}
-                            onPress={() => setMode('create')}
-                            style={s.editCaseBtn}>
-                            <Feather name="edit-2" size={13} color={COLORS.navy} />
-                            <Text style={s.editCaseBtnText}>Edit Laporan</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            activeOpacity={0.85}
-                            onPress={() =>
-                                Alert.alert(
-                                    'Batalkan Laporan',
-                                    'Apakah Anda yakin ingin membatalkan laporan ini?',
-                                )
-                            }
-                            style={s.cancelCaseBtn}>
-                            <Feather name="x-circle" size={13} color={COLORS.redText} />
-                            <Text style={s.cancelCaseBtnText}>Batalkan Laporan</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                            ) : (
+                                <View style={s.caseCard}>
+                                    <Text style={s.caseTitle}>Tidak ada kasus terbuka</Text>
+                                    <Text style={s.caseFreelancer}>Semua laporan Anda telah selesai atau belum ada laporan yang dikirim.</Text>
+                                </View>
+                            )}
+                        </>
+                    );
+                })()}
 
                 {/* Riwayat Pengaduan */}
                 <View style={s.historyHeaderRow}>
@@ -757,7 +705,17 @@ export default function KlienLaporanScreen({ navigation }: any) {
                         </TouchableOpacity>
                     </View>
                 ) : (
-                    historyItems.map((item) => (
+                    historyItems
+                        .filter((item: any) => {
+                            if (historyFilter === 'Dalam Proses') {
+                                return ['OPEN', 'PENDING', 'IN_PROGRESS'].includes(String(item.status));
+                            }
+                            if (historyFilter === 'Selesai') {
+                                return ['RESOLVED', 'CLOSED', 'COMPLETED', 'CANCELLED'].includes(String(item.status));
+                            }
+                            return true;
+                        })
+                        .map((item) => (
                         <View key={item.id} style={s.historyItemCard}>
                             <View style={s.caseTopMeta}>
                                 <Text style={s.historyMetaSmall}>

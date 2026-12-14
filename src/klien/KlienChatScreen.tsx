@@ -321,7 +321,9 @@ export default function KlienChatScreen({ navigation, route }: any) {
               style={r.milestoneCheckIcon}
               resizeMode="contain"
             />
-            <Text style={r.milestoneText}>Milestone 2/3 (65%)</Text>
+            <Text style={r.milestoneText}>
+              {orderId ? `Order #${orderId}` : 'Percakapan Langsung'}
+            </Text>
           </View>
 
           <View style={r.progressTrack}>
@@ -335,7 +337,9 @@ export default function KlienChatScreen({ navigation, route }: any) {
       </View>
     );
 
-    const renderFooterComponent = () => (
+    const renderFooterComponent = () => {
+      if (!orderId) return null;
+      return (
       <View style={r.escrowCard}>
         <View style={r.escrowTopRow}>
           <View style={r.escrowBadgeCircle}>
@@ -374,7 +378,8 @@ export default function KlienChatScreen({ navigation, route }: any) {
           </TouchableOpacity>
         </View>
       </View>
-    );
+      );
+    };
 
     const renderMessage = ({ item }: { item: ChatMessageItem }) => {
       if (item.type === 'incoming_text') {
@@ -791,7 +796,21 @@ export default function KlienChatScreen({ navigation, route }: any) {
       <TouchableOpacity
         style={c.fabButton}
         activeOpacity={0.88}
-        onPress={() => setRoomId(chats[0]?.id || 'CH-1')}>
+        onPress={() => {
+          if (chats.length > 0) {
+            setActivePartner({ name: chats[0].name, role: chats[0].role });
+            setRoomId(chats[0].conversationId || chats[0].id);
+          } else {
+            Alert.alert(
+              'Belum Ada Percakapan',
+              'Mulai dengan memilih talenta atau membuat pesanan proyek terlebih dahulu.',
+              [
+                { text: 'Tutup', style: 'cancel' },
+                { text: 'Cari Talenta', onPress: () => navigation.navigate('KlienTalenta') },
+              ],
+            );
+          }
+        }}>
         <Image
           source={ASSETS.newChat}
           style={c.fabIcon}

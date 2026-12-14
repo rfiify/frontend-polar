@@ -107,6 +107,7 @@ const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
         name: nama.trim(),
         full_name: nama.trim(),
         company_name: nama.trim(),
+        address: 'Belum diisi',
         terms: true,
       });
       Alert.alert(

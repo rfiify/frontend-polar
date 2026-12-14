@@ -23,6 +23,7 @@ export const authApi = {
             role: payload.role.toUpperCase(),
             full_name: payload.full_name || payload.name || payload.company_name || 'Pengguna POLAR',
             password_confirmation: payload.password_confirmation || payload.password,
+            address: payload.address || (payload.role === 'company' ? 'Belum diisi' : undefined),
             terms: payload.terms ?? true,
         }, { auth: false }),
     login: (email: string, password: string) =>

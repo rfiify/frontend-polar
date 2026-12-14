@@ -355,7 +355,8 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
               resizeMode="contain"
             />
             <Text style={styles.summaryText}>
-              Menampilkan <Text style={styles.summaryBold}>18 Lowongan</Text>{' '}
+              Menampilkan{' '}
+              <Text style={styles.summaryBold}>{filteredJobs.length} Lowongan</Text>{' '}
               Terverifikasi
             </Text>
           </View>
@@ -407,7 +408,7 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
                 styles.chipText,
                 selectedCategory === 'Semua' && styles.chipTextActive,
               ]}>
-              Semua (24)
+              Semua ({jobs.length})
             </Text>
           </TouchableOpacity>
 

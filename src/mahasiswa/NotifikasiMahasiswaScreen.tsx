@@ -377,7 +377,7 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
                   styles.tabCountText,
                   activeTab === 'semua' && styles.tabCountTextActive,
                 ]}>
-                8
+                {notifications.length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -406,7 +406,7 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
                   styles.tabCountText,
                   activeTab === 'pesanan' && styles.tabCountTextActive,
                 ]}>
-                3
+                {notifications.filter(n => n.category === 'pesanan').length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -435,7 +435,7 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
                   styles.tabCountText,
                   activeTab === 'lowongan' && styles.tabCountTextActive,
                 ]}>
-                1
+                {notifications.filter(n => n.category === 'lowongan').length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -446,7 +446,17 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {sections.map(sectionKey => {
+        {filteredList.length === 0 ? (
+          <View style={{ paddingVertical: 48, alignItems: 'center' }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: '#0F172A' }}>
+              Belum ada notifikasi
+            </Text>
+            <Text style={{ fontSize: 13, color: '#64748B', marginTop: 6, textAlign: 'center' }}>
+              Pembaruan status lamaran, pesanan, dan pesan baru akan muncul di sini.
+            </Text>
+          </View>
+        ) : (
+          sections.map(sectionKey => {
           const itemsInSection = filteredList.filter(
             item => item.section === sectionKey,
           );
@@ -568,7 +578,8 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
               })}
             </View>
           );
-        })}
+        })
+        )}
       </ScrollView>
     </View>
   );

@@ -265,7 +265,6 @@ export default function ProyekMahasiswaScreen({ navigation }: Props) {
       <HeaderMahasiswa
         navigation={navigation}
         subtitle="PROYEK SAYA"
-        hasUnreadNotification={false}
       />
 
       <ScrollView

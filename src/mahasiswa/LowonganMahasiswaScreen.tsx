@@ -12,6 +12,7 @@ import {
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 import { jobsApi } from '../services/jobs.api';
+import { applicationsApi } from '../services/applications.api';
 
 const ASSETS = {
   checkboxStatus: require('../assets/Mahasiswa/beranda/checkboxstatus.png'),
@@ -212,10 +213,25 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<NavTabKey>('Lowongan');
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
   const [jobsList, setJobsList] = useState<JobItem[]>([]);
+  const [appCounts, setAppCounts] = useState({ active: 0, reviewing: 0 });
 
   useEffect(() => {
     let mounted = true;
     const loadJobs = () => {
+      applicationsApi
+        .myApplications()
+        .then((res: any) => {
+          if (!mounted) return;
+          const rows = Array.isArray(res?.data) ? res.data : [];
+          const active = rows.filter(
+            (a: any) => !['REJECTED', 'WITHDRAWN'].includes(String(a.status || '').toUpperCase()),
+          ).length;
+          const reviewing = rows.filter(
+            (a: any) => String(a.status || '').toUpperCase() === 'REVIEWING',
+          ).length;
+          setAppCounts({ active, reviewing });
+        })
+        .catch(() => {});
       jobsApi
         .list('?per_page=30')
         .then((res: any) => {
@@ -329,7 +345,7 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
 
       return matchesSearch && matchesFilter && matchesLocation;
     });
-  }, [search, activeFilter, locationChipVisible]);
+  }, [jobsList, search, activeFilter, locationChipVisible]);
 
   if (selectedJob) {
     const isBookmarked = bookmarkedIds.includes(selectedJob.id);
@@ -495,7 +511,6 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
       <HeaderMahasiswa
         navigation={navigation}
         subtitle="Lowongan"
-        hasUnreadNotification={true}
       />
 
       <ScrollView
@@ -523,9 +538,11 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
           <View style={styles.statusInfo}>
             <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
             <View style={styles.activePill}>
-              <Text style={styles.activePillText}>4 Aktif</Text>
+              <Text style={styles.activePillText}>{appCounts.active} Aktif</Text>
             </View>
-            <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
+            <Text style={styles.statusDesc}>
+              {appCounts.reviewing} Dalam Review HRD mitra
+            </Text>
           </View>
           <Image
             source={ASSETS.arrowRight}
@@ -584,7 +601,9 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
             />
             <Text style={styles.filterIconText}>Filter</Text>
             <View style={styles.filterCountBadge}>
-              <Text style={styles.filterCountText}>3</Text>
+              <Text style={styles.filterCountText}>
+                {activeFilter !== 'Semua' || locationChipVisible ? 1 : 0}
+              </Text>
             </View>
           </TouchableOpacity>
 
@@ -599,7 +618,7 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
                 styles.chipText,
                 activeFilter === 'Semua' && styles.chipTextActive,
               ]}>
-              Semua (24)
+              Semua ({jobsList.length})
             </Text>
           </TouchableOpacity>
 

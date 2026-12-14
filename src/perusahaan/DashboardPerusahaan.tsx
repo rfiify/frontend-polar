@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { profileApi } from '../services/profile.api';
+import { jobsApi } from '../services/jobs.api';
 import { notificationsApi } from '../services/notifications.api';
 import { formatTimeAgo, useLiveClock } from '../utils/time';
 
@@ -166,18 +167,32 @@ const DashboardPerusahaan = ({ navigation }: any) => {
       setLoading(true);
       setDashboardError(null);
 
-      const [dashboardResult, notificationsResult] = await Promise.all([
+      const [dashboardResult, jobsResult, notificationsResult] = await Promise.all([
         profileApi.getDashboard(),
+        jobsApi.myJobs('?per_page=100').catch(() => ({ data: [] })),
         notificationsApi.list().catch(() => ({ data: [] })),
       ]);
 
       const dashboard = dashboardResult?.data || {};
       const company = dashboard?.profile || {};
       const stats = dashboard?.statistics || {};
+      const jobsList = Array.isArray(jobsResult?.data) ? jobsResult.data : [];
+      const activeJobsList = jobsList.filter(
+        (j: any) => String(j.status || '').toUpperCase() === 'PUBLISHED',
+      );
+      const pendingJobsList = jobsList.filter((j: any) =>
+        ['DRAFT', 'PENDING', 'SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW', 'PENDING_VERIFICATION', 'PENDING_ADMIN', 'IN_REVIEW', 'REVISION_REQUESTED'].includes(
+          String(j.status || '').toUpperCase(),
+        ),
+      );
       setCompanyName(company?.company_name || 'Perusahaan Mitra');
-      setTotalJobs(Number(stats?.active_jobs ?? stats?.jobs ?? 0));
-      setTotalApplicants(Number(stats?.applicants ?? 0));
-      setPendingVerification(Number(stats?.pending_jobs ?? 0));
+      setTotalJobs(jobsList.length > 0 || jobsResult?.data ? activeJobsList.length : Number(stats?.active_jobs ?? 0));
+      setTotalApplicants(
+        stats?.applicants !== undefined
+          ? Number(stats.applicants)
+          : jobsList.reduce((sum: number, j: any) => sum + Number(j.applicants_count ?? j.total_applicants ?? 0), 0),
+      );
+      setPendingVerification(pendingJobsList.length);
       setNotifications(Array.isArray(notificationsResult?.data) ? notificationsResult.data.slice(0, 3) : []);
     } catch (error: any) {
       setDashboardError(error?.message || 'Gagal memuat data dashboard.');

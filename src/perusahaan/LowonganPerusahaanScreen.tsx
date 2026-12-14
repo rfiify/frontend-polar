@@ -92,14 +92,25 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
     };
   }, [navigation]);
 
+  const getJobBucket = (job: any): 'published' | 'draft' | 'closed' => {
+    const st = String(job?.status || '').toUpperCase();
+    if (['CLOSED', 'ARCHIVED', 'COMPLETED'].includes(st)) return 'closed';
+    if (
+      ['DRAFT', 'PENDING', 'SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW', 'PENDING_VERIFICATION', 'PENDING_ADMIN', 'IN_REVIEW', 'REVISION_REQUESTED'].includes(st)
+    ) {
+      return 'draft';
+    }
+    return 'published';
+  };
+
   const activeOrDraftJobs = jobs.filter(
-    job => String(job.status || '').toLowerCase() !== 'closed',
+    job => getJobBucket(job) !== 'closed',
   );
 
   const filteredJobs =
     activeFilter === 'all'
       ? activeOrDraftJobs
-      : jobs.filter(job => String(job.status || '').toLowerCase() === activeFilter);
+      : jobs.filter(job => getJobBucket(job) === activeFilter);
 
   /* ==========================================================
     RENDER
@@ -210,7 +221,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
                 activeFilter === 'published' && styles.filterTabActive,
               ]}>
               <Text style={activeFilter === 'published' ? styles.filterTextActive : styles.filterText}>
-                Aktif ({jobs.filter(job => job.status === 'published').length})
+                Aktif ({jobs.filter(job => getJobBucket(job) === 'published').length})
               </Text>
             </TouchableOpacity>
 
@@ -222,7 +233,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
                 activeFilter === 'draft' && styles.filterTabActive,
               ]}>
               <Text style={activeFilter === 'draft' ? styles.filterTextActive : styles.filterText}>
-                Review ({jobs.filter(job => job.status === 'draft').length})
+                Review ({jobs.filter(job => getJobBucket(job) === 'draft').length})
               </Text>
             </TouchableOpacity>
 
@@ -234,7 +245,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
                 activeFilter === 'closed' && styles.filterTabActive,
               ]}>
               <Text style={activeFilter === 'closed' ? styles.filterTextActive : styles.filterText}>
-                Ditutup ({jobs.filter(job => job.status === 'closed').length})
+                Ditutup ({jobs.filter(job => getJobBucket(job) === 'closed').length})
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -249,9 +260,10 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
               <Text style={styles.emptyStateText}>Lowongan yang Anda buat akan tampil di sini.</Text>
             </View>
           ) : filteredJobs.map((job: any) => {
-            const status = job.status === 'closed'
+            const bucket = getJobBucket(job);
+            const status = bucket === 'closed'
               ? 'Ditutup'
-              : job.status === 'draft'
+              : bucket === 'draft'
                 ? 'Menunggu Review'
                 : 'Aktif Tayang';
             const salary = job.salary_min || job.salary_max

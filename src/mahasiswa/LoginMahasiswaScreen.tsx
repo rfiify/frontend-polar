@@ -113,7 +113,12 @@ const LoginMahasiswaScreen = ({ navigation, route }: Props) => {
         {/* Top Header */}
         <View style={styles.header}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() =>
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'RoleSelection' }],
+              })
+            }
             style={styles.backButton}
             activeOpacity={0.75}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>

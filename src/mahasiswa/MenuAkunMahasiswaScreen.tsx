@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 import HeaderMahasiswa from './HeaderMahasiswa';
+import { useAuth } from '../auth/AuthContext';
 
 export const MENU_AKUN_ASSETS = {
   shield: require('../assets/Mahasiswa/shield.png'),
@@ -33,6 +34,7 @@ type Props = {
 };
 
 export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
+  const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTabKey>('Menu/Akun');
 
   const handleTabChange = (tab: NavTabKey) => {
@@ -59,7 +61,16 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
         {
           text: 'Keluar',
           style: 'destructive',
-          onPress: () => navigation?.replace('LoginMahasiswa'),
+          onPress: async () => {
+            try {
+              await logout();
+            } finally {
+              navigation?.reset({
+                index: 0,
+                routes: [{ name: 'LoginMahasiswa' }],
+              });
+            }
+          },
         },
       ],
     );

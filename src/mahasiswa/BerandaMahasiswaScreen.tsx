@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import { jobsApi } from '../services/jobs.api';
+import { applicationsApi } from '../services/applications.api';
 
 export const ASSETS = {
   clipboardCheck: require('../assets/Mahasiswa/beranda/ic-clipboard-check.png'),
@@ -146,10 +148,66 @@ type Props = {
 export default function BerandaMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] =
-    useState<FilterKey>('Bandar Lampung');
+    useState<FilterKey>('Semua');
   const [sortOrder, setSortOrder] = useState<'Terbaru' | 'Terlama'>('Terbaru');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Beranda');
-  const [jobs, setJobs] = useState<LowonganItem[]>(INITIAL_LOWONGAN);
+  const [jobs, setJobs] = useState<LowonganItem[]>([]);
+  const [appCounts, setAppCounts] = useState({ active: 0, reviewing: 0 });
+
+  useEffect(() => {
+    let mounted = true;
+    const loadData = () => {
+      Promise.all([
+        jobsApi.list('?per_page=30').catch(() => ({ data: [] })),
+        applicationsApi.myApplications().catch(() => ({ data: [] })),
+      ]).then(([jobRes, appRes]: any) => {
+        if (!mounted) return;
+        const rawJobs = Array.isArray(jobRes?.data) ? jobRes.data : [];
+        setJobs(
+          rawJobs.map((j: any): LowonganItem => {
+            const compName = String(j.company_name || 'Perusahaan Mitra');
+            const initials = compName
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w: string) => w[0] || '')
+              .join('')
+              .toUpperCase() || 'PL';
+            const workModel = String(j.work_model || '').toUpperCase();
+            return {
+              id: String(j.id_job || j.id),
+              badgePrimary: j.category_name || 'Mitra Resmi Polinela',
+              badgePrimaryIcon: ASSETS.graduationCap,
+              badgeSecondary:
+                j.employment_type === 'CONTRACT'
+                  ? j.contract_duration || 'Karyawan Kontrak'
+                  : 'Karyawan Tetap',
+              avatarCode: initials,
+              avatarBg: '#06263D',
+              avatarTextColor: '#FFFFFF',
+              title: String(j.title || 'Lowongan Kerja'),
+              company: compName,
+              location: `${j.location || 'Bandar Lampung'}${workModel ? ` (${workModel})` : ''}`,
+              locationIconType: workModel === 'REMOTE' ? 'wifi' : workModel === 'ONSITE' ? 'building' : 'pin',
+              skills: Array.isArray(j.skills) && j.skills.length > 0 ? j.skills : ['POLAR'],
+              metaFooter: `${j.applicants_count ?? 0} pelamar`,
+              isBookmarked: false,
+            };
+          }),
+        );
+        const apps = Array.isArray(appRes?.data) ? appRes.data : [];
+        const reviewing = apps.filter((a: any) =>
+          ['SUBMITTED', 'REVIEWING'].includes(String(a.status || '').toUpperCase()),
+        ).length;
+        setAppCounts({ active: apps.length, reviewing });
+      });
+    };
+    loadData();
+    const unsub = navigation?.addListener?.('focus', loadData);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const activeFilterCount = selectedCategory !== 'Semua' ? 3 : 2;
 
@@ -248,9 +306,9 @@ export default function BerandaMahasiswaScreen({ navigation }: Props) {
           <View style={styles.statusInfo}>
             <Text style={styles.statusTitle}>Status Lamaran Saya</Text>
             <View style={styles.activePill}>
-              <Text style={styles.activePillText}>4 Aktif</Text>
+              <Text style={styles.activePillText}>{appCounts.active} Aktif</Text>
             </View>
-            <Text style={styles.statusDesc}>2 Dalam Review HRD mitra</Text>
+            <Text style={styles.statusDesc}>{appCounts.reviewing} Dalam Review HRD mitra</Text>
           </View>
 
           <Image

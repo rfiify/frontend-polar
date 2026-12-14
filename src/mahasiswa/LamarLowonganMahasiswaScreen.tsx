@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 const ASSETS = {
   backArrow: require('../assets/Mahasiswa/lamarlowongan/ic-back.png'),
@@ -230,8 +231,41 @@ export default function LamarLowonganMahasiswaScreen({
     );
   };
 
-  const handleSubmitApplication = () => {
-    setIsSubmitted(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmitApplication = async () => {
+    if (submitting) return;
+    const jobId = route?.params?.jobId || route?.params?.job?.id_job || route?.params?.job?.id;
+    if (!jobId || isNaN(Number(jobId))) {
+      setIsSubmitted(true);
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const pickedCv = docs.find(d => d.uri);
+      if (pickedCv?.uri) {
+        const form = new FormData();
+        form.append('cover_letter', 'Lamaran dikirim melalui aplikasi mobile POLAR.');
+        form.append('cv', {
+          uri: pickedCv.uri,
+          name: pickedCv.title || 'cv.pdf',
+          type: 'application/pdf',
+        } as any);
+        await applicationsApi.apply(jobId, {}, form);
+      } else {
+        await applicationsApi.apply(jobId, {
+          cover_letter: 'Lamaran dikirim melalui aplikasi mobile POLAR.',
+        });
+      }
+      setIsSubmitted(true);
+    } catch (err: any) {
+      Alert.alert(
+        'Gagal Mengirim Lamaran',
+        err?.message || 'Tidak dapat mengirim lamaran ke server.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const renderDocIcon = (type: DocumentItem['iconType']) => {

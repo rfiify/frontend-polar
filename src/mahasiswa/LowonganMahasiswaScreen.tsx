@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import { jobsApi } from '../services/jobs.api';
 
 const ASSETS = {
   checkboxStatus: require('../assets/Mahasiswa/beranda/checkboxstatus.png'),
@@ -206,10 +207,83 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
   const [activeFilter, setActiveFilter] = useState<
     'Semua' | 'Magang' | 'Part-time' | 'Remote'
   >('Semua');
-  const [locationChipVisible, setLocationChipVisible] = useState(true);
+  const [locationChipVisible, setLocationChipVisible] = useState(false);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<NavTabKey>('Lowongan');
   const [selectedJob, setSelectedJob] = useState<JobItem | null>(null);
+  const [jobsList, setJobsList] = useState<JobItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadJobs = () => {
+      jobsApi
+        .list('?per_page=30')
+        .then((res: any) => {
+          if (!mounted) return;
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          setJobsList(
+            raw.map((j: any): JobItem => {
+              const compName = String(j.company_name || 'Perusahaan Mitra');
+              const initials =
+                compName
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w: string) => w[0] || '')
+                  .join('')
+                  .toUpperCase() || 'PL';
+              const workModel = String(j.work_model || '').toUpperCase();
+              const cat: JobItem['category'] =
+                workModel === 'REMOTE'
+                  ? 'Remote'
+                  : j.employment_type === 'CONTRACT'
+                    ? 'Part-time'
+                    : 'Magang';
+              const minSal = Number(j.salary_min || 0);
+              const maxSal = Number(j.salary_max || 0);
+              const salaryRange =
+                minSal && maxSal
+                  ? `Rp ${minSal.toLocaleString('id-ID')} - Rp ${maxSal.toLocaleString('id-ID')} /bln`
+                  : minSal || maxSal
+                    ? `Rp ${(minSal || maxSal).toLocaleString('id-ID')} /bln`
+                    : 'Kompensasi sesuai kebijakan perusahaan';
+              return {
+                id: String(j.id_job || j.id),
+                category: cat,
+                badges: [
+                  { label: j.category_name || 'Mitra Resmi Polinela', tone: 'blue', icon: ASSETS.badgeMitra },
+                  { label: j.employment_type === 'CONTRACT' ? j.contract_duration || 'Karyawan Kontrak' : 'Karyawan Tetap', tone: 'blue' },
+                ],
+                initials,
+                avatarBg: '#0A273B',
+                avatarTextColor: '#FFFFFF',
+                title: String(j.title || 'Lowongan Kerja'),
+                company: compName,
+                locationIcon: workModel === 'REMOTE' ? ASSETS.wifi : workModel === 'ONSITE' ? ASSETS.office : ASSETS.location,
+                location: `${j.location || 'Bandar Lampung'}${workModel ? ` (${workModel})` : ''}`,
+                skills: Array.isArray(j.skills) && j.skills.length > 0 ? j.skills : ['POLAR'],
+                footerInfo: `${j.applicants_count ?? 0} pelamar`,
+                salaryRange,
+                duration: j.contract_duration || (workModel || 'Sesuai ketentuan'),
+                description: String(j.description || ''),
+                requirements:
+                  typeof j.requirements === 'string' && j.requirements.trim()
+                    ? j.requirements.split('\n').map((r: string) => r.trim()).filter(Boolean)
+                    : [],
+              };
+            }),
+          );
+        })
+        .catch(() => {
+          if (mounted) setJobsList([]);
+        });
+    };
+    loadJobs();
+    const unsub = navigation?.addListener?.('focus', loadJobs);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const toggleBookmark = (id: string) => {
     setBookmarkedIds(prev =>
@@ -235,7 +309,7 @@ export default function LowonganMahasiswaScreen({ navigation }: Props) {
 
   const filteredJobs = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return JOBS_DATA.filter(job => {
+    return jobsList.filter(job => {
       const matchesSearch =
         !query ||
         job.title.toLowerCase().includes(query) ||

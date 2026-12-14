@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { jobsApi } from '../services/jobs.api';
 
 const ASSETS = {
   backArrow: require('../assets/Mahasiswa/detaillowongan/ic-back.png'),
@@ -110,30 +111,57 @@ export default function DetailLowonganMahasiswaScreen({
   );
 
   const paramJob = route?.params?.job;
+  const jobId = route?.params?.jobId || paramJob?.id_job || paramJob?.id;
+  const [liveJob, setLiveJob] = useState<any>(null);
+
+  useEffect(() => {
+    if (!jobId || isNaN(Number(jobId))) return;
+    let mounted = true;
+    jobsApi
+      .studentDetail(jobId)
+      .then((res: any) => {
+        if (mounted && res?.data) setLiveJob(res.data);
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [jobId]);
+
+  const merged = { ...(paramJob || {}), ...(liveJob || {}) };
+  const salaryStr =
+    merged.salary_min || merged.salary_max
+      ? `Rp ${Number(merged.salary_min || merged.salary_max).toLocaleString('id-ID')}${merged.salary_max && merged.salary_min ? ` - Rp ${Number(merged.salary_max).toLocaleString('id-ID')}` : ''} / bln`
+      : merged.salaryRange || DEFAULT_JOB.salaryRange;
+
   const job: JobDetailData = {
     ...DEFAULT_JOB,
-    ...(paramJob || {}),
+    ...merged,
+    company: merged.company_name || merged.company || DEFAULT_JOB.company,
+    location: merged.location || DEFAULT_JOB.location,
+    salaryRange: salaryStr,
     initials:
-      paramJob?.initials ||
-      (typeof paramJob?.avatarCode === 'string'
-        ? paramJob.avatarCode
+      merged?.initials ||
+      (typeof merged?.avatarCode === 'string'
+        ? merged.avatarCode
         : DEFAULT_JOB.initials),
     badgePrimary:
-      paramJob?.badgePrimary ||
-      paramJob?.badges?.[0] ||
+      merged?.category_name ||
+      merged?.badgePrimary ||
+      merged?.badges?.[0] ||
       DEFAULT_JOB.badgePrimary,
     badgeSecondary:
-      paramJob?.badgeSecondary ||
-      paramJob?.badges?.[1] ||
-      DEFAULT_JOB.badgeSecondary,
+      merged?.employment_type === 'CONTRACT'
+        ? merged?.contract_duration || 'Karyawan Kontrak'
+        : merged?.badgeSecondary || merged?.badges?.[1] || DEFAULT_JOB.badgeSecondary,
     skills:
-      Array.isArray(paramJob?.skills) && paramJob.skills.length > 0
-        ? paramJob.skills
+      Array.isArray(merged?.skills) && merged.skills.length > 0
+        ? merged.skills
         : DEFAULT_JOB.skills,
   };
 
   const handleLamar = () => {
-    navigation?.navigate('LamarLowonganMahasiswa', { job });
+    navigation?.navigate('LamarLowonganMahasiswa', { jobId: job.id, job });
   };
 
   const handleOpenMaps = () => {

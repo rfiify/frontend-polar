@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
 import HeaderMahasiswa from './HeaderMahasiswa';
 import { useAuth } from '../auth/AuthContext';
+import { profileApi } from '../services/profile.api';
 
 export const MENU_AKUN_ASSETS = {
   shield: require('../assets/Mahasiswa/shield.png'),
@@ -36,6 +37,27 @@ type Props = {
 export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTabKey>('Menu/Akun');
+  const [studentProfile, setStudentProfile] = useState<any>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadProfile = () => {
+      profileApi
+        .getStudentDashboard()
+        .then((res: any) => {
+          if (mounted && res?.data?.profile) {
+            setStudentProfile(res.data.profile);
+          }
+        })
+        .catch(() => null);
+    };
+    loadProfile();
+    const unsub = navigation?.addListener?.('focus', loadProfile);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -115,8 +137,12 @@ export default function MenuAkunMahasiswaScreen({ navigation }: Props) {
 
             {/* Info Nama, NPM & Kampus */}
             <View style={styles.profileInfo}>
-              <Text style={styles.userName}>Rayhan Pratama</Text>
-              <Text style={styles.userNpm}>NPM: 21753024</Text>
+              <Text style={styles.userName}>
+                {studentProfile?.full_name || studentProfile?.name || 'Mahasiswa POLAR'}
+              </Text>
+              <Text style={styles.userNpm}>
+                NPM: {studentProfile?.student_number || '-'}
+              </Text>
               <View style={styles.campusRow}>
                 <Image
                   source={MENU_AKUN_ASSETS.gradCap}

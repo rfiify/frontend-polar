@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import NavbarMahasiswa, { NavTabKey } from './NavbarMahasiswa';
+import { chatApi } from '../services/chat.api';
 
 type Props = {
   navigation?: any;
@@ -143,6 +144,61 @@ const CHAT_DATA: ChatItem[] = [
 export default function PesanMahasiswaScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<NavTabKey>('Pesan');
+  const [chats, setChats] = useState<ChatItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadChats = () => {
+      chatApi
+        .conversations()
+        .then((res: any) => {
+          if (!active) return;
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          setChats(
+            raw.map((c: any): ChatItem => {
+              const name = String(c.partner_full_name || c.display_name || 'Pengguna POLAR');
+              const initials =
+                name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w: string) => w[0] || '')
+                  .join('')
+                  .toUpperCase() || 'PL';
+              const lastAt = c.last_message_at || c.updated_at;
+              return {
+                id: String(c.id_conversation || c.id),
+                name,
+                verifiedType: c.partner_role === 'COMPANY' ? 'badge' : null,
+                roleLabel: String(c.organization_name || c.partner_role || 'POLAR'),
+                message: String(c.last_message || 'Belum ada pesan'),
+                time: lastAt
+                  ? new Date(String(lastAt)).toLocaleTimeString('id-ID', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : '',
+                timeHighlight: Number(c.unread_count || 0) > 0,
+                unread: Number(c.unread_count || 0) > 0,
+                isOnline: false,
+                checkStatus: null,
+                avatarText: initials,
+                avatarBg: '#06263D',
+                avatarTextColor: '#FFFFFF',
+              };
+            }),
+          );
+        })
+        .catch(() => {
+          if (active) setChats([]);
+        });
+    };
+    loadChats();
+    const unsub = navigation?.addListener?.('focus', loadChats);
+    return () => {
+      active = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const handleTabChange = (tab: NavTabKey) => {
     setActiveTab(tab);
@@ -159,7 +215,7 @@ export default function PesanMahasiswaScreen({ navigation }: Props) {
     }
   };
 
-  const filteredChats = CHAT_DATA.filter(
+  const filteredChats = chats.filter(
     item =>
       item.name.toLowerCase().includes(search.toLowerCase()) ||
       item.roleLabel.toLowerCase().includes(search.toLowerCase()) ||

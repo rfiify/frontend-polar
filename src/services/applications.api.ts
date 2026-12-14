@@ -8,6 +8,8 @@ export const applicationsApi = {
             : api.post<{ success: boolean; data: Application }>(`/api/v1/student/jobs/${jobId}/apply`, body, { auth: true }),
     myApplications: () =>
         api.get<{ success: boolean; total?: number; data: Application[] }>('/api/v1/student/applications', { auth: true }),
+    studentDetail: (id: string | number) =>
+        api.get<{ success: boolean; data: Application }>(`/api/v1/student/applications/${id}`, { auth: true }),
     jobApplications: (jobId: string | number) =>
         api.get<{ success: boolean; data: Application[] }>(`/api/v1/company/jobs/${jobId}/applications`, { auth: true }),
     detail: (id: string | number) =>

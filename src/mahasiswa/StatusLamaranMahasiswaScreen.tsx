@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { applicationsApi } from '../services/applications.api';
 
 const ASSETS = {
   backArrow: require('../assets/Mahasiswa/lamaranmahasiswa/ic-back.png'),
@@ -113,12 +114,92 @@ const APPLICATION_LIST: ApplicationItem[] = [
 
 export default function StatusLamaranMahasiswaScreen({ navigation }: Props) {
   const [selectedTab, setSelectedTab] = useState<FilterTabKey>('Semua');
+  const [applications, setApplications] = useState<ApplicationItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadApps = () => {
+      applicationsApi
+        .myApplications()
+        .then((res: any) => {
+          if (!mounted) return;
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          setApplications(
+            raw.map((app: any): ApplicationItem => {
+              const st = String(app.status || 'SUBMITTED').toUpperCase();
+              const isRejected = st === 'REJECTED';
+              const isReviewing = st === 'REVIEWING' || st === 'ACCEPTED' || st === 'HIRED';
+              const filterGroup: ApplicationItem['filterGroup'] = isRejected
+                ? 'Ditolak'
+                : isReviewing
+                  ? 'Dibaca'
+                  : 'Terkirim';
+              const statusType: ApplicationItem['statusType'] = isRejected
+                ? 'ditolak_red'
+                : isReviewing
+                  ? 'dibaca'
+                  : 'terkirim';
+              const statusHeader =
+                st === 'ACCEPTED' || st === 'HIRED'
+                  ? 'Diterima •'
+                  : st === 'REVIEWING'
+                    ? 'Dibaca oleh HRD •'
+                    : st === 'REJECTED'
+                      ? 'Belum Lolos •'
+                      : 'Terkirim •';
+              const statusDesc =
+                st === 'ACCEPTED' || st === 'HIRED'
+                  ? 'Selamat! Lamaran Anda disetujui perusahaan untuk melanjutkan proses penerimaan.'
+                  : st === 'REVIEWING'
+                    ? 'Berkas Anda sedang ditinjau oleh tim HRD perusahaan mitra.'
+                    : st === 'REJECTED'
+                      ? 'Perusahaan belum dapat melanjutkan lamaran Anda pada posisi ini.'
+                      : 'Menunggu antrean review HRD. Berkas lamaran Anda telah tersimpan.';
+              const dateLabel = app.applied_at
+                ? new Date(String(app.applied_at)).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : '-';
+              return {
+                id: String(app.id_application || app.id),
+                filterGroup,
+                jobTitle: String(app.job_title || 'Lowongan Kerja'),
+                companyName: String(app.company_name || 'Perusahaan Mitra'),
+                locationMode: `${app.location || 'Bandar Lampung'}${app.work_model ? ` • ${app.work_model}` : ''}`,
+                logoSource: app.company_logo_url ? { uri: app.company_logo_url } : ASSETS.logoTelkom,
+                statusType,
+                statusIcon: isRejected
+                  ? ASSETS.statusRejected
+                  : isReviewing
+                    ? ASSETS.statusEye
+                    : ASSETS.statusHourglass,
+                statusHeader,
+                statusDate: dateLabel,
+                statusDesc,
+                actionButtonType: isRejected ? 'evaluasi_outline' : 'detail_primary',
+              };
+            }),
+          );
+        })
+        .catch(() => {
+          if (mounted) setApplications([]);
+        });
+    };
+    loadApps();
+    const unsub = navigation?.addListener?.('focus', loadApps);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const filteredApplications = useMemo(() => {
-    const list = Array.isArray(APPLICATION_LIST) ? APPLICATION_LIST : [];
+    const list = Array.isArray(applications) ? applications : [];
     if (selectedTab === 'Semua') return list;
     return list.filter(item => item.filterGroup === selectedTab);
-  }, [selectedTab]);
+  }, [selectedTab, applications]);
 
   const getStatusBoxStyles = (type: ApplicationItem['statusType']) => {
     switch (type) {

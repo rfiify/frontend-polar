@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Alert,
   ImageSourcePropType,
 } from 'react-native';
+import { notificationsApi } from '../services/notifications.api';
 
 export const NOTIFIKASI_ASSETS = {
   backArrow: require('../assets/Mahasiswa/ic-back.png'),
@@ -208,9 +209,61 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<'semua' | 'pesanan' | 'lowongan'>(
     'semua',
   );
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadNotifs = () => {
+      notificationsApi
+        .list()
+        .then((res: any) => {
+          if (!mounted) return;
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          const today = new Date();
+          const todayStr = today.toDateString();
+          const yest = new Date(today);
+          yest.setDate(today.getDate() - 1);
+          const yestStr = yest.toDateString();
+          setNotifications(
+            raw.map((n: any): NotificationItem => {
+              const created = n.created_at ? new Date(String(n.created_at)) : today;
+              const ds = created.toDateString();
+              const section: NotificationItem['section'] =
+                ds === todayStr ? 'HARI INI' : ds === yestStr ? 'KEMARIN' : 'SEBELUMNYA';
+              const typeStr = String(n.type || '').toUpperCase();
+              const category: NotifCategory = typeStr.includes('ORDER')
+                ? 'pesanan'
+                : typeStr.includes('JOB') || typeStr.includes('OFFER') || typeStr.includes('APPLICATION')
+                  ? 'lowongan'
+                  : 'sistem';
+              return {
+                id: String(n.id_notification || n.id),
+                section,
+                category,
+                badgeText: typeStr || 'Notifikasi POLAR',
+                badgeVariant: category === 'pesanan' ? 'red' : category === 'lowongan' ? 'blue' : 'navy',
+                timeLabel: created.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
+                title: String(n.title || 'Notifikasi'),
+                iconSource: category === 'lowongan' ? NOTIFIKASI_ASSETS.briefcase : NOTIFIKASI_ASSETS.editDoc,
+                iconBg: '#EBF4FA',
+                iconTint: '#06263D',
+                unread: n.is_read === 0 || n.is_read === false,
+                bodyParts: [{ text: String(n.message || '') }],
+              };
+            }),
+          );
+        })
+        .catch(() => {
+          if (mounted) setNotifications([]);
+        });
+    };
+    loadNotifs();
+    const unsub = navigation?.addListener?.('focus', loadNotifs);
+    return () => {
+      mounted = false;
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [navigation]);
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
@@ -226,6 +279,9 @@ export default function NotifikasiMahasiswaScreen({ navigation }: Props) {
   ];
 
   const handlePressNotif = (target: NotificationItem) => {
+    if (target.unread) {
+      notificationsApi.markRead(target.id).catch(() => {});
+    }
     setNotifications(prev =>
       prev.map(item =>
         item.id === target.id ? { ...item, unread: false } : item,

@@ -258,20 +258,21 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
               ? `Rp ${Number(job.salary_min || 0).toLocaleString('id-ID')} - Rp ${Number(job.salary_max || 0).toLocaleString('id-ID')}`
               : 'Gaji tidak dicantumkan';
 
+            const resolvedJobId = job.id_job || job.id;
             return (
               <JobCard
-                key={String(job.id)}
-                jobId={job.id}
+                key={String(resolvedJobId)}
+                jobId={resolvedJobId}
                 status={status}
-                statusType={job.status === 'draft' ? 'review' : 'active'}
-                partner={job.category || 'Lowongan Perusahaan'}
+                statusType={String(job.status || '').toLowerCase() === 'draft' ? 'review' : 'active'}
+                partner={job.category_name || job.category || 'Lowongan Perusahaan'}
                 title={job.title}
                 subtitle={job.job_type || undefined}
                 salary={salary}
-                applicants={`${Number(job.total_applicants || 0)} Pelamar`}
+                applicants={`${Number(job.applicants_count ?? job.total_applicants ?? 0)} Pelamar`}
                 deadline={job.deadline ? `Batas: ${new Date(job.deadline).toLocaleDateString('id-ID')}` : undefined}
                 navigation={navigation}
-                onPress={() => navigation.navigate('DetailLowongan', { jobId: job.id })}
+                onPress={() => navigation.navigate('DetailLowongan', { jobId: resolvedJobId })}
               />
             );
           })}

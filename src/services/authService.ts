@@ -57,6 +57,24 @@ export const authService = {
 
     me: () => api.get<any>('/api/v1/auth/me', { auth: true }),
 
+    verifyOtp: (email: string, otp: string) =>
+        api.post('/api/v1/auth/verify-otp', { email, otp }, { auth: false }),
+
+    resendOtp: (email: string) =>
+        api.post('/api/v1/auth/resend-otp', { email }, { auth: false }),
+
+    forgotPassword: (email: string) =>
+        api.post('/api/v1/auth/forgot-password', { email }, { auth: false }),
+
+    resendResetOtp: (email: string) =>
+        api.post('/api/v1/auth/resend-reset-otp', { email }, { auth: false }),
+
+    verifyResetOtp: (email: string, otp: string) =>
+        api.post('/api/v1/auth/verify-reset-otp', { email, otp }, { auth: false }),
+
+    resetPassword: (email: string, otp: string, new_password: string) =>
+        api.post('/api/v1/auth/reset-password', { email, otp, new_password }, { auth: false }),
+
     logout: async () => {
         try {
             await api.post('/api/v1/auth/logout', undefined, { auth: true });

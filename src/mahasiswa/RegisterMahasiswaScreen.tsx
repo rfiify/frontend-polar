@@ -92,12 +92,16 @@ export default function RegisterMahasiswaScreen({ navigation }: Props) {
           <TouchableOpacity
             style={styles.backButton}
             activeOpacity={0.7}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={() => navigation.goBack()}>
-            <Text style={styles.backText}>←</Text>
+            <Image
+              source={require('../assets/loginMahasiswa/iconArrowBack.png')}
+              style={styles.backIcon}
+              resizeMode="contain"
+            />
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>Daftar Akun</Text>
-          <View style={{ width: 32 }} />
         </View>
 
         <ScrollView
@@ -318,7 +322,7 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 36,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: '#EEF2F6',
@@ -327,16 +331,19 @@ const styles = StyleSheet.create({
     width: 32,
     height: 36,
     justifyContent: 'center',
+    alignItems: 'flex-start',
   },
-  backText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 22,
-    color: '#0B2239',
+  backIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#0B2239',
   },
   headerTitle: {
     fontFamily: 'Inter-Bold',
-    fontSize: 16,
+    fontSize: 21,
+    fontWeight: '700',
     color: '#0B2239',
+    marginLeft: 12,
   },
   card: {
     backgroundColor: COLORS.white,
@@ -463,7 +470,7 @@ const styles = StyleSheet.create({
     tintColor: COLORS.white,
   },
   footer: {
-    marginTop: 32,
+    marginTop: 28,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

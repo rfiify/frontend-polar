@@ -191,6 +191,8 @@ const LengkapiProfilPerusahaan = ({ navigation, route }: any) => {
       setIsSubmitting(true);
       await profileApi.updateProfile({
         company_name: namaPerusahaan.trim(),
+        industry_sector: bidangUsaha.trim(),
+        ownership_type: jenisPerusahaan,
         address: alamat.trim(),
         phone: telepon.trim(),
         website: website.trim() || undefined,
@@ -200,18 +202,18 @@ const LengkapiProfilPerusahaan = ({ navigation, route }: any) => {
         const uri = doc.fileCopyUri || doc.uri;
         if (!uri) return;
         const form = new FormData();
-        form.append('doc_type', docType);
-        form.append('document', {
+        form.append('document_type', docType);
+        form.append('document_pdf', {
           uri,
-          name: doc.name || `${docType.toLowerCase()}.pdf`,
+          name: doc.name || 'dokumen.pdf',
           type: doc.type || 'application/pdf',
         } as any);
         await profileApi.uploadCompanyDocument(form);
       };
 
-      await uploadDoc(dokumenUtama, 'NIB');
+      await uploadDoc(dokumenUtama, 'NIB OSS RBA');
       if (dokumenPendukung) {
-        await uploadDoc(dokumenPendukung, 'PENDUKUNG');
+        await uploadDoc(dokumenPendukung, 'SK Kemenkumham');
       }
 
       setShowModal(true);

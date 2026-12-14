@@ -84,7 +84,7 @@ const KelolaLowonganScreen = ({navigation, route}: any) => {
             if (jobId) {
               try {
                 setSubmitting(true);
-                await jobsApi.updateStatus(jobId, 'closed');
+                await jobsApi.remove(jobId);
               } catch (err: any) {
                 Alert.alert(
                   'Gagal Menghapus',

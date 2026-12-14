@@ -82,10 +82,11 @@ const NotifikasiPerusahaanScreen = ({navigation}: any) => {
   };
 
   const handlePressNotification = (notif: any) => {
-    if (notif?.id && !notif.is_read) {
-      notificationsApi.markRead(notif.id).catch(() => {});
+    const notifId = notif?.id_notification || notif?.id;
+    if (notifId && !notif.is_read) {
+      notificationsApi.markRead(notifId).catch(() => {});
       setNotifications(prev =>
-        prev.map(n => (n.id === notif.id ? { ...n, is_read: true } : n)),
+        prev.map(n => ((n.id_notification || n.id) === notifId ? { ...n, is_read: true } : n)),
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     }

@@ -10,7 +10,7 @@ import {
   StatusBar,
   Image,
 } from 'react-native';
-import { jobsApi } from '../services/jobs.api';
+import { gigsApi } from '../services/gigs.api';
 import { chatApi } from '../services/chat.api';
 import { profileApi } from '../services/profile.api';
 
@@ -179,29 +179,34 @@ const TawarkanLowonganTalenta = ({navigation, route}: Props) => {
 
     try {
       setIsSubmitting(true);
-      await jobsApi.create({
-        title: judulPosisi.trim(),
-        description: deskripsi.trim(),
-        requirements: skills.join(', '),
-        job_type: sistemKerja,
-        location: alamat.trim(),
-        category: kategoriAktif,
-        status: 'published',
-      });
+      const studentId = talent?.studentId || talent?.id;
+      if (studentId) {
+        await gigsApi.sendTalentOffer(studentId, {
+          title: judulPosisi.trim(),
+          description: deskripsi.trim(),
+          work_model: sistemKerja === 'online' ? 'REMOTE' : 'ONSITE',
+          placement_address: alamat.trim(),
+        });
+      }
 
       const targetUserId = talent?.studentUserId || talent?.user_id;
       let createdConversationId: string | number | undefined;
       if (targetUserId) {
         try {
-          const convRes = await chatApi.createConversation(targetUserId);
-          if (convRes?.conversation_id) {
-            createdConversationId = convRes.conversation_id;
-            await chatApi.send(convRes.conversation_id, {
+          const convRes = await chatApi.createConversation({
+            recipient_id: targetUserId,
+            context_type: 'TALENT_OFFER',
+            context_label: `Penawaran · ${judulPosisi.trim()}`,
+          });
+          const convId = convRes?.data?.id_conversation;
+          if (convId) {
+            createdConversationId = convId;
+            await chatApi.send(convId, {
               message: `Halo ${kandidat}, kami menawarkan posisi "${judulPosisi.trim()}" (${sistemKerja}).`,
             });
           }
         } catch {
-          // Non-blocking: job creation succeeded
+          // Non-blocking: offer creation succeeded
         }
       }
 

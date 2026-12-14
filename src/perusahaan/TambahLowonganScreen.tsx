@@ -15,7 +15,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { api } from '../services/apiClient';
+import { jobsApi } from '../services/jobs.api';
+import { profileApi } from '../services/profile.api';
 
 
 /* =================================================
@@ -128,13 +129,19 @@ const TambahLowonganScreen = ({ navigation }: any) => {
      GET DATA PERUSAHAAN
      ================================================= */
 
+  const [jobCategories, setJobCategories] = useState<Array<{ id_job_category: number; name: string }>>([]);
+
   const loadCompanyData = async () => {
     try {
       setLoadingCompany(true);
-      const result = await api.get<any>('/me/profile', { auth: true });
-      const profile = result?.data || {};
+      const [profileRes, catRes] = await Promise.all([
+        profileApi.getProfile(),
+        jobsApi.categories().catch(() => ({ data: [] })),
+      ]);
+      const profile = profileRes?.data || {};
       setCompanyName(profile.company_name || profile.name || '');
-      setCompanyId(profile.id ? String(profile.id) : '');
+      setCompanyId(profile.id_company || profile.id ? String(profile.id_company || profile.id) : '');
+      if (Array.isArray(catRes?.data)) setJobCategories(catRes.data);
     } catch {
       setCompanyName('');
       setCompanyId('');
@@ -171,19 +178,25 @@ const TambahLowonganScreen = ({ navigation }: any) => {
       const parts = deadlineValue.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
       if (parts && months[parts[2]]) deadlineValue = `${parts[3]}-${months[parts[2]]}-${parts[1].padStart(2, '0')}`;
 
-      await api.post<any>('/jobs', {
+      const matchedCat = jobCategories.find(c =>
+        c.name.toLowerCase().includes(selectedCategory.split(' ')[0].toLowerCase()),
+      ) || jobCategories[0];
+
+      await jobsApi.create({
         title: jobTitle.trim(),
         description: description.trim(),
         requirements: requirements.trim(),
-        job_type: workSystem,
+        employment_type: 'PERMANENT',
+        work_model: workSystem.toLowerCase() === 'online' ? 'REMOTE' : 'ONSITE',
+        placement_address: location.trim(),
+        location: location.trim(),
         salary_min: salaryMinValue,
         salary_max: salaryMaxValue,
-        location: location.trim(),
-        deadline: deadlineValue,
-        category: selectedCategory,
-        difficulty: 'MEDIUM',
-        status: publishDirectly ? 'published' : 'draft',
-      }, { auth: true });
+        deadline: deadlineValue || null,
+        id_job_category: matchedCat?.id_job_category ?? null,
+        skills: tags,
+        status: publishDirectly ? 'PENDING_VERIFICATION' : 'DRAFT',
+      });
 
       Alert.alert(
         'Berhasil',

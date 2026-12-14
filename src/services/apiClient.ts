@@ -129,11 +129,11 @@ export async function apiRequest<T = unknown>(
         let response = await performRequest(session?.accessToken);
 
         if (
-            (response.status === 401 || response.status === 403) &&
+            response.status === 401 &&
             options.auth !== false &&
             options.retryOnUnauthorized !== false
         ) {
-            const newAccessToken = await refreshAccessToken();
+            const newAccessToken = session?.refreshToken ? await refreshAccessToken() : null;
             if (newAccessToken) {
                 response = await performRequest(newAccessToken);
             } else {
@@ -144,10 +144,16 @@ export async function apiRequest<T = unknown>(
 
         const result = await parseResponse(response);
         if (!response.ok) {
-            const message =
+            let message =
                 typeof result === 'object' && result !== null && 'message' in result
                     ? String((result as { message: unknown }).message)
                     : statusMessage(response.status);
+            if (typeof result === 'object' && result !== null && 'errors' in result && result.errors && typeof result.errors === 'object') {
+                const firstErrList = Object.values(result.errors as Record<string, unknown>)[0];
+                if (Array.isArray(firstErrList) && firstErrList[0]) {
+                    message = String(firstErrList[0]);
+                }
+            }
             throw new ApiError({ status: response.status, message, data: result });
         }
 

@@ -11,7 +11,8 @@ import {
   View,
 } from 'react-native';
 
-import { api } from '../services/apiClient';
+import { profileApi } from '../services/profile.api';
+import { notificationsApi } from '../services/notifications.api';
 import { formatTimeAgo, useLiveClock } from '../utils/time';
 
 import PerusahaanHeader from './PerusahaanHeader';
@@ -165,22 +166,18 @@ const DashboardPerusahaan = ({ navigation }: any) => {
       setLoading(true);
       setDashboardError(null);
 
-      const [profileResult, jobsResult, notificationsResult] = await Promise.all([
-        api.get<any>('/me/profile', { auth: true }),
-        api.get<any>('/companies/me/jobs', { auth: true }),
-        api.get<any>('/notifications?limit=3', { auth: true }).catch(() => ({ data: [] })),
+      const [dashboardResult, notificationsResult] = await Promise.all([
+        profileApi.getDashboard(),
+        notificationsApi.list().catch(() => ({ data: [] })),
       ]);
 
-      const company = profileResult?.data;
+      const dashboard = dashboardResult?.data || {};
+      const company = dashboard?.profile || {};
+      const stats = dashboard?.statistics || {};
       setCompanyName(company?.company_name || 'Perusahaan Mitra');
-
-      const jobs = Array.isArray(jobsResult?.data) ? jobsResult.data : [];
-      const activeJobs = jobs.filter(
-        (job: any) => String(job.status || '').toLowerCase() !== 'closed',
-      );
-      setTotalJobs(activeJobs.length);
-      setTotalApplicants(jobs.reduce((sum: number, job: any) => sum + Number(job.total_applicants || 0), 0));
-      setPendingVerification(company?.status_verification === 'PENDING' ? jobs.length : 0);
+      setTotalJobs(Number(stats?.active_jobs ?? stats?.jobs ?? 0));
+      setTotalApplicants(Number(stats?.applicants ?? 0));
+      setPendingVerification(Number(stats?.pending_jobs ?? 0));
       setNotifications(Array.isArray(notificationsResult?.data) ? notificationsResult.data.slice(0, 3) : []);
     } catch (error: any) {
       setDashboardError(error?.message || 'Gagal memuat data dashboard.');

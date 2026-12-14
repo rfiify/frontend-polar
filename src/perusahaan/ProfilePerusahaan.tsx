@@ -75,9 +75,10 @@ const ProfilePerusahaan = ({ navigation }: any) => {
   const companyName =
     companyProfile?.company_name || 'Perusahaan Mitra';
   const companyIndustry =
-    companyProfile?.industry || 'Mitra Industri POLAR';
-  const companyIdLabel = companyProfile?.id
-    ? `ID: POL-MITRA-${companyProfile.id}`
+    companyProfile?.industry_sector || companyProfile?.industry || 'Mitra Industri POLAR';
+  const companyIdValue = companyProfile?.id_company || companyProfile?.id;
+  const companyIdLabel = companyIdValue
+    ? `ID: POL-MITRA-${companyIdValue}`
     : 'ID: POL-MITRA';
   const verificationStatus = String(
     companyProfile?.verification_status ||

@@ -10,7 +10,6 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { gigsApi } from '../services/gigs.api';
-import { reviewsApi } from '../services/reviews.api';
 
 // ============================================================
 // ASSETS
@@ -45,27 +44,24 @@ const iconInfo = require('../assets/perusahaan/detailProfileTalenta/iconInfo.png
 
 const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
   const kandidatParam = route?.params?.kandidat;
-  const gigId = kandidatParam?.gigId || kandidatParam?.id;
-  const [gigDetail, setGigDetail] = useState<any>(null);
-  const [reviews, setReviews] = useState<any[]>([]);
+  const studentId = kandidatParam?.studentId || kandidatParam?.id;
+  const [talentDetail, setTalentDetail] = useState<any>(null);
 
   useEffect(() => {
-    if (!gigId) return;
+    if (!studentId) return;
     let mounted = true;
-    Promise.all([
-      gigsApi.detail(gigId).catch(() => null),
-      reviewsApi.gigReviews(gigId).catch(() => null),
-    ]).then(([gigRes, revRes]) => {
-      if (!mounted) return;
-      if (gigRes?.data) setGigDetail(gigRes.data);
-      if (Array.isArray(revRes?.data)) setReviews(revRes.data);
-    });
+    gigsApi
+      .talentDetail(studentId)
+      .then(res => {
+        if (mounted && res?.data) setTalentDetail(res.data);
+      })
+      .catch(() => null);
     return () => {
       mounted = false;
     };
-  }, [gigId]);
+  }, [studentId]);
 
-  const displayName = gigDetail?.student_name || kandidatParam?.nama || 'Bagus Pratama';
+  const displayName = talentDetail?.full_name || kandidatParam?.nama || 'Mahasiswa POLAR';
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -119,8 +115,8 @@ const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
 
               <Image
                 source={
-                  gigDetail?.profile_photo
-                    ? { uri: gigDetail.profile_photo }
+                  talentDetail?.photo_url
+                    ? { uri: talentDetail.photo_url }
                     : kandidatParam?.foto || profileBagus
                 }
                 style={styles.profileImage}
@@ -134,24 +130,24 @@ const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
                 </Text>
 
                 <Text style={styles.nim}>
-                  {gigDetail?.student_number ? `NIM: ${gigDetail.student_number}` : kandidatParam?.jurusan || 'Mahasiswa POLAR'}
+                  {talentDetail?.student_number ? `NIM: ${talentDetail.student_number}` : kandidatParam?.jurusan || 'Mahasiswa POLAR'}
                 </Text>
 
                 <Text style={styles.studyProgram}>
-                  {gigDetail?.student_major || gigDetail?.category || kandidatParam?.jurusan || '-'}
+                  {talentDetail?.major || kandidatParam?.jurusan || '-'}
                 </Text>
 
                 <View style={styles.profileTags}>
 
                   <View style={styles.blueTag}>
                     <Text style={styles.blueTagText}>
-                      {gigDetail?.student_semester ? `Semester ${gigDetail.student_semester}` : kandidatParam?.status || 'Tersedia'}
+                      {talentDetail?.semester ? `Semester ${talentDetail.semester}` : kandidatParam?.status || 'Tersedia'}
                     </Text>
                   </View>
 
                   <View style={styles.blueTag}>
                     <Text style={styles.blueTagText}>
-                      ★ {gigDetail?.average_rating || kandidatParam?.rating || '0'} ({gigDetail?.total_reviews || reviews.length || 0} ulasan)
+                      ★ {talentDetail?.portfolio_score ?? kandidatParam?.rating ?? '0'} ({Array.isArray(talentDetail?.portfolios) ? talentDetail.portfolios.length : 0} portofolio)
                     </Text>
                   </View>
 
@@ -502,11 +498,11 @@ const DetailProfileKandidatTalenta = ({navigation, route}: any) => {
             </View>
 
             <Text style={styles.projectTitle}>
-              {gigDetail?.title || kandidatParam?.portfolio || 'Katalog Jasa / Portofolio'}
+              {talentDetail?.portfolios?.[0]?.title || kandidatParam?.portfolio || 'Katalog Jasa / Portofolio'}
             </Text>
 
             <Text style={styles.projectDescription}>
-              {gigDetail?.description || 'Portofolio dan layanan jasa terverifikasi di platform POLAR.'}
+              {talentDetail?.portfolios?.[0]?.summary || talentDetail?.bio || 'Portofolio dan layanan jasa terverifikasi di platform POLAR.'}
             </Text>
 
             <View style={styles.techRow}>

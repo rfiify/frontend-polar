@@ -8,7 +8,7 @@ export type AuthUser = {
 
 export type AuthSession = {
     accessToken: string;
-    refreshToken: string;
+    refreshToken?: string;
     user: AuthUser;
 };
 
@@ -30,10 +30,8 @@ export const getAuthSession = async (): Promise<AuthSession | null> => {
         const session = JSON.parse(credentials.password) as AuthSession;
         if (
             !session.accessToken ||
-            !session.refreshToken ||
             !session.user ||
-            session.accessToken === 'demo-access-token' ||
-            session.refreshToken === 'demo-refresh-token'
+            session.accessToken === 'demo-access-token'
         ) {
             await clearAuthSession();
             return null;

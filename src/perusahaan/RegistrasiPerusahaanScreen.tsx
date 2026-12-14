@@ -99,16 +99,26 @@ const RegistrasiPerusahaanScreen = ({ navigation }: Props) => {
 
     try {
       setLoading(true);
-      await authApi.register({
+      const res = await authApi.register({
         email: email.trim(),
         password,
+        password_confirmation: konfirmasiPassword,
         role: 'company',
         name: nama.trim(),
+        full_name: nama.trim(),
         company_name: nama.trim(),
+        terms: true,
       });
-      navigation.navigate('VerifikasiOTPRegistrasiPerusahaan', {
-        email: email.trim(),
-      });
+      Alert.alert(
+        'Pendaftaran Terkirim',
+        res?.message || 'Pendaftaran perusahaan dikirim. Akun menunggu persetujuan Admin POLAR sebelum dapat masuk.',
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.navigate('LoginPerusahaan'),
+          },
+        ],
+      );
     } catch (err: any) {
       Alert.alert(
         'Registrasi Gagal',

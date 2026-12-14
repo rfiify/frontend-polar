@@ -61,7 +61,7 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
         const app: any = res.data;
         const st = app.student || {};
         const jb = app.job || {};
-        if (st.name || app.student_name) setApplicantName(String(st.name || app.student_name));
+        if (st.name || app.student_name || app.full_name) setApplicantName(String(st.name || app.student_name || app.full_name));
         if (st.student_number || app.student_number) setNim(String(st.student_number || app.student_number));
         if (st.major || app.study_program || app.major) setMajor(String(st.major || app.study_program || app.major));
         if (jb.title || app.job_title) setJobTitle(String(jb.title || app.job_title));
@@ -126,7 +126,7 @@ const VerifikasiPelamarScreen = ({navigation, route}: any) => {
     if (studentUserId) {
       try {
         const res = await chatApi.createConversation(studentUserId);
-        convId = res?.conversation_id;
+        convId = res?.data?.id_conversation || (res as any)?.conversation_id;
       } catch {
         // Fallback: ChatDetail will resolve via recipientId
       }

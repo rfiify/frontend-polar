@@ -37,20 +37,27 @@ const ChatScreen = ({ navigation }: any) => {
     const load = async () => {
       try {
         const result = await chatApi.conversations();
-        if (active) setConversations(result.data.map((chat: any) => {
-          const participant = chat.other_participant || {};
+        if (active) setConversations((result.data || []).map((chat: any) => {
+          const name = String(chat.partner_full_name || chat.display_name || chat.other_participant?.name || 'Pengguna');
+          const role = String(chat.partner_role || chat.other_participant?.role || 'Pengguna POLAR');
+          const lastAt = chat.last_message_at || chat.last_message?.sent_at || chat.updated_at;
+          const lastMsg = typeof chat.last_message === 'string'
+            ? chat.last_message
+            : (chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan'));
           return {
             ...chat,
-            name: String(participant.name || participant.email || 'Pengguna'),
+            id: chat.id_conversation || chat.id,
+            conversation_id: chat.id_conversation || chat.id,
+            name,
             avatar: avatarBagus,
-            time: chat.last_message?.sent_at ? new Date(String(chat.last_message.sent_at)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '',
-            education: String(participant.role || 'Pengguna POLAR'),
-            tag: '',
-            position: String(participant.email || ''),
-            message: String(chat.last_message?.text || (chat.last_message?.attachment_url ? 'Mengirim lampiran' : 'Belum ada pesan')),
+            time: lastAt ? new Date(String(lastAt)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '',
+            education: role,
+            tag: chat.context_label || '',
+            position: String(chat.organization_name || ''),
+            message: String(lastMsg || 'Belum ada pesan'),
             unread: Number(chat.unread_count || 0),
             online: false,
-            verified: Boolean(participant.role),
+            verified: Boolean(role),
           };
         }) as any);
       } catch {

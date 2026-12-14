@@ -6,63 +6,63 @@ export type PolarRole = 'student' | 'client' | 'company' | 'admin';
 export type RegisterPayload = {
     email: string;
     password: string;
+    password_confirmation?: string;
     role: PolarRole;
     name?: string;
+    full_name?: string;
     student_number?: string;
     company_name?: string;
+    address?: string;
+    phone?: string;
+    terms?: boolean;
 };
 
 export const authService = {
     register: (payload: RegisterPayload) =>
-        api.post('/auth/register', payload, { auth: false }),
+        api.post('/api/v1/auth/register', {
+            ...payload,
+            role: payload.role.toUpperCase(),
+            full_name: payload.full_name || payload.name || payload.company_name || 'Pengguna POLAR',
+            password_confirmation: payload.password_confirmation || payload.password,
+            terms: payload.terms ?? true,
+        }, { auth: false }),
 
-    verifyOtp: (email: string, otp: string) =>
-        api.post('/auth/verify-otp', { email, otp }, { auth: false }),
-
-    resendOtp: (email: string) =>
-        api.post('/auth/resend-otp', { email }, { auth: false }),
-
-    login: async (email: string, password: string): Promise<{ user: AuthUser; session: AuthSession }> => {
-        const result = await api.post<any>('/auth/login', { email, password }, { auth: false });
+    login: async (email: string, password: string): Promise<{ user: AuthUser; session: AuthSession; profile?: any }> => {
+        const result = await api.post<any>('/api/v1/auth/login', {
+            email,
+            password,
+            device_name: 'polar-mobile',
+        }, { auth: false });
         const data = result?.data;
-        const accessToken = data?.accessToken;
-        const refreshToken = data?.refreshToken;
-        const user = data?.user;
+        const accessToken = data?.token || data?.accessToken;
+        const profilePayload = data?.profile || data?.user;
+        const userId = profilePayload?.id_user ?? profilePayload?.id;
+        const rawRole = String(profilePayload?.role || '').toLowerCase();
 
-        if (!accessToken || !refreshToken || !user?.id || !user?.role) {
+        if (!accessToken || !userId || !rawRole) {
             const backendMessage = typeof result?.message === 'string' ? result.message : '';
             if (backendMessage) throw new Error(backendMessage);
             throw new Error('Respons login tidak memuat token atau data pengguna yang diperlukan.');
         }
 
         const normalizedUser: AuthUser = {
-            id: user.id,
-            email: user.email,
-            role: user.role,
+            id: userId,
+            email: profilePayload.email || email,
+            role: rawRole as PolarRole,
         };
-        const session: AuthSession = { accessToken, refreshToken, user: normalizedUser };
+        const session: AuthSession = { accessToken, user: normalizedUser };
         await saveAuthSession(session);
-        return { user: normalizedUser, session };
+        return { user: normalizedUser, session, profile: profilePayload };
     },
+
+    me: () => api.get<any>('/api/v1/auth/me', { auth: true }),
 
     logout: async () => {
         try {
-            await api.post('/auth/logout', undefined, { auth: true });
+            await api.post('/api/v1/auth/logout', undefined, { auth: true });
         } finally {
             const { clearAuthSession } = await import('../auth/sessionStorage');
             await clearAuthSession();
         }
     },
-
-    forgotPassword: (email: string) =>
-        api.post('/auth/forgot-password', { email }, { auth: false }),
-
-    resendResetOtp: (email: string) =>
-        api.post('/auth/resend-reset-otp', { email }, { auth: false }),
-
-    verifyResetOtp: (email: string, otp: string) =>
-        api.post('/auth/verify-reset-otp', { email, otp }, { auth: false }),
-
-    resetPassword: (email: string, otp: string, new_password: string) =>
-        api.post('/auth/reset-password', { email, otp, new_password }, { auth: false }),
 };

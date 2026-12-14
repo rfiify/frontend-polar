@@ -43,8 +43,9 @@ const PerusahaanHeader = ({
       notificationsApi
         .unreadCount()
         .then(res => {
-          if (mounted && typeof res?.unread_count === 'number') {
-            setUnreadCount(res.unread_count);
+          const count = res?.data?.unread_count ?? (res as any)?.unread_count;
+          if (mounted && typeof count === 'number') {
+            setUnreadCount(count);
           }
         })
         .catch(() => null);

@@ -303,24 +303,23 @@ const Talenta = ({ navigation }: any) => {
     try {
       setTalentsLoading(true);
       setTalentsError(null);
-      const result = await gigsApi.list('?limit=50');
-      setTalents((result.data || []).map((gig: any) => ({
-        id: String(gig.id),
-        gigId: gig.id,
-        studentId: gig.student_id,
-        studentUserId: gig.student_user_id || gig.user_id,
-        nama: gig.student_name || 'Mahasiswa POLAR',
-        foto: gig.profile_photo ? { uri: gig.profile_photo } : avaBagusPratama,
-        jurusan: gig.student_major || gig.category || '-',
-        semester: '-',
-        badge: gig.category || 'Talenta Mahasiswa',
-        status: gig.status === 'active' ? 'Tersedia' : 'Tidak tersedia',
-        ipk: '-',
-        skills: [gig.category || 'Jasa Digital'],
-        portfolio: gig.title || '-',
-        rating: String(gig.average_rating || '0'),
-        proyek: `${gig.total_reviews || 0} ulasan`,
-        lokasi: '-',
+      const result = await gigsApi.talents();
+      setTalents((result.data || []).map((t: any) => ({
+        id: String(t.id_student),
+        studentId: t.id_student,
+        studentUserId: t.id_user,
+        nama: t.full_name || 'Mahasiswa POLAR',
+        foto: t.photo_url ? { uri: t.photo_url } : avaBagusPratama,
+        jurusan: t.major || '-',
+        semester: t.semester ? `Semester ${t.semester}` : '-',
+        badge: t.is_saved ? 'Kandidat Tersimpan' : 'Talenta POLAR',
+        status: 'Tersedia',
+        ipk: t.gpa ? String(t.gpa) : '-',
+        skills: Array.isArray(t.skills) && t.skills.length > 0 ? t.skills : ['Talenta Vokasi'],
+        portfolio: Array.isArray(t.portfolios) && t.portfolios[0]?.title ? t.portfolios[0].title : 'Portofolio POLAR',
+        rating: t.portfolio_score !== null && t.portfolio_score !== undefined ? String(t.portfolio_score) : '0',
+        proyek: `${t.portfolio_count || 0} portofolio`,
+        lokasi: t.domicile || 'Bandar Lampung',
       })));
     } catch (error: any) {
       setTalents([]);

@@ -47,14 +47,14 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
       const result = await applicationsApi.jobApplications(jobId);
       setCandidates(
         (result.data || []).map((app: any) => ({
-          id: app.id,
+          id: app.id_application || app.id,
           studentUserId: app.student_user_id,
           nim: app.student_number || '-',
-          name: app.student_name || app.name || 'Mahasiswa POLAR',
-          major: app.student_major || app.major || '-',
+          name: app.full_name || app.student_name || app.name || 'Mahasiswa POLAR',
+          major: app.major || app.student_major || '-',
           semester:
-            app.student_semester ? `Semester ${app.student_semester}` : '-',
-          photo: app.profile_photo ? { uri: app.profile_photo } : fotoBagus,
+            app.semester || app.student_semester ? `Semester ${app.semester || app.student_semester}` : '-',
+          photo: app.photo_url || app.profile_photo ? { uri: app.photo_url || app.profile_photo } : fotoBagus,
           status: app.status,
         })),
       );
@@ -276,7 +276,7 @@ const ReviewPelamarScreen = ({ navigation, route }: any) => {
                     if (candidate.studentUserId) {
                       try {
                         const res = await chatApi.createConversation(candidate.studentUserId);
-                        convId = res?.conversation_id;
+                        convId = res?.data?.id_conversation || (res as any)?.conversation_id;
                       } catch { }
                     }
                     navigation.navigate('ChatDetail', {

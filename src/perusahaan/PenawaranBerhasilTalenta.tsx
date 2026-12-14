@@ -65,7 +65,7 @@ const PenawaranBerhasilTalenta = ({navigation, route}: Props) => {
       try {
         setOpeningChat(true);
         const res = await chatApi.createConversation(recipientId);
-        convId = res?.conversation_id;
+        convId = res?.data?.id_conversation || (res as any)?.conversation_id;
       } catch {
         // Fallback: ChatDetail will try to resolve
       } finally {

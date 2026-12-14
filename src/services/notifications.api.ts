@@ -1,10 +1,10 @@
 import { api } from './apiClient';
 
-export type Notification = Record<string, string | number | boolean | null | undefined>;
+export type Notification = Record<string, any>;
 
 export const notificationsApi = {
-    list: (isRead?: boolean) => api.get<{ success: boolean; page: number; limit: number; total: number; totalPages: number; data: Notification[] }>(`/notifications${isRead === undefined ? '' : `?is_read=${isRead}`}`, { auth: true }),
-    unreadCount: () => api.get<{ success: boolean; unread_count: number }>('/notifications/unread-count', { auth: true }),
-    markRead: (id: string | number) => api.patch<{ success: boolean; data: Notification }>(`/notifications/${id}/read`, {}, { auth: true }),
-    markAllRead: () => api.patch<{ success: boolean; updated_count: number }>('/notifications/read-all', {}, { auth: true }),
+    list: () => api.get<{ success: boolean; data: Notification[] }>('/api/v1/notifications', { auth: true }),
+    unreadCount: () => api.get<{ success: boolean; data: { unread_count: number } }>('/api/v1/notifications/unread-count', { auth: true }),
+    markRead: (id: string | number) => api.post<{ success: boolean }>(`/api/v1/notifications/${id}/read`, {}, { auth: true }),
+    markAllRead: () => api.post<{ success: boolean }>('/api/v1/notifications/read-all', {}, { auth: true }),
 };

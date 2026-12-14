@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { api } from '../services/apiClient';
+import { jobsApi } from '../services/jobs.api';
 
 import PerusahaanNavbar from './PerusahaanNavbar';
 
@@ -74,7 +74,7 @@ const LowonganPerusahaanScreen = ({ navigation }: any) => {
     try {
       setLoading(true);
       setError(null);
-      const result = await api.get<any>('/companies/me/jobs', { auth: true });
+      const result = await jobsApi.myJobs();
       setJobs(Array.isArray(result?.data) ? result.data : []);
     } catch (err: any) {
       setError(err?.message || 'Gagal memuat lowongan');

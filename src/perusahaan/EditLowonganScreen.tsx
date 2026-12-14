@@ -109,7 +109,8 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
       .then((res: any) => {
         if (!mounted || !res?.data) return;
         if (res.data.company_name) setCompanyName(String(res.data.company_name));
-        if (res.data.id) setCompanyIdLabel(`Mitra Industri POLAR • ID: ${res.data.id}`);
+        const cid = res.data.id_company || res.data.id;
+        if (cid) setCompanyIdLabel(`Mitra Industri POLAR • ID: ${cid}`);
       })
       .catch(() => null);
     if (!jobId) {
@@ -127,9 +128,12 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
         if (job.location) setLocationText(String(job.location));
         if (job.description) setDescriptionText(String(job.description));
         if (job.requirements) setRequirementsText(String(job.requirements));
-        if (job.category) setSelectedCategory(String(job.category));
-        if (job.job_type) setSelectedWorkSystem(String(job.job_type));
-        setIsPublished(String(job.status || 'published').toLowerCase() === 'published');
+        if (job.category_name || job.category) setSelectedCategory(String(job.category_name || job.category));
+        if (Array.isArray(job.skills) && job.skills.length > 0) setSkills(job.skills);
+        if (job.work_model || job.job_type) {
+          setSelectedWorkSystem(String(job.work_model || job.job_type).toUpperCase() === 'REMOTE' ? 'Online' : 'Offline');
+        }
+        setIsPublished(String(job.status || '').toUpperCase() !== 'DRAFT');
       })
       .catch(() => null);
     return () => {
@@ -218,10 +222,11 @@ const EditLowonganScreen = ({ navigation, route }: Props) => {
         title: title.trim(),
         description: descriptionText.trim() || title.trim(),
         requirements: requirementsText.trim(),
-        job_type: selectedWorkSystem,
+        work_model: selectedWorkSystem.toLowerCase() === 'online' ? 'REMOTE' : 'ONSITE',
+        placement_address: locationText.trim(),
         location: locationText.trim(),
-        category: selectedCategory,
-        status: isPublished ? 'published' : 'draft',
+        skills,
+        status: isPublished ? 'PENDING_VERIFICATION' : 'DRAFT',
       });
       Alert.alert('Berhasil', 'Lowongan berhasil diperbarui.', [
         { text: 'OK', onPress: () => navigation.goBack() },

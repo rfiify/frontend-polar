@@ -74,7 +74,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
   useEffect(() => {
-    profileApi.getAccount().then(result => setCurrentUserId(Number((result.data as any)?.id || 0) || null)).catch(() => null);
+    profileApi.getAccount().then(result => setCurrentUserId(Number((result.data as any)?.id_user || (result.data as any)?.id || 0) || null)).catch(() => null);
   }, []);
 
   useEffect(() => {
@@ -84,8 +84,9 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
       try {
         if (recipientId) {
           const res = await chatApi.createConversation(recipientId);
-          if (active && res?.conversation_id) {
-            setConversationId(String(res.conversation_id));
+          const newId = res?.data?.id_conversation || (res as any)?.conversation_id;
+          if (active && newId) {
+            setConversationId(String(newId));
             return;
           }
         }
@@ -93,10 +94,10 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
           const listRes = await chatApi.conversations();
           const matched = (listRes?.data || []).find(
             (c: any) =>
-              String(c.other_name || c.partner_name || '').toLowerCase() === partnerName.toLowerCase(),
+              String(c.partner_full_name || c.display_name || c.other_name || '').toLowerCase() === partnerName.toLowerCase(),
           );
-          if (active && (matched?.conversation_id || matched?.id)) {
-            setConversationId(String(matched.conversation_id || matched.id));
+          if (active && (matched?.id_conversation || matched?.conversation_id || matched?.id)) {
+            setConversationId(String(matched.id_conversation || matched.conversation_id || matched.id));
           }
         }
       } catch { }
@@ -111,7 +112,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
     const load = async () => {
       try {
         const result = await chatApi.messages(conversationId);
-        if (active) setMessages(result.data as any[]);
+        if (active) setMessages((result.data as any[]).slice().reverse());
         await chatApi.markRead(conversationId);
       } catch { }
     };
@@ -128,8 +129,9 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
     if (!activeConvId && recipientId) {
       try {
         const res = await chatApi.createConversation(recipientId);
-        if (res?.conversation_id) {
-          activeConvId = String(res.conversation_id);
+        const newId = res?.data?.id_conversation || (res as any)?.conversation_id;
+        if (newId) {
+          activeConvId = String(newId);
           setConversationId(activeConvId);
         }
       } catch { }
@@ -149,7 +151,8 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
         body = form;
       }
       const result = await chatApi.send(activeConvId, body);
-      setMessages(prev => prev.some(item => item.id === result.data.id) ? prev : [...prev, result.data]);
+      const sentId = result.data.id_message || result.data.id;
+      setMessages(prev => prev.some(item => (item.id_message || item.id) === sentId) ? prev : [...prev, result.data]);
       setDraft('');
     } catch (err: any) {
       Alert.alert('Gagal Mengirim', err?.message || 'Pesan tidak dapat dikirim.');
@@ -363,15 +366,16 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
             messages.map((msg: any) => {
               const isMine =
                 currentUserId !== null
-                  ? Number(msg.sender_id) === currentUserId
+                  ? Number(msg.id_user ?? msg.sender_id) === currentUserId
                   : Boolean(msg.is_mine);
-              const timeStr = msg.created_at
-                ? formatTimeWib(msg.created_at)
+              const timeStr = (msg.sent_at || msg.created_at)
+                ? formatTimeWib(msg.sent_at || msg.created_at)
                 : '';
+              const msgKey = String(msg.id_message || msg.id || Math.random());
 
               if (isMine) {
                 return (
-                  <View key={String(msg.id)} style={styles.outgoingRow}>
+                  <View key={msgKey} style={styles.outgoingRow}>
                     <View style={styles.outgoingMessage}>
                       <Text style={styles.outgoingText}>
                         {msg.message || msg.content || ''}
@@ -386,7 +390,7 @@ const ChatDetailScreen = ({ navigation, route }: any) => {
               }
 
               return (
-                <View key={String(msg.id)} style={styles.incomingRow}>
+                <View key={msgKey} style={styles.incomingRow}>
                   <Image
                     source={avaBagusPratama}
                     style={styles.messageAvatar}
